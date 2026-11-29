@@ -1,0 +1,80 @@
+package io.github.rameshkumark24.bazaarboss.logic.haggle;
+
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+
+/**
+ * A deal, as the day and the records keep it (TRD §4.5). It copies the item's content id rather than pointing
+ * at an item, so nothing dangles once the item is gone.
+ */
+public final class DealRecord {
+
+    private final long seq;
+    private final long visitId;
+    private final String itemDefId;
+    private final Direction direction;
+    private final long price;
+    private final long costBasis;
+    private final Long profit;
+    private final int reputationDelta;
+    private final long walkAway;
+    private final int day;
+
+    /** @param profit null when the player bought */
+    public DealRecord(long seq, long visitId, String itemDefId, Direction direction, long price, long costBasis,
+            Long profit, int reputationDelta, long walkAway, int day) {
+        Check.arg(seq >= 1 && price >= 1 && costBasis >= 0 && walkAway >= 1 && day >= 1, "a deal's numbers are set");
+        Check.arg((profit == null) == (direction == Direction.SELLS), "profit exists only when the player sold");
+        this.seq = seq;
+        this.visitId = visitId;
+        this.itemDefId = itemDefId;
+        this.direction = direction;
+        this.price = price;
+        this.costBasis = costBasis;
+        this.profit = profit;
+        this.reputationDelta = reputationDelta;
+        this.walkAway = walkAway;
+        this.day = day;
+    }
+
+    public long seq() {
+        return seq;
+    }
+
+    public long visitId() {
+        return visitId;
+    }
+
+    public String itemDefId() {
+        return itemDefId;
+    }
+
+    /** The customer's direction: SELLS means the player bought. */
+    public Direction direction() {
+        return direction;
+    }
+
+    public long price() {
+        return price;
+    }
+
+    public long costBasis() {
+        return costBasis;
+    }
+
+    public Long profit() {
+        return profit;
+    }
+
+    public int reputationDelta() {
+        return reputationDelta;
+    }
+
+    /** The verdict's price (DR7): shown exactly, once the deal is done. */
+    public long walkAway() {
+        return walkAway;
+    }
+
+    public int day() {
+        return day;
+    }
+}

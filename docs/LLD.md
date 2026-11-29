@@ -199,7 +199,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | Rule | Lives in | Notes |
 |---|---|---|
 | DR1 one currency, earned only by playing | `player.Wallet`: the only class that changes cash; its credit methods are named for game events | `shop` and `ads` can't import it (§2.3) |
-| DR2 cash never below ₹0 | `player.Wallet.debit` and `maxAffordable` | Views carry `maxAffordable`; sliders read it |
+| DR2 cash never below ₹0 | `player.Wallet`: every payment refuses more than the cash (`payForPurchase` in Phase 6), and `maxAffordable` | Views carry `maxAffordable`; sliders read it |
 | DR3 the loan | `player.Loan`: take, repay on each sale (at least ₹1), one open | — |
 | DR4 a way forward | `player.Floor`: `isBroke`, the cheap-seller day; `day.DayPlanner` asks it for an affordable seller | No dead end: `sim` proves it (F11 AC4) |
 | DR5 nothing depends on spend or ads | Structural: `haggle`, `auction` and `day` can't import `shop` or `ads` | `DependencyRulesTest` |
@@ -264,9 +264,9 @@ public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, WORSE_THAN_TABLE, LEADING
 
 // logic.game: the only door from core into the rules ─────────────────────────
 public final class Game {
-    public static Game newGame(Voice voice, ContentPack pack, Clock clock, SaveSink sink, long seed);
-    public static Game resume(LoadOutcome loaded, ContentPack pack, Clock clock, SaveSink sink);
-    public TurnRef turn();                          // changes with every applied command (IN-1)
+    public static Game newGame(ContentPack pack, Clock clock, SaveSink sink, long seed, int versionCode);  // commits at once
+    public static Game resume(LoadOutcome loaded, ContentPack pack, SaveSink sink, int versionCode);
+    public TurnRef turn();                          // changes with every applied command (IN-1); in memory only
     public HaggleCommands  haggle();   public AuctionCommands auction();  public StockCommands stock();
     public DayCommands     day();      public PlayerCommands  player();   public RecordsCommands records();
     public StallView  stall();                      // queries never commit
@@ -278,14 +278,17 @@ public final class Game {
 public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter implements it
 
 public final class HaggleCommands {
+    public HaggleStep current();                                     // a query: what the screen shows now
     public Outcome<HaggleView> serve(TurnRef t, long visitId);
     public Outcome<HaggleStep> offer(TurnRef t, long rupees);
-    public Outcome<HaggleStep> quick(TurnRef t, QuickButton button);   // HE-1: always in the player's favour
+    public Outcome<HaggleStep> quick(TurnRef t, HaggleView.Quick chip);   // HE-1: always in the player's favour
     public Outcome<HaggleView> askLastPrice(TurnRef t);
-    public Outcome<DealResult> accept(TurnRef t);
+    public Outcome<HaggleStep> accept(TurnRef t);
     public Outcome<HaggleStep> walkAway(TurnRef t);
+    public Outcome<HaggleStep> continueToNext(TurnRef t);            // the slice only: dismiss the result, next seller
 }
-// HaggleStep holds exactly one of: HaggleView (a counter), DealResult, WalkedAway.
+// HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
+// and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
 // AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
 // StockCommands:   inspect(t, itemRef) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
 // DayCommands:     startDay · endDay · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
@@ -339,6 +342,8 @@ public interface AdPort {                           // M4, only if ads ship: Goo
     void show(AdShowListener listener);             // earned · dismissed · failed
 }
 ```
+
+**As built in Phase 6:** `newGame` takes this build's `versionCode` (the save's `writtenBy`) and no voice, which lives in the settings; `resume` needs no clock yet. A quick chip is passed back as the view's own `HaggleView.Quick`, since `core` may not name a `QuickButton` type in `haggle` (§2.3). `serve`, `askLastPrice` and the other command groups arrive with their phases.
 
 **The turn.** `TurnRef` is the sequence number of the last command applied. A command carrying an older one returns `STALE_TURN` and changes nothing. That one rule absorbs double taps, two-finger taps and late callbacks (IN-1, HO-2). Every view carries the current `TurnRef`.
 

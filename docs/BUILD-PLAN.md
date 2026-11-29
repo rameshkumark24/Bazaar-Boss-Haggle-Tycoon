@@ -698,7 +698,53 @@ PROGRESS:
     - LLD §2.3: rows 1 and 4 made precise to match §3.1, and a row for §2.1's JDK rule
     - TRD §4.11: the guard rows describe what was built
     - Phase 25: its list gains TRD's `singleTask` and the backup-rule attributes
-- **Next: checkpoint 3,** `logic` with its tests.
+- **Checkpoint 3, `logic`: done 2026-11-29.**
+  - **Built,** in `logic`: 46 classes, the largest 219 lines.
+    - `kernel`: `Money`, `Bp`, `BazaarSteps`, `IndianNumberFormat`, `Dates`, `Clock`, `Rng` (xoroshiro128**), `Outcome`, `Rejected`, `Check`
+    - `content`: `ContentPack` and its defs, `Voice`, `LineId`, `Tuning`, and `SlicePack`, the hand-written pack: the brass lamp (worth ₹700, scrap ₹150, condition 2–5), the emotional walk-in seller, ₹2,500 of starting cash. Every number is marked a placeholder (Q9).
+    - `stock.OfferedItem`; `player`: `PlayerState`, `Wallet`
+    - `haggle`: `Visit`, `Haggle`, `Offer`, `VisitFactory`, `HaggleRules`, `EmotionalSeller`, `QuickButtons`, `HaggleView`, `DealResult`, `WalkedAway`, `DealRecord`
+    - `day.DayState`; `records`: `Records`, `Stats`
+    - `game`: `Game`, `HaggleCommands`, `HaggleStep`, `TurnRef`, `GameState`, `OwedResult`, `SaveSink`, `SaveHealth`, `NewGame`
+    - `persist`: `SaveFormat` v1, `SaveCodec` (the header, the CRC, literal keys read strictly), `SaveLoader` (the game file and the first launch), `SaveFiles`, `LoadOutcome`, `ContentPackReader`
+    - `logic` now uses libGDX's JSON utilities, in `persist` only, as the guard checks.
+  - **Tests: 139, all passing** in `./gradlew check`, beside the guards' 46.
+    - The rules, each named for its rule: `Dr01OneCurrencyTest`, `Dr02CashNeverBelowZeroTest`, `Dr06WalkAwayFixedAtStartTest`, `Dr07HiddenUntilTheDealTest`, `Dr08NoDealPastTheLineTest`, `Dr10EveryRoundExplainsItselfTest`, `Dr12PatienceCountsRoundsTest`
+    - The money table: `MoneyTest` and `IndianNumberFormatTest` (₹0, ₹1, −₹350, ₹1,25,000, 99,99,999 → ₹1Cr, `Long.MIN_VALUE`), with `DatesTest`
+    - `RngTest`, against xoroshiro128**'s published vector and a separate Python implementation
+    - `LocaleTest`: numbers, dates and a save round trip under `mr-IN`, `bn-IN`, `ur-IN`, `ar-EG` and `tr-TR`, byte for byte the same as under `Locale.ROOT` (DV-1)
+    - `SaveCodecTest`:
+      - the round trip
+      - the v1 fixture, read value by value and written back byte for byte
+      - a key renamed on disk is caught, never read as 0 (SV-1)
+      - unknown, repeated and mistyped keys are refused
+      - damaged bytes are refused before parsing
+    - `SaveLoaderTest`; `QuickButtonsTest` (HE-1, DC-1); `VisitFactoryTest` (HE-2); `HaggleRulesTest`
+    - `GameTest`: a stale turn changes nothing (IN-1); a double tap on Accept makes one deal; a result owed across a restart (LC-3); a resume at the same seller, offers, mood and patience (F15 AC1)
+  - **The tests bite.** Nine rules were broken in the code, one at a time, and each broke its tests:
+    - DR8: a counter conceding past the line
+    - DR2: a payment beyond cash
+    - SV-1: an unknown key let through
+    - HE-1 and DC-1: a chip that doesn't move a full step
+    - DV-1: digits from the phone's language
+    - IN-1: a stale turn going through
+    - LC-3: an owed result skipped
+    - DR12: patience not spent
+    - DR7: the verdict showing the deal price
+
+    DR8's property test missed its mutation at first. With the slice's numbers, any offer that isn't an insult already meets the line, so a counter never comes near it. The test now also haggles with 3,000 made-up sellers, and has a direct case.
+  - **The v1 fixture,** `logic/src/test/resources/saves/v1.json`, is a real save from this build: one lamp bought for ₹610 (verdict: ₹320), and the next seller's haggle under way. `.gitattributes` keeps its bytes exact (`-text`), since the header's CRC covers every byte.
+  - **Decisions the slice made, for the owner to confirm:**
+    - **Offers only rise.** An offer below your own last one is refused, the slider starts at your last offer, and a quick chip that would go below it is greyed out. Without this, after two rounds "−10%" offered less than you already had, and annoyed the seller: a one-tap trap. **Recommended:** keep it, and let G1's playtests check it.
+    - **The placeholder model's details (decision A):**
+      - a deal at the offer when it meets the line and is within one step of the table
+      - an insult, below 55% of the table, costs 2 patience and 35 mood
+      - the emotional seller leaves at mood −60, but never from an offer that meets the line
+      - a counter gives up 40% of the gap, plus 0.2 points for each point of mood
+    - **Format v1** leaves out TRD §4.5's three conditional fields, as TRD §4.5 now says.
+    - **Until the day loop (Phase 10),** a new walk-in seller replaces the finished visits, so the save stays small.
+  - **Known limit of the slice:** there's no income yet, so after four to six lamps the player can only haggle and walk away. Selling arrives in Phase 9, and the godown in Phase 18.
+- **Next: checkpoint 4,** saving in `core.persist`.
 
 ## Phase 7 — The legal pages and the first Play upload
 

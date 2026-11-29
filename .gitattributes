@@ -5,3 +5,5 @@
 *.bat           text eol=crlf
 *.jar           binary
 *.png           binary
+# Save fixtures are byte-exact: the header's CRC and length cover every byte, so no line-ending conversion.
+/logic/src/test/resources/saves/* -text
