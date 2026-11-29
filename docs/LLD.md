@@ -275,7 +275,7 @@ public final class Game {
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
 }
-public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter implements it
+public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter.sinkFor(game) gives each game one
 
 public final class HaggleCommands {
     public HaggleStep current();                                     // a query: what the screen shows now

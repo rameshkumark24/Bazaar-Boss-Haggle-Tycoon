@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
 
 /**
@@ -67,6 +68,18 @@ public final class Game {
 
     public HaggleCommands haggle() {
         return haggle;
+    }
+
+    /**
+     * Runs the save codec once, unsaved, while the game loads: cold code made the first tap's save take 30 ms
+     * on Android 16, then 7 ms once warm (LLD U5). Nothing changes, and nothing is committed.
+     */
+    public void warmUp() {
+        try {
+            codec.decode(codec.encode(state));
+        } catch (SaveFormatException e) {
+            throw new IllegalStateException("the codec can't read what it just wrote", e);
+        }
     }
 
     /** From the writer, on the render thread: every commit up to this one is on disk. */

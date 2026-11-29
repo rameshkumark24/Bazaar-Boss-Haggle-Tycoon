@@ -582,6 +582,12 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 
 **Bytes, not objects** (LLD §3.3): `game` encodes the state and hands `SaveSink.commit(seq, bytes)` to the writer, so the writer thread never sees `GameState`. The writer keeps at most one pending document; a newer one replaces an older one that hasn't started, and it reports "committed up to n".
 
+**As built (Phase 6, `core.persist`):**
+- **The files:** `files/save/game.json`, its temp file `game.json.tmp`, the backups `bak1.json` and `bak2.json` (Phase 13), and `broken/` for unreadable files.
+- **One sink per game:** `SaveWriter.sinkFor(listener)` hands each game object its own sink, and each commit's result goes back to the game that made it, so a rebuilt game never hears the old one's.
+- **The rename:** Android's `File.renameTo` replaces the save atomically. On Windows it can't replace an existing file (SV-4), so the desktop window passes its own replace, `Files.move` with `REPLACE_EXISTING` and `ATOMIC_MOVE`.
+- **Failures:** ENOSPC becomes STORAGE_FULL; any other failure, a failed rename included, becomes IO; and the writer goes on to the next commit.
+
 **One writer per process** (TD-28): the `SaveWriter` outlives any one game object. A new game object waits for its queue before loading. That alone covers a rebuild, where libGDX calls no `dispose()` (Phase 5, TD-38). The game's `pause()` drains the queue, waiting at most 2 s, so a process killed in the background can't take a pending write with it. libGDX kills the process itself if `pause()` takes more than 4 s. `dispose()` runs only when the activity finishes, and it drains too. Start over raises a generation number, and the writer drops writes from older generations.
 
 **Checkpoints:**

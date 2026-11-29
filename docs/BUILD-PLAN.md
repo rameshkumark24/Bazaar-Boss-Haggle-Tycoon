@@ -744,7 +744,29 @@ PROGRESS:
     - **Format v1** leaves out TRD §4.5's three conditional fields, as TRD §4.5 now says.
     - **Until the day loop (Phase 10),** a new walk-in seller replaces the finished visits, so the save stays small.
   - **Known limit of the slice:** there's no income yet, so after four to six lamps the player can only haggle and walk away. Selling arrives in Phase 9, and the godown in Phase 18.
-- **Next: checkpoint 4,** saving in `core.persist`.
+- **Checkpoint 4, saving in `core.persist`: done 2026-11-29.**
+  - **Built:**
+    - `SaveWriter`: one per process (`shared`), on its own daemon thread. It writes the temp file, fsyncs, closes, then renames, and reports "committed" only after all of that. It keeps at most one pending document, so commits queued behind a slow write coalesce. Each game gets its own sink (`sinkFor`), and hears only its own results. `awaitIdle(ms)` is what a new game calls before loading, and what `pause()` calls with its 2 s cap (TD-38). A second writer on the same folder refuses to start (LC-1).
+    - `SaveDisk`, the commit's three disk steps, and `FileSaveDisk`. The rename is pluggable: Android's `File.renameTo`, and `Files.move` for the Windows desktop (SV-4).
+    - `FileSaveFiles` (logic's `SaveFiles` port) and `SaveFolder`: `files/save/game.json`, `game.json.tmp`, `bak1.json`, `bak2.json`, `broken/`
+    - `Game.warmUp()` in `logic`: the codec runs once, unsaved, while loading (U5). `core` calls it when the screens arrive in checkpoint 6.
+    - `core` now has JUnit tests: on the JVM, with real files, no GL.
+  - **DONE WHEN 3 — PASS.** `SaveWriterKillPointTest` kills the process at each step of a commit with the real `Game`, the real writer and real files. The next launch then loads exactly the state from before the command or after it. A dying commit is never reported as saved, and only a kill after the rename keeps the command:
+    - `killed BEFORE_THE_TEMP_WRITE PASSED`
+    - `killed AFTER_A_PARTIAL_TEMP_WRITE_BEFORE_FSYNC PASSED`
+    - `killed AFTER_FSYNC_BEFORE_THE_RENAME PASSED`
+    - `killed AFTER_THE_RENAME_BEFORE_THE_CALLBACK PASSED`
+  - **The rest of the INTEGRATION tests,** in `SaveWriterTest` and `GameThroughTheWriterTest`, 21 tests in `core` in all:
+    - coalescing: four commits behind a slow write make two writes, and "committed 4" covers them
+    - a stale turn: a double tap on Accept reaches the disk as one deal (IN-1; the logic half of DONE WHEN 6)
+    - a failed rename is a failed commit, and the save keeps its old bytes (SV-4)
+    - a full phone is STORAGE_FULL, and the next commit that lands clears it (SV-5)
+    - a surprise inside a write is reported, and the writer lives on
+    - a load waits for the pending write (TD-38); `awaitIdle` stops at its limit
+    - a leftover temp file is overwritten, never loaded
+    - after a kill, the next launch resumes at the same seller, offers, mood and patience (F15 AC1)
+  - **The tests bite.** Five writer faults were put in on purpose, and each broke its tests: writing over the save with no temp file, counting a failed rename as saved, `awaitIdle` not waiting, reporting "committed" before the disk steps, and no coalescing.
+- **Next: checkpoint 5,** fonts and icons. The owner said yes to the Material Symbols download on 2026-11-26 (Phase 2, item 7).
 
 ## Phase 7 — The legal pages and the first Play upload
 

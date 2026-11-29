@@ -170,6 +170,18 @@ class GameTest {
     }
 
     @Test
+    void warmingUpTheCodecCommitsNothing_andChangesNothing() {
+        RecordingSink cold = new RecordingSink();
+        Game warmed = Saves.newGame(11, sink);
+        Game unwarmed = Saves.newGame(11, cold);
+        warmed.warmUp();
+        assertEquals(1, sink.commits());
+        warmed.haggle().accept(warmed.turn());
+        unwarmed.haggle().accept(unwarmed.turn());
+        assertArrayEquals(cold.last(), sink.last());
+    }
+
+    @Test
     void onlyALoadedSaveResumes() {
         LoadOutcome unreadable = Saves.load("not a save".getBytes(StandardCharsets.US_ASCII));
         assertEquals(LoadOutcome.Kind.UNREADABLE, unreadable.kind());

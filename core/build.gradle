@@ -6,4 +6,16 @@ plugins {
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
     implementation project(':logic')
+    // JUnit 5, as in logic: the save writer's integration tests run on the JVM, with real files (LLD §7.2).
+    // Screens aren't tested here; they need a GL context (LLD §7.6).
+    testImplementation platform('org.junit:junit-bom:5.14.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
 }
