@@ -134,3 +134,8 @@ def copyGdxNatives = tasks.register('copyGdxNatives', CopyGdxNatives) {
 tasks.matching { it.name ==~ /merge\w*JniLibFolders/ }.configureEach {
     dependsOn copyGdxNatives
 }
+
+// The fonts and icons are baked at build time into assets/ (TRD TD-36), before anything packs the assets.
+tasks.named('preBuild') {
+    dependsOn ':tools:bakeFonts'
+}

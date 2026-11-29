@@ -19,7 +19,7 @@ public class AndroidLauncher extends AndroidApplication {
         // The game never reads motion sensors; libGDX turns these on by default (battery).
         config.useAccelerometer = false;
         config.useCompass = false;
-        initialize(new BazaarBossGame(), config);
+        initialize(new BazaarBossGame(new AndroidPlatformServices(this)), config);
         DevToolsHook.install();
         // libGDX's initialize() always sets FLAG_FULLSCREEN, which hides the status bar.
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);

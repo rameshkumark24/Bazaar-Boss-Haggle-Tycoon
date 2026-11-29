@@ -19,6 +19,11 @@ sourceSets {
     }
 }
 
+// The fonts and icons are baked at build time into assets/ (TRD TD-36), before the resources are copied.
+tasks.named('processResources') {
+    dependsOn ':tools:bakeFonts'
+}
+
 application {
     mainClass = 'io.github.rameshkumark24.bazaarboss.lwjgl3.Lwjgl3Launcher'
 }

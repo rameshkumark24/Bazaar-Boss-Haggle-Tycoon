@@ -766,7 +766,37 @@ PROGRESS:
     - a leftover temp file is overwritten, never loaded
     - after a kill, the next launch resumes at the same seller, offers, mood and patience (F15 AC1)
   - **The tests bite.** Five writer faults were put in on purpose, and each broke its tests: writing over the save with no temp file, counting a failed rename as saved, `awaitIdle` not waiting, reporting "committed" before the disk steps, and no coalescing.
-- **Next: checkpoint 5,** fonts and icons. The owner said yes to the Material Symbols download on 2026-11-26 (Phase 2, item 7).
+- **Checkpoint 5, fonts and icons: done 2026-11-29.**
+  - **The fonts, in `content/fonts/`:**
+    - Roboto 400 and 500, and Rozha One: the files Phase 3 downloaded, still matching their pins
+    - the Material Symbols subset, downloaded with the owner's yes of 2026-11-26 from Google Fonts' own API, at DESIGN §2.5's settings. It holds only the slice's icons: pause, add, remove, and `currency_rupee_circle` for the coin.
+    - their licences beside them (the OFL twice, Apache 2.0), and `SHA256SUMS` pinning all four. `*.ttf` is binary in git.
+  - **The baker,** `tools`' `FontBaker` (TD-36):
+    - FreeType renders each glyph unhinted at 4× the base size. An exact distance transform (Felzenszwalb and Huttenlocher's) runs at that size, and the field is sampled at each base pixel's centre.
+    - Each cell sits on the base pixel grid from the pen, padded by the spread, so every offset is a whole pixel: the glyph-offset fix.
+    - It writes one-channel PNGs (the smallest power-of-two rectangle that fits), and BMFont files whose padding is the spread.
+    - `./gradlew :tools:bakeFonts` writes them to `assets/fonts/`, which git ignores. android's `preBuild` and lwjgl3's `processResources` run it first. It refuses a font that isn't pinned, or doesn't match its pin.
+    - **Baked:** Roboto 500 at 128 px (spread 16) into 2,048 × 1,024; Rozha One at 96 (12) into 1,024 × 1,024; Roboto 400 at 64 (8) into 1,024 × 512; the icons at 96 (12) into 256 × 256. That's 0.53 MB of PNG in all (TD-36 estimated about 0.4 MB), and about 3.5 MB of Alpha textures.
+  - **10 tests in `tools`:**
+    - the distance transform equals brute force on 40 random images
+    - every character of every face is there, read back by libGDX's own `BitmapFont` parser
+    - the padding is the spread; the atlases are one-channel and within 2,048 px; Roboto's digits are tabular
+    - baking twice gives the same bytes; an unpinned or changed font is refused
+  - **The runtime in `core`:**
+    - `core.ui.style`: `Type` (DESIGN §2.2's scale), `Face`, and `TextSize` (picked from Android's font scale)
+    - `core.text.Fonts`, which loads the four atlases
+    - `core.ui.DfLabel`. It sets `u_smoothing` to the spread × the font scale × the density, and keeps fractional positions (TD-37).
+    - `PlatformServices.fontScale()` and `density()`, in LLD §3.1
+  - **A bug found on the emulator, and fixed.** Labels of one face share a font, so a label's glyphs were built at the scale of whichever label set it last: titles and prices drew spaced apart. `DfLabel` now sets its own scale before each use.
+  - **The proof: the zoom test on the emulator,** with a type specimen that stands in for the haggle screen until checkpoint 6:
+    - `label` at S on 280 dpi (0.18× its base): `shots/p06-zoom-label-s-280dpi.png`, crisp, with no blur or bleeding
+    - `price` at XL on density 4.5 (1.77×): `shots/p06-zoom-price-xl-720dpi.png`, smooth, with no notches
+    - the icons at 24 dp on 280, 420 and 546 dpi: `shots/p06-zoom-icons-*.png`, clean. LLD U20 is answered.
+    - Measured across vertical stems at 280, 420, 546 and 720 dpi, every edge has exactly one part-covered pixel: as sharp as an edge off the pixel grid can be.
+    - The whole screens are `shots/p06-fonts-m-420dpi.png`, `-s-280dpi`, `-xl-720dpi` and `-m-546dpi`. Every setting was put back: density 420, font scale 1.0.
+    - The desktop window draws the specimen too.
+  - **Not done yet:** DESIGN §2.2's −1% tracking on `display` and `price`, since libGDX lays text out by whole advances. Checkpoint 6 adds it to `DfLabel`, with the price components.
+- **Next: checkpoint 6,** the shell, the components, the screens and the android pieces.
 
 ## Phase 7 — The legal pages and the first Play upload
 

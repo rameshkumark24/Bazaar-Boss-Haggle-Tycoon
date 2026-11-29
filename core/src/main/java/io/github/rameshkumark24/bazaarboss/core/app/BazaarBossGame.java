@@ -2,38 +2,51 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 
 /**
- * The empty project: proves the stack runs on a device. It draws one label on a plain
- * background and does nothing else. Replaced by the real game in M0.
+ * The game. For now it shows the type specimen, the proof of the baked fonts (Phase 6, checkpoint 5); the
+ * haggle screen, the save and the shell arrive in checkpoint 6. The stage's units are dp.
  */
 public class BazaarBossGame extends ApplicationAdapter {
 
-    private SpriteBatch batch;
-    private BitmapFont font;
+    private final PlatformServices platform;
+    private Fonts fonts;
+    private Stage stage;
+
+    public BazaarBossGame(PlatformServices platform) {
+        this.platform = platform;
+    }
 
     @Override
     public void create() {
-        batch = new SpriteBatch();
-        font = new BitmapFont();
-        font.getData().setScale(3f);
+        fonts = new Fonts(Gdx.files.internal("fonts"));
+        ScreenViewport viewport = new ScreenViewport();
+        viewport.setUnitsPerPixel(1f / platform.density());
+        stage = new Stage(viewport);
+        stage.addActor(TypeSpecimen.build(fonts, platform));
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        stage.getViewport().update(width, height, true);
     }
 
     @Override
     public void render() {
         ScreenUtils.clear(Palette.SURFACE);
-        batch.begin();
-        font.draw(batch, "Bazaar Boss - empty project", 40f, Gdx.graphics.getHeight() / 2f);
-        batch.end();
+        stage.act(Gdx.graphics.getDeltaTime());
+        stage.draw();
     }
 
     @Override
     public void dispose() {
-        batch.dispose();
-        font.dispose();
+        stage.dispose();
+        fonts.dispose();
     }
 }
