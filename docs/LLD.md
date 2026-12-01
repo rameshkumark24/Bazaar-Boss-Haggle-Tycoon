@@ -210,7 +210,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR13 "Last price?" | `haggle.HaggleRules.lastPrice`: once, on the customer's side of the line (HE-10) | — |
 | DR14 one call-back | `haggle.HaggleRules.walkAway` | — |
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
-| F2's offers only rise, when buying | `haggle.HaggleRules.refuseOffer`: an offer below your last one is `TOO_LOW`; `HaggleView.offerMin` starts there | Decided 2026-12-01. Selling's mirror comes with Phase 9 |
+| F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling (Phase 9), the mirror: a price above your last one is refused, and `offerMax` starts there | Decided 2026-12-01 (buying) and 2026-12-02 (selling) |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |

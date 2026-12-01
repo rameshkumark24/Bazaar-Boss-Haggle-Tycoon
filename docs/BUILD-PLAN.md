@@ -64,12 +64,14 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | Group | Phases | Build sessions, estimated | Calendar waits | Ends with |
 |---|---|---|---|---|
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
-| **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12 | **9** | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
+| **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
 | **M2** — every v1 feature | 13–29 | **17** | — | Every v1 screen and feature, on the phone |
 | **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
 **v1 is about 31 build sessions**, against the Business verdict's 34 (17 slices × 2). The spikes add about 5; finer phases absorb the review sessions. At ~2.5 sessions a week (5 hours), that's about **12–13 weeks of building, plus about 4 weeks of waiting** (the test, G1, the closed test and the review). CURRENT STATE tracks sessions against these numbers. **A milestone that slips by half is a signal to re-plan, not to push.**
+
+*Re-estimated 2026-12-02, by the owner's decision after doc check 2:* M1 takes about 16 sessions, not 9, because Phase 6 laid the architecture in 5 sessions against 1; Phase 8 ran on estimate. So v1 is about 38 sessions, about 15 weeks of building. M1 keeps its scope. M2 is re-planned after G1, which decides whether it's built at all.
 
 ---
 
@@ -1099,6 +1101,7 @@ BUILD:
   - DR14: one call-back
   - lessons (F2 AC8)
 - **`QuickButtons`** in both directions: +10% and +25% when selling (HE-1).
+- **Your price only comes down when selling** (PRD F2, decided 2026-12-02): the mirror of buying's "offers only rise", in `HaggleRules`, the view's range and the quick buttons.
 - **Bohni** (PRD F2; Q8, decided 2026-12-01): one engine rule and a few lines. `bohniDone` joins save format v1 in place, and `saves/v1.json` is made again (the save-format rule above; TRD §4.5).
 - **`BadFaith`** says when bad faith happened (DR22). **`player.Reputation`** applies the change from the next customer (DR23).
 - **A customer chain:** after each result, the next customer comes, with cash and stock carried over. It's a minimal queue in `game`; the real stall is Phase 14.
@@ -1113,6 +1116,7 @@ TESTS:
 - **CODE:**
   - DR6–DR14 and F2's criteria, as unit tests
   - bohni: once a day, on the first sale only (F2)
+  - offers only move toward the deal, in both directions (F2)
   - properties over 1,000 seeds × 5 personalities: HE-10, and DR2 (cash never below ₹0)
   - a golden replay
 - **INTEGRATION:** the replay through `Game` and real files.
@@ -1126,7 +1130,7 @@ DONE WHEN:
 3. USER — a call-back; "Last price?" used, with its chip greyed out; a lesson after a walk-away; selling with +10% and +25% → screenshots; all 16 answers yes.
 4. PRODUCT — F2 AC6–AC10 (both directions); F3 AC1 (the simulator); F8 AC1, AC2, AC5 → each checked on the emulator or in the simulator, noted in PROGRESS.
 
-ASK FIRST IF: Selling's mirror of "offers only rise" (PRD F2) isn't decided yet: decide it before code. **Recommended:** when selling, your price only comes down, so a quick button never asks more than you already asked. Also if the tournament shows a habit that wins and tuning can't fix within the phase: that's a design change to a DR.
+ASK FIRST IF: The tournament shows a habit that wins and tuning can't fix within the phase: that's a design change to a DR.
 
 DEPENDS ON: Phases 6, 8 and 8a.
 
@@ -1156,7 +1160,7 @@ TESTS: None kept.
 READS: IDEA D2; DESIGN §2.7 (#5, Face); TRD §0.4, §4.10, TD-40; LLD §6 row 13, §10 U12, U18; KNOWN ISSUES K6.
 
 DONE WHEN:
-1. LLD §10's U12 and U18 rows carry dated answers with their evidence: milliseconds per face and megabytes for 8 faces on LowEnd_A9 (and on the borrowed phone, if available); what happens on context loss; a screenshot of the 8 faces.
+1. LLD §10's U12 and U18 rows carry dated answers with their evidence: milliseconds per face and megabytes for 8 faces on LowEnd_A9 (and on the borrowed phone, if available); what happens on context loss; a screenshot of the 8 faces; the styles' time at launch and on a font-size change, and the cold start from the tap, in a build that isn't debuggable (K6). *The last item was added by the owner on 2026-12-02, after doc check 2.*
 
 ASK FIRST IF: The answer to U18 is "yes": the headless backend is a download.
 
@@ -2361,7 +2365,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-01, after doc check 2: Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
+**Updated 2026-12-02: doc check 2, and the owner's decisions on it. Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2410,11 +2414,11 @@ PROGRESS:
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready, then `phase-8-content-pipeline`. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Agent:** Phase 8a, doc check 2's refactor (code health only), then Phase 9, the full haggle: five personalities, both directions, and bohni (Q8). Phase 7 follows Phase 2.
-- **From doc check 2 (2026-12-01), decisions for the owner:**
-  - **Phase 8a,** the refactor: approve it as written. **Recommended:** yes, about one session. Two of its five fixes are patterns Phase 9 would otherwise copy into four more personalities.
-  - **Selling's mirror of "offers only rise"** (Phase 9's ASK FIRST IF). **Recommended:** when selling, your price only comes down.
-  - **Phase 10's DONE WHEN 1** should also name the styles' time and the cold start, in a build that isn't debuggable (K6, TRD TD-40); its BUILD already asks for them. DONE WHEN changes only on your word. **Recommended:** yes.
-  - **M1's estimate.** M1 has used its 9 sessions, and Phases 7, 8a, 9, 10, 11 and 12 are left: at about one session each, and two for Phase 9, it ends near 16. That's past this plan's line ("a milestone that slips by half is a signal to re-plan"). The slip is Phase 6, which laid the architecture in 5 sessions against 1; Phase 8 ran on estimate. **Recommended:** re-estimate M1 at about 16 sessions and keep its scope: G1 (Phase 12) decides whether the rest is built at all, so re-plan M2 after G1.
+- **Decided after doc check 2 (the owner, 2026-12-02), all as recommended:**
+  - Phase 8a, the refactor, as written: it's next, about one session
+  - when selling, your price only comes down, the mirror of "offers only rise" (PRD F2); Phase 9 builds it
+  - Phase 10's DONE WHEN 1 also names the styles' time and the cold start, in a build that isn't debuggable (K6, TRD TD-40)
+  - M1 is re-estimated at about 16 sessions and keeps its scope; M2 is re-planned after G1 (Milestones)
 - **Decided for Phase 8 (the owner, 2026-12-01), all as recommended:**
   - the seller calls every player "boss", not "sir", in all three voices (DR24)
   - the sample Tanglish and Hinglish lines get CR4's human read, and the Hinglish ones Q2's native read, before the closed test
@@ -2442,7 +2446,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12) | 9 | 9: Phases 4, 3 and 5, about 5 for Phase 6, and 1 for Phase 8 | Phases 3, 4, 5, 6 and 8 done; Phase 9 next; Phase 7 after Phase 2 |
+| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 9: Phases 4, 3 and 5, about 5 for Phase 6, and 1 for Phase 8 | Phases 3, 4, 5, 6 and 8 done; Phase 8a next, then 9; Phase 7 after Phase 2 |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
