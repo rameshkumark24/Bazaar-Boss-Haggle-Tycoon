@@ -205,7 +205,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 |---|---|---|---|
 | 1 | **Button** | **Primary:** `accent` fill, 52 dp high, radius 8, `label` in `on-accent` — at most one per screen. **Secondary:** `surface-tonal`, 48 dp. **Text:** no fill, `text-muted`, 48 dp. **Icon:** 48×48 dp, a 24 dp glyph | **Pressed:** on touch-down, within 100 ms — the pressed colour and a 0.97 scale. **Disabled:** a tonal fill, `text-disabled`, ignores taps, stays 48 dp. **Busy:** while a commit runs, taps are ignored; past 400 ms the label becomes "Saving…", and the button keeps its width. **A row that doesn't fit** (XL text on a 320 dp phone) stacks its buttons full width, the primary at the bottom (§6; Phase 6) |
 | 2 | **Quick-offer chip** | Secondary-button style, 48 dp high: "−10%" and "−25%" when buying (a true minus sign, U+2212), "+10%" and "+25%" when selling, and "Last price?". One tap makes the offer (F2 AC10); a chip that can't move the price by a bazaar step is disabled | As Button. After "Last price?" is used, it's disabled for that haggle |
-| 3 | **Offer slider** | A 4 dp `divider` track; the part below the thumb in `text-muted`; a 24 dp `text` thumb (28 dp while dragging) inside a 48 dp target. The value shows above it in `price`. It moves in bazaar steps (TRD §4.2). **Its whole 48 dp target stays at least 32 dp from both screen edges**, clear of the back gesture's 30 dp zone (EDGE-CASES IN-4). On Android 10+ its area is also excluded from the back gesture. *Decided 2026-11-25 from Phase 4's measurement; it was 24 dp* | Disabled when you can't afford any offer. Dragging |
+| 3 | **Offer slider** | A 4 dp `divider` track; the part below the thumb in `text-muted`; a 24 dp `text` thumb (28 dp while dragging) inside a 48 dp target. The value shows above it in `price`. It moves in bazaar steps (TRD §4.2). When buying, its lowest stop is your last offer, since offers only rise (PRD F2), and it starts there; before your first offer, it starts at the −25% chip's price, within what you can pay. **Its whole 48 dp target stays at least 32 dp from both screen edges**, clear of the back gesture's 30 dp zone (EDGE-CASES IN-4). On Android 10+ its area is also excluded from the back gesture. *Decided 2026-11-25 from Phase 4's measurement; it was 24 dp* | Disabled when you can't afford any offer. Dragging |
 | 4 | **Price tag** | `scene-paper` with a notch and a hole, `scene-ink` text, a `caption` line ("Asking") over a `tag` amount, radius 4, rotated at most 4°, with `shadow-raised` | Static |
 | 5 | **Face** | The face kit (IDEA D2) in `skin-*` and `hair`. **The mood word always sits beside or below it** | Expression changes are a 150 ms crossfade |
 | 6 | **Speech line** | `display`, in curly quotes. Two lines at M; may wrap to three at XL; never truncated. Long-press reports the line (F19) | — |
@@ -342,7 +342,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 |---|---|---|---|
 | Roboto (UI face) | Google Fonts | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Rozha One (display face) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
-| Material Symbols (icons) | Google, material-design-icons | Apache-2.0 | The Apache notice in Credits & licences |
+| Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
 | Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2) | Owner's own | — |
 | Sound effects | Made with jsfxr (owner's own), or CC0 packs (e.g. Kenney) | Owner's own / CC0 | Optional for CC0; listed anyway |
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
@@ -350,7 +350,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Store screenshots and video | The **release build**, captured with `adb` | Owner's own | — |
 | Website share image (`og.png`) | Rendered from `site/og-card.html`, made by the owner | Owner's own | — |
 | Website fonts | The phone's own UI font (no external loads, to keep the page's "loads nothing from other sites" promise) | — | — |
-| Website favicon | A marigold coin drawn as an inline SVG in `site/bazaar-boss/index.html`. **It breaks §2.3 rule 1** (marigold on an icon), as does the cash coin in the page's demo; the owner decides the fix (BUILD-PLAN CURRENT STATE, KNOWN ISSUES K4) | Owner's own | — |
+| Website favicon | A brass coin (`scene-brass`) drawn as an inline SVG in `site/bazaar-boss/index.html`. Fixed in the source on 2026-11-26 (it was marigold, against §2.3 rule 1); the live page changes at its next publish (KNOWN ISSUES K4) | Owner's own | — |
 
 ---
 

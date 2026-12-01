@@ -32,7 +32,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
   - if `main` lacks an unmerged decision the phase needs, the branch is cut from the branch that holds it, and they merge in order (Phase 4 did this)
   - the phase branch is pushed after each commit, so a new session can resume from GitHub
   - a phase merges only on the owner's word, by fast-forwarding `main` to the branch tip, or with a merge commit when `main` has moved, as GitHub's pull requests do (PR #1 merged Phase 3)
-- **The doc check:** `/doc-check` runs after every third DONE phase, or when the owner asks. The first ran on 2026-11-25 at the owner's request, after Phases 3 and 4; the next is due after Phase 7, and step 8's report says so.
+- **The doc check:** `/doc-check` runs after every third DONE phase, or when the owner asks. The first ran on 2026-11-25 at the owner's request, after Phases 3 and 4; the second on 2026-12-01, after Phases 5, 6 and 8. The next is due after three more DONE phases, and step 8's report says so. A refactor phase a doc check adds takes a letter after the phase it follows (Phase 8a), so no phase number moves.
 - **Owner phases:** the agent prepares checklists and templates; the owner acts; the owner's confirmation is the evidence. Keys, accounts and logins stay the owner's (CLAUDE.md).
 - **Free tools only.** A download (a font, a library, a system image) needs the owner's yes first. Anything paid stops the build.
 - **The save format:** `formatVersion` stays at 1, and its shape may change freely, until the first closed-test build (Phase 30). The owner's own internal-track save may be reset before then. From Phase 30 on, every change needs a migration and a fixture (TRD §6.3).
@@ -48,6 +48,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | Build phases | 20 | About one sitting each. They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
+| Refactor phases | 1 | Phase 8a, from doc check 2 (2026-12-01): code health, never fixed in passing inside a feature phase |
 
 **What could be cut without breaking the product, in order:**
 1. **The deal card** (half of Phase 21): the PRD names it the first cut (F12).
@@ -742,7 +743,7 @@ PROGRESS:
       - the emotional seller leaves at mood −60, but never from an offer that meets the line
       - a counter gives up 40% of the gap, plus 0.2 points for each point of mood
     - **Format v1** leaves out TRD §4.5's three conditional fields, as TRD §4.5 now says.
-    - **Until the day loop (Phase 10),** a new walk-in seller replaces the finished visits, so the save stays small.
+    - **Until the day loop (Phase 14),** a new walk-in seller replaces the finished visits, so the save stays small. *(It said Phase 10, LLD's slice number; corrected by doc check 2.)*
   - **Known limit of the slice:** there's no income yet, so after four to six lamps the player can only haggle and walk away. Selling arrives in Phase 9, and the godown in Phase 18.
 - **Checkpoint 4, saving in `core.persist`: done 2026-11-29.**
   - **Built:**
@@ -929,6 +930,7 @@ BUILD:
   - Privacy policy, opened in the browser; with no browser, the URL is shown instead
   - Terms
   - the app version and the save version (F16 AC2, AC4)
+- **The shell's router,** since Settings is the first routed screen: `ScreenRouter`, `ModalQueue` and `BackDispatcher` (LLD §1.2). Phase 6 deferred them to here, and devtools' screens are overlays. APP-FLOW §1.7's rows move from `HaggleFlow.back()` into `BackDispatcher`'s one table.
 - **The release build:** a signing config that reads the key from a file outside git; R8 on; `bundleRelease`.
 - **Play Console**, the owner following the agent's checklist:
   - the privacy URL
@@ -1044,6 +1046,40 @@ PROGRESS:
   - Q8: bohni in v1, as one engine rule and a few lines (now in PRD F2); throw-ins after G1. Phase 9 can start.
 - **Committed** on branch `phase-8-content-pipeline`, cut from `phase-6-vertical-slice`.
 
+## Phase 8a — Refactor: doc check 2's code-health findings
+
+STATUS: NOT STARTED
+
+GOAL: Fix the five code-health problems doc check 2 found (2026-12-01), before Phase 9 builds on them. Nothing the player sees changes.
+
+BUILD:
+- **One home for the longest fills.** `tools.content.Placeholders` and `devtools.DevText` each hold the longest value of every placeholder (₹99,99,999, 9999, −100, the longest item name), and each fills lines with them, though TRD TD-39 promises that the text test fills "the same way" as the validator. Move both into one class in `logic.content`, which `tools` and `devtools` can both reach, and name it in LLD §2.3's row 4.
+- **The emotional seller's numbers into content.** `EmotionalSeller` writes its mood-word thresholds (40, 10, −15, −45) and the concession's 10–90% bounds in code, while the rest of the slice's model is in `content/customers.json` (LLD §2.4: tunable numbers live in content). Move them into the personality's params, so Phase 9's five personalities and G1's tuning change content, not code.
+- **Guard what the manifest already holds.** `ManifestGuard` checks the permission and exports allowlists only (TRD §4.11). Add the checks whose subjects exist now: the launcher's `singleTask` (LC-1), `enableOnBackInvokedCallback="true"` (TD-35), `appCategory="game"` (the portrait lock, TRD §11) and a release build that isn't debuggable. The backup attributes and the FileProvider stay with Phase 25.
+- **Release builds log nothing** (TRD §10): set libGDX's log level to none in release builds. Today `BazaarBossGame`'s one error line, a failed move to `broken/`, would reach logcat.
+- **Two comments** in `logic.day` (`DayPhase`, `DayState`) give the day loop as Phase 10, LLD's slice number; it's Phase 14.
+
+OUT OF SCOPE: Anything the player sees; new features; the backup rules (Phase 25).
+
+EDGE CASES: LC-1 (the guard keeps `singleTask`), BR-1.
+
+TESTS: CODE: the existing suite, unchanged and green; a failing and a passing fixture for each new manifest check; one test that the validator and the text test fill a line identically.
+
+READS: LLD §2.3, §2.4, §4.4, §9; TRD §4.11, §10, TD-39.
+
+DONE WHEN:
+1. CODE — `./gradlew check` passes, naming the new manifest fixtures and the shared fill's test → the output.
+2. CODE — each new manifest check, tried and refused: `singleTask` taken out, the back callback taken out, `appCategory` taken out, a debuggable release → each failure's message, then the plant reverted.
+3. CODE — no tunable number of the emotional seller is left in `logic`'s code, and no existing test changes its expectation → the diff of `EmotionalSeller` and `customers.json`, and the test output.
+
+ASK FIRST IF: Moving a number would change a test's expected result: that's a behaviour change, not a refactor.
+
+DEPENDS ON: Phase 8.
+
+PLAN MODE: No.
+
+PROGRESS:
+
 ## Phase 9 — The full haggle: five personalities, both directions
 
 STATUS: NOT STARTED
@@ -1063,6 +1099,7 @@ BUILD:
   - DR14: one call-back
   - lessons (F2 AC8)
 - **`QuickButtons`** in both directions: +10% and +25% when selling (HE-1).
+- **Bohni** (PRD F2; Q8, decided 2026-12-01): one engine rule and a few lines. `bohniDone` joins save format v1 in place, and `saves/v1.json` is made again (the save-format rule above; TRD §4.5).
 - **`BadFaith`** says when bad faith happened (DR22). **`player.Reputation`** applies the change from the next customer (DR23).
 - **A customer chain:** after each result, the next customer comes, with cash and stock carried over. It's a minimal queue in `game`; the real stall is Phase 14.
 - **Personality lines** in English, through the pipeline.
@@ -1075,6 +1112,7 @@ EDGE CASES: HE-1 (selling), HE-3, HE-10, DC-1 (quick buttons at small prices), L
 TESTS:
 - **CODE:**
   - DR6–DR14 and F2's criteria, as unit tests
+  - bohni: once a day, on the first sale only (F2)
   - properties over 1,000 seeds × 5 personalities: HE-10, and DR2 (cash never below ₹0)
   - a golden replay
 - **INTEGRATION:** the replay through `Game` and real files.
@@ -1088,9 +1126,9 @@ DONE WHEN:
 3. USER — a call-back; "Last price?" used, with its chip greyed out; a lesson after a walk-away; selling with +10% and +25% → screenshots; all 16 answers yes.
 4. PRODUCT — F2 AC6–AC10 (both directions); F3 AC1 (the simulator); F8 AC1, AC2, AC5 → each checked on the emulator or in the simulator, noted in PROGRESS.
 
-ASK FIRST IF: Q8 (bohni) is still open: decide it before code (recommended: one engine rule plus a few lines). Also if the tournament shows a habit that wins and tuning can't fix within the phase: that's a design change to a DR.
+ASK FIRST IF: Selling's mirror of "offers only rise" (PRD F2) isn't decided yet: decide it before code. **Recommended:** when selling, your price only comes down, so a quick button never asks more than you already asked. Also if the tournament shows a habit that wins and tuning can't fix within the phase: that's a design change to a DR.
 
-DEPENDS ON: Phases 6 and 8.
+DEPENDS ON: Phases 6, 8 and 8a.
 
 PLAN MODE: No.
 
@@ -1103,7 +1141,8 @@ STATUS: NOT STARTED
 GOAL: Know what drawing faces into textures costs in memory and time on a 2–3 GB phone, and whether screen tests need libGDX's headless backend (LLD U12, U18).
 
 BUILD (on branch `spike/faces`, thrown away):
-- Draw 8 shape-built faces into textures, on LowEnd_A9 and on the borrowed phone if it's in hand; measure milliseconds and megabytes.
+- Draw 8 faces with `core.art` (TRD TD-40) into textures, on LowEnd_A9 and on the borrowed phone if it's in hand; measure milliseconds and megabytes.
+- Time the same art path for the styles (`Drawables`), at launch and on a font-size change, and the cold start from the tap, in a build that isn't debuggable, since the debug build runs this code interpreted (K6). If it's over TRD §0.4's 4 s, say what changes before Phase 11 builds the face kit on it: keep the drawn textures between launches, or draw the face after the first frame.
 - Force a context loss, and watch what happens.
 - Decide U18 from how much logic the screens hold.
 - Write the answers into LLD §10, and the performance rules into TRD §4.10.
@@ -1114,7 +1153,7 @@ EDGE CASES: LC-5 (the GL context), DV-4.
 
 TESTS: None kept.
 
-READS: IDEA D2; DESIGN §2.7 (#5, Face); TRD §0.4, §4.10; LLD §10 U12, U18.
+READS: IDEA D2; DESIGN §2.7 (#5, Face); TRD §0.4, §4.10, TD-40; LLD §6 row 13, §10 U12, U18; KNOWN ISSUES K6.
 
 DONE WHEN:
 1. LLD §10's U12 and U18 rows carry dated answers with their evidence: milliseconds per face and megabytes for 8 faces on LowEnd_A9 (and on the borrowed phone, if available); what happens on context loss; a screenshot of the 8 faces.
@@ -2322,7 +2361,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-01: Phase 8 is DONE, with the owner's decisions; Phase 9 is next. Phase 7 waits on Phase 2.**
+**Updated 2026-12-01, after doc check 2: Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2363,13 +2402,19 @@ PROGRESS:
 - **Phase 6 is DONE** on branch `phase-6-vertical-slice` (2026-12-01): every DONE WHEN passes. It merges into `main` at the owner's word.
 - **Phase 8 is DONE** on branch `phase-8-content-pipeline` (2026-12-01), cut from `phase-6-vertical-slice`: every DONE WHEN passes. It merges into `main` after Phase 6, at the owner's word.
 - **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
+- **Doc check 2 is done** on branch `doc-check-2026-12-01`, cut from `phase-8-content-pipeline`. It merges after Phase 8.
 - Every other phase is NOT STARTED.
 
 **Next:**
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready, then `phase-8-content-pipeline`. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Agent:** Phase 9, the full haggle: five personalities, both directions, and bohni (Q8). Phase 7 follows Phase 2.
+- **Agent:** Phase 8a, doc check 2's refactor (code health only), then Phase 9, the full haggle: five personalities, both directions, and bohni (Q8). Phase 7 follows Phase 2.
+- **From doc check 2 (2026-12-01), decisions for the owner:**
+  - **Phase 8a,** the refactor: approve it as written. **Recommended:** yes, about one session. Two of its five fixes are patterns Phase 9 would otherwise copy into four more personalities.
+  - **Selling's mirror of "offers only rise"** (Phase 9's ASK FIRST IF). **Recommended:** when selling, your price only comes down.
+  - **Phase 10's DONE WHEN 1** should also name the styles' time and the cold start, in a build that isn't debuggable (K6, TRD TD-40); its BUILD already asks for them. DONE WHEN changes only on your word. **Recommended:** yes.
+  - **M1's estimate.** M1 has used its 9 sessions, and Phases 7, 8a, 9, 10, 11 and 12 are left: at about one session each, and two for Phase 9, it ends near 16. That's past this plan's line ("a milestone that slips by half is a signal to re-plan"). The slip is Phase 6, which laid the architecture in 5 sessions against 1; Phase 8 ran on estimate. **Recommended:** re-estimate M1 at about 16 sessions and keep its scope: G1 (Phase 12) decides whether the rest is built at all, so re-plan M2 after G1.
 - **Decided for Phase 8 (the owner, 2026-12-01), all as recommended:**
   - the seller calls every player "boss", not "sir", in all three voices (DR24)
   - the sample Tanglish and Hinglish lines get CR4's human read, and the Hinglish ones Q2's native read, before the closed test
@@ -2426,7 +2471,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K3 | libGDX 1.14.2's own back callback (Android 13+) asks for no frame, so back stalls when drawing on demand | Medium, worked around | Phase 4 (2026-11-25) | The launcher's own callback routes back instead (TD-35) | A libGDX release asks for a frame in its callback; then the workaround can go |
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
-| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
+| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 10 measures the art drawn in code (TRD TD-40) on `LowEnd_A9`, in a build that isn't debuggable, before Phase 11 builds the face kit on it; Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
 
 ---
 

@@ -26,7 +26,7 @@ Everything that can go wrong with this app, ranked, with where each fix belongs 
 
 ```bash
 ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
-PKG=io.github.rameshkumark24.bazaarboss
+PKG=io.github.rameshkumark24.bazaarboss.dev   # debug builds since Phase 6 (BR-5), as in CLAUDE.md; the Play build has no .dev
 export MSYS_NO_PATHCONV=1   # verified: without it, Git Bash rewrites /data into C:/Program Files/Git/data
 ```
 
@@ -268,11 +268,11 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 ### 3.2 LC · Lifecycle
 
 #### LC-1 · Two copies of the game write one save — 15 · v1 · 3, 12
-- **Trigger:** a second `AndroidLauncher` starts while the first lives. **Verified:** `"$ADB" shell am start -n $PKG/.android.AndroidLauncher -f 0x18000000` gave two instances in two tasks inside one process. In the wild, Android is long known to do this when a game is first opened from the installer or the Play Store, then from its icon (from memory).
+- **Trigger:** a second `AndroidLauncher` starts while the first lives. **Verified:** `"$ADB" shell am start -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher -f 0x18000000` gave two instances in two tasks inside one process. In the wild, Android is long known to do this when a game is first opened from the installer or the Play Store, then from its icon (from memory).
 - **Unhandled:** two `BazaarBossGame` objects, each with its own state, both writing `game.json`. The one left in the background writes its old state last: deals vanish, or happen twice across the copies.
 - **Should:** one activity, one game, one writer.
 - **Fix in:** `android` — `launchMode="singleTask"`, plus finishing any launcher instance that isn't its task's root. `core` — one `SaveWriter` per process; a new game object waits for its queue before loading.
-- **Reproduce:** the command above. Afterwards there must be one instance: `"$ADB" shell dumpsys activity activities | grep -o "ActivityRecord{[0-9a-f]* u0 $PKG/.android.AndroidLauncher t[0-9]*}" | sort -u`.
+- **Reproduce:** the command above. Afterwards there must be one instance: `"$ADB" shell dumpsys activity activities | grep -o "ActivityRecord{[0-9a-f]* u0 $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher t[0-9]*}" | sort -u`.
 - **Fixed in Phase 6 (2026-11-29), on Android 16:**
   - With `singleTask`, the command above printed "Activity not started, intent has been delivered to currently running top-most instance", leaving one instance.
   - With `singleTask` taken out for the test, the launcher's own check closed the second copy: one instance, in the same process, with no crash.
@@ -498,10 +498,11 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 
 #### DV-4 · Little room left on start-up time — 9 · v1 · 1, 14
 - **Trigger:** **verified:** the empty project's first cold start took 3,986 ms on the emulator, and 2,673 ms after a force-stop. TRD §0.4's target is 4 s at p95 on a cheap phone, and the content, fonts and save aren't loaded yet. Separately, older phone GPUs can't load font atlases larger than 2,048 px (from memory).
+- **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29 the release build on the phone.
 - **Unhandled:** the first offer misses F1 AC3's 30 seconds, and text goes blank on some older phones.
 - **Should:** measure start-up at every slice, load only the chosen voice (the three font atlases serve every text-size step, TRD TD-36), and keep atlases at 2,048 px or less.
 - **Fix in:** `core`, `tools` (the font baker).
-- **Reproduce:** `"$ADB" shell am force-stop $PKG`, then `"$ADB" shell am start -W -n $PKG/.android.AndroidLauncher` and read TotalTime (verified). On LowEnd_A9 at slice 14.
+- **Reproduce:** `"$ADB" shell am force-stop $PKG`, then `"$ADB" shell am start -W -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher` and read TotalTime (verified). On LowEnd_A9 at slice 14.
 
 #### DV-5 · Redrawing 60 times a second while the player reads — 8 · v1 · 12
 - **Trigger:** libGDX draws continuously by default, but most of this game is reading and deciding.
@@ -952,7 +953,7 @@ Run on the owner's PC in Git Bash: the `Medium_Phone_API_36.1` emulator (Android
 | What | Command | Result |
 |---|---|---|
 | Process death | `"$ADB" shell input keyevent KEYCODE_HOME`, then `"$ADB" shell am kill $PKG` | The process is gone, the task stays in Recents, and a relaunch is a cold start |
-| A second instance | `"$ADB" shell am start -n $PKG/.android.AndroidLauncher -f 0x18000000` | Two `AndroidLauncher` records in two tasks (t201, t202), in one process |
+| A second instance | `"$ADB" shell am start -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher -f 0x18000000` | Two `AndroidLauncher` records in two tasks (t201, t202), in one process |
 | Recreate the activity | `"$ADB" shell settings put system font_scale 1.3` (reset: `1.0`). Also `cmd uimode night yes` (reset: `no`), `wm density 546` (reset: `wm density reset`), `cmd locale set-app-locales $PKG --locales mr-IN` (reset: `--locales ""`) | Each logs `ActivityThread.handleRelaunchActivity` and libGDX's ~15 start-up lines again. The control, a volume key, logs none |
 | Font size 200% | `"$ADB" shell settings put system font_scale 2.0` | Accepted |
 | A narrow screen | `"$ADB" shell wm density 546` | 1080 px ≈ 316 dp |
@@ -966,7 +967,7 @@ Run on the owner's PC in Git Bash: the `Medium_Phone_API_36.1` emulator (Android
 | The time zone | `"$ADB" shell cmd alarm set-timezone America/Los_Angeles` (restore: `Asia/Calcutta`) | Changed and restored |
 | Storage full | `AV=$("$ADB" shell df -k /data \| tr -d '\r' \| awk 'NR==2{print $4}')`, then `"$ADB" shell fallocate -l $(( (AV-2048)*1024 )) /data/local/tmp/fill.bin`. Clean up: `"$ADB" shell rm /data/local/tmp/fill.bin` | 330 MB free became 1.9 MB. The app's 4 MB write stopped at 1.9 MB and left a partial file |
 | A damaged save | `"$ADB" shell "run-as $PKG sh -c 'mkdir -p files/save && printf \"BBSAVE 00000000 7\n{broken\" > files/save/game.json'"` | Written into the app's private storage. Debug builds only; quoted for the device's shell |
-| Start-up time | `"$ADB" shell am force-stop $PKG`, then `"$ADB" shell am start -W -n $PKG/.android.AndroidLauncher` | TotalTime 3,986 ms on the first launch, 2,673 ms after a force-stop |
+| Start-up time | `"$ADB" shell am force-stop $PKG`, then `"$ADB" shell am start -W -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher` | TotalTime 3,986 ms on the first launch, 2,673 ms after a force-stop |
 | Exported components | `aapt2 dump xmltree --file AndroidManifest.xml android/build/outputs/apk/debug/android-debug.apk` | The launcher, plus `ProfileInstallReceiver` (exported, protected by `DUMP`). `InitializationProvider` isn't exported |
 | API levels | The SDK's `platforms/android-36/data/api-versions.xml` | `java.nio.file`, `java.time`, `Base64`, `String.join`, `File.toPath`: API 26. `Math.addExact`, `multiplyExact`, `floorDiv`: API 24 |
 | JDK 21 against 17 | `javac -Xlint:all,-path,-processing,-options -Werror --release 8` on a constructor that calls an overridable method | JDK 17.0.11 passes. JDK 21.0.9, Android Studio's, fails on `this-escape`. JDK 17 rejects `-Xlint:-this-escape` as invalid |
