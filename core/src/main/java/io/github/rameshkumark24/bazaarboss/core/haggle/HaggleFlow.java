@@ -1,0 +1,203 @@
+package io.github.rameshkumark24.bazaarboss.core.haggle;
+
+import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
+
+/**
+ * The haggle screen's side of the game: it sends each command with the turn it last showed (IN-1), holds the
+ * result until it's saved (TapGuard), and keeps what's only the UI's (LLD §2.1): the offer chosen on the
+ * slider and whether Pause is up. It outlives its screen, so a rebuilt screen shows exactly this (LC-2).
+ */
+public final class HaggleFlow implements TapGuard.Display {
+
+    private final Game game;
+    private final TapGuard guard = new TapGuard(this);
+    private HaggleDisplay display;
+    private HaggleStep shown;
+    /** The last haggle shown: a rebuilt screen draws it behind the result it ended in. */
+    private HaggleStep lastHaggle;
+    private long chosen;
+    private boolean paused;
+
+    public HaggleFlow(Game game) {
+        this.game = game;
+        this.shown = game.haggle().current();
+        this.chosen = startingOffer(shown);
+        if (shown.haggle() != null) {
+            lastHaggle = shown;
+        }
+    }
+
+    /** A new screen shows the flow as it stands. */
+    public void attach(HaggleDisplay screen) {
+        this.display = screen;
+        if (shown.haggle() == null && lastHaggle != null) {
+            screen.render(lastHaggle, startingOffer(lastHaggle));
+        }
+        screen.render(shown, chosen);
+        screen.busy(guard.isBusy(), null);
+        screen.showPause(paused);
+        screen.saveHealth(game.saveHealth());
+    }
+
+    public HaggleStep shown() {
+        return shown;
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    /** The slider moved: nothing is offered until Offer. */
+    public void choose(long offer) {
+        chosen = offer;
+    }
+
+    public void offer(Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().offer(shown.turn(), chosen), tapped);
+        }
+    }
+
+    /** A quick chip makes its offer at once (F2 AC10). */
+    public void quick(HaggleView.Quick chip, Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().quick(shown.turn(), chip), tapped);
+        }
+    }
+
+    public void accept(Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().accept(shown.turn()), tapped);
+        }
+    }
+
+    public void walkAway(Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().walkAway(shown.turn()), tapped);
+        }
+    }
+
+    /** Continue, from a deal result or a Lesson: the next walk-in seller (decision E). */
+    public void next(Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().continueToNext(shown.turn()), tapped);
+        }
+    }
+
+    /** Pause, during a haggle: from its button, back, or the window losing focus. */
+    public void pause() {
+        if (!paused && shown.haggle() != null) {
+            paused = true;
+            display.showPause(true);
+        }
+    }
+
+    public void resume() {
+        if (paused) {
+            paused = false;
+            display.showPause(false);
+        }
+    }
+
+    /**
+     * Back (APP-FLOW §1.7), the safe choice: Pause goes back to the haggle; a result card continues; a haggle
+     * pauses, and never walks away (F15 AC6). While a commit runs, back waits like any tap.
+     */
+    public void back() {
+        if (paused) {
+            resume();
+        } else if (shown.haggle() == null) {
+            next(null);
+        } else if (!guard.isBusy()) {
+            pause();
+        }
+    }
+
+    /** From the writer, on the render thread. */
+    public void committed(long seqUpTo) {
+        game.committed(seqUpTo);
+        guard.committed(seqUpTo);
+        if (display != null) {
+            display.saveHealth(game.saveHealth());
+        }
+    }
+
+    /** From the writer, on the render thread: play goes on, and the banner says why (F15 AC4). */
+    public void commitFailed(long seq, SaveProblem problem) {
+        game.commitFailed(seq, problem);
+        guard.failed(seq);
+        if (display != null) {
+            display.saveHealth(game.saveHealth());
+        }
+    }
+
+    @Override
+    public void busy(boolean busy, Object tapped) {
+        if (display != null) {
+            display.busy(busy, tapped);
+        }
+    }
+
+    @Override
+    public void show(HaggleStep step) {
+        shown = step;
+        chosen = startingOffer(step);
+        if (step.haggle() != null) {
+            lastHaggle = step;
+        }
+        // A result outranks Pause: a commit that landed while paused shows its card, never two cards.
+        if (paused && step.haggle() == null) {
+            paused = false;
+            if (display != null) {
+                display.showPause(false);
+            }
+        }
+        if (display != null) {
+            display.render(step, chosen);
+        }
+    }
+
+    private boolean canAct() {
+        return !guard.isBusy() && !paused;
+    }
+
+    private void submit(Outcome<HaggleStep> outcome, Object tapped) {
+        if (outcome.isOk()) {
+            guard.hold(outcome.view(), tapped);
+        } else {
+            // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
+            show(game.haggle().current());
+        }
+    }
+
+    /**
+     * Where the slider starts: at your last offer, since offers only rise; before your first, at −25%, the
+     * bigger quick offer, held inside what you may offer: short of cash, that's all you can pay, never ₹1.
+     */
+    static long startingOffer(HaggleStep step) {
+        HaggleView view = step.haggle();
+        if (view == null || !view.offerAvailable()) {
+            return 0;
+        }
+        long last = 0;
+        for (HaggleView.Line line : view.offers()) {
+            if (line.byPlayer()) {
+                last = line.price();
+            }
+        }
+        if (last > 0) {
+            return last;
+        }
+        for (HaggleView.Quick chip : view.quick()) {
+            if (chip.percent() == -25) {
+                return Math.max(view.offerMin(), Math.min(view.offerMax(), chip.price()));
+            }
+        }
+        return view.offerMin();
+    }
+}

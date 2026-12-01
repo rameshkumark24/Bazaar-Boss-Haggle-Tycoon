@@ -864,7 +864,45 @@ PROGRESS:
   - **For the owner:**
     - **Concentric corners in the modal card.** DESIGN §2.4 wants nested corners concentric (outer = inner + padding), but §2.7 gives the card radius 24 with 24 padding around radius-8 buttons, and 8 + 24 isn't 24. The panel is fine (8 + 16 = 24). *Recommended:* the card's actions sit 16 dp from its bottom and right edges, so its corner button is concentric, while its text keeps 24.
     - **The banner's icon.** DESIGN §2.7 gives banners an icon, but the icon subset holds only pause, add, remove and the coin (decision D). *Recommended:* yes to downloading Material Symbols' `error` and `info` into the subset, the same way as before; until then, banners have no icon.
-- **Next: checkpoint 6c,** the shell and the screens.
+- **Checkpoint 6c, the shell and the screens: done 2026-12-01.**
+  - **The shell, `core.app.BazaarBossGame`** (TRD §4.10):
+    - it takes the process's one writer and waits for it before loading (TD-38), then loads: a first launch starts a new game; an unreadable save moves to `broken/` and a new game starts, with an info banner saying so; a newer save is never touched, and the newer-save screen blocks the game (F15 AC7)
+    - it warms the codec while loading (U5), draws on demand, and drains the writer in `pause()`, at most 2 s
+    - back comes through the launcher's callback on Android 13+, and as a key below it and as Escape on the desktop (TD-35)
+    - a lost focus pauses the haggle; a font or display size change rebuilds the styles and the screen, while the game and the flow carry on (LC-2)
+  - **`core.app`:** `TapGuard` holds each command's step until its commit is on disk, then shows it (HO-2, HO-3); `RenderOnDemand`'s frame time (a frame over 100 ms acts as 1/60 s); `SystemClock`; `NewerSaveScreen`.
+  - **`core.haggle`:**
+    - `HaggleFlow` sends each command with the turn it showed (IN-1) and keeps what's only the UI's: the slider's choice, Pause, and the last haggle, drawn behind its result after a rebuild. Its `back()` is APP-FLOW §1.7's rule for the slice: Pause resumes, a result continues, the haggle pauses and never walks away.
+    - `HaggleScreen`, in the waitlist sketch's order; `OfferHistory`; `Cards` (the deal result, the Lesson, Pause)
+    - the slider starts at your last offer; before your first, at −25%, held inside what you may offer, so never at ₹1 when cash is short
+  - **Not built as their own classes yet:** `ScreenRouter`, `ModalQueue` and `BackDispatcher`. The slice has one screen and one card at a time, so the shell holds the screen, `ModalLayer` the card, and `HaggleFlow.back()` the back rule. They come with the second screen (Phase 7's Settings).
+  - **13 tests in `core`:** `HaggleFlowTest` against a real game from the slice pack: a step shows only once its commit is on disk; a double tap on Accept makes one deal; a failed commit still shows its step, and the banner clears on the next save; back pauses and never walks away; back on a result continues; a result that lands while paused takes Pause down; the slider's start, including short of cash; a rebuilt screen gets the same step, choice and Pause. `RenderOnDemandTest`.
+  - **Found on the emulator, and fixed:**
+    - before the first offer, the empty reason line kept a blank row
+    - an owed result shown first after a restart had the haggle's empty parts behind it
+    - at XL on 316 dp the three actions stacked into 170 dp: the row now keeps Walk away and Accept on one line above a full-width Offer, and a text button pads 12 dp, not 16
+    - short of cash, the slider started at ₹1
+    - after a rebuild, a result card had nothing behind it
+- **Checkpoint 7, the proof on the emulator: done 2026-12-01** (Medium_Phone_API_36.1, Android 16).
+  - **DONE WHEN 1 — PASS.** `./gradlew check` → `BUILD SUCCESSFUL`: logic 140 tests, core 56, tools 56, none failing. They include `Dr01OneCurrencyTest`, `Dr02CashNeverBelowZeroTest`, `Dr06WalkAwayFixedAtStartTest`, `Dr07HiddenUntilTheDealTest`, `Dr08NoDealPastTheLineTest`, `Dr10EveryRoundExplainsItselfTest`, `Dr12PatienceCountsRoundsTest`, `LocaleTest`, `SaveCodecTest`, and every guard: `DependencyRulesTest`, `CatchGuardTest`, `FileSizeGuardTest`, `Android7ApiGuardTest`, `PaletteGuardTest`, `ManifestGuardTest`, with both merged manifests passing. Lint: only K1.
+  - **DONE WHEN 4 — PASS.** Two offers (₹455, then ₹475; he countered ₹545, then ₹520), Home, `am kill`: the process was gone. The relaunch was cold, in a new process, and showed the same seller, four lines with their reasons, "Hopeful", "You barely moved.", 2 left and the slider at ₹475: `shots/p06-kill-before.png`, `p06-kill-after.png`. The save's first line through `run-as`: `BBSAVE eafcbb2b 1446`.
+  - **DONE WHEN 6 — PASS.** Two taps on Accept at the same instant, from the device's shell (`input tap … & input tap … & wait`): the save through `run-as` holds **1** deal (₹520, walk-away ₹320), cash ₹2,500 → ₹1,980, `stats.deals` 1, the deal owed.
+  - **DONE WHEN 7 — PASS,** each on the emulator:
+    - **F2 AC1:** an offer brings a counter, and one line explains the mood ("Weighing your first offer.", "You barely moved."): `p06-haggle-counter-*.png`
+    - **F2 AC2:** the face, mood word and patience; the item and the price on the tag; the offers so far, each with its reason. No walk-away price anywhere in a haggle (`HaggleView` has none, DR7). Mood is the face plus its word.
+    - **F2 AC3:** with ₹95 against a ₹695 seller, the slider's top stop is ₹95, + is disabled, and so are Accept and both chips: `p06-haggle-cash-limit-m-3button.png`
+    - **F2 AC4:** three more offers at ₹700 ran his patience out; ₹700 met his ₹410 line, so he accepted (`p06-f2-ac4-patience-out.png`). Below the line, he walks: ₹390 (an insult, 2 patience), then ₹395 and ₹400 against the same ₹780 seller ended in "Lesson: he ran out of patience…", with no deal and cash unchanged; the save owes `lesson_out_of_patience` (`p06-f2-ac4-out-of-patience-walks.png`; also `dr08_patienceOut_offerBelowLine_walks`).
+    - **F2 AC5:** the deal result shows the cost and "He’d have taken ₹320."; reputation waits for a later phase (decision E)
+    - **F2 AC10:** one tap on −10% made the offer at once, "You offered ₹700" from ₹780, and both chips greyed out once neither could beat the table: `p06-f2-ac10-quick-chip.png`
+    - **F15 AC1:** an offer, `am force-stop`, a cold relaunch: the same customer, item, offers, mood and patience (`p06-f15-ac1-*-force-stop.png`)
+    - **And:** a kill while the deal card was up brought the card back once (LC-3, `p06-owed-deal-after-kill.png`); back on Android 16, through the launcher's callback, continued the deal card, paused the haggle and resumed it; Walk away ended in the Lesson (F2 AC7, AC8); switching the navigation mode recreated the activity in the same process, and the new game reloaded the owed Lesson.
+    - The slider's track is kept from the back gesture: `dumpsys window` shows `mSystemGestureExclusion=SkRegion((189,1928,892,2054))`, its 48 dp target, 72 dp in from each edge (IN-4).
+  - **DONE WHEN 5 — all 20 screenshots taken; 15 answers yes; question 10 waits for the owner.**
+    - `shots/p06-haggle-{first-offer,counter,deal-result,walked-away,paused}-{m,xl}-{3button,gesture}.png`: at M on 420 dpi, and at XL on 316 dp (`font_scale 1.3`, `wm density 546`), in both navigation modes. The zoom test: `shots/p06-zoom-haggle-*.png`, clean.
+    - Yes to 1–9 and 11–16. On 8, the bottom panel's fill runs behind the navigation bar, as an edge-to-edge sheet does; no control or text is under a bar. On 12, at XL the middle scrolls and the actions reflow; nothing clips.
+    - **Question 10 is a conflict inside DESIGN** (raised in 6b): the modal card's radius 24 and 24 padding can't be concentric with its radius-8 button. It needs the owner's decision; the check isn't edited.
+  - Every setting was put back: density 420, font scale 1.0, 3-button navigation.
+- **Phase 6 waits on one owner decision,** DONE WHEN 5's question 10. Everything else is built and proven. See CURRENT STATE.
 
 ## Phase 7 — The legal pages and the first Play upload
 
@@ -2237,7 +2275,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-11-26, with the owner's decisions before Phase 6.**
+**Updated 2026-12-01, at the end of Phase 6's build: everything is built and proven but one check, which waits on an owner decision.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2255,6 +2293,11 @@ PROGRESS:
   - text is drawn from distance-field atlases baked at build time, one per face (TD-36), because bitmaps baked at build time are either soft or tied to one density
   - all three faces have ₹ and the punctuation the game needs, and Roboto's digits are already tabular
   - Android writes non-Latin digits under Marathi and other locales, as the JDK does, so the locale guard stands (U9)
+- **Phase 6, the vertical slice** (branch `phase-6-vertical-slice`):
+  - one haggle with the walk-in seller: quick chips, the slider, Offer, Accept, Walk away; the deal result with its verdict, the Lesson, Pause
+  - every round saved through one writer per process; resume after a kill or a force-stop lands on the same round; an owed result returns once
+  - fonts and icons baked at build time; shapes, shadows and the placeholder face drawn in code; every component in DESIGN's states; XL text on a 316 dp phone reflows
+  - the guards: the dependency matrix, catches, class size, Android 7 APIs, the palette, and the merged manifest
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2266,13 +2309,17 @@ PROGRESS:
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
-- **Phase 6 is IN PROGRESS** on branch `phase-6-vertical-slice`. Its plan, in its PROGRESS, waits for the owner's approval (PLAN MODE yes).
+- **Phase 6 is IN PROGRESS** on branch `phase-6-vertical-slice`: built and proven, DONE WHEN 1–4 and 6–8 PASS. DONE WHEN 5 has its 20 screenshots and 15 of its 16 answers; question 10 waits for the owner (below).
 - Every other phase is NOT STARTED.
 
 **Next:**
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
-- **The owner:** approve or change Phase 6's plan, including its decisions A–F.
-- **Agent:** build Phase 6 once its plan is approved: seven checkpoints, about 4 sessions. Every later phase depends on it.
+- **The owner, for Phase 6** (each with a recommendation):
+  - **DESIGN §10 question 10, the modal card's corners.** §2.4 wants nested corners concentric, but §2.7's card is radius 24 with 24 padding around radius-8 buttons. *Recommended:* the card's actions sit 16 dp from its bottom and right edges (24 = 8 + 16); its text keeps 24. Then Phase 6 is DONE.
+  - **The banner's icon** (DESIGN §2.7 row 10). The icon subset has only pause, add, remove and the coin. *Recommended:* yes to downloading Material Symbols' `error` and `info` into the subset, as before; until then, banners have no icon. Not blocking.
+  - **Offers only rise.** An offer below your own last one is refused (`TOO_LOW`), so the slider starts at your last offer. *Recommended:* keep it; it's how a bazaar haggle goes, and it keeps a round's rule simple. Not blocking.
+  - **On the phone:** install the debug build and play: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
+- **Agent:** after the owner's answers, close Phase 6 (and merge it, on the owner's word), then Phase 7.
 - **Phase 1 (owner):** confirm that the haggle plays in all three voices on the phone; record and post the clip, and send the date of the first post; on day 7, send the counts and each post's views.
 - **Phase 2 (owner):** the rest of the checklist in Phase 2's PROGRESS.
 - **The waitlist page** has K4's colour fix in its source. It goes live at the next publish, on the owner's word.
@@ -2293,7 +2340,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12) | 9 | 3: Phases 4, 3 and 5 | Phases 3, 4 and 5 done; Phase 6 next, its plan first |
+| M1 (Phases 3–12) | 9 | 7: Phases 4, 3 and 5, and about 4 for Phase 6 | Phases 3, 4 and 5 done; Phase 6 built, one owner decision left |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |

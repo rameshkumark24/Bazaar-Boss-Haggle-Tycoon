@@ -26,7 +26,10 @@ public final class SaveWriter {
         void commitFailed(long seq, SaveProblem problem);
     }
 
-    /** Hands work to the render thread: {@code Gdx.app::postRunnable} in the game. */
+    /**
+     * Hands work to the render thread. The game passes {@code task -> Gdx.app.postRunnable(task)}, which reads
+     * {@code Gdx.app} at each post: a method reference would keep the first game's, and this writer outlives it.
+     */
     public interface Poster {
         void post(Runnable task);
     }

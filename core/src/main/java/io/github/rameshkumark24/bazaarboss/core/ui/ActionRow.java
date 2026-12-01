@@ -7,14 +7,20 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 
 /**
  * Buttons side by side at the end of a row, the primary last (DESIGN §2.7); the panel's first one, Walk away,
- * may sit apart at the start. When they don't fit, as with XL text on a 320 dp phone, they stack full width
- * in the same order, the primary at the bottom: layouts reflow and never clip (DESIGN §6). It asks only for
- * the stacked width, so it never widens its panel.
+ * may sit apart at the start. When they don't fit, as with XL text on a 320 dp phone, the primary takes a full
+ * line of its own below the others; if even those don't fit, all stack full width, the primary at the bottom.
+ * Layouts reflow and never clip (DESIGN §6). It asks only for its narrowest width, so it never widens a panel.
  */
 public final class ActionRow extends WidgetGroup {
 
+    private enum Shape {
+        ONE_LINE,
+        PRIMARY_BELOW,
+        STACKED
+    }
+
     private final boolean firstApart;
-    private boolean stacked;
+    private Shape shape = Shape.ONE_LINE;
 
     /** @param firstApart the first button sits at the start, the rest at the end */
     public ActionRow(boolean firstApart) {
@@ -41,69 +47,88 @@ public final class ActionRow extends WidgetGroup {
         return getPrefWidth();
     }
 
-    /** One line's height if they fit the width it has, or the stack's. Until it has a width: one line. */
+    /** The height of the shape that fits the width it has; until it has a width, one line. */
     @Override
     public float getPrefHeight() {
-        return fits(getWidth()) ? lineHeight() : stackHeight();
+        int count = getChildren().size;
+        switch (shapeFor(getWidth())) {
+            case ONE_LINE:
+                return lineHeight(0, count);
+            case PRIMARY_BELOW:
+                return lineHeight(0, count - 1) + Space.GAP + prefHeight(getChildren().get(count - 1));
+            default:
+                float total = 0;
+                for (Actor child : getChildren()) {
+                    total += prefHeight(child);
+                }
+                return total + Space.GAP * Math.max(0, count - 1);
+        }
     }
 
     @Override
     public void layout() {
-        boolean wasStacked = stacked;
+        Shape was = shape;
         float width = getWidth();
-        stacked = !fits(width);
-        if (stacked) {
-            float y = getHeight();
+        int count = getChildren().size;
+        shape = shapeFor(width);
+        float top = getHeight();
+        if (shape == Shape.STACKED) {
             for (Actor child : getChildren()) {
                 float height = prefHeight(child);
-                y -= height;
-                child.setBounds(0, y, width, height);
-                y -= Space.GAP;
+                top -= height;
+                child.setBounds(0, top, width, height);
+                top -= Space.GAP;
             }
+        } else if (shape == Shape.PRIMARY_BELOW) {
+            float line = lineHeight(0, count - 1);
+            layLine(0, count - 1, width, top - line, line);
+            Actor primary = getChildren().get(count - 1);
+            float height = prefHeight(primary);
+            primary.setBounds(0, top - line - Space.GAP - height, width, height);
         } else {
-            float line = getHeight();
-            float x = width;
-            for (int i = getChildren().size - 1; i >= 0; i--) {
-                Actor child = getChildren().get(i);
-                float childWidth = prefWidth(child);
-                float height = prefHeight(child);
-                boolean atStart = firstApart && i == 0;
-                float left = atStart ? 0 : x - childWidth;
-                child.setBounds(left, (line - height) / 2, childWidth, height);
-                x = left - Space.GAP;
-            }
+            layLine(0, count, width, 0, top);
         }
         // Like a wrapped label: a row that changed shape once it knew its width asks for layout again.
-        if (stacked != wasStacked) {
+        if (shape != was) {
             invalidateHierarchy();
         }
     }
 
-    private boolean fits(float width) {
-        if (width <= 0) {
-            return true;
+    /** Children {@code from} to before {@code to} on one line: the first apart if asked, the rest at the end. */
+    private void layLine(int from, int to, float width, float bottom, float height) {
+        float x = width;
+        for (int i = to - 1; i >= from; i--) {
+            Actor child = getChildren().get(i);
+            float childWidth = prefWidth(child);
+            float childHeight = prefHeight(child);
+            float left = firstApart && i == from ? 0 : x - childWidth;
+            child.setBounds(left, bottom + (height - childHeight) / 2, childWidth, childHeight);
+            x = left - Space.GAP;
         }
-        float total = 0;
-        for (Actor child : getChildren()) {
-            total += prefWidth(child);
-        }
-        return total + Space.GAP * Math.max(0, getChildren().size - 1) <= width;
     }
 
-    private float lineHeight() {
+    private Shape shapeFor(float width) {
+        int count = getChildren().size;
+        if (width <= 0 || fits(0, count, width)) {
+            return Shape.ONE_LINE;
+        }
+        return count > 2 && fits(0, count - 1, width) ? Shape.PRIMARY_BELOW : Shape.STACKED;
+    }
+
+    private boolean fits(int from, int to, float width) {
+        float total = 0;
+        for (int i = from; i < to; i++) {
+            total += prefWidth(getChildren().get(i));
+        }
+        return total + Space.GAP * Math.max(0, to - from - 1) <= width;
+    }
+
+    private float lineHeight(int from, int to) {
         float tallest = 0;
-        for (Actor child : getChildren()) {
-            tallest = Math.max(tallest, prefHeight(child));
+        for (int i = from; i < to; i++) {
+            tallest = Math.max(tallest, prefHeight(getChildren().get(i)));
         }
         return tallest;
-    }
-
-    private float stackHeight() {
-        float total = 0;
-        for (Actor child : getChildren()) {
-            total += prefHeight(child);
-        }
-        return total + Space.GAP * Math.max(0, getChildren().size - 1);
     }
 
     private static float prefWidth(Actor actor) {

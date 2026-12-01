@@ -59,6 +59,9 @@ public final class GameButton extends Button {
         add(label);
         if (kind == Kind.ICON) {
             pad(0);
+        } else if (kind == Kind.TEXT) {
+            // No fill to frame: the padding only widens the target, so a text button gives a row more room.
+            pad(0, Space.S12, 0, Space.S12);
         } else {
             pad(0, Space.S16, 0, Space.S16);
         }
