@@ -175,7 +175,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 ### 2.4 Surfaces
 
 - **Solid only.** No blur, no transparency except the modal scrim (`surface` at 60%), and no gradients.
-- **One shadow, `shadow-raised`:** 0 8 dp 24 dp, black at 35%. **Only the bottom panel, modal cards and the paper price tag cast it.** Nothing else has a shadow.
+- **One shadow, `shadow-raised`:** 0 8 dp 24 dp, black at 35%. **Only the bottom panel, modal cards and the paper price tag cast it.** Nothing else has a shadow. *Its black is `palette.py`'s `shadow` role, which is never a fill, a border or text (Phase 6).*
 - **Borders:** 1 dp, and only for dividers (`divider`), inputs, and the selected state (`text`, over a tonal fill). Buttons have no borders.
 - **Radius scale: `4 · 8 · 24`.**
   - **4:** tags, patience marks, meter ends.
@@ -203,16 +203,16 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 
 | # | Component | Spec | States |
 |---|---|---|---|
-| 1 | **Button** | **Primary:** `accent` fill, 52 dp high, radius 8, `label` in `on-accent` — at most one per screen. **Secondary:** `surface-tonal`, 48 dp. **Text:** no fill, `text-muted`, 48 dp. **Icon:** 48×48 dp, a 24 dp glyph | **Pressed:** on touch-down, within 100 ms — the pressed colour and a 0.97 scale. **Disabled:** a tonal fill, `text-disabled`, ignores taps, stays 48 dp. **Busy:** while a commit runs, taps are ignored; past 400 ms the label becomes "Saving…" |
+| 1 | **Button** | **Primary:** `accent` fill, 52 dp high, radius 8, `label` in `on-accent` — at most one per screen. **Secondary:** `surface-tonal`, 48 dp. **Text:** no fill, `text-muted`, 48 dp. **Icon:** 48×48 dp, a 24 dp glyph | **Pressed:** on touch-down, within 100 ms — the pressed colour and a 0.97 scale. **Disabled:** a tonal fill, `text-disabled`, ignores taps, stays 48 dp. **Busy:** while a commit runs, taps are ignored; past 400 ms the label becomes "Saving…", and the button keeps its width. **A row that doesn't fit** (XL text on a 320 dp phone) stacks its buttons full width, the primary at the bottom (§6; Phase 6) |
 | 2 | **Quick-offer chip** | Secondary-button style, 48 dp high: "−10%" and "−25%" when buying (a true minus sign, U+2212), "+10%" and "+25%" when selling, and "Last price?". One tap makes the offer (F2 AC10); a chip that can't move the price by a bazaar step is disabled | As Button. After "Last price?" is used, it's disabled for that haggle |
 | 3 | **Offer slider** | A 4 dp `divider` track; the part below the thumb in `text-muted`; a 24 dp `text` thumb (28 dp while dragging) inside a 48 dp target. The value shows above it in `price`. It moves in bazaar steps (TRD §4.2). **Its whole 48 dp target stays at least 32 dp from both screen edges**, clear of the back gesture's 30 dp zone (EDGE-CASES IN-4). On Android 10+ its area is also excluded from the back gesture. *Decided 2026-11-25 from Phase 4's measurement; it was 24 dp* | Disabled when you can't afford any offer. Dragging |
 | 4 | **Price tag** | `scene-paper` with a notch and a hole, `scene-ink` text, a `caption` line ("Asking") over a `tag` amount, radius 4, rotated at most 4°, with `shadow-raised` | Static |
 | 5 | **Face** | The face kit (IDEA D2) in `skin-*` and `hair`. **The mood word always sits beside or below it** | Expression changes are a 150 ms crossfade |
 | 6 | **Speech line** | `display`, in curly quotes. Two lines at M; may wrap to three at XL; never truncated. Long-press reports the line (F19) | — |
-| 7 | **Meter** | **Patience:** five 10 dp marks, radius 4 — filled in `text`, empty as a 1.5 dp `text-muted` outline — plus the words "3 left". **Goal bar:** an 8 dp `divider` track with a `text` fill, plus "₹18,400 of ₹25,000" | Static; values change instantly |
+| 7 | **Meter** | **Patience:** a 10 dp mark for each round of patience the customer starts with (five in the sketch; four for the slice's seller), radius 4 — filled in `text`, empty as a 1.5 dp `text-muted` outline — plus the words "3 left". **Goal bar:** an 8 dp `divider` track with a `text` fill, plus "₹18,400 of ₹25,000" | Static; values change instantly |
 | 8 | **Panel** | `surface-raised`, radius 24 on its exposed corners, 16 padding, `shadow-raised`. It holds a screen's controls at the bottom | — |
 | 9 | **Modal card** | `surface-raised`, radius 24, 24 padding, at most 400 dp wide, over the scrim. `title`, then `body`, then actions at the bottom right: [secondary or text] [primary] | Enters in 250 ms; leaves in 150 ms (§4) |
-| 10 | **Banner** | `surface-tonal`, radius 8, 12 padding, under the top bar: an icon, a `body` message, and one text-button action | **Error** banners stay until the problem is fixed. **Info** banners leave after 4 s |
+| 10 | **Banner** | `surface-tonal`, radius 8, 12 padding, under the top bar: an icon, a `body` message, and one text-button action. *The icon waits for one in the icon atlas: the slice's subset has none for it (Phase 6)* | **Error** banners stay until the problem is fixed. **Info** banners leave after 4 s |
 | 11 | **List row** | At least 56 dp high (72 with a caption). A 40 dp item drawing, a `label` title with a `caption`, and the price on the right in tabular `label`. A 1 dp divider, inset 16 | Pressed: a tonal fill. Selected: a 1 dp `text` border |
 | 12 | **Empty state** | A `title` saying what goes here, a `body` line saying how to get it, and **one** secondary button. Left-aligned. Optionally one small scene object, such as an empty gunny bag | — |
 | 13 | **Skeleton** | Only where something really loads (the shop's product list later; a launch slower than 300 ms): static `surface-tonal` blocks shaped like the rows they replace. **No shimmer animation** | — |

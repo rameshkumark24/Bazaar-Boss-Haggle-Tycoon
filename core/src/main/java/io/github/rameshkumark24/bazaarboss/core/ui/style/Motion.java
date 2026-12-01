@@ -1,0 +1,34 @@
+package io.github.rameshkumark24.bazaarboss.core.ui.style;
+
+import com.badlogic.gdx.math.Interpolation;
+
+/**
+ * DESIGN §4's motion, in seconds. Many-times-a-day changes are instant or under 150 ms; cards and banners take
+ * 200–300 ms, in with ease-out and out faster with ease-in-out, from 0.95 scale and transparent. Only position,
+ * scale and opacity ever animate, and nothing blocks the next tap.
+ */
+public final class Motion {
+
+    /** The pressed state's scale, shown on touch-down (within 100 ms). */
+    public static final float PRESSED_SCALE = 0.97f;
+    /** A busy button's label becomes "Saving…" once a commit has taken this long. */
+    public static final float BUSY_LABEL_AFTER = 0.4f;
+
+    /** A modal card enters in this time, from {@link #ENTER_SCALE} and transparent. */
+    public static final float CARD_IN = 0.25f;
+    /** And leaves faster. */
+    public static final float CARD_OUT = 0.15f;
+    public static final float ENTER_SCALE = 0.95f;
+
+    /** The face's expression changes as a crossfade. */
+    public static final float FACE_CROSSFADE = 0.15f;
+
+    /** An info banner leaves on its own after this; an error banner stays until the problem is fixed. */
+    public static final float INFO_BANNER = 4f;
+
+    public static final Interpolation IN = Interpolation.pow2Out;
+    public static final Interpolation OUT = Interpolation.smooth;
+
+    private Motion() {
+    }
+}

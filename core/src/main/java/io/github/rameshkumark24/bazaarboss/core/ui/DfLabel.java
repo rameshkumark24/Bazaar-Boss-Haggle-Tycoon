@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
@@ -17,7 +18,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
  * field's edge smoothing from its own size on screen: the spread × screen pixels per atlas pixel, which is the
  * font scale × screen pixels per dp. A stock Label resets the font's scale before drawing, so libGDX's own
  * smoothing never sees the stage's units. Glyphs keep their fractional positions: rounding them to whole dp
- * spaces tabular digits unevenly.
+ * spaces tabular digits unevenly. Display and price get DESIGN's −1% tracking after layout.
  */
 public final class DfLabel extends Widget {
 
@@ -34,7 +35,9 @@ public final class DfLabel extends Widget {
     private float fontScale;
     private float lineHeight;
     private float capHeight;
+    private float tracking;
     private float laidOutWidth = -1;
+    private TextSize textSize;
 
     /** @param density screen pixels per dp */
     public DfLabel(Fonts fonts, float density, CharSequence text, Type type, TextSize textSize, Color color) {
@@ -45,6 +48,19 @@ public final class DfLabel extends Widget {
         setStyle(type, textSize);
     }
 
+    /** A label at the styles' density and text size. */
+    public DfLabel(Styles styles, CharSequence text, Type type, Color color) {
+        this(styles.fonts, styles.density, text, type, styles.textSize, color);
+    }
+
+    public CharSequence getText() {
+        return text;
+    }
+
+    public Type getType() {
+        return type;
+    }
+
     public void setText(CharSequence text) {
         this.text = text;
         relayout();
@@ -52,11 +68,20 @@ public final class DfLabel extends Widget {
 
     public void setStyle(Type type, TextSize textSize) {
         this.type = type;
+        this.textSize = textSize;
         this.cache = new BitmapFontCache(fonts.font(type.face), false);
         float step = type.scalesWithTextSize() ? textSize.multiplier : 1f;
         this.fontScale = type.sizeDp * step / fonts.base(type.face);
         this.lineHeight = type.lineHeightDp * step;
+        this.tracking = type.tracking * type.sizeDp * step;
         relayout();
+    }
+
+    /** Another type at the same text size. */
+    public void setType(Type type) {
+        if (type != this.type) {
+            setStyle(type, textSize);
+        }
     }
 
     public void setTextColor(Color color) {
@@ -81,15 +106,26 @@ public final class DfLabel extends Widget {
 
     @Override
     public float getPrefHeight() {
-        measure(wrap ? getWidth() : 0);
+        measure(wrapWidth());
         return Math.max(1, lines()) * lineHeight;
     }
 
     @Override
     public void layout() {
-        measure(wrap ? getWidth() : 0);
+        int linesBefore = lines();
+        measure(wrapWidth());
         useOwnScale();
         cache.setText(layout, 0, 0);
+        // As libGDX's Label does: once the label knows its width, a wrapped height that changed asks the
+        // layout again. The root-most widget group retries within the same frame.
+        if (wrap && lines() != linesBefore) {
+            invalidateHierarchy();
+        }
+    }
+
+    /** The width to wrap at: the label's own once a layout has given it one; until then, one line. */
+    private float wrapWidth() {
+        return wrap && getWidth() > 0 ? getWidth() : 0;
     }
 
     @Override
@@ -115,8 +151,37 @@ public final class DfLabel extends Widget {
         }
         BitmapFont font = useOwnScale();
         capHeight = font.getData().capHeight;
-        layout.setText(font, text, color, width, align, wrap);
+        layout.setText(font, text, color, width, align, wrap && width > 0);
+        track();
         laidOutWidth = width;
+    }
+
+    /**
+     * Moves each glyph after the first in a run by the tracking (negative: closer). A run's advances after the
+     * first entry are the steps from one glyph to the next; the last entry is the last glyph's own width, which
+     * stays. Lines only get shorter, so wrapping still holds; centred and right-aligned runs shift to match.
+     */
+    private void track() {
+        if (tracking == 0) {
+            return;
+        }
+        float widest = 0;
+        for (GlyphLayout.GlyphRun run : layout.runs) {
+            int glyphs = run.glyphs.size;
+            for (int i = 1; i < glyphs; i++) {
+                run.xAdvances.items[i] += tracking;
+            }
+            float shrink = -tracking * Math.max(0, glyphs - 1);
+            run.width -= shrink;
+            if ((align & Align.center) != 0 && (align & (Align.left | Align.right)) == 0) {
+                run.x += shrink / 2;
+            } else if ((align & Align.right) != 0) {
+                run.x += shrink;
+            }
+            widest = Math.max(widest, run.width);
+        }
+        // GlyphLayout's width is its widest line, before any alignment offset; one run per line here.
+        layout.width = widest;
     }
 
     /**

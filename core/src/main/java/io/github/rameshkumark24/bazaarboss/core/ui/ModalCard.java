@@ -1,0 +1,69 @@
+package io.github.rameshkumark24.bazaarboss.core.ui;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.utils.Align;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+
+/**
+ * DESIGN §2.7's modal card: a title, then body lines, then the actions at the bottom right, the primary
+ * last; at most 400 dp wide, 24 padding, radius 24 with the one shadow. {@link ModalLayer} shows it over the
+ * scrim. Its safe action is what back does (APP-FLOW §1.7).
+ */
+public final class ModalCard extends Panel {
+
+    /** DESIGN's widest card. */
+    public static final float MAX_WIDTH = 400;
+
+    private final Styles styles;
+    private final ActionRow actions = new ActionRow(false);
+    private Runnable onBack;
+
+    public ModalCard(Styles styles, CharSequence title) {
+        super(styles, false);
+        this.styles = styles;
+        pad(Space.MODAL);
+        add(new DfLabel(styles, title, Type.TITLE, Palette.TEXT)).left().row();
+        setTransform(true);
+    }
+
+    /** A body line, wrapped to the card: plain, muted or in its own colour. */
+    public ModalCard line(CharSequence text, Type type, Color color) {
+        DfLabel label = new DfLabel(styles, text, type, color);
+        label.setWrap(true, Align.left);
+        add(label).growX().left().padTop(Space.S8).row();
+        return this;
+    }
+
+    /** Any other content, between the lines and the actions. */
+    public ModalCard content(Actor actor) {
+        add(actor).growX().left().padTop(Space.S8).row();
+        return this;
+    }
+
+    /** An action, right-aligned with the others; add the primary last (DESIGN §2.7). */
+    public ModalCard action(GameButton button) {
+        actions.button(button);
+        return this;
+    }
+
+    /** What back does while this card is up: its safe choice (APP-FLOW §1.7). */
+    public ModalCard onBack(Runnable safeChoice) {
+        this.onBack = safeChoice;
+        return this;
+    }
+
+    /** Back's safe choice, or nothing if the card has none. */
+    public Runnable backAction() {
+        return onBack;
+    }
+
+    /** Puts the actions under the lines; called once the card is complete. */
+    public ModalCard done() {
+        add(actions).growX().padTop(Space.BETWEEN);
+        return this;
+    }
+}

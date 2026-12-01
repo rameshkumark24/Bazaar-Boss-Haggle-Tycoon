@@ -822,7 +822,49 @@ PROGRESS:
     - **LC-2:** `font_scale 1.3`, `wm density 546` and night mode each left the game running, with the same process and activity. Its only log lines were "WindowInsets changed": the bars grew from 63 to 82 px and from 126 to 164 px, then shrank back. Every setting was put back.
     - `./gradlew check` passes. Android Lint finds only the expected `MissingApplicationIcon`; both merged manifests pass the guard.
   - **Not wired yet:** nothing calls these until 6c's shell. The specimen screen still reads the font scale and density once.
-- **Next: checkpoint 6b,** the components.
+- **Checkpoint 6b, the components: done 2026-12-01.**
+  - **Shapes in code, `core.art`** (IDEA D2; TRD TD-19):
+    - a canvas of premultiplied floats where every edge is a one-pixel ramp, from each shape's signed distance
+    - circles, rings, ellipses, rounded rectangles with a radius per corner, strokes, polygons, holes
+    - SVG-style paths, so the waitlist sketch's face carried over
+    - a three-box blur for the shadow
+    - `FaceArt`: the placeholder face in five moods. `TagArt`: the paper tag, with its notch, hole and shadow.
+  - **Styles, `core.ui.style`:**
+    - `Space` (S4 to S48, with DESIGN §2.1's named gaps), `Radius`, `Motion`, `Surfaces`
+    - `Drawables`: every rounded fill, both shadows, the thumb and the marks, drawn at the screen's density, one texture pixel per screen pixel, white and tinted to their role
+    - `Styles`: all of it for one density and text size, made again on a config change
+    - `palette.py` gained a `shadow` role, black, for shadow-raised: the colour guard rightly refused `Color.BLACK`. Every contrast pair still passes; DESIGN §2.4 says so.
+  - **`core.text.Strings`:** the English for every `LineId` and every UI word (decision B). The seller's opening, counter and hold lines are what he says; the player's reasons explain the mood.
+  - **The components, `core.ui`:**
+    - `GameButton` (primary, secondary, text, icon) with pressed, disabled and busy
+    - the quick-offer chips, as secondary buttons with a true minus sign
+    - `OfferSlider`, with `OfferRange` putting its stops on the bazaar grid; − and + nudges
+    - `PriceTag`, `SpeechLine`, `PatienceMeter`, `Panel`, `ModalCard` over `ModalLayer`'s scrim, `Banner`, `MoodFace` (a 150 ms crossfade)
+    - `ActionRow`: a row of buttons that stacks when it doesn't fit
+    - `DfLabel`: DESIGN's −1% tracking on display and price; wrapped lines that settle within the frame, as libGDX's own Label does
+  - **22 new tests in `core`:**
+    - every line ID and UI word has English, kept to DESIGN §7: curly quotes, an ellipsis, no em dashes, no "please", exclamation marks only in what characters say
+    - the slider's stops are always on the grid and inside the view's range
+    - the canvas: one-pixel edges, painting over, holes, and a blur that keeps its weight and matches its sigma
+  - **Proof on the emulator** (Medium_Phone_API_36.1, with a component specimen that 6c replaces):
+    - at M on 420 dpi: `shots/p06-components-m-420dpi.png`
+    - pressed (Accept at 0.97 in its pressed colour): `shots/p06-components-pressed.png`
+    - busy (the tapped Offer says "Saving…" after 400 ms, keeping its width): `shots/p06-components-busy.png`
+    - the deal card and the pause card over the scrim, with the screen's own buttons resting, so one marigold shows: `shots/p06-components-deal-card.png`, `-pause-card.png`
+    - XL text on 316 dp (`font_scale 1.3`, `wm density 546`): `shots/p06-components-xl-316dp*.png`. It arrived as a config change, same process, and the styles were rebuilt.
+    - the zoom test on the 13 dp caption, the 36 dp price, the tilted tag and the thumb: `shots/p06-zoom-components-*.png`, all clean
+    - every setting was put back: density 420, font scale 1.0
+  - **Found on the emulator, and fixed:**
+    - a wrapped label asked for its height before it had a width, so the banner filled the screen
+    - at XL on 316 dp, the three actions didn't fit and clipped the panel on both sides: they now stack (DESIGN §2.7 row 1 says so)
+    - the content above the panel ran behind it: it now scrolls (DESIGN §4's ScrollPane)
+    - a busy button shrank to "Saving…" and moved its neighbours
+  - **DESIGN §10 on the specimen:** 15 yes. Question 10 meets a conflict inside DESIGN; see the owner's questions below.
+    - On question 8: the bottom panel's fill runs behind the navigation bar, as an edge-to-edge sheet does; no control or text is under any bar.
+  - **For the owner:**
+    - **Concentric corners in the modal card.** DESIGN §2.4 wants nested corners concentric (outer = inner + padding), but §2.7 gives the card radius 24 with 24 padding around radius-8 buttons, and 8 + 24 isn't 24. The panel is fine (8 + 16 = 24). *Recommended:* the card's actions sit 16 dp from its bottom and right edges, so its corner button is concentric, while its text keeps 24.
+    - **The banner's icon.** DESIGN §2.7 gives banners an icon, but the icon subset holds only pause, add, remove and the coin (decision D). *Recommended:* yes to downloading Material Symbols' `error` and `info` into the subset, the same way as before; until then, banners have no icon.
+- **Next: checkpoint 6c,** the shell and the screens.
 
 ## Phase 7 — The legal pages and the first Play upload
 

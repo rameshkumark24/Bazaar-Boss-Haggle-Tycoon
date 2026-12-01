@@ -1,0 +1,249 @@
+package io.github.rameshkumark24.bazaarboss.core.ui.style;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
+import io.github.rameshkumark24.bazaarboss.core.art.Canvas;
+import io.github.rameshkumark24.bazaarboss.core.art.FaceArt;
+import io.github.rameshkumark24.bazaarboss.core.art.Shape;
+import io.github.rameshkumark24.bazaarboss.core.art.Shapes;
+import io.github.rameshkumark24.bazaarboss.core.art.TagArt;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * The UI's shapes, drawn in code at this screen's density, one texture pixel per screen pixel (DESIGN §2.4;
+ * TRD TD-19): the rounded fills of each radius, the one shadow, the slider's thumb and the patience marks.
+ * Each texture is white, tinted to its role when drawn. Made again when the density changes (LC-2).
+ */
+public final class Drawables implements Disposable {
+
+    /** The patience mark: 10 dp, radius 4; an empty one is a 1.5 dp outline (DESIGN §2.7, component 7). */
+    public static final float MARK = 10;
+    static final float MARK_OUTLINE = 1.5f;
+    /** The slider's thumb, and its size while dragged (DESIGN §2.7, component 3). */
+    public static final float THUMB = 24;
+    public static final float THUMB_DRAGGING = 28;
+
+    private final float density;
+    private final Array<Texture> textures = new Array<>();
+    private final Map<String, Drawable> tinted = new HashMap<>();
+    private final Map<String, TextureRegion> regions = new HashMap<>();
+    private final NinePatch round4;
+    private final NinePatch round8;
+    private final NinePatch round24;
+    private final NinePatch top24;
+    private final NinePatch shadow24;
+    private final NinePatch shadowTop24;
+    private final float shadowExtent;
+    private final TextureRegion pixel;
+    private final TextureRegion thumb;
+    private final TextureRegion thumbDragging;
+    private final TextureRegion markFilled;
+    private final TextureRegion markEmpty;
+
+    /** @param density screen pixels per dp */
+    public Drawables(float density) {
+        this.density = density;
+        round4 = roundPatch(Radius.R4, true);
+        round8 = roundPatch(Radius.R8, true);
+        round24 = roundPatch(Radius.R24, true);
+        top24 = roundPatch(Radius.R24, false);
+        shadowExtent = (float) Math.ceil(3 * sigma() * density) / density;
+        shadow24 = shadowPatch(Radius.R24, true);
+        shadowTop24 = shadowPatch(Radius.R24, false);
+        pixel = solidPixel();
+        thumb = circle(THUMB);
+        thumbDragging = circle(THUMB_DRAGGING);
+        float markPixels = Math.round(MARK * density);
+        float r = Radius.R4 * density;
+        markFilled = region(new Canvas((int) markPixels, (int) markPixels)
+                .fillWhite(Shapes.roundRect(0, 0, markPixels, markPixels, r), 1));
+        float inset = MARK_OUTLINE * density;
+        Shape outline = Shapes.minus(Shapes.roundRect(0, 0, markPixels, markPixels, r),
+                Shapes.roundRect(inset, inset, markPixels - inset, markPixels - inset, r - inset));
+        markEmpty = region(new Canvas((int) markPixels, (int) markPixels).fillWhite(outline, 1));
+    }
+
+    /** A fill with this corner radius, in this colour. */
+    public Drawable rounded(float radius, Color color) {
+        return tint("rounded" + radius, patchFor(radius), color);
+    }
+
+    /** The bottom panel's fill: radius 24 on its top corners only, the exposed ones (component 8). */
+    public Drawable panel(Color color) {
+        return tint("panel", top24, color);
+    }
+
+    /**
+     * shadow-raised, for a radius-24 shape, or the bottom panel's when {@code panel}. Draw it over the shape's
+     * bounds grown by {@link #shadowExtent()} on every side and moved down by {@link Surfaces#SHADOW_Y}.
+     */
+    public Drawable shadow(boolean panel) {
+        Color shadow = new Color(Palette.SHADOW);
+        shadow.a = Surfaces.SHADOW_ALPHA;
+        return tint(panel ? "shadowPanel" : "shadow", panel ? shadowTop24 : shadow24, shadow);
+    }
+
+    /** How far the shadow reaches past its shape, in dp. */
+    public float shadowExtent() {
+        return shadowExtent;
+    }
+
+    /** A plain rectangle: the scrim, a track, a divider. */
+    public Drawable solid(Color color) {
+        return tint("solid", pixel, color);
+    }
+
+    public Drawable thumb(boolean dragging, Color color) {
+        return tint(dragging ? "thumbDragging" : "thumb", dragging ? thumbDragging : thumb, color);
+    }
+
+    public Drawable mark(boolean filled, Color color) {
+        return tint(filled ? "markFilled" : "markEmpty", filled ? markFilled : markEmpty, color);
+    }
+
+    /** Screen pixels per dp, which every texture here was drawn for. */
+    public float density() {
+        return density;
+    }
+
+    /** The placeholder face for this mood, {@code size} dp square (Phase 11 brings the face kit). */
+    public TextureRegion face(FaceArt.Mood mood, float size) {
+        String key = "face/" + mood + "/" + size;
+        TextureRegion face = regions.get(key);
+        if (face == null) {
+            face = region(FaceArt.draw(Math.round(size * density), mood));
+            regions.put(key, face);
+        }
+        return face;
+    }
+
+    /**
+     * The paper price tag, {@code width} × {@code height} dp, with its shadow: the region is the tag grown by
+     * {@link TagArt#margin} on every side. One texture per size, so a screen rebuilt keeps reusing them.
+     */
+    public TextureRegion tag(float width, float height) {
+        String key = "tag/" + width + "x" + height;
+        TextureRegion tag = regions.get(key);
+        if (tag == null) {
+            tag = region(TagArt.draw(width, height, density, sigma()));
+            regions.put(key, tag);
+        }
+        return tag;
+    }
+
+    @Override
+    public void dispose() {
+        for (Texture texture : textures) {
+            texture.dispose();
+        }
+        textures.clear();
+        tinted.clear();
+        regions.clear();
+    }
+
+    /** The Gaussian's sigma for shadow-raised's 24 dp blur, as CSS reads a blur radius. */
+    public static float sigma() {
+        return Surfaces.SHADOW_BLUR / 2;
+    }
+
+    private NinePatch patchFor(float radius) {
+        if (radius == Radius.R4) {
+            return round4;
+        }
+        if (radius == Radius.R8) {
+            return round8;
+        }
+        if (radius == Radius.R24) {
+            return round24;
+        }
+        throw new IllegalArgumentException(radius + " dp isn't on the radius scale (4, 8, 24)");
+    }
+
+    /** A rounded fill: corners of the radius, a one-pixel middle that stretches. */
+    private NinePatch roundPatch(float radius, boolean bottomRounded) {
+        int corner = (int) Math.ceil(radius * density);
+        int size = 2 * corner + 1;
+        float r = radius * density;
+        float bottom = bottomRounded ? r : 0;
+        Canvas canvas = new Canvas(size, size).fillWhite(Shapes.roundRect(0, 0, size, size, r, r, bottom, bottom), 1);
+        return patch(region(canvas), corner);
+    }
+
+    /**
+     * The shape blurred: a margin of three sigmas outside it, and corners deep enough that the middle row and
+     * column sit where the blur is the same all along an edge, so stretching them is exact.
+     */
+    private NinePatch shadowPatch(float radius, boolean bottomRounded) {
+        float s = sigma() * density;
+        int margin = (int) Math.ceil(3 * s);
+        int inner = (int) Math.ceil(radius * density + 3 * s);
+        int box = 2 * inner + 1;
+        int size = 2 * margin + box;
+        float r = radius * density;
+        float bottom = bottomRounded ? r : 0;
+        Canvas canvas = new Canvas(size, size)
+                .fillWhite(Shapes.roundRect(margin, margin, margin + box, margin + box, r, r, bottom, bottom), 1)
+                .blur(s);
+        return patch(region(canvas), margin + inner);
+    }
+
+    private TextureRegion circle(float diameter) {
+        int size = (int) Math.ceil(diameter * density) + 2;
+        float centre = size / 2f;
+        return region(new Canvas(size, size).fillWhite(Shapes.circle(centre, centre, diameter * density / 2), 1));
+    }
+
+    /** A 3 × 3 white texture whose middle pixel is used, so filtering never reaches an edge. */
+    private TextureRegion solidPixel() {
+        Canvas canvas = new Canvas(3, 3).fillWhite(Shapes.roundRect(0, 0, 3, 3, 0), 1);
+        TextureRegion all = region(canvas);
+        return new TextureRegion(all.getTexture(), 1, 1, 1, 1);
+    }
+
+    private NinePatch patch(TextureRegion region, int edge) {
+        NinePatch patch = new NinePatch(region, edge, edge, edge, edge);
+        patch.scale(1 / density, 1 / density);
+        return patch;
+    }
+
+    private TextureRegion region(Canvas canvas) {
+        Pixmap pixmap = canvas.toPixmap();
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        textures.add(texture);
+        return new TextureRegion(texture);
+    }
+
+    private Drawable tint(String name, NinePatch patch, Color color) {
+        String key = name + "/" + color;
+        Drawable drawable = tinted.get(key);
+        if (drawable == null) {
+            drawable = new NinePatchDrawable(patch).tint(color);
+            tinted.put(key, drawable);
+        }
+        return drawable;
+    }
+
+    private Drawable tint(String name, TextureRegion region, Color color) {
+        String key = name + "/" + color;
+        Drawable drawable = tinted.get(key);
+        if (drawable == null) {
+            drawable = new TextureRegionDrawable(region).tint(color);
+            // Its size in dp, so a texture pixel lands on one screen pixel when drawn at its own size.
+            drawable.setMinWidth(region.getRegionWidth() / density);
+            drawable.setMinHeight(region.getRegionHeight() / density);
+            tinted.put(key, drawable);
+        }
+        return drawable;
+    }
+}

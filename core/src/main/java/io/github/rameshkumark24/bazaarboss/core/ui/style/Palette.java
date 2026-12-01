@@ -34,6 +34,7 @@ public final class Palette {
     public static final Color SKIN_4 = rgb(0x996341); // skin-4
     public static final Color SKIN_5 = rgb(0x754932); // skin-5
     public static final Color HAIR = rgb(0x291f18); // hair
+    public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {
     }

@@ -1,0 +1,217 @@
+package io.github.rameshkumark24.bazaarboss.core.ui;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+
+/**
+ * DESIGN §2.7's Button, and the quick-offer chip, which is a secondary button. Every kind has the same
+ * states: pressed on touch-down (its pressed colour and a 0.97 scale), disabled (greyed, ignores taps, keeps
+ * its size) and busy (ignores taps while a commit runs; the tapped one says "Saving…" after 400 ms).
+ */
+public final class GameButton extends Button {
+
+    public enum Kind {
+        /** Marigold: the one primary action on a screen, 52 dp high. */
+        PRIMARY(52),
+        /** Tonal, 48 dp: other actions, and the quick-offer chips. */
+        SECONDARY(48),
+        /** No fill, in text-muted, 48 dp. */
+        TEXT(48),
+        /** A 24 dp glyph in a 48 dp square. */
+        ICON(48);
+
+        final float height;
+
+        Kind(float height) {
+            this.height = height;
+        }
+    }
+
+    private final Kind kind;
+    private final DfLabel label;
+    private final String accessibleName;
+    private CharSequence text;
+    private Runnable onTap;
+    private boolean busy;
+    private boolean saysSaving;
+    private float busyFor;
+    /** The width when it went busy: "Saving…" never makes the button, and its row, jump. */
+    private float busyWidth;
+
+    private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
+        super(style(styles, kind));
+        this.kind = kind;
+        this.text = text;
+        this.accessibleName = accessibleName;
+        label = new DfLabel(styles, text, type, Palette.TEXT);
+        add(label);
+        if (kind == Kind.ICON) {
+            pad(0);
+        } else {
+            pad(0, Space.S16, 0, Space.S16);
+        }
+        setTransform(true);
+        addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (!isDisabled() && !busy && onTap != null) {
+                    onTap.run();
+                }
+            }
+        });
+    }
+
+    /** A button with a label: primary, secondary or text. */
+    public static GameButton labelled(Styles styles, Kind kind, CharSequence text) {
+        if (kind == Kind.ICON) {
+            throw new IllegalArgumentException("an icon button needs its glyph and a name: use icon()");
+        }
+        return new GameButton(styles, kind, text, Type.LABEL, null);
+    }
+
+    /**
+     * An icon button: a Material Symbols glyph from the icon atlas, and a name in words for a screen reader
+     * one day (DESIGN §6).
+     */
+    public static GameButton icon(Styles styles, char glyph, String accessibleName) {
+        return new GameButton(styles, Kind.ICON, String.valueOf(glyph), Type.ICON, accessibleName);
+    }
+
+    public GameButton onTap(Runnable action) {
+        this.onTap = action;
+        return this;
+    }
+
+    public void setText(CharSequence text) {
+        this.text = text;
+        if (!(busy && saysSaving && busyFor >= Motion.BUSY_LABEL_AFTER)) {
+            label.setText(text);
+        }
+    }
+
+    /**
+     * Busy while a commit runs: taps are ignored. The button that was tapped ({@code saysSaving}) shows
+     * "Saving…" if the commit takes longer than 400 ms (DESIGN §2.7).
+     */
+    public void setBusy(boolean busy, boolean saysSaving) {
+        boolean wasSaying = this.busy && this.saysSaving && busyFor >= Motion.BUSY_LABEL_AFTER;
+        this.busy = busy;
+        this.saysSaving = busy && saysSaving;
+        this.busyFor = 0;
+        busyWidth = busy ? getWidth() : 0;
+        if (wasSaying) {
+            label.setText(text);
+        }
+        invalidateHierarchy();
+    }
+
+    public boolean isBusy() {
+        return busy;
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** The name a screen reader would read: the label, or an icon button's own name. */
+    public String accessibleName() {
+        return accessibleName != null ? accessibleName : text.toString();
+    }
+
+    /** Busy and disabled buttons show no press: the tap does nothing. */
+    @Override
+    public boolean isPressed() {
+        return !busy && !isDisabled() && super.isPressed();
+    }
+
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        if (busy && saysSaving && busyFor < Motion.BUSY_LABEL_AFTER) {
+            busyFor += delta;
+            if (busyFor >= Motion.BUSY_LABEL_AFTER) {
+                label.setText(Strings.text(Strings.SAVING));
+            } else {
+                Gdx.graphics.requestRendering();
+            }
+        }
+    }
+
+    @Override
+    public void draw(Batch batch, float parentAlpha) {
+        boolean pressed = isPressed() && !isDisabled();
+        setOrigin(getWidth() / 2, getHeight() / 2);
+        setScale(pressed ? Motion.PRESSED_SCALE : 1);
+        label.setTextColor(labelColor());
+        super.draw(batch, parentAlpha);
+    }
+
+    // Button's constructor asks for these before this class has set its kind: hence the null checks.
+
+    @Override
+    public float getPrefHeight() {
+        return kind == null ? super.getPrefHeight() : Math.max(kind.height, super.getPrefHeight());
+    }
+
+    @Override
+    public float getPrefWidth() {
+        if (kind == null) {
+            return super.getPrefWidth();
+        }
+        return kind == Kind.ICON ? kind.height : Math.max(Math.max(kind.height, busyWidth), super.getPrefWidth());
+    }
+
+    @Override
+    public float getMinHeight() {
+        return kind == null ? super.getMinHeight() : kind.height;
+    }
+
+    private Color labelColor() {
+        if (isDisabled()) {
+            return Palette.TEXT_DISABLED;
+        }
+        switch (kind) {
+            case PRIMARY:
+                return Palette.ON_ACCENT;
+            case TEXT:
+                return Palette.TEXT_MUTED;
+            default:
+                return Palette.TEXT;
+        }
+    }
+
+    private static ButtonStyle style(Styles styles, Kind kind) {
+        ButtonStyle style = new ButtonStyle();
+        Drawable tonal = styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL);
+        Drawable tonalPressed = styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL_PRESSED);
+        switch (kind) {
+            case PRIMARY:
+                style.up = styles.drawables.rounded(Radius.R8, Palette.ACCENT);
+                style.down = styles.drawables.rounded(Radius.R8, Palette.ACCENT_PRESSED);
+                style.disabled = tonal;
+                break;
+            case SECONDARY:
+                style.up = tonal;
+                style.down = tonalPressed;
+                style.disabled = tonal;
+                break;
+            default:
+                // Text and icon buttons have no fill; pressed, they show a tonal one (DESIGN §3, rule 7).
+                style.down = tonal;
+                break;
+        }
+        return style;
+    }
+}
