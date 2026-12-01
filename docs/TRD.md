@@ -508,6 +508,9 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 | **Records** | `bestDealEver` DealRecord or **null** · `discovered` sorted list of itemDefIds (may be empty) · `regulars` a sorted map of regularId → RegularMemory · `lastSpecialEpochDay` long (−1 = never) · `maxEpochDaySeen` long (the clock-back guard) · `lastWelcomeBackEpochDay` long · `pendingTeaserId` String or **null** | |
 | **RegularMemory** | `itemDefId` · `price` long · `soldFake` bool · `day` int | F3 AC2 |
 | **Stats** | `firstPlayedEpochDay` long · `lastPlayedEpochDay` long · `daysPlayed` int · `gameDaysStarted` int · `gameDaysFinished` int · `haggles` int · `deals` int · `playTimeMs` long · `playTimeToShopMs` long or **null** | Exactly what Share my stats needs (F18, §12.2 of the PRD) |
+| **OwedResult** | `kind` enum deal/lesson (the auction result and the tier-up join later) · `dealSeq` long, for a deal: the `DealRecord` it shows · `lessonLineId` String, for a Lesson | Only the field its kind needs |
+
+**Format v1, as built (Phase 6, `persist.SaveFormat`):** this table without its three conditional fields: `bohniDone` (if Q8 is accepted), a haggle's `inspectTaps` (if Q4 is) and the day's `pendingAd` (Milestone 4). Each arrives with a format version and a migration (LLD §9). Fields whose features come later are written empty until then, and refused if they aren't: the loan, the auction and the reveal as null, the godown as `[]`, the regulars as `{}`. The fixture `logic/src/test/resources/saves/v1.json` is a real v1 save; every later build must read it.
 
 ### 4.6 The device's other stores
 
@@ -578,6 +581,12 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 3. On success, post "committed" back to the render thread.
 
 **Bytes, not objects** (LLD §3.3): `game` encodes the state and hands `SaveSink.commit(seq, bytes)` to the writer, so the writer thread never sees `GameState`. The writer keeps at most one pending document; a newer one replaces an older one that hasn't started, and it reports "committed up to n".
+
+**As built (Phase 6, `core.persist`):**
+- **The files:** `files/save/game.json`, its temp file `game.json.tmp`, the backups `bak1.json` and `bak2.json` (Phase 13), and `broken/` for unreadable files.
+- **One sink per game:** `SaveWriter.sinkFor(listener)` hands each game object its own sink, and each commit's result goes back to the game that made it, so a rebuilt game never hears the old one's.
+- **The rename:** Android's `File.renameTo` replaces the save atomically. On Windows it can't replace an existing file (SV-4), so the desktop window passes its own replace, `Files.move` with `REPLACE_EXISTING` and `ATOMIC_MOVE`.
+- **Failures:** ENOSPC becomes STORAGE_FULL; any other failure, a failed rename included, becomes IO; and the writer goes on to the next commit.
 
 **One writer per process** (TD-28): the `SaveWriter` outlives any one game object. A new game object waits for its queue before loading. That alone covers a rebuild, where libGDX calls no `dispose()` (Phase 5, TD-38). The game's `pause()` drains the queue, waiting at most 2 s, so a process killed in the background can't take a pending write with it. libGDX kills the process itself if `pause()` takes more than 4 s. `dispose()` runs only when the activity finishes, and it drains too. Start over raises a generation number, and the writer drops writes from older generations.
 

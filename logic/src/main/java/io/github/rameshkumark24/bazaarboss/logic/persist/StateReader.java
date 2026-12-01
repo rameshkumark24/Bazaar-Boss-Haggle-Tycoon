@@ -1,0 +1,175 @@
+package io.github.rameshkumark24.bazaarboss.logic.persist;
+
+import com.badlogic.gdx.utils.JsonValue;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
+import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Offer;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Party;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
+import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
+import io.github.rameshkumark24.bazaarboss.logic.records.Records;
+import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Reads the save's JSON back into the state (TRD §4.5), with the same literal keys {@link StateWriter} writes.
+ * Every object must hold exactly its keys, and every value its type (SV-1). A value the entities refuse, such
+ * as negative cash, makes the save unreadable, never a crash.
+ */
+final class StateReader {
+
+    private StateReader() {
+    }
+
+    static GameState read(JsonValue root) throws SaveFormatException {
+        JsonFields f = JsonFields.of(root, "the save", "formatVersion", "writtenBy", "contentVersion",
+                "createdAtUtcMs", "nextId", "rng", "player", "godown", "day", "records", "stats", "hintsSeen", "owed");
+        int format = f.intValue("formatVersion");
+        if (format != SaveFormat.CURRENT) {
+            throw new SaveFormatException("format " + format + " needs a migration this build doesn't have");
+        }
+        JsonValue rng = f.array("rng");
+        if (rng.size != 2 || !rng.get(0).isLong() || !rng.get(1).isLong()) {
+            throw new SaveFormatException("the save's rng isn't two whole numbers");
+        }
+        f.requireEmpty("godown", "the godown arrives in Phase 18");
+        try {
+            return new GameState(f.intValue("writtenBy"), f.intValue("contentVersion"), f.longValue("createdAtUtcMs"),
+                    f.longValue("nextId"), Rng.restore(rng.get(0).asLong(), rng.get(1).asLong()),
+                    player(f.object("player")), day(f.object("day")), records(f.object("records")),
+                    stats(f.object("stats")), strings(f.array("hintsSeen"), "hintsSeen"), owed(f.array("owed")));
+        } catch (IllegalArgumentException e) {
+            throw new SaveFormatException("a value is out of range: " + e.getMessage(), e);
+        }
+    }
+
+    private static PlayerState player(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "player", "cash", "reputation", "tierId", "dayNumber", "goalProgress",
+                "loan", "periyappaGiftGiven");
+        f.requireNull("loan", "Periyappa's loan arrives in Phase 10");
+        return new PlayerState(f.longValue("cash"), f.intValue("reputation"), f.string("tierId"), f.intValue("dayNumber"),
+                f.longValue("goalProgress"), f.bool("periyappaGiftGiven"));
+    }
+
+    private static DayState day(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
+                "specialId");
+        f.requireNull("auction", "auctions arrive in Phase 15");
+        f.requireNull("reveal", "the reveal arrives in Phase 17");
+        List<Visit> visits = new ArrayList<>();
+        for (JsonValue visit = f.array("visits").child(); visit != null; visit = visit.next()) {
+            visits.add(visit(visit));
+        }
+        JsonValue haggle = f.nullableObject("haggle");
+        List<DealRecord> deals = new ArrayList<>();
+        for (JsonValue deal = f.array("deals").child(); deal != null; deal = deal.next()) {
+            deals.add(deal(deal, "day.deals"));
+        }
+        DayPhase phase = DayPhase.fromId(f.string("phase"));
+        if (phase == null) {
+            throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
+        }
+        return new DayState(phase, visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"));
+    }
+
+    private static Visit visit(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "a visit", "id", "customerTypeId", "regularId", "direction", "wantsItemId",
+                "brings", "walkAway", "openingPrice", "patience", "mood", "status", "calledBack");
+        Direction direction = Direction.fromId(f.string("direction"));
+        VisitStatus status = VisitStatus.fromId(f.string("status"));
+        if (direction == null || status == null) {
+            throw new SaveFormatException("a visit's direction or status is unknown");
+        }
+        JsonValue brings = f.nullableObject("brings");
+        return new Visit(f.longValue("id"), f.string("customerTypeId"), f.nullableString("regularId"), direction,
+                f.nullableLong("wantsItemId"), brings == null ? null : offeredItem(brings), f.longValue("walkAway"),
+                f.longValue("openingPrice"), f.intValue("patience"), f.intValue("mood"), status, f.bool("calledBack"));
+    }
+
+    private static OfferedItem offeredItem(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "an offered item", "itemDefId", "condition", "fake", "cluesSeen");
+        return new OfferedItem(f.string("itemDefId"), f.intValue("condition"), f.bool("fake"),
+                strings(f.array("cluesSeen"), "cluesSeen"));
+    }
+
+    private static Haggle haggle(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "day.haggle", "visitId", "round", "offers", "lastPriceUsed");
+        List<Offer> offers = new ArrayList<>();
+        for (JsonValue offer = f.array("offers").child(); offer != null; offer = offer.next()) {
+            JsonFields o = JsonFields.of(offer, "an offer", "by", "price", "moodAfter", "reasonId");
+            Party by = Party.fromId(o.string("by"));
+            if (by == null) {
+                throw new SaveFormatException("an offer's party is unknown: " + o.string("by"));
+            }
+            offers.add(new Offer(by, o.longValue("price"), o.intValue("moodAfter"), o.string("reasonId")));
+        }
+        return new Haggle(f.longValue("visitId"), f.intValue("round"), offers, f.bool("lastPriceUsed"));
+    }
+
+    private static DealRecord deal(JsonValue value, String where) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, where, "seq", "visitId", "itemDefId", "direction", "price", "costBasis",
+                "profit", "reputationDelta", "walkAway", "day");
+        Direction direction = Direction.fromId(f.string("direction"));
+        if (direction == null) {
+            throw new SaveFormatException(where + ": the direction is unknown");
+        }
+        return new DealRecord(f.longValue("seq"), f.longValue("visitId"), f.string("itemDefId"), direction,
+                f.longValue("price"), f.longValue("costBasis"), f.nullableLong("profit"), f.intValue("reputationDelta"),
+                f.longValue("walkAway"), f.intValue("day"));
+    }
+
+    private static Records records(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "records", "bestDealEver", "discovered", "regulars", "lastSpecialEpochDay",
+                "maxEpochDaySeen", "lastWelcomeBackEpochDay", "pendingTeaserId");
+        f.requireEmpty("regulars", "regulars arrive with F3");
+        JsonValue best = f.nullableObject("bestDealEver");
+        return new Records(best == null ? null : deal(best, "records.bestDealEver"),
+                strings(f.array("discovered"), "discovered"), f.longValue("lastSpecialEpochDay"),
+                f.longValue("maxEpochDaySeen"), f.longValue("lastWelcomeBackEpochDay"), f.nullableString("pendingTeaserId"));
+    }
+
+    private static Stats stats(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "stats", "firstPlayedEpochDay", "lastPlayedEpochDay", "daysPlayed",
+                "gameDaysStarted", "gameDaysFinished", "haggles", "deals", "playTimeMs", "playTimeToShopMs");
+        return new Stats(f.longValue("firstPlayedEpochDay"), f.longValue("lastPlayedEpochDay"), f.intValue("daysPlayed"),
+                f.intValue("gameDaysStarted"), f.intValue("gameDaysFinished"), f.intValue("haggles"),
+                f.intValue("deals"), f.longValue("playTimeMs"), f.nullableLong("playTimeToShopMs"));
+    }
+
+    private static List<OwedResult> owed(JsonValue list) throws SaveFormatException {
+        List<OwedResult> owed = new ArrayList<>();
+        for (JsonValue value = list.child(); value != null; value = value.next()) {
+            JsonValue kind = value.isObject() ? value.get("kind") : null;
+            OwedResult.Kind which = kind != null && kind.isString() ? OwedResult.Kind.fromId(kind.asString()) : null;
+            if (which == OwedResult.Kind.DEAL) {
+                owed.add(OwedResult.deal(JsonFields.of(value, "an owed deal", "kind", "dealSeq").longValue("dealSeq")));
+            } else if (which == OwedResult.Kind.LESSON) {
+                owed.add(OwedResult.lesson(
+                        JsonFields.of(value, "an owed Lesson", "kind", "lessonLineId").string("lessonLineId")));
+            } else {
+                throw new SaveFormatException("an owed result of an unknown kind");
+            }
+        }
+        return owed;
+    }
+
+    private static List<String> strings(JsonValue list, String where) throws SaveFormatException {
+        List<String> strings = new ArrayList<>();
+        for (JsonValue value = list.child(); value != null; value = value.next()) {
+            if (!value.isString()) {
+                throw new SaveFormatException(where + " holds something that isn't text");
+            }
+            strings.add(value.asString());
+        }
+        return strings;
+    }
+}

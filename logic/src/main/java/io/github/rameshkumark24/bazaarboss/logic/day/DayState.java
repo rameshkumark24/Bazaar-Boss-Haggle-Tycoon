@@ -1,0 +1,105 @@
+package io.github.rameshkumark24.bazaarboss.logic.day;
+
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Today (TRD §4.5). The auction, the reveal and Today's special are absent in the slice, and the save writes
+ * them as null until their phases.
+ */
+public final class DayState {
+
+    private final DayPhase phase;
+    private final List<Visit> visits;
+    private Haggle haggle;
+    private final List<DealRecord> deals;
+    private final String specialId;
+
+    /** @param haggle the haggle in progress, or null */
+    public DayState(DayPhase phase, List<Visit> visits, Haggle haggle, List<DealRecord> deals, String specialId) {
+        this.phase = phase;
+        this.visits = new ArrayList<>(visits);
+        this.haggle = haggle;
+        this.deals = new ArrayList<>(deals);
+        this.specialId = specialId;
+        Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
+    }
+
+    public DayPhase phase() {
+        return phase;
+    }
+
+    public List<Visit> visits() {
+        return Collections.unmodifiableList(visits);
+    }
+
+    /** The haggle in progress, or null. */
+    public Haggle haggle() {
+        return haggle;
+    }
+
+    public List<DealRecord> deals() {
+        return Collections.unmodifiableList(deals);
+    }
+
+    public String specialId() {
+        return specialId;
+    }
+
+    public Visit visit(long id) {
+        Visit visit = visitOrNull(id);
+        Check.state(visit != null, "no visit " + id + " today");
+        return visit;
+    }
+
+    public DealRecord deal(long seq) {
+        for (DealRecord deal : deals) {
+            if (deal.seq() == seq) {
+                return deal;
+            }
+        }
+        throw new IllegalStateException("no deal " + seq + " today");
+    }
+
+    /**
+     * A customer walks in, and their haggle opens. Until the day loop (Phase 10) clears visits at the day's
+     * end, the visits already over leave the list now, so the save stays small however long a session runs.
+     */
+    public void serve(Visit visit, Haggle opened) {
+        Check.state(haggle == null, "one haggle at a time");
+        Check.arg(opened.visitId() == visit.id(), "the haggle is this visit's");
+        for (int i = visits.size() - 1; i >= 0; i--) {
+            VisitStatus status = visits.get(i).status();
+            if (status == VisitStatus.DONE || status == VisitStatus.LEFT) {
+                visits.remove(i);
+            }
+        }
+        visits.add(visit);
+        haggle = opened;
+    }
+
+    /** The haggle is over: a deal, or a walk-away. */
+    public void endHaggle() {
+        Check.state(haggle != null, "no haggle to end");
+        haggle = null;
+    }
+
+    public void recordDeal(DealRecord deal) {
+        deals.add(deal);
+    }
+
+    private Visit visitOrNull(long id) {
+        for (Visit visit : visits) {
+            if (visit.id() == id) {
+                return visit;
+            }
+        }
+        return null;
+    }
+}

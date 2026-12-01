@@ -1,0 +1,63 @@
+package io.github.rameshkumark24.bazaarboss.logic.rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
+import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+import org.junit.jupiter.api.Test;
+
+/** DR7: during a haggle the walk-away price is never shown; after a deal, the verdict shows it exactly. */
+class Dr07HiddenUntilTheDealTest {
+
+    @Test
+    void dr07_noViewDuringAHaggleHasAWalkAwayField() {
+        for (Class<?> view : Arrays.asList(HaggleView.class, HaggleView.Line.class, HaggleView.Quick.class,
+                HaggleStep.class, WalkedAway.class)) {
+            for (Method method : view.getMethods()) {
+                assertHidden(view, method.getName());
+            }
+            for (Field field : view.getDeclaredFields()) {
+                assertHidden(view, field.getName());
+            }
+        }
+    }
+
+    @Test
+    void dr07_aWalkAwayCarriesOnlyItsLesson() {
+        Set<String> methods = new TreeSet<>();
+        for (Method method : WalkedAway.class.getDeclaredMethods()) {
+            methods.add(method.getName());
+        }
+        assertEquals(new TreeSet<>(Arrays.asList("lessonLineId")), methods);
+    }
+
+    @Test
+    void dr07_theVerdictShowsTheWalkAwayPriceExactly() {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(42, sink);
+        long walkAway = Saves.load(sink.last()).state().day().visits().get(0).walkAway();
+        Outcome<HaggleStep> deal = game.haggle().accept(game.turn());
+        DealResult result = deal.view().deal();
+        assertEquals(walkAway, result.verdictPrice());
+        assertEquals(walkAway, Saves.load(sink.last()).state().day().deals().get(0).walkAway());
+    }
+
+    private static void assertHidden(Class<?> view, String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        assertFalse(lower.contains("walkaway") || lower.contains("verdict") || lower.contains("line_price"),
+                view.getSimpleName() + "." + name + " could leak the walk-away price");
+    }
+}

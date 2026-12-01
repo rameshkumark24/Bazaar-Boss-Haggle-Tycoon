@@ -1,0 +1,114 @@
+package io.github.rameshkumark24.bazaarboss.logic.content;
+
+import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * The read-only content (TRD §4.4). List order is the canonical order; the maps are for lookups only, never
+ * iterated, so nothing depends on hash order (TRD §4.3).
+ */
+public final class ContentPack {
+
+    private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]{1,39}");
+
+    private final int contentVersion;
+    private final List<ItemDef> items;
+    private final List<PersonalityDef> personalities;
+    private final List<CustomerTypeDef> customerTypes;
+    private final BazaarSteps steps;
+    private final Tuning tuning;
+    private final Map<String, ItemDef> itemsById = new HashMap<>();
+    private final Map<String, PersonalityDef> personalitiesById = new HashMap<>();
+    private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
+
+    public ContentPack(int contentVersion, List<ItemDef> items, List<PersonalityDef> personalities,
+            List<CustomerTypeDef> customerTypes, BazaarSteps steps, Tuning tuning) {
+        Check.arg(contentVersion >= 1, "the content version starts at 1");
+        Check.arg(!items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(), "a pack's lists are never empty");
+        this.contentVersion = contentVersion;
+        this.items = Collections.unmodifiableList(new ArrayList<>(items));
+        this.personalities = Collections.unmodifiableList(new ArrayList<>(personalities));
+        this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
+        this.steps = steps;
+        this.tuning = tuning;
+        for (ItemDef item : items) {
+            Check.arg(itemsById.put(item.id(), item) == null, "two items share the id " + item.id());
+        }
+        for (PersonalityDef personality : personalities) {
+            Check.arg(personalitiesById.put(personality.id(), personality) == null, "two personalities share " + personality.id());
+        }
+        for (CustomerTypeDef type : customerTypes) {
+            Check.arg(customerTypesById.put(type.id(), type) == null, "two customer types share " + type.id());
+            Check.arg(personalitiesById.containsKey(type.personalityId()), type.id() + " names no known personality");
+        }
+    }
+
+    /** A permanent content id: lowercase, 2–40 characters (TRD §4.2). */
+    public static boolean isValidId(String id) {
+        return id != null && ID.matcher(id).matches();
+    }
+
+    public int contentVersion() {
+        return contentVersion;
+    }
+
+    public List<ItemDef> items() {
+        return items;
+    }
+
+    public List<CustomerTypeDef> customerTypes() {
+        return customerTypes;
+    }
+
+    public BazaarSteps steps() {
+        return steps;
+    }
+
+    public Tuning tuning() {
+        return tuning;
+    }
+
+    public ItemDef item(String id) {
+        ItemDef item = itemsById.get(id);
+        Check.state(item != null, "no item " + id + " in content version " + contentVersion);
+        return item;
+    }
+
+    public PersonalityDef personality(String id) {
+        PersonalityDef personality = personalitiesById.get(id);
+        Check.state(personality != null, "no personality " + id + " in content version " + contentVersion);
+        return personality;
+    }
+
+    public CustomerTypeDef customerType(String id) {
+        CustomerTypeDef type = customerTypesById.get(id);
+        Check.state(type != null, "no customer type " + id + " in content version " + contentVersion);
+        return type;
+    }
+
+    /** Whether this pack knows an item: a save naming one it doesn't is from newer content. */
+    public boolean hasItem(String id) {
+        return itemsById.containsKey(id);
+    }
+
+    public boolean hasCustomerType(String id) {
+        return customerTypesById.containsKey(id);
+    }
+
+    /** The customer types who walk in to sell, in the pack's order. */
+    public List<CustomerTypeDef> sellers() {
+        List<CustomerTypeDef> sellers = new ArrayList<>();
+        for (CustomerTypeDef type : customerTypes) {
+            if (type.sells()) {
+                sellers.add(type);
+            }
+        }
+        return sellers;
+    }
+}

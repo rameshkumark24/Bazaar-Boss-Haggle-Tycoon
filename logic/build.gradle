@@ -4,6 +4,9 @@ plugins {
 }
 
 dependencies {
+    // libGDX's pure-Java JSON utilities, for the save codec in persist only (LLD §2.3; TRD §4.5).
+    // DependencyRulesTest refuses any other libGDX class in logic.
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
     // JUnit 5 — the latest 5.x on 2026-11-24. JUnit 6 needs Java 17; the TRD compiles for Java 8.
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'

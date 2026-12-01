@@ -1,0 +1,202 @@
+package io.github.rameshkumark24.bazaarboss.logic.haggle;
+
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * What the haggle screen may show, and nothing more (TRD §5.2). It has no walk-away field, so no screen can
+ * leak one (DR7): the type is the rule. The screen renders the flags here and never works a rule out again.
+ */
+public final class HaggleView {
+
+    /** One offer in the history, with its reason (F2 AC2). */
+    public static final class Line {
+        private final boolean byPlayer;
+        private final long price;
+        private final String reasonId;
+
+        Line(boolean byPlayer, long price, String reasonId) {
+            this.byPlayer = byPlayer;
+            this.price = price;
+            this.reasonId = reasonId;
+        }
+
+        public boolean byPlayer() {
+            return byPlayer;
+        }
+
+        public long price() {
+            return price;
+        }
+
+        public String reasonId() {
+            return reasonId;
+        }
+    }
+
+    /** A quick-offer chip: "−10%" makes its offer in one tap, or it's greyed out (F2 AC10). */
+    public static final class Quick {
+        private final int percent;
+        private final long price;
+        private final boolean enabled;
+
+        Quick(int percent, long price, boolean enabled) {
+            this.percent = percent;
+            this.price = price;
+            this.enabled = enabled;
+        }
+
+        /** −10 or −25 when buying. */
+        public int percent() {
+            return percent;
+        }
+
+        public long price() {
+            return price;
+        }
+
+        public boolean enabled() {
+            return enabled;
+        }
+    }
+
+    private final long visitId;
+    private final String customerLineId;
+    private final String itemDefId;
+    private final String itemLineId;
+    private final int condition;
+    private final long priceOnTable;
+    private final int mood;
+    private final String moodWordId;
+    private final int patience;
+    private final int patienceMax;
+    private final List<Line> offers;
+    private final List<Quick> quick;
+    private final long offerMin;
+    private final long offerMax;
+    private final long maxAffordable;
+
+    private HaggleView(Visit visit, Haggle haggle, String customerLineId, String itemLineId, String moodWordId,
+            int patienceMax, List<Quick> quick, long offerMin, long offerMax, long maxAffordable) {
+        this.visitId = visit.id();
+        this.customerLineId = customerLineId;
+        this.itemDefId = visit.itemDefId();
+        this.itemLineId = itemLineId;
+        this.condition = visit.brings().condition();
+        this.priceOnTable = haggle.tablePrice();
+        this.mood = visit.mood();
+        this.moodWordId = moodWordId;
+        this.patience = visit.patience();
+        this.patienceMax = patienceMax;
+        List<Line> lines = new ArrayList<>();
+        for (Offer offer : haggle.offers()) {
+            lines.add(new Line(offer.by() == Party.PLAYER, offer.price(), offer.reasonId()));
+        }
+        this.offers = Collections.unmodifiableList(lines);
+        this.quick = Collections.unmodifiableList(quick);
+        this.offerMin = offerMin;
+        this.offerMax = offerMax;
+        this.maxAffordable = maxAffordable;
+    }
+
+    /** The view of a haggle in progress, for a player holding this much cash. */
+    public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
+            ItemDef item, BazaarSteps steps, long cash) {
+        long table = haggle.tablePrice();
+        long last = haggle.lastPlayerOffer();
+        long offerMin = Math.max(1, last);
+        long offerMax = Math.min(steps.previous(table), cash);
+        List<Quick> quick = QuickButtons.forBuying(table, last, cash, steps);
+        return new HaggleView(visit, haggle, type.nameLineId(), item.nameLineId(),
+                HaggleRules.moodWordId(personality, visit.mood()), personality.patienceStart(), quick, offerMin,
+                offerMax, cash);
+    }
+
+    public long visitId() {
+        return visitId;
+    }
+
+    public String customerLineId() {
+        return customerLineId;
+    }
+
+    /** Whether the player is buying. Always, in the slice. */
+    public boolean buying() {
+        return true;
+    }
+
+    public String itemDefId() {
+        return itemDefId;
+    }
+
+    public String itemLineId() {
+        return itemLineId;
+    }
+
+    public int condition() {
+        return condition;
+    }
+
+    public long priceOnTable() {
+        return priceOnTable;
+    }
+
+    /** −100 to 100, for the face. */
+    public int mood() {
+        return mood;
+    }
+
+    public String moodWordId() {
+        return moodWordId;
+    }
+
+    public int patience() {
+        return patience;
+    }
+
+    public int patienceMax() {
+        return patienceMax;
+    }
+
+    public List<Line> offers() {
+        return offers;
+    }
+
+    public List<Quick> quick() {
+        return quick;
+    }
+
+    /** Whether Accept can be tapped: the price on the table is within the player's cash (DR2). */
+    public boolean acceptAvailable() {
+        return priceOnTable <= maxAffordable;
+    }
+
+    /** Whether any offer is possible: the slider's range isn't empty. */
+    public boolean offerAvailable() {
+        return offerMin <= offerMax;
+    }
+
+    /** The slider's lowest stop: the player's own last offer, since offers only rise. */
+    public long offerMin() {
+        return offerMin;
+    }
+
+    /** The slider's highest stop: a step below the table, and never above cash (F2 AC3; DR2). */
+    public long offerMax() {
+        return offerMax;
+    }
+
+    public long maxAffordable() {
+        return maxAffordable;
+    }
+
+    /** "Last price?" arrives in Phase 9 (decision E). */
+    public boolean lastPriceAvailable() {
+        return false;
+    }
+}

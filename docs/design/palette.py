@@ -81,6 +81,8 @@ ROLES = {
     "scene-brass":           (0.74, 0.120, 85),
     "skin-1": (0.82, 0.060, 62), "skin-2": (0.72, 0.075, 58), "skin-3": (0.64, 0.090, 55),
     "skin-4": (0.55, 0.085, 52), "skin-5": (0.45, 0.070, 48), "hair": (0.25, 0.020, 60),
+    # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
+    "shadow":                (0.00, 0.000, 0),
 }
 
 PAIRS = [  # (foreground, background, minimum ratio)

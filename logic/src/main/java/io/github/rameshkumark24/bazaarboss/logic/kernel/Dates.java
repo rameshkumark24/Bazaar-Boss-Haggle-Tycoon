@@ -1,0 +1,37 @@
+package io.github.rameshkumark24.bazaarboss.logic.kernel;
+
+/**
+ * Calendar days without {@code java.time}, which Android 7 lacks (TRD §4.2; SV-2). One fixed English format,
+ * whatever the phone's language (DV-1).
+ */
+public final class Dates {
+
+    public static final long MS_PER_DAY = 86_400_000L;
+
+    private static final String[] MONTHS = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    };
+
+    private Dates() {
+    }
+
+    /** The phone's calendar day at a moment, in its time zone then: days since 1 Jan 1970 (TRD §4.2). */
+    public static long localEpochDay(long utcMs, int zoneOffsetMs) {
+        return Math.floorDiv(Math.addExact(utcMs, zoneOffsetMs), MS_PER_DAY);
+    }
+
+    /** A day as "26 Nov 2026". */
+    public static String format(long epochDay) {
+        // Howard Hinnant's civil_from_days, in whole numbers: days since 1 Mar 0000 split into 400-year eras.
+        long z = Math.addExact(epochDay, 719_468L);
+        long era = Math.floorDiv(z, 146_097L);
+        long dayOfEra = z - era * 146_097L;
+        long yearOfEra = (dayOfEra - dayOfEra / 1_460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365;
+        long dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100);
+        long monthFromMarch = (5 * dayOfYear + 2) / 153;
+        long day = dayOfYear - (153 * monthFromMarch + 2) / 5 + 1;
+        int month = (int) (monthFromMarch < 10 ? monthFromMarch + 3 : monthFromMarch - 9);
+        long year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0);
+        return Long.toString(day) + " " + MONTHS[month - 1] + " " + Long.toString(year);
+    }
+}

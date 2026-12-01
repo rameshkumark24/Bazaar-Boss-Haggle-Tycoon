@@ -1,0 +1,219 @@
+package io.github.rameshkumark24.bazaarboss.logic.persist;
+
+import com.badlogic.gdx.utils.JsonWriter;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
+import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Offer;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
+import io.github.rameshkumark24.bazaarboss.logic.records.Records;
+import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import java.io.IOException;
+import java.io.StringWriter;
+import java.util.List;
+
+/**
+ * Writes the state as the save's JSON (TRD §4.5). Every key is a string literal, written in a fixed order, and
+ * never through reflection: renaming a Java field changes nothing on disk, and R8 can't either (SV-1).
+ */
+final class StateWriter {
+
+    private StateWriter() {
+    }
+
+    static String write(GameState state) {
+        StringWriter out = new StringWriter();
+        JsonWriter json = new JsonWriter(out);
+        json.setOutputType(JsonWriter.OutputType.json);
+        try {
+            json.object();
+            json.set("formatVersion", SaveFormat.CURRENT);
+            json.set("writtenBy", state.writtenBy());
+            json.set("contentVersion", state.contentVersion());
+            json.set("createdAtUtcMs", state.createdAtUtcMs());
+            json.set("nextId", state.nextId());
+            json.array("rng").value(state.rng().s0()).value(state.rng().s1()).pop();
+            player(json, state.player());
+            json.array("godown").pop();
+            day(json, state.day());
+            records(json, state.records());
+            stats(json, state.stats());
+            strings(json, "hintsSeen", state.hintsSeen());
+            json.array("owed");
+            for (OwedResult owed : state.owed()) {
+                json.object().set("kind", owed.kind().id());
+                if (owed.kind() == OwedResult.Kind.DEAL) {
+                    json.set("dealSeq", owed.dealSeq());
+                } else {
+                    json.set("lessonLineId", owed.lessonLineId());
+                }
+                json.pop();
+            }
+            json.pop();
+            json.pop();
+            json.close();
+        } catch (IOException e) {
+            throw new IllegalStateException("a StringWriter doesn't fail", e);
+        }
+        return out.toString();
+    }
+
+    private static void player(JsonWriter json, PlayerState player) throws IOException {
+        json.object("player");
+        json.set("cash", player.cash());
+        json.set("reputation", player.reputation());
+        json.set("tierId", player.tierId());
+        json.set("dayNumber", player.dayNumber());
+        json.set("goalProgress", player.goalProgress());
+        json.json("loan", "null");
+        json.set("periyappaGiftGiven", player.periyappaGiftGiven());
+        json.pop();
+    }
+
+    private static void day(JsonWriter json, DayState day) throws IOException {
+        json.object("day");
+        json.set("phase", day.phase().id());
+        json.json("auction", "null");
+        json.json("reveal", "null");
+        json.array("visits");
+        for (Visit visit : day.visits()) {
+            visit(json, visit);
+        }
+        json.pop();
+        haggle(json, day.haggle());
+        json.array("deals");
+        for (DealRecord deal : day.deals()) {
+            deal(json, null, deal);
+        }
+        json.pop();
+        nullableString(json, "specialId", day.specialId());
+        json.pop();
+    }
+
+    private static void visit(JsonWriter json, Visit visit) throws IOException {
+        json.object();
+        json.set("id", visit.id());
+        json.set("customerTypeId", visit.customerTypeId());
+        nullableString(json, "regularId", visit.regularId());
+        json.set("direction", visit.direction().id());
+        nullableLong(json, "wantsItemId", visit.wantsItemId());
+        OfferedItem brings = visit.brings();
+        if (brings == null) {
+            json.json("brings", "null");
+        } else {
+            json.object("brings");
+            json.set("itemDefId", brings.itemDefId());
+            json.set("condition", brings.condition());
+            json.set("fake", brings.fake());
+            strings(json, "cluesSeen", brings.cluesSeen());
+            json.pop();
+        }
+        json.set("walkAway", visit.walkAway());
+        json.set("openingPrice", visit.openingPrice());
+        json.set("patience", visit.patience());
+        json.set("mood", visit.mood());
+        json.set("status", visit.status().id());
+        json.set("calledBack", visit.calledBack());
+        json.pop();
+    }
+
+    private static void haggle(JsonWriter json, Haggle haggle) throws IOException {
+        if (haggle == null) {
+            json.json("haggle", "null");
+            return;
+        }
+        json.object("haggle");
+        json.set("visitId", haggle.visitId());
+        json.set("round", haggle.round());
+        json.array("offers");
+        for (Offer offer : haggle.offers()) {
+            json.object();
+            json.set("by", offer.by().id());
+            json.set("price", offer.price());
+            json.set("moodAfter", offer.moodAfter());
+            json.set("reasonId", offer.reasonId());
+            json.pop();
+        }
+        json.pop();
+        json.set("lastPriceUsed", haggle.lastPriceUsed());
+        json.pop();
+    }
+
+    /** A deal record, in a list (name null) or under a name. */
+    private static void deal(JsonWriter json, String name, DealRecord deal) throws IOException {
+        if (name == null) {
+            json.object();
+        } else {
+            json.object(name);
+        }
+        json.set("seq", deal.seq());
+        json.set("visitId", deal.visitId());
+        json.set("itemDefId", deal.itemDefId());
+        json.set("direction", deal.direction().id());
+        json.set("price", deal.price());
+        json.set("costBasis", deal.costBasis());
+        nullableLong(json, "profit", deal.profit());
+        json.set("reputationDelta", deal.reputationDelta());
+        json.set("walkAway", deal.walkAway());
+        json.set("day", deal.day());
+        json.pop();
+    }
+
+    private static void records(JsonWriter json, Records records) throws IOException {
+        json.object("records");
+        if (records.bestDealEver() == null) {
+            json.json("bestDealEver", "null");
+        } else {
+            deal(json, "bestDealEver", records.bestDealEver());
+        }
+        strings(json, "discovered", records.discovered());
+        json.object("regulars").pop();
+        json.set("lastSpecialEpochDay", records.lastSpecialEpochDay());
+        json.set("maxEpochDaySeen", records.maxEpochDaySeen());
+        json.set("lastWelcomeBackEpochDay", records.lastWelcomeBackEpochDay());
+        nullableString(json, "pendingTeaserId", records.pendingTeaserId());
+        json.pop();
+    }
+
+    private static void stats(JsonWriter json, Stats stats) throws IOException {
+        json.object("stats");
+        json.set("firstPlayedEpochDay", stats.firstPlayedEpochDay());
+        json.set("lastPlayedEpochDay", stats.lastPlayedEpochDay());
+        json.set("daysPlayed", stats.daysPlayed());
+        json.set("gameDaysStarted", stats.gameDaysStarted());
+        json.set("gameDaysFinished", stats.gameDaysFinished());
+        json.set("haggles", stats.haggles());
+        json.set("deals", stats.deals());
+        json.set("playTimeMs", stats.playTimeMs());
+        nullableLong(json, "playTimeToShopMs", stats.playTimeToShopMs());
+        json.pop();
+    }
+
+    private static void strings(JsonWriter json, String key, List<String> values) throws IOException {
+        json.array(key);
+        for (String value : values) {
+            json.value(value);
+        }
+        json.pop();
+    }
+
+    private static void nullableString(JsonWriter json, String key, String value) throws IOException {
+        if (value == null) {
+            json.json(key, "null");
+        } else {
+            json.set(key, value);
+        }
+    }
+
+    private static void nullableLong(JsonWriter json, String key, Long value) throws IOException {
+        if (value == null) {
+            json.json(key, "null");
+        } else {
+            json.set(key, value.longValue());
+        }
+    }
+}

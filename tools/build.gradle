@@ -6,6 +6,10 @@ plugins {
 
 dependencies {
     implementation project(':logic')
+    // The font baker (TRD TD-36): FreeType at build time only. Nothing of it ships (L-11).
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
     // JUnit 5, as in logic: the guards are tests that read the repository's files.
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -27,4 +31,17 @@ tasks.named('test') {
     testLogging {
         events 'passed', 'skipped', 'failed'
     }
+}
+
+// Bakes the distance-field atlases from the pinned fonts into assets/fonts, which git ignores (decision C).
+// android's preBuild and lwjgl3's resources run it first.
+tasks.register('bakeFonts', JavaExec) {
+    group = 'build'
+    description = 'Bakes the distance-field font and icon atlases into assets/fonts (TRD TD-36).'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.fonts.FontBaker'
+    defaultCharacterEncoding = 'UTF-8'
+    args = [rootProject.file('content/fonts').absolutePath, rootProject.file('assets/fonts').absolutePath]
+    inputs.dir(rootProject.file('content/fonts')).withPropertyName('fonts').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(rootProject.file('assets/fonts')).withPropertyName('atlases')
 }

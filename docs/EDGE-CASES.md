@@ -273,6 +273,11 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** one activity, one game, one writer.
 - **Fix in:** `android` — `launchMode="singleTask"`, plus finishing any launcher instance that isn't its task's root. `core` — one `SaveWriter` per process; a new game object waits for its queue before loading.
 - **Reproduce:** the command above. Afterwards there must be one instance: `"$ADB" shell dumpsys activity activities | grep -o "ActivityRecord{[0-9a-f]* u0 $PKG/.android.AndroidLauncher t[0-9]*}" | sort -u`.
+- **Fixed in Phase 6 (2026-11-29), on Android 16:**
+  - With `singleTask`, the command above printed "Activity not started, intent has been delivered to currently running top-most instance", leaving one instance.
+  - With `singleTask` taken out for the test, the launcher's own check closed the second copy: one instance, in the same process, with no crash.
+  - libGDX 1.14.2's `onDestroy()` crashes on a launcher that finishes before `initialize()`, so the copy starts an empty application first.
+  - Since `.dev` (BR-5), the class is written in full: `$PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher`.
 
 #### LC-2 · A settings change rebuilds the whole game — 16 · v1 · 3, 12
 - **Trigger:** **verified:** changing the font size, display size, dark mode or the app's language destroys and recreates `AndroidLauncher`. Logcat shows `ActivityThread.handleRelaunchActivity`, and libGDX logs its ~15 start-up lines again. None of these changes is in the manifest's `configChanges`.
@@ -284,6 +289,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
   - libGDX then called **no `dispose()`** on the old game (it disposes only when the activity is finishing), but it did call `pause()`
   - Phase 5 confirmed it, on Android 9 (font size) and Android 16 (navigation mode), each with a write pending. Waiting before loading saved the pending write on every rebuild. Only a process killed in the background lost one, and the drain in `pause()` prevents that.
 - **Reproduce:** mid-haggle, `"$ADB" shell settings put system font_scale 1.3` (reset with `1.0`). Also `cmd uimode night yes`, `wm density 546`, `cmd locale set-app-locales $PKG --locales mr-IN`.
+- **Fixed in Phase 6 (2026-11-29):** with the wider `configChanges`, `font_scale 1.3`, `wm density 546` and night mode each left the game running in the same process and activity. Its only log lines were "WindowInsets changed". libGDX calls no `resize()` for these, so `core` re-reads the font scale and density through `PlatformServices.onConfigChange`.
 
 #### LC-3 · A restart loses a result the player is owed — 16 · v1 · 3, then 6, 8, 10, 11
 - **Trigger:** the process dies after a commit but before its result is dismissed: the Deal result and its verdict, the auction result with the rivals' estimates (DR19), the walk-away Lesson, the tier-up. Phones from Xiaomi, Oppo, Vivo and Realme, which most of India buys, kill background apps quickly (from memory; dontkillmyapp.com tracks it). A phone call or a WhatsApp reply is enough.

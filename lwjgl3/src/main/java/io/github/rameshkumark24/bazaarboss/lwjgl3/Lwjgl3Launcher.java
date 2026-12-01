@@ -14,6 +14,6 @@ public final class Lwjgl3Launcher {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Bazaar Boss (dev)");
         config.setWindowedMode(405, 720);
-        new Lwjgl3Application(new BazaarBossGame(), config);
+        new Lwjgl3Application(new BazaarBossGame(new DesktopPlatformServices()), config);
     }
 }

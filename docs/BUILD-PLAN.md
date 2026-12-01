@@ -525,7 +525,7 @@ PROGRESS:
 
 ## Phase 6 — The vertical slice: one haggle, saved and resumed
 
-STATUS: IN PROGRESS
+STATUS: DONE
 
 GOAL: On the phone, a walk-in seller offers a brass lamp. You haggle with −10%, −25%, the slider and Offer, then Accept or Walk away. The deal result shows the verdict. Every round is saved, and after Android kills the game it resumes at the same round.
 
@@ -646,7 +646,7 @@ PROGRESS:
     - **When patience runs out,** they accept if the offer meets the line, and walk if not.
   - **B. The words** live in one English `Strings` table keyed by line ID, never in a screen, until Phase 8 moves them into `strings.csv`.
   - **C. Font and icon files** are committed under `content/fonts/` with their licences, and the baker checks their SHA-256 pins. The baked atlases are **generated at build time** into `assets/` (kept out of git), so they can't drift from their sources.
-  - **D. Icons:** Material Symbols Outlined at DESIGN §2.5's settings, as a subset with only the slice's icons (pause, add, remove, the coin), from Google Fonts. No other icons are downloaded.
+  - **D. Icons:** Material Symbols Outlined at DESIGN §2.5's settings, as a subset with only the slice's icons (pause, add, remove, the coin), from Google Fonts. No other icons are downloaded. *On 2026-12-01, with the owner's yes, the subset gained `info` and `error`, for the banners.*
   - **E. Out of the slice:**
     - "Last price?" and the call-back (Phase 9)
     - reputation changes (later phases), so the deal result shows the cost and the verdict
@@ -698,7 +698,222 @@ PROGRESS:
     - LLD §2.3: rows 1 and 4 made precise to match §3.1, and a row for §2.1's JDK rule
     - TRD §4.11: the guard rows describe what was built
     - Phase 25: its list gains TRD's `singleTask` and the backup-rule attributes
-- **Next: checkpoint 3,** `logic` with its tests.
+- **Checkpoint 3, `logic`: done 2026-11-29.**
+  - **Built,** in `logic`: 46 classes, the largest 219 lines.
+    - `kernel`: `Money`, `Bp`, `BazaarSteps`, `IndianNumberFormat`, `Dates`, `Clock`, `Rng` (xoroshiro128**), `Outcome`, `Rejected`, `Check`
+    - `content`: `ContentPack` and its defs, `Voice`, `LineId`, `Tuning`, and `SlicePack`, the hand-written pack: the brass lamp (worth ₹700, scrap ₹150, condition 2–5), the emotional walk-in seller, ₹2,500 of starting cash. Every number is marked a placeholder (Q9).
+    - `stock.OfferedItem`; `player`: `PlayerState`, `Wallet`
+    - `haggle`: `Visit`, `Haggle`, `Offer`, `VisitFactory`, `HaggleRules`, `EmotionalSeller`, `QuickButtons`, `HaggleView`, `DealResult`, `WalkedAway`, `DealRecord`
+    - `day.DayState`; `records`: `Records`, `Stats`
+    - `game`: `Game`, `HaggleCommands`, `HaggleStep`, `TurnRef`, `GameState`, `OwedResult`, `SaveSink`, `SaveHealth`, `NewGame`
+    - `persist`: `SaveFormat` v1, `SaveCodec` (the header, the CRC, literal keys read strictly), `SaveLoader` (the game file and the first launch), `SaveFiles`, `LoadOutcome`, `ContentPackReader`
+    - `logic` now uses libGDX's JSON utilities, in `persist` only, as the guard checks.
+  - **Tests: 139, all passing** in `./gradlew check`, beside the guards' 46.
+    - The rules, each named for its rule: `Dr01OneCurrencyTest`, `Dr02CashNeverBelowZeroTest`, `Dr06WalkAwayFixedAtStartTest`, `Dr07HiddenUntilTheDealTest`, `Dr08NoDealPastTheLineTest`, `Dr10EveryRoundExplainsItselfTest`, `Dr12PatienceCountsRoundsTest`
+    - The money table: `MoneyTest` and `IndianNumberFormatTest` (₹0, ₹1, −₹350, ₹1,25,000, 99,99,999 → ₹1Cr, `Long.MIN_VALUE`), with `DatesTest`
+    - `RngTest`, against xoroshiro128**'s published vector and a separate Python implementation
+    - `LocaleTest`: numbers, dates and a save round trip under `mr-IN`, `bn-IN`, `ur-IN`, `ar-EG` and `tr-TR`, byte for byte the same as under `Locale.ROOT` (DV-1)
+    - `SaveCodecTest`:
+      - the round trip
+      - the v1 fixture, read value by value and written back byte for byte
+      - a key renamed on disk is caught, never read as 0 (SV-1)
+      - unknown, repeated and mistyped keys are refused
+      - damaged bytes are refused before parsing
+    - `SaveLoaderTest`; `QuickButtonsTest` (HE-1, DC-1); `VisitFactoryTest` (HE-2); `HaggleRulesTest`
+    - `GameTest`: a stale turn changes nothing (IN-1); a double tap on Accept makes one deal; a result owed across a restart (LC-3); a resume at the same seller, offers, mood and patience (F15 AC1)
+  - **The tests bite.** Nine rules were broken in the code, one at a time, and each broke its tests:
+    - DR8: a counter conceding past the line
+    - DR2: a payment beyond cash
+    - SV-1: an unknown key let through
+    - HE-1 and DC-1: a chip that doesn't move a full step
+    - DV-1: digits from the phone's language
+    - IN-1: a stale turn going through
+    - LC-3: an owed result skipped
+    - DR12: patience not spent
+    - DR7: the verdict showing the deal price
+
+    DR8's property test missed its mutation at first. With the slice's numbers, any offer that isn't an insult already meets the line, so a counter never comes near it. The test now also haggles with 3,000 made-up sellers, and has a direct case.
+  - **The v1 fixture,** `logic/src/test/resources/saves/v1.json`, is a real save from this build: one lamp bought for ₹610 (verdict: ₹320), and the next seller's haggle under way. `.gitattributes` keeps its bytes exact (`-text`), since the header's CRC covers every byte.
+  - **Decisions the slice made, for the owner to confirm:**
+    - **Offers only rise.** An offer below your own last one is refused, the slider starts at your last offer, and a quick chip that would go below it is greyed out. Without this, after two rounds "−10%" offered less than you already had, and annoyed the seller: a one-tap trap. **Recommended:** keep it, and let G1's playtests check it. **Confirmed by the owner, 2026-12-01.**
+    - **The placeholder model's details (decision A):**
+      - a deal at the offer when it meets the line and is within one step of the table
+      - an insult, below 55% of the table, costs 2 patience and 35 mood
+      - the emotional seller leaves at mood −60, but never from an offer that meets the line
+      - a counter gives up 40% of the gap, plus 0.2 points for each point of mood
+    - **Format v1** leaves out TRD §4.5's three conditional fields, as TRD §4.5 now says.
+    - **Until the day loop (Phase 10),** a new walk-in seller replaces the finished visits, so the save stays small.
+  - **Known limit of the slice:** there's no income yet, so after four to six lamps the player can only haggle and walk away. Selling arrives in Phase 9, and the godown in Phase 18.
+- **Checkpoint 4, saving in `core.persist`: done 2026-11-29.**
+  - **Built:**
+    - `SaveWriter`: one per process (`shared`), on its own daemon thread. It writes the temp file, fsyncs, closes, then renames, and reports "committed" only after all of that. It keeps at most one pending document, so commits queued behind a slow write coalesce. Each game gets its own sink (`sinkFor`), and hears only its own results. `awaitIdle(ms)` is what a new game calls before loading, and what `pause()` calls with its 2 s cap (TD-38). A second writer on the same folder refuses to start (LC-1).
+    - `SaveDisk`, the commit's three disk steps, and `FileSaveDisk`. The rename is pluggable: Android's `File.renameTo`, and `Files.move` for the Windows desktop (SV-4).
+    - `FileSaveFiles` (logic's `SaveFiles` port) and `SaveFolder`: `files/save/game.json`, `game.json.tmp`, `bak1.json`, `bak2.json`, `broken/`
+    - `Game.warmUp()` in `logic`: the codec runs once, unsaved, while loading (U5). `core` calls it when the screens arrive in checkpoint 6.
+    - `core` now has JUnit tests: on the JVM, with real files, no GL.
+  - **DONE WHEN 3 — PASS.** `SaveWriterKillPointTest` kills the process at each step of a commit with the real `Game`, the real writer and real files. The next launch then loads exactly the state from before the command or after it. A dying commit is never reported as saved, and only a kill after the rename keeps the command:
+    - `killed BEFORE_THE_TEMP_WRITE PASSED`
+    - `killed AFTER_A_PARTIAL_TEMP_WRITE_BEFORE_FSYNC PASSED`
+    - `killed AFTER_FSYNC_BEFORE_THE_RENAME PASSED`
+    - `killed AFTER_THE_RENAME_BEFORE_THE_CALLBACK PASSED`
+  - **The rest of the INTEGRATION tests,** in `SaveWriterTest` and `GameThroughTheWriterTest`, 21 tests in `core` in all:
+    - coalescing: four commits behind a slow write make two writes, and "committed 4" covers them
+    - a stale turn: a double tap on Accept reaches the disk as one deal (IN-1; the logic half of DONE WHEN 6)
+    - a failed rename is a failed commit, and the save keeps its old bytes (SV-4)
+    - a full phone is STORAGE_FULL, and the next commit that lands clears it (SV-5)
+    - a surprise inside a write is reported, and the writer lives on
+    - a load waits for the pending write (TD-38); `awaitIdle` stops at its limit
+    - a leftover temp file is overwritten, never loaded
+    - after a kill, the next launch resumes at the same seller, offers, mood and patience (F15 AC1)
+  - **The tests bite.** Five writer faults were put in on purpose, and each broke its tests: writing over the save with no temp file, counting a failed rename as saved, `awaitIdle` not waiting, reporting "committed" before the disk steps, and no coalescing.
+- **Checkpoint 5, fonts and icons: done 2026-11-29.**
+  - **The fonts, in `content/fonts/`:**
+    - Roboto 400 and 500, and Rozha One: the files Phase 3 downloaded, still matching their pins
+    - the Material Symbols subset, downloaded with the owner's yes of 2026-11-26 from Google Fonts' own API, at DESIGN §2.5's settings. It holds only the slice's icons: pause, add, remove, and `currency_rupee_circle` for the coin.
+    - their licences beside them (the OFL twice, Apache 2.0), and `SHA256SUMS` pinning all four. `*.ttf` is binary in git.
+  - **The baker,** `tools`' `FontBaker` (TD-36):
+    - FreeType renders each glyph unhinted at 4× the base size. An exact distance transform (Felzenszwalb and Huttenlocher's) runs at that size, and the field is sampled at each base pixel's centre.
+    - Each cell sits on the base pixel grid from the pen, padded by the spread, so every offset is a whole pixel: the glyph-offset fix.
+    - It writes one-channel PNGs (the smallest power-of-two rectangle that fits), and BMFont files whose padding is the spread.
+    - `./gradlew :tools:bakeFonts` writes them to `assets/fonts/`, which git ignores. android's `preBuild` and lwjgl3's `processResources` run it first. It refuses a font that isn't pinned, or doesn't match its pin.
+    - **Baked:** Roboto 500 at 128 px (spread 16) into 2,048 × 1,024; Rozha One at 96 (12) into 1,024 × 1,024; Roboto 400 at 64 (8) into 1,024 × 512; the icons at 96 (12) into 256 × 256. That's 0.53 MB of PNG in all (TD-36 estimated about 0.4 MB), and about 3.5 MB of Alpha textures.
+  - **10 tests in `tools`:**
+    - the distance transform equals brute force on 40 random images
+    - every character of every face is there, read back by libGDX's own `BitmapFont` parser
+    - the padding is the spread; the atlases are one-channel and within 2,048 px; Roboto's digits are tabular
+    - baking twice gives the same bytes; an unpinned or changed font is refused
+  - **The runtime in `core`:**
+    - `core.ui.style`: `Type` (DESIGN §2.2's scale), `Face`, and `TextSize` (picked from Android's font scale)
+    - `core.text.Fonts`, which loads the four atlases
+    - `core.ui.DfLabel`. It sets `u_smoothing` to the spread × the font scale × the density, and keeps fractional positions (TD-37).
+    - `PlatformServices.fontScale()` and `density()`, in LLD §3.1
+  - **A bug found on the emulator, and fixed.** Labels of one face share a font, so a label's glyphs were built at the scale of whichever label set it last: titles and prices drew spaced apart. `DfLabel` now sets its own scale before each use.
+  - **The proof: the zoom test on the emulator,** with a type specimen that stands in for the haggle screen until checkpoint 6:
+    - `label` at S on 280 dpi (0.18× its base): `shots/p06-zoom-label-s-280dpi.png`, crisp, with no blur or bleeding
+    - `price` at XL on density 4.5 (1.77×): `shots/p06-zoom-price-xl-720dpi.png`, smooth, with no notches
+    - the icons at 24 dp on 280, 420 and 546 dpi: `shots/p06-zoom-icons-*.png`, clean. LLD U20 is answered.
+    - Measured across vertical stems at 280, 420, 546 and 720 dpi, every edge has exactly one part-covered pixel: as sharp as an edge off the pixel grid can be.
+    - The whole screens are `shots/p06-fonts-m-420dpi.png`, `-s-280dpi`, `-xl-720dpi` and `-m-546dpi`. Every setting was put back: density 420, font scale 1.0.
+    - The desktop window draws the specimen too.
+  - **Not done yet:** DESIGN §2.2's −1% tracking on `display` and `price`, since libGDX lays text out by whole advances. Checkpoint 6 adds it to `DfLabel`, with the price components.
+- **Checkpoint 6 comes in three parts,** each committed and pushed: 6a the platform port and the android pieces, 6b the components, 6c the shell and the screens.
+- **Checkpoint 6a, the platform port and the android pieces: done 2026-12-01.**
+  - **`core.platform.PlatformServices`** now has everything the slice uses: `safeInsets()`, `catchBack()`, `backComesAsKey()`, `excludeFromBackGesture()`, `onFocusChange()`, `onConfigChange()`, `versions()`, `filesDir()` and `replace()`. LLD §3.1 lists the four it adds: `backComesAsKey`, `onConfigChange`, `filesDir` and `replace`.
+  - **`android`:**
+    - **Insets:** read in the view's `OnApplyWindowInsetsListener` (the system bars plus the cutout), with a frame asked for when they change. Never libGDX's (TD-35).
+    - **Back:** on Android 13+, the launcher's own `OnBackInvokedCallback`, registered only while `core` catches back, handing each back over with `postRunnable`, which also asks for a frame. Below 13, `setCatchKey(BACK)`.
+    - **The rest of the port:**
+      - the gesture exclusion on Android 10+
+      - focus and configuration changes, posted to the render thread
+      - the version code from the package
+      - the files folder, with `File.renameTo`
+      - all through the activity's own application, never libGDX's `Gdx` statics
+    - **The manifest:**
+      - `launchMode="singleTask"`
+      - `configChanges` gains `smallestScreenSize|density|fontScale|uiMode|locale|layoutDirection`
+      - the stale "routed to libGDX" comment on back is corrected
+    - **The duplicate check (LC-1).** The launcher closes a second copy: one started while another lives in the process, or a launcher tap stacked on the game instead of bringing it forward.
+      - **A finding:** libGDX 1.14.2's `onDestroy()` uses a field that only `initialize()` sets. A launcher that finishes before `initialize()` would crash the process, and the live game with it (read from the bytecode).
+      - So the copy starts an empty application with sound off, then finishes.
+  - **`lwjgl3`:** Escape plays back; no insets; saves go in `~/.bazaar-boss-dev`, replaced with an atomic replacing move.
+  - **Proof on the emulator** (Medium_Phone_API_36.1, Android 16, 2026-11-29; the install, launch and LC-1 run again on 2026-12-01 before the commit):
+    - **LC-1:** EDGE-CASES' reproduction (`am start … -f 0x18000000`) printed "Activity not started, intent has been delivered to currently running top-most instance", leaving one instance.
+    - **LC-1's back-up check:** with `singleTask` taken out for the test only, the second launcher (`LAUNCH_MULTIPLE` in logcat) closed itself. One instance remained, in the same process (PID 3846 before and after); the crash buffer was empty, and the game still drew.
+    - **LC-2:** `font_scale 1.3`, `wm density 546` and night mode each left the game running, with the same process and activity. Its only log lines were "WindowInsets changed": the bars grew from 63 to 82 px and from 126 to 164 px, then shrank back. Every setting was put back.
+    - `./gradlew check` passes. Android Lint finds only the expected `MissingApplicationIcon`; both merged manifests pass the guard.
+  - **Not wired yet:** nothing calls these until 6c's shell. The specimen screen still reads the font scale and density once.
+- **Checkpoint 6b, the components: done 2026-12-01.**
+  - **Shapes in code, `core.art`** (IDEA D2; TRD TD-19):
+    - a canvas of premultiplied floats where every edge is a one-pixel ramp, from each shape's signed distance
+    - circles, rings, ellipses, rounded rectangles with a radius per corner, strokes, polygons, holes
+    - SVG-style paths, so the waitlist sketch's face carried over
+    - a three-box blur for the shadow
+    - `FaceArt`: the placeholder face in five moods. `TagArt`: the paper tag, with its notch, hole and shadow.
+  - **Styles, `core.ui.style`:**
+    - `Space` (S4 to S48, with DESIGN §2.1's named gaps), `Radius`, `Motion`, `Surfaces`
+    - `Drawables`: every rounded fill, both shadows, the thumb and the marks, drawn at the screen's density, one texture pixel per screen pixel, white and tinted to their role
+    - `Styles`: all of it for one density and text size, made again on a config change
+    - `palette.py` gained a `shadow` role, black, for shadow-raised: the colour guard rightly refused `Color.BLACK`. Every contrast pair still passes; DESIGN §2.4 says so.
+  - **`core.text.Strings`:** the English for every `LineId` and every UI word (decision B). The seller's opening, counter and hold lines are what he says; the player's reasons explain the mood.
+  - **The components, `core.ui`:**
+    - `GameButton` (primary, secondary, text, icon) with pressed, disabled and busy
+    - the quick-offer chips, as secondary buttons with a true minus sign
+    - `OfferSlider`, with `OfferRange` putting its stops on the bazaar grid; − and + nudges
+    - `PriceTag`, `SpeechLine`, `PatienceMeter`, `Panel`, `ModalCard` over `ModalLayer`'s scrim, `Banner`, `MoodFace` (a 150 ms crossfade)
+    - `ActionRow`: a row of buttons that stacks when it doesn't fit
+    - `DfLabel`: DESIGN's −1% tracking on display and price; wrapped lines that settle within the frame, as libGDX's own Label does
+  - **22 new tests in `core`:**
+    - every line ID and UI word has English, kept to DESIGN §7: curly quotes, an ellipsis, no em dashes, no "please", exclamation marks only in what characters say
+    - the slider's stops are always on the grid and inside the view's range
+    - the canvas: one-pixel edges, painting over, holes, and a blur that keeps its weight and matches its sigma
+  - **Proof on the emulator** (Medium_Phone_API_36.1, with a component specimen that 6c replaces):
+    - at M on 420 dpi: `shots/p06-components-m-420dpi.png`
+    - pressed (Accept at 0.97 in its pressed colour): `shots/p06-components-pressed.png`
+    - busy (the tapped Offer says "Saving…" after 400 ms, keeping its width): `shots/p06-components-busy.png`
+    - the deal card and the pause card over the scrim, with the screen's own buttons resting, so one marigold shows: `shots/p06-components-deal-card.png`, `-pause-card.png`
+    - XL text on 316 dp (`font_scale 1.3`, `wm density 546`): `shots/p06-components-xl-316dp*.png`. It arrived as a config change, same process, and the styles were rebuilt.
+    - the zoom test on the 13 dp caption, the 36 dp price, the tilted tag and the thumb: `shots/p06-zoom-components-*.png`, all clean
+    - every setting was put back: density 420, font scale 1.0
+  - **Found on the emulator, and fixed:**
+    - a wrapped label asked for its height before it had a width, so the banner filled the screen
+    - at XL on 316 dp, the three actions didn't fit and clipped the panel on both sides: they now stack (DESIGN §2.7 row 1 says so)
+    - the content above the panel ran behind it: it now scrolls (DESIGN §4's ScrollPane)
+    - a busy button shrank to "Saving…" and moved its neighbours
+  - **DESIGN §10 on the specimen:** 15 yes. Question 10 meets a conflict inside DESIGN; see the owner's questions below.
+    - On question 8: the bottom panel's fill runs behind the navigation bar, as an edge-to-edge sheet does; no control or text is under any bar.
+  - **For the owner:**
+    - **Concentric corners in the modal card.** DESIGN §2.4 wants nested corners concentric (outer = inner + padding), but §2.7 gives the card radius 24 with 24 padding around radius-8 buttons, and 8 + 24 isn't 24. The panel is fine (8 + 16 = 24). *Recommended:* the card's actions sit 16 dp from its bottom and right edges, so its corner button is concentric, while its text keeps 24.
+    - **The banner's icon.** DESIGN §2.7 gives banners an icon, but the icon subset holds only pause, add, remove and the coin (decision D). *Recommended:* yes to downloading Material Symbols' `error` and `info` into the subset, the same way as before; until then, banners have no icon.
+- **Checkpoint 6c, the shell and the screens: done 2026-12-01.**
+  - **The shell, `core.app.BazaarBossGame`** (TRD §4.10):
+    - it takes the process's one writer and waits for it before loading (TD-38), then loads: a first launch starts a new game; an unreadable save moves to `broken/` and a new game starts, with an info banner saying so; a newer save is never touched, and the newer-save screen blocks the game (F15 AC7)
+    - it warms the codec while loading (U5), draws on demand, and drains the writer in `pause()`, at most 2 s
+    - back comes through the launcher's callback on Android 13+, and as a key below it and as Escape on the desktop (TD-35)
+    - a lost focus pauses the haggle; a font or display size change rebuilds the styles and the screen, while the game and the flow carry on (LC-2)
+  - **`core.app`:** `TapGuard` holds each command's step until its commit is on disk, then shows it (HO-2, HO-3); `RenderOnDemand`'s frame time (a frame over 100 ms acts as 1/60 s); `SystemClock`; `NewerSaveScreen`.
+  - **`core.haggle`:**
+    - `HaggleFlow` sends each command with the turn it showed (IN-1) and keeps what's only the UI's: the slider's choice, Pause, and the last haggle, drawn behind its result after a rebuild. Its `back()` is APP-FLOW §1.7's rule for the slice: Pause resumes, a result continues, the haggle pauses and never walks away.
+    - `HaggleScreen`, in the waitlist sketch's order; `OfferHistory`; `Cards` (the deal result, the Lesson, Pause)
+    - the slider starts at your last offer; before your first, at −25%, held inside what you may offer, so never at ₹1 when cash is short
+  - **Not built as their own classes yet:** `ScreenRouter`, `ModalQueue` and `BackDispatcher`. The slice has one screen and one card at a time, so the shell holds the screen, `ModalLayer` the card, and `HaggleFlow.back()` the back rule. They come with the second screen (Phase 7's Settings).
+  - **13 tests in `core`:** `HaggleFlowTest` against a real game from the slice pack: a step shows only once its commit is on disk; a double tap on Accept makes one deal; a failed commit still shows its step, and the banner clears on the next save; back pauses and never walks away; back on a result continues; a result that lands while paused takes Pause down; the slider's start, including short of cash; a rebuilt screen gets the same step, choice and Pause. `RenderOnDemandTest`.
+  - **Found on the emulator, and fixed:**
+    - before the first offer, the empty reason line kept a blank row
+    - an owed result shown first after a restart had the haggle's empty parts behind it
+    - at XL on 316 dp the three actions stacked into 170 dp: the row now keeps Walk away and Accept on one line above a full-width Offer, and a text button pads 12 dp, not 16
+    - short of cash, the slider started at ₹1
+    - after a rebuild, a result card had nothing behind it
+- **Checkpoint 7, the proof on the emulator: done 2026-12-01** (Medium_Phone_API_36.1, Android 16).
+  - **DONE WHEN 1 — PASS.** `./gradlew check` → `BUILD SUCCESSFUL`: logic 140 tests, core 56, tools 56, none failing. They include `Dr01OneCurrencyTest`, `Dr02CashNeverBelowZeroTest`, `Dr06WalkAwayFixedAtStartTest`, `Dr07HiddenUntilTheDealTest`, `Dr08NoDealPastTheLineTest`, `Dr10EveryRoundExplainsItselfTest`, `Dr12PatienceCountsRoundsTest`, `LocaleTest`, `SaveCodecTest`, and every guard: `DependencyRulesTest`, `CatchGuardTest`, `FileSizeGuardTest`, `Android7ApiGuardTest`, `PaletteGuardTest`, `ManifestGuardTest`, with both merged manifests passing. Lint: only K1.
+  - **DONE WHEN 4 — PASS.** Two offers (₹455, then ₹475; he countered ₹545, then ₹520), Home, `am kill`: the process was gone. The relaunch was cold, in a new process, and showed the same seller, four lines with their reasons, "Hopeful", "You barely moved.", 2 left and the slider at ₹475: `shots/p06-kill-before.png`, `p06-kill-after.png`. The save's first line through `run-as`: `BBSAVE eafcbb2b 1446`.
+  - **DONE WHEN 6 — PASS.** Two taps on Accept at the same instant, from the device's shell (`input tap … & input tap … & wait`): the save through `run-as` holds **1** deal (₹520, walk-away ₹320), cash ₹2,500 → ₹1,980, `stats.deals` 1, the deal owed.
+  - **DONE WHEN 7 — PASS,** each on the emulator:
+    - **F2 AC1:** an offer brings a counter, and one line explains the mood ("Weighing your first offer.", "You barely moved."): `p06-haggle-counter-*.png`
+    - **F2 AC2:** the face, mood word and patience; the item and the price on the tag; the offers so far, each with its reason. No walk-away price anywhere in a haggle (`HaggleView` has none, DR7). Mood is the face plus its word.
+    - **F2 AC3:** with ₹95 against a ₹695 seller, the slider's top stop is ₹95, + is disabled, and so are Accept and both chips: `p06-haggle-cash-limit-m-3button.png`
+    - **F2 AC4:** three more offers at ₹700 ran his patience out; ₹700 met his ₹410 line, so he accepted (`p06-f2-ac4-patience-out.png`). Below the line, he walks: ₹390 (an insult, 2 patience), then ₹395 and ₹400 against the same ₹780 seller ended in "Lesson: he ran out of patience…", with no deal and cash unchanged; the save owes `lesson_out_of_patience` (`p06-f2-ac4-out-of-patience-walks.png`; also `dr08_patienceOut_offerBelowLine_walks`).
+    - **F2 AC5:** the deal result shows the cost and "He’d have taken ₹320."; reputation waits for a later phase (decision E)
+    - **F2 AC10:** one tap on −10% made the offer at once, "You offered ₹700" from ₹780, and both chips greyed out once neither could beat the table: `p06-f2-ac10-quick-chip.png`
+    - **F15 AC1:** an offer, `am force-stop`, a cold relaunch: the same customer, item, offers, mood and patience (`p06-f15-ac1-*-force-stop.png`)
+    - **And:** a kill while the deal card was up brought the card back once (LC-3, `p06-owed-deal-after-kill.png`); back on Android 16, through the launcher's callback, continued the deal card, paused the haggle and resumed it; Walk away ended in the Lesson (F2 AC7, AC8); switching the navigation mode recreated the activity in the same process, and the new game reloaded the owed Lesson.
+    - The slider's track is kept from the back gesture: `dumpsys window` shows `mSystemGestureExclusion=SkRegion((189,1928,892,2054))`, its 48 dp target, 72 dp in from each edge (IN-4).
+  - **DONE WHEN 5 — PASS on 2026-12-01, once the owner had settled question 10 (below). Until then: all 20 screenshots taken; 15 answers yes; question 10 waited for the owner.**
+    - `shots/p06-haggle-{first-offer,counter,deal-result,walked-away,paused}-{m,xl}-{3button,gesture}.png`: at M on 420 dpi, and at XL on 316 dp (`font_scale 1.3`, `wm density 546`), in both navigation modes. The zoom test: `shots/p06-zoom-haggle-*.png`, clean.
+    - Yes to 1–9 and 11–16. On 8, the bottom panel's fill runs behind the navigation bar, as an edge-to-edge sheet does; no control or text is under a bar. On 12, at XL the middle scrolls and the actions reflow; nothing clips.
+    - **Question 10 is a conflict inside DESIGN** (raised in 6b): the modal card's radius 24 and 24 padding can't be concentric with its radius-8 button. It needs the owner's decision; the check isn't edited.
+  - Every setting was put back: density 420, font scale 1.0, 3-button navigation.
+- **Closed 2026-12-01: the owner approved all three recommendations** ("approve all recommended; close phase 6").
+  - **The modal card's corners (DESIGN §10, question 10):** its actions now sit 16 dp from its sides and bottom, its text 24, so a button in a corner is concentric (24 = 8 + 16). DESIGN §2.1 and §2.7 row 9 say so.
+  - **The banner's icon:** the Material Symbols subset was downloaded again from Google Fonts' own API, as on 2026-11-26, with `info` (U+E88E) and `error` (U+F8B6) added. It's a 3,652-byte TrueType font, checked against its own character map, and its pin in `SHA256SUMS` is new: `dcb12d1b…`. The baker draws 6 icons. Error banners show `error`, info banners `info`; DESIGN §2.7 row 10 says so.
+  - **Offers only rise:** kept, as built; checkpoint 3's note records the confirmation.
+  - **Found while retaking the screenshots, and fixed:**
+    - **Every label was coloured twice.** `DfLabel` gave the glyph layout its colour, and then tinted the cache with it again: text-muted came out near half its brightness, disabled text almost vanished, and a button laid out while disabled kept its grey once enabled (Accept, after a rebuild during a result). The layout is now white and the tint applies the colour once. On the emulator the colours now read exactly #f5f1ea (`text`) and #b6becb (`text-muted`).
+    - **The first frame waited seconds for the art drawn in code.** Measured in the debug build on the emulator: the styles took 6.2 s on the first launch after install and about 2.1 s later, and the face 1.3 s. Now the shadows are drawn at half a pixel per dp with only their opacity blurred; the pixels go into a Pixmap in one bulk copy; the copy and fill loops make no method calls per pixel; polygons and strokes measure only the edges near a pixel; a curve has 8 pieces, not 12; the price tag's paper and shadow are separate textures. The styles now take about 0.4 s and the face about 0.5 s; from the tap to the first screen is about 4 s in the debug build, where this code runs interpreted. The release build is measured on the phone later (K6).
+  - **The evidence, from the final build:**
+    - DONE WHEN 5's 20 screenshots, all taken again after both fixes: `shots/p06-haggle-{first-offer,counter,paused,deal-result,walked-away}-{m,xl}-{3button,gesture}.png`. All 16 answers yes. On 10: the card's corner button now nests in its corner.
+    - The banners with their icons: `shots/p06-banner-info-unreadable.png` (a broken save moved to `broken/`, a new game, the info banner gone after 4 s) and `shots/p06-banner-error-storage-full.png` (storage filled with `fallocate`: the offer's save failed, the error banner said so and play went on; with the space freed, the next save succeeded and the banner went: `p06-banner-error-cleared.png`, F15 AC4).
+    - The other evidence above is behaviour (kills, deal counts, the acceptance checks) and stands; its screenshots predate the colour fix.
+    - `./gradlew check`: logic 140 tests, core 57, tools 56, all passing; Lint, only K1.
 
 ## Phase 7 — The legal pages and the first Play upload
 
@@ -2071,7 +2286,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-11-26, with the owner's decisions before Phase 6.**
+**Updated 2026-12-01: Phase 6 is DONE, with the owner's three decisions; Phase 7 is next.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2089,6 +2304,11 @@ PROGRESS:
   - text is drawn from distance-field atlases baked at build time, one per face (TD-36), because bitmaps baked at build time are either soft or tied to one density
   - all three faces have ₹ and the punctuation the game needs, and Roboto's digits are already tabular
   - Android writes non-Latin digits under Marathi and other locales, as the JDK does, so the locale guard stands (U9)
+- **Phase 6, the vertical slice** (branch `phase-6-vertical-slice`):
+  - one haggle with the walk-in seller: quick chips, the slider, Offer, Accept, Walk away; the deal result with its verdict, the Lesson, Pause
+  - every round saved through one writer per process; resume after a kill or a force-stop lands on the same round; an owed result returns once
+  - fonts and icons baked at build time; shapes, shadows and the placeholder face drawn in code; every component in DESIGN's states; XL text on a 316 dp phone reflows
+  - the guards: the dependency matrix, catches, class size, Android 7 APIs, the palette, and the merged manifest
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2096,17 +2316,18 @@ PROGRESS:
   - fixtures install through `run-as` (CLAUDE.md)
 
 **Phase status:**
-- **Phases 3, 4 and 5 are DONE.**
+- **Phases 3, 4, 5 and 6 are DONE.**
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
-- **Phase 6 is IN PROGRESS** on branch `phase-6-vertical-slice`. Its plan, in its PROGRESS, waits for the owner's approval (PLAN MODE yes).
+- **Phase 6 is DONE** on branch `phase-6-vertical-slice` (2026-12-01): every DONE WHEN passes. It merges into `main` at the owner's word.
 - Every other phase is NOT STARTED.
 
 **Next:**
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
-- **The owner:** approve or change Phase 6's plan, including its decisions A–F.
-- **Agent:** build Phase 6 once its plan is approved: seven checkpoints, about 4 sessions. Every later phase depends on it.
+- **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
+- **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
+- **Agent:** Phase 7, the legal pages and the first Play upload.
 - **Phase 1 (owner):** confirm that the haggle plays in all three voices on the phone; record and post the clip, and send the date of the first post; on day 7, send the counts and each post's views.
 - **Phase 2 (owner):** the rest of the checklist in Phase 2's PROGRESS.
 - **The waitlist page** has K4's colour fix in its source. It goes live at the next publish, on the owner's word.
@@ -2127,7 +2348,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12) | 9 | 3: Phases 4, 3 and 5 | Phases 3, 4 and 5 done; Phase 6 next, its plan first |
+| M1 (Phases 3–12) | 9 | 8: Phases 4, 3 and 5, and about 5 for Phase 6 | Phases 3, 4, 5 and 6 done; Phase 7 next |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2157,6 +2378,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K3 | libGDX 1.14.2's own back callback (Android 13+) asks for no frame, so back stalls when drawing on demand | Medium, worked around | Phase 4 (2026-11-25) | The launcher's own callback routes back instead (TD-35) | A libGDX release asks for a frame in its callback; then the workaround can go |
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
+| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
 
 ---
 

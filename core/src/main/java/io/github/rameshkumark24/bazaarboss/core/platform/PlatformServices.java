@@ -1,0 +1,55 @@
+package io.github.rameshkumark24.bazaarboss.core.platform;
+
+import com.badlogic.gdx.math.Rectangle;
+import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
+import java.io.File;
+
+/**
+ * What the phone, or the desktop window, does for the game (LLD §3.1). android and lwjgl3 implement it. The
+ * hand-offs (share, email, browser) arrive with their phases.
+ */
+public interface PlatformServices {
+
+    /** Android's font scale, which picks the default text size step (DESIGN §2.2). */
+    float fontScale();
+
+    /** Screen pixels per dp. */
+    float density();
+
+    /**
+     * The system bars and the display cutout, in screen pixels, from the view's WindowInsets: never libGDX's,
+     * which leave the bars out (DV-3; TD-35).
+     */
+    Insets safeInsets();
+
+    /**
+     * Catches back while {@code on}, and runs {@code onBack} on the render thread for each press. On Android 13+
+     * through the launcher's own OnBackInvokedCallback, which asks for a frame; below it, as a BACK key (TD-35).
+     */
+    void catchBack(boolean on, Runnable onBack);
+
+    /** Whether back arrives as a BACK key event the game should act on: below Android 13, and on the desktop. */
+    boolean backComesAsKey();
+
+    /** Keeps the back gesture off these areas, in screen pixels: the offer slider (IN-4). Android 10+. */
+    void excludeFromBackGesture(Rectangle... areas);
+
+    /** Tells the game when the window loses or regains focus: a call, or the notification shade (LC-6). */
+    void onFocusChange(FocusListener listener);
+
+    /**
+     * Runs {@code onChange} on the render thread when the font size or display size changes with no rebuild
+     * (LC-2's {@code configChanges}). libGDX calls no {@code resize()} for these, as the surface keeps its
+     * pixels, so the game reads {@link #fontScale()} and {@link #density()} again here.
+     */
+    void onConfigChange(Runnable onChange);
+
+    /** This build's version: the save's {@code writtenBy} records its versionCode (TRD §4.5). */
+    AppVersions versions();
+
+    /** The app's private files folder: the save lives in its {@code save/} (TRD §4.7). */
+    File filesDir();
+
+    /** How the save's temp file replaces it (SV-4): a rename on Android, a replacing move on the desktop. */
+    FileSaveDisk.Replace replace();
+}

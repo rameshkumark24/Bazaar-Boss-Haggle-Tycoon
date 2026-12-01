@@ -1,0 +1,82 @@
+package io.github.rameshkumark24.bazaarboss.lwjgl3;
+
+import com.badlogic.gdx.math.Rectangle;
+import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
+import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
+import io.github.rameshkumark24.bazaarboss.core.platform.FocusListener;
+import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+
+/**
+ * The desktop window's stand-in for the phone (development only). A dp is a pixel unless the
+ * {@code bazaarboss.density} property says otherwise; {@code bazaarboss.fontScale} plays Android's font scale.
+ * Escape plays back. The window has no bars, no gestures and no focus loss worth pausing for.
+ */
+final class DesktopPlatformServices implements PlatformServices {
+
+    /** The desktop's saves are its own, so its number only has to stay put. */
+    private static final int VERSION_CODE = 1;
+
+    @Override
+    public float fontScale() {
+        return Float.parseFloat(System.getProperty("bazaarboss.fontScale", "1"));
+    }
+
+    @Override
+    public float density() {
+        return Float.parseFloat(System.getProperty("bazaarboss.density", "1"));
+    }
+
+    @Override
+    public Insets safeInsets() {
+        return Insets.NONE;
+    }
+
+    @Override
+    public void catchBack(boolean on, Runnable onBack) {
+        // Back arrives as the Escape key, which the game reads itself (backComesAsKey).
+    }
+
+    @Override
+    public boolean backComesAsKey() {
+        return true;
+    }
+
+    @Override
+    public void excludeFromBackGesture(Rectangle... areas) {
+        // No back gesture on the desktop.
+    }
+
+    @Override
+    public void onFocusChange(FocusListener listener) {
+        // The desktop window never pauses the game on focus loss: it's a development tool.
+    }
+
+    @Override
+    public void onConfigChange(Runnable onChange) {
+        // The properties are read once, at start.
+    }
+
+    @Override
+    public AppVersions versions() {
+        return new AppVersions(VERSION_CODE);
+    }
+
+    @Override
+    public File filesDir() {
+        return new File(System.getProperty("user.home"), ".bazaar-boss-dev");
+    }
+
+    @Override
+    public FileSaveDisk.Replace replace() {
+        // Windows can't rename over a file, so a replacing move, atomic where the disk allows (SV-4).
+        return (from, to) -> {
+            Files.move(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE);
+            return true;
+        };
+    }
+}

@@ -50,6 +50,7 @@ PKG=io.github.rameshkumark24.bazaarboss.dev   # debug builds since Phase 6 (BR-5
 | Typecheck only | `./gradlew :logic:compileJava :logic:compileTestJava :core:compileJava :lwjgl3:compileJava :android:compileDebugJavaWithJavac` | `BUILD SUCCESSFUL` |
 | Lint only | `./gradlew :android:lintDebug` | `BUILD SUCCESSFUL`; report at `android/build/reports/lint-results-debug.html`. One warning is expected: `MissingApplicationIcon` (the icon arrives with the art) |
 | Tests only | `./gradlew :logic:test` | `SmokeTest > theTestRunnerRuns() PASSED` |
+| Bake the fonts and icons | `./gradlew :tools:bakeFonts` | Four `FontBaker:` lines (roboto-500, rozha-one, roboto-400, icons), then `BUILD SUCCESSFUL`; the atlases land in `assets/fonts/` (not in git). Every Android build and the desktop window run it first, and it refuses a font that doesn't match its pin in `content/fonts/SHA256SUMS`. Verified 2026-11-29 (Phase 6) |
 | The desktop window (development only) | `./gradlew :lwjgl3:run` | A 405 × 720 window opens; `BUILD SUCCESSFUL` once it closes. Verified 2026-11-25 (Phase 4): 8 s, even with `--offline` |
 | List the virtual devices | `"$SDK/emulator/emulator.exe" -list-avds` | `LowEnd_A9`, `Medium_Phone_API_36.1` |
 | Start the emulator — run it in the background | `"$SDK/emulator/emulator.exe" -avd Medium_Phone_API_36.1 -no-snapshot-save -no-boot-anim` | A window opens; `"$ADB" devices` shows `emulator-5554 device` |

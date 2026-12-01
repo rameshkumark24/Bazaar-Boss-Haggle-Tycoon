@@ -199,7 +199,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | Rule | Lives in | Notes |
 |---|---|---|
 | DR1 one currency, earned only by playing | `player.Wallet`: the only class that changes cash; its credit methods are named for game events | `shop` and `ads` can't import it (§2.3) |
-| DR2 cash never below ₹0 | `player.Wallet.debit` and `maxAffordable` | Views carry `maxAffordable`; sliders read it |
+| DR2 cash never below ₹0 | `player.Wallet`: every payment refuses more than the cash (`payForPurchase` in Phase 6), and `maxAffordable` | Views carry `maxAffordable`; sliders read it |
 | DR3 the loan | `player.Loan`: take, repay on each sale (at least ₹1), one open | — |
 | DR4 a way forward | `player.Floor`: `isBroke`, the cheap-seller day; `day.DayPlanner` asks it for an affordable seller | No dead end: `sim` proves it (F11 AC4) |
 | DR5 nothing depends on spend or ads | Structural: `haggle`, `auction` and `day` can't import `shop` or `ads` | `DependencyRulesTest` |
@@ -264,9 +264,9 @@ public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, WORSE_THAN_TABLE, LEADING
 
 // logic.game: the only door from core into the rules ─────────────────────────
 public final class Game {
-    public static Game newGame(Voice voice, ContentPack pack, Clock clock, SaveSink sink, long seed);
-    public static Game resume(LoadOutcome loaded, ContentPack pack, Clock clock, SaveSink sink);
-    public TurnRef turn();                          // changes with every applied command (IN-1)
+    public static Game newGame(ContentPack pack, Clock clock, SaveSink sink, long seed, int versionCode);  // commits at once
+    public static Game resume(LoadOutcome loaded, ContentPack pack, SaveSink sink, int versionCode);
+    public TurnRef turn();                          // changes with every applied command (IN-1); in memory only
     public HaggleCommands  haggle();   public AuctionCommands auction();  public StockCommands stock();
     public DayCommands     day();      public PlayerCommands  player();   public RecordsCommands records();
     public StallView  stall();                      // queries never commit
@@ -275,17 +275,20 @@ public final class Game {
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
 }
-public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter implements it
+public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter.sinkFor(game) gives each game one
 
 public final class HaggleCommands {
+    public HaggleStep current();                                     // a query: what the screen shows now
     public Outcome<HaggleView> serve(TurnRef t, long visitId);
     public Outcome<HaggleStep> offer(TurnRef t, long rupees);
-    public Outcome<HaggleStep> quick(TurnRef t, QuickButton button);   // HE-1: always in the player's favour
+    public Outcome<HaggleStep> quick(TurnRef t, HaggleView.Quick chip);   // HE-1: always in the player's favour
     public Outcome<HaggleView> askLastPrice(TurnRef t);
-    public Outcome<DealResult> accept(TurnRef t);
+    public Outcome<HaggleStep> accept(TurnRef t);
     public Outcome<HaggleStep> walkAway(TurnRef t);
+    public Outcome<HaggleStep> continueToNext(TurnRef t);            // the slice only: dismiss the result, next seller
 }
-// HaggleStep holds exactly one of: HaggleView (a counter), DealResult, WalkedAway.
+// HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
+// and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
 // AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
 // StockCommands:   inspect(t, itemRef) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
 // DayCommands:     startDay · endDay · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
@@ -307,6 +310,8 @@ public final class SaveLoader {
 
 // core.platform: everything another app does for us ──────────────────────────
 public interface PlatformServices {                 // android and lwjgl3 implement it
+    float   fontScale();                            // Android's font scale: the default text size step (DESIGN §2.2)
+    float   density();                              // screen pixels per dp: the stage's units (TD-37)
     HandOff shareImage(FileHandle png, String text);   // a chooser (TRD §5.3)
     HandOff shareText(String text);
     HandOff composeEmail(String to, String subject, String body);   // HO-1
@@ -315,8 +320,12 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     AppVersions versions();
     Insets  safeInsets();                           // the system bars and the cutout, from the view's WindowInsets; never libGDX's (DV-3, U2)
     void    catchBack(boolean on, Runnable onBack); // Android 13+: android's own OnBackInvokedCallback, posted with postRunnable; below 13, setCatchKey (U1, TD-35)
+    boolean backComesAsKey();                       // below Android 13, and Escape on the desktop: only then does core act on a BACK key (TD-35)
     void    excludeFromBackGesture(Rectangle... areas); // Android 10+: setSystemGestureExclusionRects, in screen pixels; the offer slider (IN-4)
     void    onFocusChange(FocusListener listener);  // pause the auction on focus loss (LC-6)
+    void    onConfigChange(Runnable onChange);      // font or display size changed with no rebuild (LC-2): libGDX calls no resize(), so core re-reads fontScale() and density()
+    File    filesDir();                             // the app's private files: the save lives in save/ (TRD §4.7)
+    FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
     boolean talkBackOn();
     float   animatorScale();                        // "Remove animations" (DV-8)
 }   // HandOff: OPENED or NO_APP. On NO_APP the caller shows the address or URL instead (F16, F19 AC5).
@@ -339,6 +348,8 @@ public interface AdPort {                           // M4, only if ads ship: Goo
     void show(AdShowListener listener);             // earned · dismissed · failed
 }
 ```
+
+**As built in Phase 6:** `newGame` takes this build's `versionCode` (the save's `writtenBy`) and no voice, which lives in the settings; `resume` needs no clock yet. A quick chip is passed back as the view's own `HaggleView.Quick`, since `core` may not name a `QuickButton` type in `haggle` (§2.3). `serve`, `askLastPrice` and the other command groups arrive with their phases.
 
 **The turn.** `TurnRef` is the sequence number of the last command applied. A command carrying an older one returns `STALE_TURN` and changes nothing. That one rule absorbs double taps, two-finger taps and late callbacks (IN-1, HO-2). Every view carries the current `TurnRef`.
 
@@ -457,7 +468,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Money and numbers | `logic.kernel`: `Money`, `Bp`, `BazaarSteps`, `IndianNumberFormat` | Exact arithmetic; basis points rounded half-up; bazaar steps; ₹1,25,000, ₹2.5L, ₹1.2Cr; the minus sign; ASCII digits whatever the phone's language (DV-1) | Every feature, `core`, `sim`'s reports, Share my stats |
 | Dates and time | `logic.kernel.Dates` | Calendar days (`floorDiv`, TRD §4.2); ISO dates for the stats; "24 Nov 2026" on screen; `Locale.ROOT` throughout (CL-3) | `day`, `records`, `core` |
 | The 13 components | `core.ui` | DESIGN §2.7's set, each with its states: Button, Quick-offer chip, Offer slider, Price tag, Face, Speech line, Meter, Panel, Modal card, Banner, List row, Empty state, Skeleton | Every screen |
-| Styles | `core.ui.style` | `Palette` (read from `palette.json`, §9), `Space` (4–48), `Type` (5 roles × the text-size step), `Radius` (4, 8, 24), `Motion` (durations, easing, reduced motion) | Every component |
+| Styles | `core.ui.style` | `Palette` (read from `palette.json`, §9), `Space` (4–48), `Type` (5 roles × the text-size step), `Radius` (4, 8, 24), `Motion` (durations, easing, reduced motion), `Surfaces` (the one shadow and the scrim), `Drawables` (the rounded fills, shadows, thumb and marks, drawn in code at the screen's density by `core.art`), and `Styles`, which holds them all for one density and text size | Every component |
 | Behaviours | `core.app` | `TapGuard` (input locked until "committed"), press feedback (0.97 within 100 ms), `RenderOnDemand` (the stage acts on the real frame time, so animations run on time below 30 fps too (DV-5); a frame longer than 100 ms, such as the first after an idle spell, acts as 1/60 s, so nothing jumps: U4), the safe area, reduced motion | Every screen |
 | Words | `core.text.Strings` | Lines by `LineId` in the chosen voice, with the English fallback; placeholders filled with `kernel` formats | Every screen |
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
@@ -605,7 +616,7 @@ Here an "endpoint" is a command, and the "real test database" is real files. Eac
    ```
 
    Writing through `run-as` is verified (EDGE-CASES §7). The copy from `/data/local/tmp` is from memory: spike U8. This works on debug builds only.
-4. Launch: `"$ADB" shell am start -W -n $PKG/.android.AndroidLauncher`.
+4. Launch: `"$ADB" shell am start -W -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher` (the class is written in full since `.dev`, BR-5).
 5. Screenshot: `"$ADB" exec-out screencap -p > shots/<screen>-<state>.png`. Open the PNG and answer DESIGN §10's 16 questions. A "no" is a bug.
 6. **Repeat in the hard settings:**
    - XL text on a 316 dp screen: `settings put system font_scale 1.3`, XL in Settings, then `wm density 546`
@@ -788,7 +799,7 @@ What this design leans on that nobody has proven yet. The build plan turns each 
 | U4 | Does drawing only on demand work with scene2d's actions and input (DV-5)?<br>**Answered 2026-11-25 (Phase 4): yes, apart from libGDX's back callback (U1).**<br>• With `setContinuousRendering(false)`, the stage's actions keep frames coming: 180 frames in a 3 s animation (60 a second), 15–18 for the 250 ms card, and 0 a second when idle.<br>• Touches, ordinary key events, `postRunnable` and `requestRendering()` from another thread all wake the loop.<br>• libGDX's first frame after an idle spell carries the whole idle time (its delta is the time since the last frame), so it mustn't reach the stage as it is: a frame over 100 ms acts as 1/60 s. *Corrected in the code review, 2026-11-25: the 33 ms clamp on every frame first written here would slow every animation below 30 fps (DV-5).* | Battery | 2 h | 1 |
 | U9 | Does Android's `String.format` give non-Latin digits under `mr-IN`, as the JDK does (DV-1)?<br>**Answered 2026-11-25 (Phase 3): yes, the locale guard stands.**<br>• On Android 16, `String.format(mr-IN, "%,d", 125000)` gives `१२५,०००`. Bengali and Assamese give Bengali digits, Urdu and Arabic give Arabic-Indic ones; Hindi, Tamil and English (India) stay Latin, as on JDK 17.<br>• With the app's language set to Marathi, a plain `String.format("%,d")` gives `१२५,०००`, and the Latin font draws only its comma.<br>• **One difference from the JDK:** Android's `NumberFormat` groups the Indian way (`1,25,000`; `१,२५,०००`), where JDK 17 gives `125,000`. So JDK unit tests can't stand in for the phone's locale formatting; `Locale.ROOT` and our own ₹ formatter can.<br>• `"TRADING".toLowerCase(tr-TR)` gives `tradıng` on Android too | Confirms the locale guard | 1 h | 1 |
 | U19 | Does `./gradlew :lwjgl3:run` work on this PC? CLAUDE.md lists it as not verified<br>**Answered 2026-11-25 (Phase 4): yes.** With only cached libraries (`--offline`), it built and opened the 405 × 720 window in 8 s. The spike drew the Haggle and the pause card there (`shots/p04-shell-desktop.png`). Now in CLAUDE.md's verified table | The fastest loop; the haggle lab | 1 h | 1 |
-| U20 | Do Material Symbols icons work through the same distance-field baker as the fonts (TD-36)? Material Symbols is a font, and a baked 24 dp icon meets the same density problem bitmap fonts did (Phase 3). **Recommended:** yes, one icon atlas from the baker. Check it at 24 dp on 280, 420 and 546 dpi with the zoom test, drawn with TD-37's smoothing rule. The download needs the owner's yes (BUILD-PLAN Phase 2, item 7) | Every icon: mute, settings, the coin | 1 h | 1 (Phase 6, which owns "Assets: icons") |
+| U20 | Do Material Symbols icons work through the same distance-field baker as the fonts (TD-36)? Material Symbols is a font, and a baked 24 dp icon meets the same density problem bitmap fonts did (Phase 3).<br>**Answered 2026-11-29 (Phase 6): yes, one icon atlas from the baker.**<br>• The subset came from Google Fonts at DESIGN §2.5's settings (weight 400, optical size 24, grade 0, FILL 0), with only the slice's icons: pause, add, remove and `currency_rupee_circle` for the coin, which are U+E034, U+E145, U+E15B and U+F460. It's 3,188 bytes, pinned by SHA-256.<br>• Baked at a 96 px base with a 12 px spread: a 256 × 256 atlas of 6 KB.<br>• Drawn at 24 dp with TD-37's smoothing rule, they're clean in the zoom test at 280, 420 and 546 dpi (`shots/p06-zoom-icons-*`) | Every icon: mute, settings, the coin | 1 h | 1 (Phase 6, which owns "Assets: icons") |
 | U5 | How fast are libGDX's `JsonReader` and `JsonWriter` with literal keys, on 50 KB and on the 0.5 MB pack? Do longs stay exact (TRD [T28])?<br>**Answered 2026-11-25 (Phase 5): fast enough when warm, and exact.**<br>• **On `LowEnd_A9`** (debug build, warm), timing the encode with its CRC header, and the check plus decode:<br>&nbsp;&nbsp;– a 14 KB save: encode p50 2.9 ms (p95 12–22 ms); decode p50 2.3 ms (p95 8–12 ms)<br>&nbsp;&nbsp;– a 50 KB save: encode p50 5.8 ms (p95 20 ms); decode p50 5.6 ms (p95 16 ms)<br>&nbsp;&nbsp;– the 0.5 MB pack, parsed and walked: p50 11–31 ms (p95 26–41 ms)<br>• **Longs are exact:** ±2⁶³, ±(2⁵³ + 1) and a 64-bit RNG state all round-trip (8 of 8).<br>• **Cold code is the risk.** On Android 16, just after install and boot, a 50 KB encode reached p95 177 ms. The first tap's 14 KB encode took 30 ms, then 12, 9, 8 and 7 ms as the JIT warmed.<br>• **A debug build can't be compiled ahead of time** (`status=verify`), so release speed is measured on a release build (Phase 29). Phase 6 warms the codec while loading.<br>• Evidence in BUILD-PLAN Phase 5 | Every commit; cold start | 2 h | 3 |
 | U6 | What does a commit (write, fsync, rename) take at p95 on LowEnd_A9, and on a real cheap phone?<br>**Answered 2026-11-25 (Phase 5) on the emulators. A real phone waits for Phase 2's borrowed phone.**<br>• **The test:** 200 commits each of `write`, `getFD().sync()`, `close` and a checked `renameTo`.<br>• **On `LowEnd_A9`:** a 14 KB save p50 3.4–7.5 ms, p95 7.4–11.6 ms, max 21 ms. A 50 KB save p50 8.0 ms, p95 11.2 ms, max 19 ms.<br>• **On Android 16:** p95 8–20 ms, max 65 ms.<br>• The fsync is nearly all of it. That's far under the 100 ms budget, so ASK FIRST didn't trigger.<br>• An emulator writes to the PC's SSD; a cheap phone's flash is slower, and Phase 29 measures it | Tap to reaction ≤ 100 ms | 2 h | 3 |
 | U7 | When the activity is recreated: the order of dispose, draining the writer, a new GL context (LC-2, LC-5)<br>**Answered 2026-11-25 (Phase 5): there's no `dispose()` on a rebuild, so the writer drains in `pause()` (TRD TD-38).**<br>• **The test:** a font-size change on Android 9 and a navigation-mode switch on Android 16, each with a write pending.<br>• **The order:** the old activity's `onPause`, then the game's `pause()`, `onStop` and `onDestroy` (with `changingConfigurations=true`). **`dispose()` never ran.** Then came a new activity, a new game and a **new EGL context**.<br>• **`dispose()` runs only when the activity finishes**, as with back on the root screen. It runs inside `onPause`, right after `pause()`.<br>• **For a rebuild, waiting before loading is enough:** with one writer per process and no drain at all, the new game waited 974 ms for the writer and loaded the pending write.<br>• **Process death needs the drain:** going home with a 4 s write pending, then `am kill`, lost the write. With the drain in `pause()`, a 1.5 s write finished before `onPause` returned, and it was kept.<br>• **The cap:** libGDX's `AndroidGraphics.pause` waits 4,000 ms, then kills the process ("assuming deadlock and killing"). So the drain waits at most 2 s.<br>• A plain pause and resume kept the same EGL context on both emulators. LC-5's lost context wasn't reproduced | A lost last move; blank faces | 3 h | 3 |
