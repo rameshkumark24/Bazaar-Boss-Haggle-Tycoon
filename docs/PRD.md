@@ -160,6 +160,7 @@ Each feature lists four things:
 **Does:**
 - One negotiation with one customer over one item, in both directions: customers who buy from you, and walk-in sellers who sell to you.
 - The quick buttons make an offer in **one tap** [A], always in the player's favour: when buying, −10% and −25% below the seller's price; when selling, +10% and +25% above the customer's. No offer can be worse for the player than the other side's current price; that's what Accept is for. The slider sets any other price, followed by Offer. "Last price?" asks for a firm price. Or the player walks away.
+- **Your offers only move toward the deal.** When buying, an offer below your own last one isn't allowed, so the slider starts at your last offer, and a quick button that would go below it is greyed out (decided by the owner 2026-12-01, Phase 6). When selling, the mirror: your price only comes down, so the slider starts at your last price, and a quick button that would ask more is greyed out (decided 2026-12-02). *Why:* without it, after two rounds "−10%" offered less than you already had, and annoyed the seller: a one-tap trap.
 - The customer:
   - hides a walk-away price
   - shows their mood as a face plus a word
@@ -889,6 +890,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - no real brands, people, shops, films, coins, stamps, banknotes, idols or temple artefacts
   - no personality tied to a region, religion, caste or community
   - women as well as men
+  - a character calls the player "boss", never "sir" or "madam", in every voice: the game doesn't know who's playing (decided by the owner 2026-12-01, Phase 8)
 
   The validator checks words; a human read checks the rest.
 
@@ -1496,3 +1498,5 @@ How each part is measured:
 | 2026-11-25 | The game's contact email is the owner's own Gmail (CR12), and the waitlist form lives in that Google account (§8.5). Decided in Phase 1 |
 | 2026-11-25 | **Q1 changed by the owner:** the build starts now, before the waitlist test's day-7 count. The test still runs and its thresholds don't move; on day 7 they apply to the build in progress (Q1, §12.1). If the count says stop, the sessions spent before it are lost |
 | 2026-11-25 | Doc check: the data table's support-email row names the contact mailbox, the owner's own Gmail (CR12). No product change |
+| 2026-12-01 | Decided by the owner in Phases 6 and 8; doc check 2 wrote the last two in: **Q8**, bohni in v1 and throw-ins after G1 (F2, §5, §10); **when buying, your offers only rise** (F2); characters call the player **"boss"**, never "sir" (DR24) |
+| 2026-12-02 | Decided by the owner after doc check 2, as recommended: **when selling, your price only comes down**, the mirror of "offers only rise" (F2). Built in Phase 9 |
