@@ -8,8 +8,8 @@ import com.badlogic.gdx.utils.FloatArray;
  */
 public final class Path {
 
-    /** Enough straight pieces per curve that none shows at the face's 96 dp. */
-    private static final int PIECES = 12;
+    /** Enough straight pieces per curve that none shows at the face's 96 dp, and no more: each costs per pixel. */
+    private static final int PIECES = 8;
 
     private final FloatArray points = new FloatArray();
     private float x;

@@ -151,7 +151,10 @@ public final class DfLabel extends Widget {
         }
         BitmapFont font = useOwnScale();
         capHeight = font.getData().capHeight;
-        layout.setText(font, text, color, width, align, wrap && width > 0);
+        // Laid out in white: the tint in draw() applies the colour once. A colour here was multiplied by the
+        // tint again (text-muted came out near half its brightness), and stayed baked in after the colour
+        // changed, as when a button laid out while disabled was enabled (found on the emulator, Phase 6).
+        layout.setText(font, text, Color.WHITE, width, align, wrap && width > 0);
         track();
         laidOutWidth = width;
     }

@@ -91,7 +91,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | Inside a group (between a label and its value; stacked buttons) | 8 or 12 |
 | **Between groups** — at least twice the gap inside one | 24 (or 32 between major sections) |
 | Panel padding | 16 |
-| Modal card padding | 24 |
+| Modal card padding | 24 around its text; 16 from its sides and bottom to its actions, so a corner button is concentric (§2.4) |
 | List row vertical padding | 12 |
 | Icon to its label | 8 |
 | Tap targets apart | at least 8 |
@@ -211,8 +211,8 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 | 6 | **Speech line** | `display`, in curly quotes. Two lines at M; may wrap to three at XL; never truncated. Long-press reports the line (F19) | — |
 | 7 | **Meter** | **Patience:** a 10 dp mark for each round of patience the customer starts with (five in the sketch; four for the slice's seller), radius 4 — filled in `text`, empty as a 1.5 dp `text-muted` outline — plus the words "3 left". **Goal bar:** an 8 dp `divider` track with a `text` fill, plus "₹18,400 of ₹25,000" | Static; values change instantly |
 | 8 | **Panel** | `surface-raised`, radius 24 on its exposed corners, 16 padding, `shadow-raised`. It holds a screen's controls at the bottom | — |
-| 9 | **Modal card** | `surface-raised`, radius 24, 24 padding, at most 400 dp wide, over the scrim. `title`, then `body`, then actions at the bottom right: [secondary or text] [primary] | Enters in 250 ms; leaves in 150 ms (§4) |
-| 10 | **Banner** | `surface-tonal`, radius 8, 12 padding, under the top bar: an icon, a `body` message, and one text-button action. *The icon waits for one in the icon atlas: the slice's subset has none for it (Phase 6)* | **Error** banners stay until the problem is fixed. **Info** banners leave after 4 s |
+| 9 | **Modal card** | `surface-raised`, radius 24, 24 padding around its text and 16 from its sides and bottom to its actions, so a button in a corner is concentric (24 = 8 + 16; *the owner, 2026-12-01*), at most 400 dp wide, over the scrim. `title`, then `body`, then actions at the bottom right: [secondary or text] [primary] | Enters in 250 ms; leaves in 150 ms (§4) |
+| 10 | **Banner** | `surface-tonal`, radius 8, 12 padding, under the top bar: an icon, a `body` message, and one text-button action. The icon is Material Symbols' `error` or `info`, in `text` (*added to the subset with the owner's yes, 2026-12-01*) | **Error** banners stay until the problem is fixed. **Info** banners leave after 4 s |
 | 11 | **List row** | At least 56 dp high (72 with a caption). A 40 dp item drawing, a `label` title with a `caption`, and the price on the right in tabular `label`. A 1 dp divider, inset 16 | Pressed: a tonal fill. Selected: a 1 dp `text` border |
 | 12 | **Empty state** | A `title` saying what goes here, a `body` line saying how to get it, and **one** secondary button. Left-aligned. Optionally one small scene object, such as an empty gunny bag | — |
 | 13 | **Skeleton** | Only where something really loads (the shop's product list later; a launch slower than 300 ms): static `surface-tonal` blocks shaped like the rows they replace. **No shimmer animation** | — |

@@ -27,6 +27,7 @@ public final class PriceTag extends WidgetGroup {
     private final Styles styles;
     private final DfLabel caption;
     private final DfLabel amount;
+    private final Image shadow = new Image();
     private final Image paper = new Image();
     private float drawnWidth = -1;
     private float drawnHeight = -1;
@@ -35,6 +36,7 @@ public final class PriceTag extends WidgetGroup {
         this.styles = styles;
         caption = new DfLabel(styles, captionText, Type.CAPTION, Palette.SCENE_INK);
         amount = new DfLabel(styles, "", Type.TAG, Palette.SCENE_INK);
+        addActor(shadow);
         addActor(paper);
         addActor(caption);
         addActor(amount);
@@ -68,17 +70,23 @@ public final class PriceTag extends WidgetGroup {
         amount.setBounds(TEXT_LEFT, height - Space.S8 - captionHeight - amountHeight, amount.getPrefWidth(),
                 amountHeight);
         if (width != drawnWidth || height != drawnHeight) {
-            TextureRegion region = styles.drawables.tag(width, height);
-            paper.setDrawable(new TextureRegionDrawable(region));
+            Drawables.TagTextures textures = styles.drawables.tag(width, height);
+            // Each drawing's top left is the tag's grown by its border; scene2d measures from the bottom.
             float margin = TagArt.margin(Drawables.sigma());
-            float paperWidth = region.getRegionWidth() / styles.density;
-            float paperHeight = region.getRegionHeight() / styles.density;
-            // The drawing's top left is the tag's grown by the margin; scene2d measures from the bottom.
-            paper.setBounds(-margin, height + margin - paperHeight, paperWidth, paperHeight);
+            place(shadow, textures.shadow, Drawables.SHADOW_PIXELS_PER_DP, margin, height);
+            place(paper, textures.paper, styles.density, 1 / styles.density, height);
             drawnWidth = width;
             drawnHeight = height;
         }
         setOrigin(width / 2, height / 2);
         setRotation(TILT);
+    }
+
+    /** A drawing of {@code pixelsPerDp}, reaching {@code border} dp past the tag on every side. */
+    private static void place(Image image, TextureRegion region, float pixelsPerDp, float border, float height) {
+        image.setDrawable(new TextureRegionDrawable(region));
+        float drawnWidth = region.getRegionWidth() / pixelsPerDp;
+        float drawnHeight = region.getRegionHeight() / pixelsPerDp;
+        image.setBounds(-border, height + border - drawnHeight, drawnWidth, drawnHeight);
     }
 }

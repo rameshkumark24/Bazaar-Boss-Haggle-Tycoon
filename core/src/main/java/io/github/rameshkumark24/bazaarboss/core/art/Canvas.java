@@ -72,6 +72,32 @@ public final class Canvas {
         return this;
     }
 
+    /**
+     * {@link #blur}, for a canvas whose every pixel is this one colour at some opacity, as a shadow is: only the
+     * opacity is blurred, then the colour is put back, a quarter of the work.
+     */
+    public Canvas blurAlpha(float sigma, Color color) {
+        float sigmaPixels = sigma * pixelsPerUnit;
+        if (sigmaPixels >= 0.5f) {
+            int[] boxes = boxes(sigmaPixels);
+            float[] line = new float[Math.max(width, height)];
+            for (int box : boxes) {
+                for (int y = 0; y < height; y++) {
+                    boxBlur(alpha, y * width, 1, width, box, line);
+                }
+                for (int x = 0; x < width; x++) {
+                    boxBlur(alpha, x, width, height, box, line);
+                }
+            }
+        }
+        for (int i = 0; i < alpha.length; i++) {
+            red[i] = color.r * alpha[i];
+            green[i] = color.g * alpha[i];
+            blue[i] = color.b * alpha[i];
+        }
+        return this;
+    }
+
     /** This pixel's opacity, 0–1. */
     public float alpha(int x, int y) {
         return alpha[y * width + x];
@@ -84,19 +110,25 @@ public final class Canvas {
         return a <= 0 ? out.set(0, 0, 0, 0) : out.set(red[i] / a, green[i] / a, blue[i] / a, a);
     }
 
-    /** A new RGBA8888 Pixmap with straight alpha, which the batch's blending expects. The caller disposes it. */
+    /**
+     * A new RGBA8888 Pixmap with straight alpha, which the batch's blending expects. The caller disposes it. The
+     * bytes go in with one bulk put: a put per byte took 400 ms for a 127 px square at launch, before the JIT.
+     */
     public Pixmap toPixmap() {
+        byte[] bytes = new byte[width * height * 4];
+        for (int i = 0, b = 0; i < width * height; i++, b += 4) {
+            float a = alpha[i];
+            float keep = a <= 0 ? 0 : 1 / a;
+            bytes[b] = toByte(red[i] * keep);
+            bytes[b + 1] = toByte(green[i] * keep);
+            bytes[b + 2] = toByte(blue[i] * keep);
+            bytes[b + 3] = toByte(a);
+            // toByte is plain arithmetic: these loops run interpreted at launch, where every call costs.
+        }
         Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
         ByteBuffer pixels = pixmap.getPixels();
         pixels.position(0);
-        for (int i = 0; i < width * height; i++) {
-            float a = alpha[i];
-            float keep = a <= 0 ? 0 : 1 / a;
-            pixels.put(toByte(red[i] * keep));
-            pixels.put(toByte(green[i] * keep));
-            pixels.put(toByte(blue[i] * keep));
-            pixels.put(toByte(a));
-        }
+        pixels.put(bytes);
         pixels.position(0);
         return pixmap;
     }
@@ -106,11 +138,16 @@ public final class Canvas {
         int y0 = Math.max(0, (int) Math.floor(shape.top() * pixelsPerUnit) - 1);
         int x1 = Math.min(width - 1, (int) Math.ceil(shape.right() * pixelsPerUnit) + 1);
         int y1 = Math.min(height - 1, (int) Math.ceil(shape.bottom() * pixelsPerUnit) + 1);
+        // Exact within two pixels of an edge; the ramp shades only the one.
+        float near = 2 / pixelsPerUnit;
         for (int y = y0; y <= y1; y++) {
             float uy = (y + 0.5f) / pixelsPerUnit;
             for (int x = x0; x <= x1; x++) {
-                float distance = shape.distance((x + 0.5f) / pixelsPerUnit, uy) * pixelsPerUnit;
-                float cover = Math.max(0, Math.min(1, 0.5f - distance));
+                float distance = shape.distance((x + 0.5f) / pixelsPerUnit, uy, near) * pixelsPerUnit;
+                float cover = 0.5f - distance;
+                if (cover > 1) {
+                    cover = 1;
+                }
                 if (cover > 0) {
                     float a = opacity * cover;
                     int i = y * width + x;
@@ -167,6 +204,7 @@ public final class Canvas {
     }
 
     private static byte toByte(float value) {
-        return (byte) Math.round(Math.max(0, Math.min(1, value)) * 255);
+        int scaled = (int) (value * 255 + 0.5f);
+        return (byte) (scaled < 0 ? 0 : scaled > 255 ? 255 : scaled);
     }
 }

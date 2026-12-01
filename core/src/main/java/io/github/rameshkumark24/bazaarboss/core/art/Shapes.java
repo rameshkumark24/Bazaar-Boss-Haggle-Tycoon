@@ -14,7 +14,7 @@ public final class Shapes {
     public static Shape circle(float cx, float cy, float radius) {
         return new Bounded(cx - radius, cy - radius, cx + radius, cy + radius) {
             @Override
-            public float distance(float x, float y) {
+            public float distance(float x, float y, float near) {
                 return length(x - cx, y - cy) - radius;
             }
         };
@@ -25,7 +25,7 @@ public final class Shapes {
         float half = width / 2;
         return new Bounded(cx - radius - half, cy - radius - half, cx + radius + half, cy + radius + half) {
             @Override
-            public float distance(float x, float y) {
+            public float distance(float x, float y, float near) {
                 return Math.abs(length(x - cx, y - cy) - radius) - half;
             }
         };
@@ -35,7 +35,7 @@ public final class Shapes {
     public static Shape ellipse(float cx, float cy, float rx, float ry) {
         return new Bounded(cx - rx, cy - ry, cx + rx, cy + ry) {
             @Override
-            public float distance(float x, float y) {
+            public float distance(float x, float y, float near) {
                 float px = x - cx;
                 float py = y - cy;
                 float k0 = length(px / rx, py / ry);
@@ -62,7 +62,7 @@ public final class Shapes {
         float hy = (bottom - top) / 2;
         return new Bounded(left, top, right, bottom) {
             @Override
-            public float distance(float x, float y) {
+            public float distance(float x, float y, float near) {
                 float px = x - cx;
                 float py = y - cy;
                 float r = px > 0 ? (py < 0 ? topRight : bottomRight) : (py < 0 ? topLeft : bottomLeft);
@@ -80,12 +80,22 @@ public final class Shapes {
         float[] box = box(points);
         return new Bounded(box[0] - half, box[1] - half, box[2] + half, box[3] + half) {
             @Override
-            public float distance(float x, float y) {
+            public float distance(float x, float y, float near) {
+                float reach = half + near;
                 float nearest = Float.MAX_VALUE;
                 for (int i = 0; i + 3 < points.length; i += 2) {
-                    nearest = Math.min(nearest, toSegment(x, y, points[i], points[i + 1], points[i + 2], points[i + 3]));
+                    float ax = points[i];
+                    float ay = points[i + 1];
+                    float bx = points[i + 2];
+                    float by = points[i + 3];
+                    // A segment whose box, grown by the reach, misses the point is too far to shade it.
+                    if (x < Math.min(ax, bx) - reach || x > Math.max(ax, bx) + reach
+                            || y < Math.min(ay, by) - reach || y > Math.max(ay, by) + reach) {
+                        continue;
+                    }
+                    nearest = Math.min(nearest, toSegment(x, y, ax, ay, bx, by));
                 }
-                return nearest - half;
+                return nearest == Float.MAX_VALUE ? reach : nearest - half;
             }
         };
     }
@@ -94,23 +104,42 @@ public final class Shapes {
     public static Shape polygon(float... points) {
         Check.arg(points.length >= 6 && points.length % 2 == 0, "a polygon needs three points or more");
         float[] box = box(points);
+        int n = points.length / 2;
+        // Each edge's box, worked out once: the per-pixel loop then only compares (no calls, which the
+        // interpreter pays for at launch).
+        float[] left = new float[n];
+        float[] right = new float[n];
+        float[] top = new float[n];
+        float[] bottom = new float[n];
+        for (int i = 0, j = n - 1; i < n; j = i++) {
+            left[i] = Math.min(points[2 * i], points[2 * j]);
+            right[i] = Math.max(points[2 * i], points[2 * j]);
+            top[i] = Math.min(points[2 * i + 1], points[2 * j + 1]);
+            bottom[i] = Math.max(points[2 * i + 1], points[2 * j + 1]);
+        }
         return new Bounded(box[0], box[1], box[2], box[3]) {
             @Override
-            public float distance(float x, float y) {
-                int n = points.length / 2;
+            public float distance(float x, float y, float near) {
                 float nearest = Float.MAX_VALUE;
                 boolean inside = false;
                 for (int i = 0, j = n - 1; i < n; j = i++) {
-                    float xi = points[2 * i];
                     float yi = points[2 * i + 1];
-                    float xj = points[2 * j];
                     float yj = points[2 * j + 1];
-                    nearest = Math.min(nearest, toSegment(x, y, xi, yi, xj, yj));
-                    if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
-                        inside = !inside;
+                    if ((yi > y) != (yj > y)) {
+                        float xi = points[2 * i];
+                        float xj = points[2 * j];
+                        if (x < (xj - xi) * (y - yi) / (yj - yi) + xi) {
+                            inside = !inside;
+                        }
+                    }
+                    // Only an edge whose box, grown by near, holds the point can shade it.
+                    if (x >= left[i] - near && x <= right[i] + near && y >= top[i] - near && y <= bottom[i] + near) {
+                        nearest = Math.min(nearest,
+                                toSegment(x, y, points[2 * i], yi, points[2 * j], yj));
                     }
                 }
-                return inside ? -nearest : nearest;
+                float distance = nearest < near ? nearest : near;
+                return inside ? -distance : distance;
             }
         };
     }
@@ -119,8 +148,8 @@ public final class Shapes {
     public static Shape minus(Shape shape, Shape hole) {
         return new Bounded(shape.left(), shape.top(), shape.right(), shape.bottom()) {
             @Override
-            public float distance(float x, float y) {
-                return Math.max(shape.distance(x, y), -hole.distance(x, y));
+            public float distance(float x, float y, float near) {
+                return Math.max(shape.distance(x, y, near), -hole.distance(x, y, near));
             }
         };
     }
@@ -130,8 +159,8 @@ public final class Shapes {
         return new Bounded(Math.max(first.left(), second.left()), Math.max(first.top(), second.top()),
                 Math.min(first.right(), second.right()), Math.min(first.bottom(), second.bottom())) {
             @Override
-            public float distance(float x, float y) {
-                return Math.max(first.distance(x, y), second.distance(x, y));
+            public float distance(float x, float y, float near) {
+                return Math.max(first.distance(x, y, near), second.distance(x, y, near));
             }
         };
     }

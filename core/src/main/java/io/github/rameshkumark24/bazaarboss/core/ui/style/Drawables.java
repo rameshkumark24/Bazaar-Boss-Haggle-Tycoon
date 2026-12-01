@@ -31,11 +31,14 @@ public final class Drawables implements Disposable {
     /** The slider's thumb, and its size while dragged (DESIGN §2.7, component 3). */
     public static final float THUMB = 24;
     public static final float THUMB_DRAGGING = 28;
+    /** The shadows' texture density: blurred 12 dp, they hold no detail finer than two dp. */
+    public static final float SHADOW_PIXELS_PER_DP = 0.5f;
 
     private final float density;
     private final Array<Texture> textures = new Array<>();
     private final Map<String, Drawable> tinted = new HashMap<>();
     private final Map<String, TextureRegion> regions = new HashMap<>();
+    private final Map<String, TagTextures> tags = new HashMap<>();
     private final NinePatch round4;
     private final NinePatch round8;
     private final NinePatch round24;
@@ -56,7 +59,7 @@ public final class Drawables implements Disposable {
         round8 = roundPatch(Radius.R8, true);
         round24 = roundPatch(Radius.R24, true);
         top24 = roundPatch(Radius.R24, false);
-        shadowExtent = (float) Math.ceil(3 * sigma() * density) / density;
+        shadowExtent = (float) Math.ceil(3 * sigma() * SHADOW_PIXELS_PER_DP) / SHADOW_PIXELS_PER_DP;
         shadow24 = shadowPatch(Radius.R24, true);
         shadowTop24 = shadowPatch(Radius.R24, false);
         pixel = solidPixel();
@@ -126,16 +129,25 @@ public final class Drawables implements Disposable {
         return face;
     }
 
-    /**
-     * The paper price tag, {@code width} × {@code height} dp, with its shadow: the region is the tag grown by
-     * {@link TagArt#margin} on every side. One texture per size, so a screen rebuilt keeps reusing them.
-     */
-    public TextureRegion tag(float width, float height) {
-        String key = "tag/" + width + "x" + height;
-        TextureRegion tag = regions.get(key);
+    /** A price tag's two textures: its paper at the screen's density, and its shadow at the shadows'. */
+    public static final class TagTextures {
+        public final TextureRegion paper;
+        public final TextureRegion shadow;
+
+        TagTextures(TextureRegion paper, TextureRegion shadow) {
+            this.paper = paper;
+            this.shadow = shadow;
+        }
+    }
+
+    /** A tag's textures, {@code width} × {@code height} dp: one pair per size, so a rebuilt screen reuses them. */
+    public TagTextures tag(float width, float height) {
+        String key = width + "x" + height;
+        TagTextures tag = tags.get(key);
         if (tag == null) {
-            tag = region(TagArt.draw(width, height, density, sigma()));
-            regions.put(key, tag);
+            tag = new TagTextures(region(TagArt.paper(width, height, density)),
+                    region(TagArt.shadow(width, height, SHADOW_PIXELS_PER_DP, sigma())));
+            tags.put(key, tag);
         }
         return tag;
     }
@@ -148,6 +160,7 @@ public final class Drawables implements Disposable {
         textures.clear();
         tinted.clear();
         regions.clear();
+        tags.clear();
     }
 
     /** The Gaussian's sigma for shadow-raised's 24 dp blur, as CSS reads a blur radius. */
@@ -180,20 +193,25 @@ public final class Drawables implements Disposable {
 
     /**
      * The shape blurred: a margin of three sigmas outside it, and corners deep enough that the middle row and
-     * column sit where the blur is the same all along an edge, so stretching them is exact.
+     * column sit where the blur is the same all along an edge, so stretching them is exact. Drawn at half a pixel
+     * per dp and stretched by the GPU: a 24 dp blur has nothing finer to lose, and drawing it at full density
+     * kept the first frame waiting for seconds (Phase 6, measured on the emulator).
      */
     private NinePatch shadowPatch(float radius, boolean bottomRounded) {
-        float s = sigma() * density;
+        float scale = SHADOW_PIXELS_PER_DP;
+        float s = sigma() * scale;
         int margin = (int) Math.ceil(3 * s);
-        int inner = (int) Math.ceil(radius * density + 3 * s);
+        int inner = (int) Math.ceil(radius * scale + 3 * s);
         int box = 2 * inner + 1;
         int size = 2 * margin + box;
-        float r = radius * density;
+        float r = radius * scale;
         float bottom = bottomRounded ? r : 0;
         Canvas canvas = new Canvas(size, size)
                 .fillWhite(Shapes.roundRect(margin, margin, margin + box, margin + box, r, r, bottom, bottom), 1)
-                .blur(s);
-        return patch(region(canvas), margin + inner);
+                .blurAlpha(s, Color.WHITE);
+        NinePatch patch = new NinePatch(region(canvas), margin + inner, margin + inner, margin + inner, margin + inner);
+        patch.scale(1 / scale, 1 / scale);
+        return patch;
     }
 
     private TextureRegion circle(float diameter) {

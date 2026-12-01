@@ -11,9 +11,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
- * DESIGN §2.7's banner, under the top bar: surface-tonal, radius 8, 12 padding, a body message and at most
- * one text-button action. An error banner stays until its problem is fixed; an info banner leaves after 4 s.
- * DESIGN also gives it an icon, which waits for one in the icon atlas: the slice's subset has none for this.
+ * DESIGN §2.7's banner, under the top bar: surface-tonal, radius 8, 12 padding, an icon (error or info), a body
+ * message and at most one text-button action. An error banner stays until its problem is fixed; an info banner
+ * leaves after 4 s.
  */
 public final class Banner extends Table {
 
@@ -30,6 +30,8 @@ public final class Banner extends Table {
         this.kind = kind;
         setBackground(styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL));
         pad(Space.S12);
+        char mark = kind == Kind.ERROR ? Icons.ERROR : Icons.INFO;
+        add(new DfLabel(styles, String.valueOf(mark), Type.ICON, Palette.TEXT)).top().padRight(Space.GAP);
         DfLabel words = new DfLabel(styles, message, Type.BODY, Palette.TEXT);
         words.setWrap(true, Align.left);
         add(words).growX().left();

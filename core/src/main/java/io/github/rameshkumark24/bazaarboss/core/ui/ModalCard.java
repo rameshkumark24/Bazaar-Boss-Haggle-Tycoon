@@ -10,13 +10,18 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
  * DESIGN §2.7's modal card: a title, then body lines, then the actions at the bottom right, the primary
- * last; at most 400 dp wide, 24 padding, radius 24 with the one shadow. {@link ModalLayer} shows it over the
- * scrim. Its safe action is what back does (APP-FLOW §1.7).
+ * last; at most 400 dp wide, radius 24 with the one shadow. Its text sits 24 dp in; its actions 16 dp from the
+ * sides and bottom, so a button in a corner is concentric with it: 24 = 8 + 16 (DESIGN §2.4; the owner,
+ * 2026-12-01). {@link ModalLayer} shows it over the scrim. Its safe action is what back does (APP-FLOW §1.7).
  */
 public final class ModalCard extends Panel {
 
     /** DESIGN's widest card. */
     public static final float MAX_WIDTH = 400;
+    /** The card's edge to its actions: radius 24 less the buttons' 8, so their corners nest. */
+    static final float ACTIONS_INSET = Space.S16;
+    /** And to its text, the rest of DESIGN's 24. */
+    static final float TEXT_INSET = Space.S8;
 
     private final Styles styles;
     private final ActionRow actions = new ActionRow(false);
@@ -25,8 +30,9 @@ public final class ModalCard extends Panel {
     public ModalCard(Styles styles, CharSequence title) {
         super(styles, false);
         this.styles = styles;
-        pad(Space.MODAL);
-        add(new DfLabel(styles, title, Type.TITLE, Palette.TEXT)).left().row();
+        pad(Space.MODAL, ACTIONS_INSET, ACTIONS_INSET, ACTIONS_INSET);
+        add(new DfLabel(styles, title, Type.TITLE, Palette.TEXT)).left().padLeft(TEXT_INSET).padRight(TEXT_INSET)
+                .row();
         setTransform(true);
     }
 
@@ -34,13 +40,13 @@ public final class ModalCard extends Panel {
     public ModalCard line(CharSequence text, Type type, Color color) {
         DfLabel label = new DfLabel(styles, text, type, color);
         label.setWrap(true, Align.left);
-        add(label).growX().left().padTop(Space.S8).row();
+        add(label).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         return this;
     }
 
     /** Any other content, between the lines and the actions. */
     public ModalCard content(Actor actor) {
-        add(actor).growX().left().padTop(Space.S8).row();
+        add(actor).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         return this;
     }
 

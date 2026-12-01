@@ -64,6 +64,25 @@ class CanvasTest {
         assertTrue(canvas.alpha(2, 2) < 1e-4f, "and fades out within three sigmas");
     }
 
+    @Test
+    void theOpacityOnlyBlurMatchesTheFullOneForOneColour() {
+        Canvas full = new Canvas(120, 120).fillWhite(Shapes.roundRect(40, 40, 80, 80, 8), 1).blur(6);
+        Canvas fast = new Canvas(120, 120).fillWhite(Shapes.roundRect(40, 40, 80, 80, 8), 1)
+                .blurAlpha(6, com.badlogic.gdx.graphics.Color.WHITE);
+        com.badlogic.gdx.graphics.Color a = new com.badlogic.gdx.graphics.Color();
+        com.badlogic.gdx.graphics.Color b = new com.badlogic.gdx.graphics.Color();
+        for (int y = 0; y < 120; y += 7) {
+            for (int x = 0; x < 120; x += 7) {
+                full.color(x, y, a);
+                fast.color(x, y, b);
+                assertEquals(a.a, b.a, 1e-5, "opacity at " + x + ", " + y);
+                if (a.a > 0.01f) {
+                    assertEquals(a.r, b.r, 1e-3, "colour at " + x + ", " + y);
+                }
+            }
+        }
+    }
+
     /** The shadow's sigma is 12 dp: 12 px at density 1, up to 54 px at density 4.5. */
     @Test
     void theThreeBoxesMatchTheSigma() {
