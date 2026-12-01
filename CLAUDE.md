@@ -46,11 +46,14 @@ PKG=io.github.rameshkumark24.bazaarboss.dev   # debug builds since Phase 6 (BR-5
 
 | What | Command | Proof it works |
 |---|---|---|
-| **Every check:** compile with `-Xlint:all -Werror`, Android Lint, unit tests | `./gradlew check` | `BUILD SUCCESSFUL` |
+| **Every check:** compile with `-Xlint:all -Werror`, Android Lint, unit tests, the content validator | `./gradlew check` | `BUILD SUCCESSFUL` |
 | Typecheck only | `./gradlew :logic:compileJava :logic:compileTestJava :core:compileJava :lwjgl3:compileJava :android:compileDebugJavaWithJavac` | `BUILD SUCCESSFUL` |
 | Lint only | `./gradlew :android:lintDebug` | `BUILD SUCCESSFUL`; report at `android/build/reports/lint-results-debug.html`. One warning is expected: `MissingApplicationIcon` (the icon arrives with the art) |
 | Tests only | `./gradlew :logic:test` | `SmokeTest > theTestRunnerRuns() PASSED` |
 | Bake the fonts and icons | `./gradlew :tools:bakeFonts` | Four `FontBaker:` lines (roboto-500, rozha-one, roboto-400, icons), then `BUILD SUCCESSFUL`; the atlases land in `assets/fonts/` (not in git). Every Android build and the desktop window run it first, and it refuses a font that doesn't match its pin in `content/fonts/SHA256SUMS`. Verified 2026-11-29 (Phase 6) |
+| Check the content (the release rules) | `./gradlew :tools:validateContent` | `Content: 69 lines, 0 errors, 0 warnings (release rules).`, then `BUILD SUCCESSFUL`. A problem prints as `error: strings.csv line 12, reason_opening.m (hinglish): …` and fails the task. It runs in `check` and before every release build (TRD TD-39). Verified 2026-12-01 (Phase 8) |
+| Build the content | `./gradlew :tools:buildContent` | `Content: … (debug rules).`, then `Content: wrote pack.json and the three voices' strings to …ssets`. A voice's missing line is only a warning here: the game shows the English. Every Android build, the desktop window and `core`'s tests run it first; `assets/content` and `assets/strings` aren't in git. Verified 2026-12-01 (Phase 8) |
+| Open the dev menu (debug builds) | Long-press the cash, top right: `"$ADB" shell input swipe 950 125 950 125 1600` at M text and 420 dpi | "Dev menu", with Switch to English, Tanglish and Hinglish, and Open the text test. Verified 2026-12-01 (Phase 8) |
 | The desktop window (development only) | `./gradlew :lwjgl3:run` | A 405 × 720 window opens; `BUILD SUCCESSFUL` once it closes. Verified 2026-11-25 (Phase 4): 8 s, even with `--offline` |
 | List the virtual devices | `"$SDK/emulator/emulator.exe" -list-avds` | `LowEnd_A9`, `Medium_Phone_API_36.1` |
 | Start the emulator — run it in the background | `"$SDK/emulator/emulator.exe" -avd Medium_Phone_API_36.1 -no-snapshot-save -no-boot-anim` | A window opens; `"$ADB" devices` shows `emulator-5554 device` |
@@ -90,5 +93,7 @@ for i in $(seq 1 120); do s=$("$ADB" shell getprop sys.boot_completed 2>/dev/nul
 - Maestro (deferred until there are screens to tap through)
 
 **Known harmless warning:** "SDK processing. This version only understands SDK XML versions up to 3…". Android Studio's newer SDK manager wrote files that AGP 8.13 only partly reads. The build is unaffected.
+
+**Known harmless display:** Gradle's console on this PC prints `�` for a non-ASCII character in a task's output, such as FontBaker's `×` or the validator's `’`. The files the tasks write are unaffected.
 
 **Git Bash rewrites device paths:** an adb argument starting with `/` becomes a Windows path (`/data` → `C:/Program Files/Git/data`). Prefix such commands with `MSYS_NO_PATHCONV=1`. Verified 2026-11-25, with more reproduction commands (process death, storage full, clock, font and display size, navigation mode) in [docs/EDGE-CASES.md](docs/EDGE-CASES.md) §7.

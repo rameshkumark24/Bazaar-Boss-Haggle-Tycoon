@@ -62,6 +62,10 @@ public final class ContentPack {
         return items;
     }
 
+    public List<PersonalityDef> personalities() {
+        return personalities;
+    }
+
     public List<CustomerTypeDef> customerTypes() {
         return customerTypes;
     }

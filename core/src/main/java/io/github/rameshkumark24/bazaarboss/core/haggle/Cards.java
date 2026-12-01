@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 
 /**
  * The haggle's cards: the deal result (F2 AC5), the Lesson after a walk-away (F2 AC8) and Pause. Each card's
@@ -35,7 +36,10 @@ final class Cards {
         return finish(styles, card, Strings.CONTINUE, onContinue);
     }
 
-    /** No deal: the Lesson says what went wrong, never the walk-away price (F2 AC8; DR7). */
+    /**
+     * No deal: the Lesson says what went wrong, never the walk-away price (F2 AC8; DR7). The result hands over
+     * the customer's own row of the lesson.
+     */
     static ModalCard lesson(Styles styles, String lessonLineId, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.NO_DEAL))
                 .line(Strings.text(lessonLineId), Type.BODY, Palette.TEXT);
@@ -43,9 +47,9 @@ final class Cards {
     }
 
     /** Pause, from its button, back or a lost focus: Resume. Settings joins it in Phase 7. */
-    static ModalCard pause(Styles styles, Runnable onResume) {
+    static ModalCard pause(Styles styles, HaggleView haggle, Runnable onResume) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
-                .line(Strings.text(Strings.PAUSED_BODY), Type.BODY, Palette.TEXT);
+                .line(Strings.text(haggle.aboutCustomer(Strings.PAUSED_BODY)), Type.BODY, Palette.TEXT);
         return finish(styles, card, Strings.RESUME, onResume);
     }
 

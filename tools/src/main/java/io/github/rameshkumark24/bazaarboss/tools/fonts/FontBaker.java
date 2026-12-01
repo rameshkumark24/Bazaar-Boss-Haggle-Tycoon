@@ -25,7 +25,7 @@ import java.util.List;
 public final class FontBaker {
 
     /** Printable ASCII, and the typography DESIGN §6 asks for: ₹, −, ‘ ’ “ ”, the en dash and the ellipsis. */
-    static final String TEXT = ascii() + "₹−‘’“”–…";
+    public static final String TEXT = ascii() + "₹−‘’“”–…";
     /**
      * The slice's icons (decision D), at their Material Symbols codepoints: pause, add, remove, the rupee coin,
      * and the banners' info and error (the owner's yes, 2026-12-01).

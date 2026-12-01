@@ -12,6 +12,7 @@ public final class WalkedAway {
         this.lessonLineId = lessonLineId;
     }
 
+    /** The customer's row of the lesson's pair, as the screen shows it: lesson_insulted.f, say (CL-1). */
     public String lessonLineId() {
         return lessonLineId;
     }

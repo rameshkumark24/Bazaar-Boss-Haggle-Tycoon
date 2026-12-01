@@ -2,11 +2,14 @@ package io.github.rameshkumark24.bazaarboss.core.haggle;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
@@ -53,6 +56,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private final BazaarSteps steps;
 
     private final Table top = new Table();
+    private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
     private final Table banners = new Table();
@@ -99,7 +103,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
         cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        Table purse = new Table();
         purse.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
         purse.add(cash);
         top.add(pause).left();
@@ -124,7 +127,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
 
         speech = new SpeechLine(styles);
         item = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        tag = new PriceTag(styles, Strings.text(Strings.HE_ASKS));
+        tag = new PriceTag(styles);
         Table goods = new Table();
         goods.add(item).left().expandX();
         goods.add(tag).right().padRight(Space.S8);
@@ -161,6 +164,18 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         addActor(panel);
         addActor(modal);
         flow.attach(this);
+    }
+
+    /** Debug builds and the desktop window: a long press on the cash opens the dev menu (LLD §1). */
+    public void onCashLongPress(Runnable action) {
+        purse.setTouchable(Touchable.enabled);
+        purse.addListener(new ActorGestureListener() {
+            @Override
+            public boolean longPress(Actor actor, float x, float y) {
+                action.run();
+                return true;
+            }
+        });
     }
 
     /** The bars and cutout, in screen pixels (DV-3; TD-35). */
@@ -214,8 +229,8 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
 
     @Override
     public void showPause(boolean paused) {
-        if (paused && pauseCard == null) {
-            pauseCard = Cards.pause(styles, flow::resume);
+        if (paused && pauseCard == null && view != null) {
+            pauseCard = Cards.pause(styles, view, flow::resume);
             modal.show(pauseCard);
         } else if (!paused && pauseCard != null) {
             pauseCard = null;
@@ -284,7 +299,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         haggleDrawn = true;
         face.setMood(haggle.moodWordId());
         who.setText(Strings.text(haggle.customerLineId()));
-        mood.setText(Strings.text(haggle.moodWordId()));
+        mood.setText(Strings.text(haggle.aboutCustomer(haggle.moodWordId())));
         HaggleView.Line said = null;
         HaggleView.Line offered = null;
         for (HaggleView.Line line : haggle.offers()) {
@@ -298,14 +313,15 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         if (offered == null) {
             reasonRow.clearActor();
         } else {
-            reason.setText(Strings.price(offered.reasonId(), offered.price()));
+            reason.setText(Strings.price(haggle.aboutCustomer(offered.reasonId()), offered.price()));
             reasonRow.setActor(reason);
         }
         patience.show(haggle.patience(), haggle.patienceMax());
-        speech.say(said == null ? "" : Strings.price(said.reasonId(), said.price()));
+        speech.say(said == null ? "" : Strings.price(haggle.aboutCustomer(said.reasonId()), said.price()));
         item.setText(Strings.text(haggle.itemLineId()));
+        tag.setCaption(Strings.text(haggle.aboutCustomer(Strings.ASKS)));
         tag.setAmount(haggle.priceOnTable());
-        history.show(haggle.offers());
+        history.show(haggle);
         chips.clearChildren();
         chipButtons.clear();
         for (HaggleView.Quick quick : haggle.quick()) {

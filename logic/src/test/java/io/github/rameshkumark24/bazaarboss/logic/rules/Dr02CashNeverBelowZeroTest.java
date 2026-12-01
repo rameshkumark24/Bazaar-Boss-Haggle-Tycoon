@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -47,8 +47,8 @@ class Dr02CashNeverBelowZeroTest {
     @Test
     void dr02_theSliderAndTheChipsStopAtCash() {
         Visit visit = seller(400, 800, 4, 20);
-        HaggleView view = HaggleView.of(visit, opened(visit), PACK.customerType(SlicePack.WALK_IN_SELLER), emotional(),
-                PACK.item(SlicePack.BRASS_LAMP), STEPS, 450);
+        HaggleView view = HaggleView.of(visit, opened(visit), PACK.customerType(Packs.WALK_IN_SELLER), emotional(),
+                PACK.item(Packs.BRASS_LAMP), STEPS, 450);
         assertEquals(450, view.offerMax());
         assertFalse(view.acceptAvailable());
         for (HaggleView.Quick chip : view.quick()) {

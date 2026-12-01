@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.QueuePoster;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
+import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.TurnRef;
@@ -25,7 +25,7 @@ class GameThroughTheWriterTest {
     @TempDir
     File dir;
 
-    private final ContentPack pack = SlicePack.create();
+    private final ContentPack pack = Content.pack();
     private final QueuePoster renderThread = new QueuePoster();
 
     /** IN-1, DONE WHEN 6: a double tap on Accept reaches the disk once, as one deal. */

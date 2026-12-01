@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -13,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
+import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -20,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
@@ -53,9 +56,17 @@ public class BazaarBossGame extends ApplicationAdapter {
     private NewerSaveScreen blocked;
     /** A new game replaced a save nobody could read: the first screen says so. */
     private boolean unreadable;
+    /** Debug builds and the desktop window only; null in a release build. */
+    private DevTools devTools;
+    private Actor devOverlay;
 
     public BazaarBossGame(PlatformServices platform) {
         this.platform = platform;
+    }
+
+    /** Plugs the dev menu in, before the game starts: debug builds and the desktop window only (LLD §1). */
+    public void setDevTools(DevTools tools) {
+        devTools = tools;
     }
 
     @Override
@@ -64,6 +75,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         fonts = new Fonts(Gdx.files.internal("fonts"));
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(new InputMultiplexer(new BackKeys(), stage));
+        // English until the voice picker arrives (Phase 22); the dev menu switches it in debug builds.
+        Strings.load(Voice.ENGLISH);
         load();
         rebuild();
         platform.onConfigChange(this::rebuild);
@@ -82,7 +95,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), task -> Gdx.app.postRunnable(task));
         writer.awaitIdle(DRAIN_MS);
         FileSaveFiles files = new FileSaveFiles(new SaveFolder(platform.filesDir()));
-        pack = ContentPackReader.slice();
+        // The pack tools:buildContent wrote, read by the parser the validator used (LLD §5).
+        pack = ContentPackReader.readBuilt(Gdx.files.internal("content/pack.json").readString("UTF-8"));
         int version = platform.versions().versionCode;
         LoadOutcome loaded = new SaveLoader().load(files, pack, version);
         if (loaded.kind() == LoadOutcome.Kind.NEWER_SAVE) {
@@ -132,6 +146,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Styles for the density and font scale now, and the screen built with them from the flow. */
     private void rebuild() {
         stage.clear();
+        devOverlay = null;
         if (styles != null) {
             styles.dispose();
         }
@@ -144,6 +159,9 @@ public class BazaarBossGame extends ApplicationAdapter {
         } else {
             screen = new HaggleScreen(styles, flow, platform, pack.steps());
             stage.addActor(screen);
+            if (devTools != null) {
+                screen.onCashLongPress(() -> devTools.open(new Dev()));
+            }
             if (unreadable) {
                 screen.inform(Strings.UNREADABLE);
                 unreadable = false;
@@ -153,7 +171,9 @@ public class BazaarBossGame extends ApplicationAdapter {
     }
 
     private void back() {
-        if (screen != null) {
+        if (devOverlay != null) {
+            new Dev().close();
+        } else if (screen != null) {
             screen.back();
         } else {
             Gdx.app.exit();
@@ -196,6 +216,53 @@ public class BazaarBossGame extends ApplicationAdapter {
         stage.dispose();
         styles.dispose();
         fonts.dispose();
+    }
+
+    /** The dev menu's hold on the game: its overlay, and the voice (debug builds and the desktop window). */
+    private final class Dev implements DevContext {
+        @Override
+        public Styles styles() {
+            return styles;
+        }
+
+        @Override
+        public Insets safeInsets() {
+            return platform.safeInsets();
+        }
+
+        @Override
+        public void show(Actor overlay, boolean wholeScreen) {
+            close();
+            devOverlay = overlay;
+            if (screen != null) {
+                screen.setVisible(!wholeScreen);
+            }
+            stage.addActor(overlay);
+            Gdx.graphics.requestRendering();
+        }
+
+        @Override
+        public void close() {
+            if (devOverlay != null) {
+                devOverlay.remove();
+                devOverlay = null;
+            }
+            if (screen != null) {
+                screen.setVisible(true);
+            }
+            Gdx.graphics.requestRendering();
+        }
+
+        @Override
+        public Voice voice() {
+            return Strings.voice();
+        }
+
+        @Override
+        public void useVoice(Voice voice) {
+            Strings.load(voice);
+            rebuild();
+        }
     }
 
     /**

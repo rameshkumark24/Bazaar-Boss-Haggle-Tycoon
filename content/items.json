@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "brass_lamp",
+      "nameLineId": "item_brass_lamp",
+      "baseValue": 700,
+      "scrapValue": 150,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 0
+    }
+  ]
+}

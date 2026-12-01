@@ -31,8 +31,9 @@ public final class DealResult {
         this.verdictLineId = verdictLineId;
     }
 
+    /** The verdict is the seller's own row of their line pair, as the screen shows it (CL-1). */
     public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef seller) {
-        return new DealResult(deal, item.nameLineId(), seller.verdictBuyLineId());
+        return new DealResult(deal, item.nameLineId(), seller.gender().variant(seller.verdictBuyLineId()));
     }
 
     public String itemDefId() {
@@ -76,7 +77,7 @@ public final class DealResult {
         return verdictPrice;
     }
 
-    /** "He'd have taken {price}." */
+    /** "He’d have taken {price}." or "She’d …": the seller's row, verdict_buy.m or verdict_buy.f (CL-1). */
     public String verdictLineId() {
         return verdictLineId;
     }

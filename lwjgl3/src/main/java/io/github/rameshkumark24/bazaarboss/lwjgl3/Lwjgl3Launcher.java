@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.lwjgl3;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import io.github.rameshkumark24.bazaarboss.core.app.BazaarBossGame;
+import io.github.rameshkumark24.bazaarboss.devtools.DevMenu;
 
 /** Starts the game in a portrait desktop window, for development only. */
 public final class Lwjgl3Launcher {
@@ -14,6 +15,9 @@ public final class Lwjgl3Launcher {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Bazaar Boss (dev)");
         config.setWindowedMode(405, 720);
-        new Lwjgl3Application(new BazaarBossGame(new DesktopPlatformServices()), config);
+        BazaarBossGame game = new BazaarBossGame(new DesktopPlatformServices());
+        // The desktop window is for development: the dev menu is always in (LLD §1).
+        game.setDevTools(new DevMenu());
+        new Lwjgl3Application(game, config);
     }
 }

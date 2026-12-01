@@ -40,9 +40,11 @@ public class AndroidLauncher extends AndroidApplication {
         }
         live = new WeakReference<>(this);
         platform = new AndroidPlatformServices(this);
-        initialize(new BazaarBossGame(platform), config);
+        BazaarBossGame game = new BazaarBossGame(platform);
+        // Before initialize(), so the first screen already has the dev menu in a debug build.
+        DevToolsHook.install(game);
+        initialize(game, config);
         platform.attach(graphics.getView());
-        DevToolsHook.install();
         // libGDX's initialize() always sets FLAG_FULLSCREEN, which hides the status bar.
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
     }

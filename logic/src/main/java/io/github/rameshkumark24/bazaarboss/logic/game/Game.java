@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
@@ -137,7 +138,11 @@ public final class Game {
                 return HaggleStep.ofDeal(now, cash, DealResult.of(deal, pack.item(deal.itemDefId()),
                         pack.customerType(seller.customerTypeId())));
             }
-            return HaggleStep.ofWalkedAway(now, cash, new WalkedAway(owed.lessonLineId()));
+            // Owed until Continue, which brings the next seller: until then the day's last visit is the one that
+            // ended, and its customer's gender picks the lesson's variant (CL-1). The save needs no new field.
+            Visit ended = day.visits().get(day.visits().size() - 1);
+            Gender gender = pack.customerType(ended.customerTypeId()).gender();
+            return HaggleStep.ofWalkedAway(now, cash, new WalkedAway(gender.variant(owed.lessonLineId())));
         }
         Haggle open = day.haggle();
         Check.state(open != null, "with no result owed, a haggle is open");

@@ -7,7 +7,7 @@ import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.seller;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
@@ -44,7 +44,7 @@ class Dr12PatienceCountsRoundsTest {
     private static byte[] play(long pauseMs) {
         RecordingSink sink = new RecordingSink();
         FakeClock clock = FakeClock.sliceDay();
-        Game game = Game.newGame(SlicePack.create(), clock, sink, 5, Saves.VERSION_CODE);
+        Game game = Game.newGame(Packs.slice(), clock, sink, 5, Saves.VERSION_CODE);
         for (int i = 0; i < 3; i++) {
             clock.advance(pauseMs);
             HaggleView view = game.haggle().current().haggle();

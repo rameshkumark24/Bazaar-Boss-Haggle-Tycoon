@@ -85,9 +85,9 @@ class GameTest {
     @Test
     void aLessonIsOwedToo() {
         Game game = Saves.newGame(42, sink);
-        assertEquals(LineId.LESSON_YOU_WALKED, game.haggle().walkAway(game.turn()).view().walkedAway().lessonLineId());
+        assertEquals(LineId.LESSON_YOU_WALKED + ".m", game.haggle().walkAway(game.turn()).view().walkedAway().lessonLineId());
         Game restarted = Saves.resume(sink.last(), sink);
-        assertEquals(LineId.LESSON_YOU_WALKED, restarted.haggle().current().walkedAway().lessonLineId());
+        assertEquals(LineId.LESSON_YOU_WALKED + ".m", restarted.haggle().current().walkedAway().lessonLineId());
     }
 
     @Test

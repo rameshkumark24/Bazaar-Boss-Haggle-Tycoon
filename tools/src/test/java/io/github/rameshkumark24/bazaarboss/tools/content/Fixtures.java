@@ -1,0 +1,78 @@
+package io.github.rameshkumark24.bazaarboss.tools.content;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+
+/**
+ * The validator's fixtures: a tiny content/ that passes every rule, changed one piece at a time. Each rule has
+ * a fixture that fails and one that passes (BUILD-PLAN Phase 8), and the failing one checks the message says
+ * where, since the owner fixes content from the message alone (IN-2).
+ */
+final class Fixtures {
+
+    static final String ITEMS = "{\"items\": [{\"id\": \"lamp\", \"nameLineId\": \"item_lamp\", \"baseValue\": 700,"
+            + " \"scrapValue\": 150, \"conditionMin\": 2, \"conditionMax\": 5, \"fakeChanceBp\": 0}]}";
+    static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"calm_seller\", \"patienceStart\": 4,"
+            + " \"params\": {}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"calm_seller\","
+            + " \"nameLineId\": \"customer_seller\", \"sells\": true, \"gender\": \"f\","
+            + " \"verdictBuyLineId\": \"verdict_buy\"}]}";
+    static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";
+    static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
+            + " 10000], \"scrapMarginBp\": 2000}}";
+    static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";
+    static final String NOT_IN_MENUS = "win cash\nhurry\noops\n";
+    static final String ALLOWED = "Game money. No real money.\n";
+
+    /** The rows every fixture starts with: the lines the fixture pack names. */
+    static final String[] BASE = {
+        "item_lamp,Lamp,,,24,Item name",
+        "customer_seller,Seller,,,24,Customer type name",
+        "verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Verdict",
+        "verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Verdict",
+    };
+
+    private Fixtures() {
+    }
+
+    /** strings.csv: the header, the base rows, then these. */
+    static String csv(String... rows) {
+        StringBuilder csv = new StringBuilder(StringTable.HEADER).append('\n');
+        for (String row : BASE) {
+            csv.append(row).append('\n');
+        }
+        for (String row : rows) {
+            csv.append(row).append('\n');
+        }
+        return csv.toString();
+    }
+
+    /** The passing content/, with these rows added to strings.csv. */
+    static ContentSources sources(String... rows) {
+        return new ContentSources(csv(rows).getBytes(StandardCharsets.UTF_8), ITEMS, CUSTOMERS, MARKET, TUNING,
+                NEVER, NOT_IN_MENUS, ALLOWED, null, ContentValidator.bakedFont(), Collections.<String>emptyList());
+    }
+
+    static Problems release(String... rows) {
+        return ContentValidator.validate(sources(rows), ContentValidator.Mode.RELEASE).problems();
+    }
+
+    static Problems release(ContentSources sources) {
+        return ContentValidator.validate(sources, ContentValidator.Mode.RELEASE).problems();
+    }
+
+    /** It stops the build, with an error that says this. */
+    static void fails(Problems problems, String... says) {
+        assertTrue(problems.hasErrors(), "expected an error, got:\n" + problems);
+        for (String text : says) {
+            assertTrue(problems.toString().contains(text), "expected “" + text + "” in:\n" + problems);
+        }
+    }
+
+    /** Nothing stops the build. */
+    static void passes(Problems problems) {
+        assertFalse(problems.hasErrors(), problems.toString());
+    }
+}

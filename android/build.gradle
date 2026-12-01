@@ -135,7 +135,14 @@ tasks.matching { it.name ==~ /merge\w*JniLibFolders/ }.configureEach {
     dependsOn copyGdxNatives
 }
 
-// The fonts and icons are baked at build time into assets/ (TRD TD-36), before anything packs the assets.
+// The fonts and icons are baked, and the content and strings built, into assets/ before anything packs the
+// assets (TRD TD-36, §4.4). buildContent validates first, with a voice's missing line only a warning.
 tasks.named('preBuild') {
-    dependsOn ':tools:bakeFonts'
+    dependsOn ':tools:bakeFonts', ':tools:buildContent'
+}
+
+// A release build validates content with the release rules first, so a voice's missing line stops it
+// (F13 AC1; TRD §4.11).
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    dependsOn ':tools:validateContent'
 }

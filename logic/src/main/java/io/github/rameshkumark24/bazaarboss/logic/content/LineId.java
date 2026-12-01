@@ -1,9 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.logic.content;
 
 /**
- * The lines the rules hand out, by permanent ID (TRD §4.2). logic never holds words: core.text.Strings keeps
- * the English for each until Phase 8 moves both into content/strings.csv (Phase 6, decision B). A line may
- * hold {price}, which the screen fills with the offer's price.
+ * The lines the rules hand out, by permanent ID (TRD §4.2). logic never holds words: content/strings.csv
+ * holds them, in three voices (Phase 8). A line may hold {price}, which the screen fills with the offer's price.
+ * A line about a customer (mood, reason, lesson, verdict) is two rows there, {@code <id>.m} and {@code <id>.f}
+ * (CL-1): the rules hand out {@code <id>}, and a view or a result gives the screen the customer's row, by their
+ * {@link Gender}.
  */
 public final class LineId {
 
@@ -32,8 +34,8 @@ public final class LineId {
     // The slice's people and things.
     public static final String CUSTOMER_WALK_IN_SELLER = "customer_walk_in_seller";
     public static final String ITEM_BRASS_LAMP = "item_brass_lamp";
-    /** "He'd have taken {price}." (F2 AC5) */
-    public static final String VERDICT_BUY_HE = "verdict_buy_he";
+    /** "He'd have taken {price}." or "She'd …" (F2 AC5). */
+    public static final String VERDICT_BUY = "verdict_buy";
 
     private LineId() {
     }

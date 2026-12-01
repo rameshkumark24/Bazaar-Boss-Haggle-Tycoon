@@ -14,7 +14,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
-import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
+import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,7 +49,7 @@ class HaggleFlowTest {
 
     @BeforeEach
     void startANewGame() {
-        Game game = Game.newGame(ContentPackReader.slice(), CLOCK, (seq, document) -> commits.add(seq), 42L, 1);
+        Game game = Game.newGame(Content.pack(), CLOCK, (seq, document) -> commits.add(seq), 42L, 1);
         flow = new HaggleFlow(game);
         flow.attach(display);
         flow.committed(lastCommit());
