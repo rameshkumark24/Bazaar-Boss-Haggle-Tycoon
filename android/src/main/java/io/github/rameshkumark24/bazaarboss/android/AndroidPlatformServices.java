@@ -1,24 +1,189 @@
 package io.github.rameshkumark24.bazaarboss.android;
 
-import android.app.Activity;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.graphics.Rect;
+import android.os.Build;
+import android.view.DisplayCutout;
+import android.view.View;
+import android.view.WindowInsets;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.backends.android.AndroidApplication;
+import com.badlogic.gdx.math.Rectangle;
+import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
+import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
+import io.github.rameshkumark24.bazaarboss.core.platform.FocusListener;
+import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
-/** What Android does for the game (LLD §3.1). The hand-offs, insets and back join in Phase 6's checkpoint 6. */
+/**
+ * What Android does for the game (LLD §3.1; TRD TD-35). Back on Android 13+ comes through the launcher's own
+ * OnBackInvokedCallback, as libGDX's never asks for a frame (Phase 4). The insets come from the view's
+ * WindowInsets, system bars and cutout both; libGDX's leave the bars out. Everything goes through this
+ * activity's own application, never libGDX's {@code Gdx} statics, which another launcher can take over (LC-1).
+ */
 final class AndroidPlatformServices implements PlatformServices {
 
-    private final Activity activity;
+    private final AndroidApplication app;
+    private volatile Insets insets = Insets.NONE;
+    private volatile FocusListener focusListener;
+    private volatile Runnable configListener;
+    private View view;
+    /** The registered OnBackInvokedCallback, on Android 13+; typed Object so older Androids never load it. */
+    private Object backCallback;
 
-    AndroidPlatformServices(Activity activity) {
-        this.activity = activity;
+    AndroidPlatformServices(AndroidApplication app) {
+        this.app = app;
+    }
+
+    /** Called once the libGDX view exists: from then on its insets are read as they change. */
+    void attach(View gameView) {
+        this.view = gameView;
+        gameView.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+            Insets read = read(windowInsets);
+            if (!read.equals(insets)) {
+                insets = read;
+                app.getGraphics().requestRendering();
+            }
+            return windowInsets;
+        });
+        gameView.requestApplyInsets();
+    }
+
+    /** From AndroidLauncher.onWindowFocusChanged. */
+    void focusChanged(boolean hasFocus) {
+        FocusListener listener = focusListener;
+        if (listener != null) {
+            app.postRunnable(() -> listener.focusChanged(hasFocus));
+        }
+    }
+
+    /** From AndroidLauncher.onConfigurationChanged. */
+    void configChanged() {
+        Runnable listener = configListener;
+        if (listener != null) {
+            app.postRunnable(listener);
+        }
     }
 
     @Override
     public float fontScale() {
-        return activity.getResources().getConfiguration().fontScale;
+        return app.getResources().getConfiguration().fontScale;
     }
 
     @Override
     public float density() {
-        return activity.getResources().getDisplayMetrics().density;
+        return app.getResources().getDisplayMetrics().density;
+    }
+
+    @Override
+    public Insets safeInsets() {
+        return insets;
+    }
+
+    @Override
+    public void catchBack(boolean on, Runnable onBack) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            app.runOnUiThread(() -> catchBackOnUiThread(on, onBack));
+        } else {
+            app.getInput().setCatchKey(Input.Keys.BACK, on);
+        }
+    }
+
+    @Override
+    public boolean backComesAsKey() {
+        return Build.VERSION.SDK_INT < 33;
+    }
+
+    @Override
+    public void excludeFromBackGesture(Rectangle... areas) {
+        View target = view;
+        if (Build.VERSION.SDK_INT < 29 || target == null) {
+            return;
+        }
+        List<Rect> rects = new ArrayList<>();
+        for (Rectangle area : areas) {
+            rects.add(new Rect(Math.round(area.x), Math.round(area.y), Math.round(area.x + area.width),
+                    Math.round(area.y + area.height)));
+        }
+        app.runOnUiThread(() -> target.setSystemGestureExclusionRects(rects));
+    }
+
+    @Override
+    public void onFocusChange(FocusListener listener) {
+        this.focusListener = listener;
+    }
+
+    @Override
+    public void onConfigChange(Runnable onChange) {
+        this.configListener = onChange;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public AppVersions versions() {
+        try {
+            PackageInfo info = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            return new AppVersions(Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException("the app can't find its own package", e);
+        }
+    }
+
+    @Override
+    public File filesDir() {
+        return app.getFilesDir();
+    }
+
+    @Override
+    public FileSaveDisk.Replace replace() {
+        return FileSaveDisk.RENAME;
+    }
+
+    /** On the UI thread: one callback at most, registered while the game catches back. */
+    private void catchBackOnUiThread(boolean on, Runnable onBack) {
+        if (Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        OnBackInvokedDispatcher dispatcher = app.getOnBackInvokedDispatcher();
+        if (backCallback != null) {
+            dispatcher.unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+        if (on) {
+            // postRunnable also asks for a frame, which libGDX's own callback doesn't (TD-35).
+            OnBackInvokedCallback callback = () -> app.postRunnable(onBack);
+            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            backCallback = callback;
+        }
+    }
+
+    /** The system bars and the cutout together, in pixels. */
+    @SuppressWarnings("deprecation")
+    private static Insets read(WindowInsets windowInsets) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets bars = windowInsets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            return new Insets(bars.top, bars.bottom, bars.left, bars.right);
+        }
+        int top = windowInsets.getSystemWindowInsetTop();
+        int bottom = windowInsets.getSystemWindowInsetBottom();
+        int left = windowInsets.getSystemWindowInsetLeft();
+        int right = windowInsets.getSystemWindowInsetRight();
+        if (Build.VERSION.SDK_INT >= 28) {
+            DisplayCutout cutout = windowInsets.getDisplayCutout();
+            if (cutout != null) {
+                top = Math.max(top, cutout.getSafeInsetTop());
+                bottom = Math.max(bottom, cutout.getSafeInsetBottom());
+                left = Math.max(left, cutout.getSafeInsetLeft());
+                right = Math.max(right, cutout.getSafeInsetRight());
+            }
+        }
+        return new Insets(top, bottom, left, right);
     }
 }

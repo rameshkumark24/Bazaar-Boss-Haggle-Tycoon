@@ -796,7 +796,33 @@ PROGRESS:
     - The whole screens are `shots/p06-fonts-m-420dpi.png`, `-s-280dpi`, `-xl-720dpi` and `-m-546dpi`. Every setting was put back: density 420, font scale 1.0.
     - The desktop window draws the specimen too.
   - **Not done yet:** DESIGN §2.2's −1% tracking on `display` and `price`, since libGDX lays text out by whole advances. Checkpoint 6 adds it to `DfLabel`, with the price components.
-- **Next: checkpoint 6,** the shell, the components, the screens and the android pieces.
+- **Checkpoint 6 comes in three parts,** each committed and pushed: 6a the platform port and the android pieces, 6b the components, 6c the shell and the screens.
+- **Checkpoint 6a, the platform port and the android pieces: done 2026-12-01.**
+  - **`core.platform.PlatformServices`** now has everything the slice uses: `safeInsets()`, `catchBack()`, `backComesAsKey()`, `excludeFromBackGesture()`, `onFocusChange()`, `onConfigChange()`, `versions()`, `filesDir()` and `replace()`. LLD §3.1 lists the four it adds: `backComesAsKey`, `onConfigChange`, `filesDir` and `replace`.
+  - **`android`:**
+    - **Insets:** read in the view's `OnApplyWindowInsetsListener` (the system bars plus the cutout), with a frame asked for when they change. Never libGDX's (TD-35).
+    - **Back:** on Android 13+, the launcher's own `OnBackInvokedCallback`, registered only while `core` catches back, handing each back over with `postRunnable`, which also asks for a frame. Below 13, `setCatchKey(BACK)`.
+    - **The rest of the port:**
+      - the gesture exclusion on Android 10+
+      - focus and configuration changes, posted to the render thread
+      - the version code from the package
+      - the files folder, with `File.renameTo`
+      - all through the activity's own application, never libGDX's `Gdx` statics
+    - **The manifest:**
+      - `launchMode="singleTask"`
+      - `configChanges` gains `smallestScreenSize|density|fontScale|uiMode|locale|layoutDirection`
+      - the stale "routed to libGDX" comment on back is corrected
+    - **The duplicate check (LC-1).** The launcher closes a second copy: one started while another lives in the process, or a launcher tap stacked on the game instead of bringing it forward.
+      - **A finding:** libGDX 1.14.2's `onDestroy()` uses a field that only `initialize()` sets. A launcher that finishes before `initialize()` would crash the process, and the live game with it (read from the bytecode).
+      - So the copy starts an empty application with sound off, then finishes.
+  - **`lwjgl3`:** Escape plays back; no insets; saves go in `~/.bazaar-boss-dev`, replaced with an atomic replacing move.
+  - **Proof on the emulator** (Medium_Phone_API_36.1, Android 16, 2026-11-29; the install, launch and LC-1 run again on 2026-12-01 before the commit):
+    - **LC-1:** EDGE-CASES' reproduction (`am start … -f 0x18000000`) printed "Activity not started, intent has been delivered to currently running top-most instance", leaving one instance.
+    - **LC-1's back-up check:** with `singleTask` taken out for the test only, the second launcher (`LAUNCH_MULTIPLE` in logcat) closed itself. One instance remained, in the same process (PID 3846 before and after); the crash buffer was empty, and the game still drew.
+    - **LC-2:** `font_scale 1.3`, `wm density 546` and night mode each left the game running, with the same process and activity. Its only log lines were "WindowInsets changed": the bars grew from 63 to 82 px and from 126 to 164 px, then shrank back. Every setting was put back.
+    - `./gradlew check` passes. Android Lint finds only the expected `MissingApplicationIcon`; both merged manifests pass the guard.
+  - **Not wired yet:** nothing calls these until 6c's shell. The specimen screen still reads the font scale and density once.
+- **Next: checkpoint 6b,** the components.
 
 ## Phase 7 — The legal pages and the first Play upload
 

@@ -10,7 +10,8 @@
 
     <!--
       appCategory="game": Android 16 keeps the portrait lock on large screens only for games (TRD [T11]).
-      enableOnBackInvokedCallback: predictive back on Android 16, routed to libGDX (TRD [T4], PRD F15).
+      enableOnBackInvokedCallback: predictive back on Android 13+. The launcher registers its own callback
+      while the game catches back, never libGDX's, which asks for no frame (TRD TD-35, PRD F15).
       Both are ignored by older Androids, which is intended (lint: UnusedAttribute).
     -->
     <application
@@ -21,11 +22,17 @@
         android:theme="@android:style/Theme.Material.NoActionBar"
         tools:ignore="UnusedAttribute">
 
-        <!-- Portrait only is a PRD decision (F20); appCategory="game" keeps it on large screens. -->
+        <!--
+          Portrait only is a PRD decision (F20); appCategory="game" keeps it on large screens.
+          singleTask: one game per process (TRD TD-28, LC-1); the launcher also closes a second copy.
+          configChanges: font size, display size, dark mode and language become a redraw, not a rebuild
+          (LC-2). Switching the navigation mode still rebuilds, so a rebuild must stay safe anyway.
+        -->
         <activity
             android:name=".android.AndroidLauncher"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|density|fontScale|uiMode|locale|layoutDirection"
             android:exported="true"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity,DiscouragedApi">
             <intent-filter>

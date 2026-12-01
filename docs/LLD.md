@@ -320,8 +320,12 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     AppVersions versions();
     Insets  safeInsets();                           // the system bars and the cutout, from the view's WindowInsets; never libGDX's (DV-3, U2)
     void    catchBack(boolean on, Runnable onBack); // Android 13+: android's own OnBackInvokedCallback, posted with postRunnable; below 13, setCatchKey (U1, TD-35)
+    boolean backComesAsKey();                       // below Android 13, and Escape on the desktop: only then does core act on a BACK key (TD-35)
     void    excludeFromBackGesture(Rectangle... areas); // Android 10+: setSystemGestureExclusionRects, in screen pixels; the offer slider (IN-4)
     void    onFocusChange(FocusListener listener);  // pause the auction on focus loss (LC-6)
+    void    onConfigChange(Runnable onChange);      // font or display size changed with no rebuild (LC-2): libGDX calls no resize(), so core re-reads fontScale() and density()
+    File    filesDir();                             // the app's private files: the save lives in save/ (TRD §4.7)
+    FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
     boolean talkBackOn();
     float   animatorScale();                        // "Remove animations" (DV-8)
 }   // HandOff: OPENED or NO_APP. On NO_APP the caller shows the address or URL instead (F16, F19 AC5).
@@ -612,7 +616,7 @@ Here an "endpoint" is a command, and the "real test database" is real files. Eac
    ```
 
    Writing through `run-as` is verified (EDGE-CASES §7). The copy from `/data/local/tmp` is from memory: spike U8. This works on debug builds only.
-4. Launch: `"$ADB" shell am start -W -n $PKG/.android.AndroidLauncher`.
+4. Launch: `"$ADB" shell am start -W -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher` (the class is written in full since `.dev`, BR-5).
 5. Screenshot: `"$ADB" exec-out screencap -p > shots/<screen>-<state>.png`. Open the PNG and answer DESIGN §10's 16 questions. A "no" is a bug.
 6. **Repeat in the hard settings:**
    - XL text on a 316 dp screen: `settings put system font_scale 1.3`, XL in Settings, then `wm density 546`
