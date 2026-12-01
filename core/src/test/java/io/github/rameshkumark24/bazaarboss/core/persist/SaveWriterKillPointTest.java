@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.DyingDisk;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.Heard;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.QueuePoster;
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
+import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
@@ -41,7 +41,7 @@ class SaveWriterKillPointTest {
         SaveWriter writer = SaveWriter.open(folder.key(), disk, renderThread);
         SaveSink toWriter = writer.sinkFor(heard);
         List<byte[]> sent = new ArrayList<>();
-        Game game = Game.newGame(SlicePack.create(), TestDisks.CLOCK, (seq, document) -> {
+        Game game = Game.newGame(Content.pack(), TestDisks.CLOCK, (seq, document) -> {
             sent.add(document);
             toWriter.commit(seq, document);
         }, 42, 1);
@@ -56,7 +56,7 @@ class SaveWriterKillPointTest {
         renderThread.runAll();
         assertEquals(Arrays.asList("committed 1"), heard.events, "a commit that died was never reported as saved");
 
-        LoadOutcome reloaded = new SaveLoader().load(new FileSaveFiles(folder), SlicePack.create(), 1);
+        LoadOutcome reloaded = new SaveLoader().load(new FileSaveFiles(folder), Content.pack(), 1);
         assertEquals(LoadOutcome.Kind.LOADED, reloaded.kind(), reloaded.toString());
         byte[] loaded = new SaveCodec().encode(reloaded.state());
         boolean isBefore = Arrays.equals(before, loaded);

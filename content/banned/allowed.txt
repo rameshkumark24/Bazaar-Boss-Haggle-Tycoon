@@ -1,0 +1,5 @@
+# Phrases that may hold a banned word, each reviewed by the owner before it's added (CL-4).
+# A phrase is matched whole, in any case; the banned words inside it are excused there only.
+
+# The deal card's exact line (PRD §9)
+Game money. No real money.

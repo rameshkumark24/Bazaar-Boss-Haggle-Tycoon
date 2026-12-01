@@ -28,6 +28,8 @@ tasks.named('test') {
     inputs.files(rootProject.file('docs/design/palette.json'), rootProject.file('settings.gradle'))
             .withPropertyName('guardedFiles')
             .withPathSensitivity(PathSensitivity.RELATIVE)
+    // The content tests check the real content/ too.
+    inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'passed', 'skipped', 'failed'
     }
@@ -44,4 +46,40 @@ tasks.register('bakeFonts', JavaExec) {
     args = [rootProject.file('content/fonts').absolutePath, rootProject.file('assets/fonts').absolutePath]
     inputs.dir(rootProject.file('content/fonts')).withPropertyName('fonts').withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(rootProject.file('assets/fonts')).withPropertyName('atlases')
+}
+
+// Checks content/ with the release rules (TRD §4.4, §4.11): part of check, and run before every release build,
+// where a voice's missing line is an error. It writes nothing but a stamp, so an unchanged content/ isn't
+// checked twice.
+tasks.register('validateContent', JavaExec) {
+    group = 'verification'
+    description = 'Checks content/: IDs, voices, placeholders, lengths, banned words, genders, encoding, the font.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.content.ContentTool'
+    defaultCharacterEncoding = 'UTF-8'
+    args = ['validate', rootProject.file('content').absolutePath]
+    inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
+    def stamp = layout.buildDirectory.file('validateContent/passed')
+    outputs.file(stamp).withPropertyName('stamp')
+    doLast {
+        stamp.get().asFile.text = 'content/ passed the release rules'
+    }
+}
+tasks.named('check') {
+    dependsOn 'validateContent'
+}
+
+// Validates content/ with the debug rules (a voice's missing line is only a warning: the game shows the
+// English), then writes assets/content/pack.json and assets/strings/<voice>.json, which git ignores.
+// android's preBuild and lwjgl3's resources run it first.
+tasks.register('buildContent', JavaExec) {
+    group = 'build'
+    description = 'Validates content/ and builds assets/content and assets/strings (TRD §4.4).'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.content.ContentTool'
+    defaultCharacterEncoding = 'UTF-8'
+    args = ['build', rootProject.file('content').absolutePath, rootProject.file('assets').absolutePath]
+    inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(rootProject.file('assets/content')).withPropertyName('pack')
+    outputs.dir(rootProject.file('assets/strings')).withPropertyName('strings')
 }

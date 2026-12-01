@@ -1,0 +1,70 @@
+id,en,tanglish,hinglish,max_len,note
+mood_pleased.m,Pleased,Santhosham,Khush,12,Mood word under the face
+mood_pleased.f,Pleased,Santhosham,Khush,12,Mood word under the face
+mood_hopeful.m,Hopeful,Nambikkai,Umeed mein,12,Mood word under the face
+mood_hopeful.f,Hopeful,Nambikkai,Umeed mein,12,Mood word under the face
+mood_firm.m,Firm,Uruthi,Adiyal,12,Mood word under the face
+mood_firm.f,Firm,Uruthi,Adiyal,12,Mood word under the face
+mood_annoyed.m,Annoyed,Kaduppu,Chidha hua,12,Mood word under the face
+mood_annoyed.f,Annoyed,Kaduppu,Chidhi hui,12,Mood word under the face
+mood_hurt.m,Hurt,Varutham,Dukhi,12,Mood word under the face
+mood_hurt.f,Hurt,Varutham,Dukhi,12,Mood word under the face
+reason_opening.m,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
+reason_opening.f,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
+reason_counter.m,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the seller comes down to a counter price
+reason_counter.f,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the seller comes down to a counter price
+reason_holds.m,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karunga!",60,Spoken: the seller won’t come down this round
+reason_holds.f,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karungi!",60,Spoken: the seller won’t come down this round
+reason_first_offer.m,Weighing your first offer.,Unga first offer-a yosikkiraaru.,Aapke pehle offer pe soch raha hai.,60,Reason row under the player’s first offer
+reason_first_offer.f,Weighing your first offer.,Unga first offer-a yosikkiraanga.,Aapke pehle offer pe soch rahi hai.,60,Reason row under the player’s first offer
+reason_insult.m,{price} felt like an insult.,{price}-a avamaanama eduthukittaaru.,{price} sunke woh naraz ho gaya.,60,Reason row: an offer far below the price
+reason_insult.f,{price} felt like an insult.,{price}-a avamaanama eduthukittaanga.,{price} sunke woh naraz ho gayi.,60,Reason row: an offer far below the price
+reason_creep.m,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer rose by very little
+reason_creep.f,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer rose by very little
+reason_fair_move.m,A fair move. He’s listening.,Nalla move. Kekkuraaru.,Sahi move. Woh sun raha hai.,60,Reason row: a fair step up
+reason_fair_move.f,A fair move. She’s listening.,Nalla move. Kekkuraanga.,Sahi move. Woh sun rahi hai.,60,Reason row: a fair step up
+reason_backtrack.m,You went back on your own offer.,Unga offer-la irundhu neengale pinvaangiteenga.,Aap apne hi offer se peeche hat gaye.,60,Reason row: the offer went backwards
+reason_backtrack.f,You went back on your own offer.,Unga offer-la irundhu neengale pinvaangiteenga.,Aap apne hi offer se peeche hat gaye.,60,Reason row: the offer went backwards
+lesson_insulted.m,Lesson: offers that low cost him patience and mood. Start nearer his price.,Lesson: romba kammi offer-ala avarukku patience-um mood-um poachu. Avar price pakkathula start pannunga.,Lesson: itne kam offer se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: the customer left, insulted"
+lesson_insulted.f,Lesson: offers that low cost her patience and mood. Start nearer her price.,Lesson: romba kammi offer-ala avangalukku patience-um mood-um poachu. Avanga price pakkathula start pannunga.,Lesson: itne kam offer se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: the customer left, insulted"
+lesson_out_of_patience.m,Lesson: he ran out of patience. Bigger moves close a deal sooner.,Lesson: avarukku patience theernthuduchu. Periya move pottaa deal seekiram mudiyum.,Lesson: uska patience khatam ho gaya. Bade move se deal jaldi hoti hai.,120,Lesson card: patience ran out
+lesson_out_of_patience.f,Lesson: she ran out of patience. Bigger moves close a deal sooner.,Lesson: avangalukku patience theernthuduchu. Periya move pottaa deal seekiram mudiyum.,Lesson: uska patience khatam ho gaya. Bade move se deal jaldi hoti hai.,120,Lesson card: patience ran out
+lesson_you_walked.m,"Lesson: walking away keeps your cash, but the deal is gone.","Lesson: walk away panna cash micham, aana deal poachu.","Lesson: walk away karne se cash bacha, par deal gayi.",120,Lesson card: the player walked away
+lesson_you_walked.f,"Lesson: walking away keeps your cash, but the deal is gone.","Lesson: walk away panna cash micham, aana deal poachu.","Lesson: walk away karne se cash bacha, par deal gayi.",120,Lesson card: the player walked away
+verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Deal card verdict: the seller’s walk-away price
+verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Deal card verdict: the seller’s walk-away price
+customer_walk_in_seller,Walk-in seller,,,24,Customer type name
+item_brass_lamp,Brass lamp,,,24,Item name
+ui_offer,Offer {price},,,24,Button: make the offer on the slider
+ui_accept,Accept {price},,,24,Button: take the customer’s price
+ui_walk_away,Walk away,,,24,Button: end the haggle
+ui_continue,Continue,,,24,Button: close a result card
+ui_resume,Resume,,,24,Button: close the pause card
+ui_pause,Pause,,,24,Pause button’s label for touch reading
+ui_paused,Paused,,,24,Pause card title
+ui_saving,Saving…,,,24,A button while its step is saved
+ui_patience,Patience,,,24,Patience meter label
+ui_patience_left,{n} left,,,16,Patience meter count
+ui_you_offered,You offered {price},,,28,Offer history row
+ui_your_offer,Your offer,,,24,Slider caption
+ui_lower_offer,Lower your offer,,,24,Slider minus button’s label
+ui_raise_offer,Raise your offer,,,24,Slider plus button’s label
+ui_quick,{percent}%,,,8,Quick-offer chip
+ui_cash,Cash,,,24,Cash pill label
+ui_deal_done,Deal done,,,24,Deal card title
+ui_you_paid,{item}: you paid {price}.,,,48,Deal card line
+ui_game_money,Game money. No real money.,,,40,"Deal card footer, exact (PRD §9)"
+ui_no_deal,No deal,,,24,Lesson card title
+ui_close,Close,,,24,Button: close a card
+ui_storage_full,Couldn’t save. Phone storage is full. Free up some space and the game will save again.,,,120,Banner: the disk is full
+ui_save_failed,Couldn’t save. The game will try again at the next save.,,,120,Banner: a save failed
+ui_unreadable,"Couldn’t read your save or its backups, so a new game has started.",,,120,Banner: every save copy was damaged
+ui_newer_save_title,Update the game,,,32,Newer-save screen title
+ui_newer_save,This save is from a newer version. Update the game to keep playing.,,,120,Newer-save screen body
+ui_close_game,Close the game,,,24,Newer-save screen button
+ui_asks.m,He asks,,,24,Price tag caption
+ui_asks.f,She asks,,,24,Price tag caption
+ui_asked.m,He asked {price},,,28,Offer history row
+ui_asked.f,She asked {price},,,28,Offer history row
+ui_paused_body.m,"Your haggle is saved, and he’ll wait.",,,80,Pause card body
+ui_paused_body.f,"Your haggle is saved, and she’ll wait.",,,80,Pause card body

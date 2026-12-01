@@ -5,7 +5,9 @@ plugins {
 
 dependencies {
     api "com.badlogicgames.gdx:gdx:$gdxVersion"
-    implementation project(':logic')
+    // api: core's own API hands out logic's types (Voice, the views, the steps), so the modules on core
+    // (android, lwjgl3, devtools) see them, under core's row of LLD §2.3's guard.
+    api project(':logic')
     // JUnit 5, as in logic: the save writer's integration tests run on the JVM, with real files (LLD §7.2).
     // Screens aren't tested here; they need a GL context (LLD §7.6).
     testImplementation platform('org.junit:junit-bom:5.14.4')
@@ -15,6 +17,11 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // The tests play with the real content: the pack from content/*.json, and the lines tools:buildContent
+    // writes to assets/strings (core.testing.Content).
+    dependsOn ':tools:buildContent'
+    systemProperty 'repo.root', rootProject.projectDir.absolutePath
+    inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'passed', 'skipped', 'failed'
     }

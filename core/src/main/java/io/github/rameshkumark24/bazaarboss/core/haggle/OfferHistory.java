@@ -9,7 +9,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
-import java.util.List;
 
 /**
  * The offers so far, oldest first, each with its reason (F2 AC2): what he asked and said, what you offered and
@@ -24,12 +23,13 @@ final class OfferHistory extends Table {
         top().left();
     }
 
-    void show(List<HaggleView.Line> lines) {
+    void show(HaggleView haggle) {
         clearChildren();
         boolean first = true;
-        for (HaggleView.Line line : lines) {
-            String who = Strings.price(line.byPlayer() ? Strings.YOU_OFFERED : Strings.HE_ASKED, line.price());
-            String reason = Strings.price(line.reasonId(), line.price());
+        for (HaggleView.Line line : haggle.offers()) {
+            String who = Strings.price(line.byPlayer() ? Strings.YOU_OFFERED : haggle.aboutCustomer(Strings.ASKED),
+                    line.price());
+            String reason = Strings.price(haggle.aboutCustomer(line.reasonId()), line.price());
             if (!line.byPlayer()) {
                 reason = "“" + reason + "”";
             }

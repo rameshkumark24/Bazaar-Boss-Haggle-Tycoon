@@ -442,6 +442,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the validator requires UTF-8, removes a byte-order mark, names any invisible character by code point, line ID and voice, parses quoted fields properly, and normalises apostrophes to the one DESIGN §7 uses.
 - **Fix in:** `content` (`tools:validateContent`).
 - **Reproduce:** a fixture CSV with each problem. Each must fail with a message that says where.
+- **Handled in Phase 8 (2026-12-01):** `tools:validateContent` reads `strings.csv` as UTF-8 only and names the first bad byte’s line, drops a byte-order mark in front, names each invisible character by code point, line ID, voice and position, parses quoted cells as RFC 4180 does, counts each row’s cells, and turns straight apostrophes into ’. A Windows code page saves ₹ as `?`, which is valid UTF-8, so a `?` in front of a number fails too. Fixtures: `EncodingRulesTest`.
 
 #### IN-3 · The slider can't land on the wanted price — 8 · v1 · 6
 - **Trigger:** a range of ₹10–₹5,000 on a slider about 300 dp wide is more than ₹16 per dp.
@@ -558,6 +559,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Should:** every line about the customer has a variant for each gender, chosen by the customer type. The validator fails a line that's missing one.
 - **Fix in:** `content` (a gender column or paired IDs in the string table; the validator), `logic` (passes the gender).
 - **Reproduce:** a validator fixture with a one-variant line.
+- **Handled in Phase 8 (2026-12-01):** paired IDs, the owner’s choice: `<id>.m` and `<id>.f` (TRD TD-39). The validator fails a line in a family about the customer without both rows, any line whose English says he or she without them, and a man’s row that says she (or the reverse). Fixtures: `VoiceAndGenderRulesTest`.
 
 #### CL-2 · A line fits as written, but not once it's filled in — 12 · v1 · 2, 6
 - **Trigger:** `max_len` is checked on the template (TRD §4.4), but `{item}` and `₹{price}` are filled in at run time: the longest item name, or "₹99,99,999".
@@ -565,6 +567,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Should:** the validator checks each line with the longest possible value of each placeholder.
 - **Fix in:** `content`.
 - **Reproduce:** a validator fixture, and a screenshot at XL text with the longest item.
+- **Handled in Phase 8 (2026-12-01):** `max_len` is checked with `{price}` at ₹99,99,999, `{n}` at 9999, `{percent}` at −100 and `{item}` at the longest item name, and devtools’ text test shows every line filled the same way, at XL on 316 dp (`shots/p08-text-test-xl-*.png`). Fixtures: `PlaceholderAndWordRulesTest`.
 
 #### CL-3 · Dates come out in the phone's language — 9 · v1 · 3, 11
 - **Trigger:** "Restored your backup from <time>", "Your progress from <last played date> is here" and the Share my stats dates are formatted with the phone's locale.
@@ -579,6 +582,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Should:** whole-word, case-insensitive matching, plus a short reviewed allowlist in `content/banned/`.
 - **Fix in:** `content`.
 - **Reproduce:** validator fixtures: "betel box" passes; "jackpot" fails.
+- **Handled in Phase 8 (2026-12-01):** whole words, any case, with phrases; `content/banned/never.txt` for every line, `not-in-menus.txt` for lines that aren’t a character’s, and the reviewed `allowed.txt` (the deal card’s “Game money. No real money.”). “betel box” and “sattai” pass; “jackpot” and “satta” fail. Fixtures: `PlaceholderAndWordRulesTest`.
 
 ### 3.9 DC · Data boundaries
 
@@ -632,6 +636,7 @@ DC-3 (two phones on one account) is in §4.
 - **Should:** `bundleRelease` appends the current IDs to the file itself, and fails if that leaves changes not committed to git.
 - **Fix in:** `build`.
 - **Reproduce:** remove an item that has shipped and run `bundleRelease`: it must fail.
+- **The guard is built (Phase 8, 2026-12-01):** the validator fails when an ID in `content/ids-ever-shipped.txt` is gone from the strings or the pack. The file, and `bundleRelease` appending to it, come at the first release (Phase 30). Fixtures: `IdRulesTest`.
 
 #### BR-5 · A debug build can't sit beside the Play build — 6 · v1 · 1
 - **Trigger:** the owner plays the Play build, then installs a debug build. The signatures differ, so the install fails, and uninstalling wipes the game.

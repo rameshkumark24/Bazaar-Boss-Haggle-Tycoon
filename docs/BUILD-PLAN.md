@@ -965,7 +965,7 @@ PROGRESS:
 
 ## Phase 8 — The words: the content pipeline and three voices
 
-STATUS: NOT STARTED
+STATUS: DONE
 
 GOAL: Every line the game shows comes from `content/strings.csv`, checked by the validator. Switching the voice in the dev menu turns the haggle's next line into Tanglish or Hinglish.
 
@@ -1007,6 +1007,42 @@ DEPENDS ON: Phase 6.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started and finished 2026-12-01,** on top of `phase-6-vertical-slice`, in one session. **The owner chose paired IDs** for the gender variants (ASK FIRST IF), on 2026-12-01.
+- **Built:**
+  - **The sources:** `content/strings.csv` (69 rows: every line the slice shows), `items.json`, `customers.json` (the seller now has a gender), `market.json`, `tuning.json`, and `banned/never.txt`, `not-in-menus.txt`, `allowed.txt`. The hand-written `SlicePack` is gone: the tests read `content/` through the one parser (`logic.testing.Packs`, `core.testing.Content`).
+  - **`tools.content`:** the CSV reader (RFC 4180, UTF-8 only), the validator and the builder. `ContentTool validate` is `tools:validateContent`, in `check` and before every release build. `ContentTool build` is `tools:buildContent`, before every debug build, the desktop window and `core`'s tests.
+  - **`persist.ContentPackReader`:** `fromSources`, `assemble`, `read` and `readStrings` for the validator and the tests; `readBuilt` and `readBuiltStrings` for the game, where a built file that doesn't read is a bug.
+  - **`core.text.Strings`** loads English and the chosen voice from `assets/strings`; a line the voice lacks is the English one.
+  - **Genders:** a view resolves a line about the customer to the customer's row (`HaggleView.aboutCustomer`), and a result carries the row itself (`WalkedAway`, `DealResult`). "He asks", "He asked" and the pause card's line are pairs too.
+  - **devtools:** the dev menu (a long press on the cash; debug builds and the desktop window), with voice switching and the text test screen. `core.app.DevTools` and `DevContext` are the hook; the release build's `DevToolsHook` plugs in nothing.
+  - The rules are TRD TD-39.
+- **Decided on the way, within the docs:**
+  - **Families** (TD-39): `ui`, `item` and `customer` are English in every voice (F13), so their other cells stay empty. `mood`, `reason`, `lesson` and `verdict` are about the customer, so they're pairs.
+  - **"Spoken" in the note** marks what a character says. The CSV has no other place for it, and its six columns are fixed.
+  - **The DR7 test pins `WalkedAway` to one method,** so the lesson's row is resolved when the result is made, not by a new method. `GameTest`'s two lesson checks now expect the seller's row, `lesson_you_walked.m`.
+  - **`core` declares `logic` as Gradle `api`:** devtools needs `Voice` and the formats, and LLD §2.3's guard row already covers `devtools`.
+  - **The text test** names each voice in sentence case (DESIGN §1: no caps labels) and has a Roboto title, since `display` is for speech (DESIGN §2.2).
+- **DONE WHEN 1 — CODE, passes.** `./gradlew check --offline --rerun-tasks`: `BUILD SUCCESSFUL in 34s`. logic 140 tests, core 57, tools 137 (81 of them the content fixtures), 0 failures. Lint: only the expected `MissingApplicationIcon`. Each rule's failing and passing fixtures, by test class:
+  - `EncodingRulesTest` (IN-2): Windows-1252 file / the same in UTF-8; a ₹ lost as `?` / a question; a byte-order mark in front (dropped) / one inside a line; a zero-width space / plain spaces; a no-break space; a quoted comma / an unquoted one; a doubled quote; an unclosed quote; a straight apostrophe (made curly) / a straight double quote; a wrong header; blank rows and CRLF
+  - `IdRulesTest`: malformed / well-formed IDs; a duplicate; an unknown family; a line the pack names but the CSV lacks; a pack line about a customer without its pair; a `LineId` the CSV lacks / every line resolved; a shipped ID gone / all still here (BR-4); pack JSON the game can't read / can read
+  - `VoiceAndGenderRulesTest` (F13 AC1, CL-1): a missing Hinglish line fails a release / is a warning in debug / all three voices; empty English; the game's own words in another voice / English only; one variant; a line about the customer written once / as a pair; "he" without a pair / with one; the man's row saying "she"; a pair with different placeholders; a line written once and as a pair
+  - `PlaceholderAndWordRulesTest` (F13 AC1, CL-2, CL-4): broken placeholders in each voice / whole ones; `{prize}`; placeholders differing between voices; a line that fits as written but not filled in; `{item}` at the longest item name; `max_len` not a number / within it; "jackpot" / "betel box and a better lamp"; "satta" in dialogue / "sattai"; "loot box"; "hurry" and "oops" in the game's words / in a character's; the allowed deal-card line / "real money" outside it
+  - `TextRulesTest`: Devanagari and an emoji / the typography the font has; a font without − (DV-1) / the baked font; `!` outside dialogue / in it; an em dash; an en dash outside a range / in one; a hyphen range; three dots / the ellipsis; a hyphen as minus / the true minus and "Walk-in"; "OK" and "Learn more" alone / "Close the card"; spaces around or doubled
+  - `ContentBuildTest` (INTEGRATION): the repository's content passes the release rules with no warning; what the builder writes reads back through the game's parser as the CSV and the JSON say; content with an error is never built
+- **DONE WHEN 2 — INTEGRATION, passes.**
+  - **An edited line reaches the phone:** "Pure brass" was changed to "Solid brass" in `strings.csv`, then `installDebug`: `shots/p08-edited-line-xl.png` shows "Solid brass, sir. ₹865 only." The line is back as it was.
+  - **A missing Hinglish line stops a release:** with `reason_opening.m`'s Hinglish cell empty, `./gradlew :android:assembleRelease --offline` failed. Its output: `> Task :tools:validateContent FAILED`, `error: strings.csv line 12, reason_opening.m (hinglish): is missing. A character’s line needs all three voices (F13 AC1). A release build stops here.`, `BUILD FAILED in 5s`.
+  - **The same content builds for debug** with `warning: … This debug build shows the English.` In Hinglish the haggle shows that one line in English (`shots/p08-missing-hinglish-fallback-xl.png`), and the text test says "Missing: the game shows the English." (`shots/p08-text-test-missing-{m,xl}.png`).
+- **DONE WHEN 3 — USER, passes.** The text test at M (`shots/p08-text-test-m-1…8.png`) and at XL on 316 dp (`wm density 546`, `font_scale 1.3`: `shots/p08-text-test-xl-1…18.png`), every line in its three voices with the placeholders at their longest. The voice switch on the haggle: `shots/p08-haggle-{en,tanglish,tanglish-counter,hinglish}.png`, and the dev menu: `shots/p08-dev-menu.png`. DESIGN §10, all 16 yes:
+  1. Gaps 4, 12 and 16. 2. Sizes 13, 15 and 20, times the step. 3. No marigold; Close is secondary. 4. All text left-aligned. 5. No mood or profit is shown, only listed words. 6. ₹99,99,999, Indian grouping, Roboto's tabular digits. 7. No Rozha One on the screen. 8. 16 dp clear of the status and navigation bars. 9. Close is 48 dp, the only target. 10. Corners 8. 11. No shadow, no border. 12. At XL on 316 dp nothing is clipped or overlaps, over 18 pages. 13. The screen's own words are clean; the `!` lines are a character's. 14. None of §1's patterns: the voice names are sentence case. 15. A dev screen, not a game screen; the ink surface, the cream text and the ₹ figures are this game's. 16. The zoom test is clean on the title at XL and the captions at XL and M (`shots/p08-text-test-*-zoom-*.png`).
+- **DONE WHEN 4 — PRODUCT, passes.** F13 AC1, the four failures, from DONE WHEN 1's fixtures: a missing line (`aMissingHinglishLineFailsARelease`), a broken placeholder (`aBrokenPlaceholderFails`), an over-length line (`aLineThatFitsAsWrittenButNotFilledInFails`), a banned word (`aBannedWordFails`, `aBannedWordInHinglishFailsEvenInDialogue`).
+- **Closed 2026-12-01, with the owner's decisions, all as recommended:**
+  - the seller calls every player "boss", not "sir", in all three voices (DR24). The screenshots above were taken before this change; `shots/p08-boss.png` shows it.
+  - the sample Tanglish and Hinglish lines get CR4's human read, and the Hinglish ones Q2's native read, before the closed test
+  - the Hinglish reader also reviews the Hinglish words in `content/banned/never.txt` (PRD Q2)
+  - the `max_len` budgets stay
+  - Q8: bohni in v1, as one engine rule and a few lines (now in PRD F2); throw-ins after G1. Phase 9 can start.
+- **Committed** on branch `phase-8-content-pipeline`, cut from `phase-6-vertical-slice`.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
@@ -2286,7 +2322,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-01: Phase 6 is DONE, with the owner's three decisions; Phase 7 is next.**
+**Updated 2026-12-01: Phase 8 is DONE, with the owner's decisions; Phase 9 is next. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2309,6 +2345,10 @@ PROGRESS:
   - every round saved through one writer per process; resume after a kill or a force-stop lands on the same round; an owed result returns once
   - fonts and icons baked at build time; shapes, shadows and the placeholder face drawn in code; every component in DESIGN's states; XL text on a 316 dp phone reflows
   - the guards: the dependency matrix, catches, class size, Android 7 APIs, the palette, and the merged manifest
+- **Phase 8, the words** (branch `phase-8-content-pipeline`, cut from `phase-6-vertical-slice`):
+  - every line comes from `content/strings.csv`, in English, Tanglish and Hinglish; the menus are English in every voice (F13)
+  - `tools:validateContent` stops a build on a malformed, duplicated or unresolved ID, a missing voice line (release builds), a broken or differing placeholder, a line too long once filled in, a banned word, a line about a customer without its .m/.f pair, a file that isn't UTF-8, an invisible character, or a character the font lacks (TRD TD-39)
+  - the dev menu (a long press on the cash, debug builds only) switches the voice and opens the text test
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2316,21 +2356,30 @@ PROGRESS:
   - fixtures install through `run-as` (CLAUDE.md)
 
 **Phase status:**
-- **Phases 3, 4, 5 and 6 are DONE.**
+- **Phases 3, 4, 5, 6 and 8 are DONE.**
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
 - **Phase 6 is DONE** on branch `phase-6-vertical-slice` (2026-12-01): every DONE WHEN passes. It merges into `main` at the owner's word.
+- **Phase 8 is DONE** on branch `phase-8-content-pipeline` (2026-12-01), cut from `phase-6-vertical-slice`: every DONE WHEN passes. It merges into `main` after Phase 6, at the owner's word.
+- **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
 - Every other phase is NOT STARTED.
 
 **Next:**
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
-- **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Agent:** Phase 7, the legal pages and the first Play upload.
+- **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready, then `phase-8-content-pipeline`. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
+- **Agent:** Phase 9, the full haggle: five personalities, both directions, and bohni (Q8). Phase 7 follows Phase 2.
+- **Decided for Phase 8 (the owner, 2026-12-01), all as recommended:**
+  - the seller calls every player "boss", not "sir", in all three voices (DR24)
+  - the sample Tanglish and Hinglish lines get CR4's human read, and the Hinglish ones Q2's native read, before the closed test
+  - the Hinglish reader also reviews the Hinglish words in `content/banned/never.txt` (PRD Q2)
+  - the `max_len` budgets stay
+  - Q8: bohni in v1, as one engine rule and a few lines (PRD F2); throw-ins after G1
+- **On the phone, for Phase 8:** long-press the cash (top right) for the dev menu; switch to Tanglish, then Hinglish, and make an offer: the seller's next line and the mood word change voice, the menus stay English. Open the text test and scroll it at XL text.
 - **Phase 1 (owner):** confirm that the haggle plays in all three voices on the phone; record and post the clip, and send the date of the first post; on day 7, send the counts and each post's views.
 - **Phase 2 (owner):** the rest of the checklist in Phase 2's PROGRESS.
-- **The waitlist page** has K4's colour fix in its source. It goes live at the next publish, on the owner's word.
+- **The waitlist page** has K4's colour fix in its source. It goes live at the next publish, on the owner's word. Its demo seller still says "sir" (`site/bazaar-boss/index.html`). **Recommended:** "boss", as in the game, in the source now and live at that publish.
 - **Decided before Phase 6 (the owner, 2026-11-26), all as recommended:**
   - Phase 3's DONE WHEN 1 is reworded. The method is in TD-36, which corrects TD-26, so Phase 3 is DONE.
   - Material Symbols: download it
@@ -2348,14 +2397,13 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12) | 9 | 8: Phases 4, 3 and 5, and about 5 for Phase 6 | Phases 3, 4, 5 and 6 done; Phase 7 next |
+| M1 (Phases 3–12) | 9 | 9: Phases 4, 3 and 5, about 5 for Phase 6, and 1 for Phase 8 | Phases 3, 4, 5, 6 and 8 done; Phase 9 next; Phase 7 after Phase 2 |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
 **Open questions that stop a phase until they're decided:**
 - Q1's day-7 count: it decides whether the build in progress goes on
-- Q8, bohni (Phase 9)
 - Q4 and Q5 (Phase 15)
 - Q7 (Phase 19)
 - Q9's numbers (Phases 20 and 29)

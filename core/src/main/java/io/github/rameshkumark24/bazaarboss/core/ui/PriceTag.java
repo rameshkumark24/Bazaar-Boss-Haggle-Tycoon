@@ -14,8 +14,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
 /**
- * DESIGN §2.7's price tag: a caption line ("He asks") over an amount in tag type, in scene-ink on the paper,
- * tilted a little (DESIGN allows at most 4°), casting the one shadow. It shows a price; it's never tapped.
+ * DESIGN §2.7's price tag: a caption line ("He asks" or "She asks") over an amount in tag type, in scene-ink
+ * on the paper, tilted a little (DESIGN allows at most 4°), casting the one shadow. It shows a price; it's
+ * never tapped.
  */
 public final class PriceTag extends WidgetGroup {
 
@@ -32,9 +33,9 @@ public final class PriceTag extends WidgetGroup {
     private float drawnWidth = -1;
     private float drawnHeight = -1;
 
-    public PriceTag(Styles styles, CharSequence captionText) {
+    public PriceTag(Styles styles) {
         this.styles = styles;
-        caption = new DfLabel(styles, captionText, Type.CAPTION, Palette.SCENE_INK);
+        caption = new DfLabel(styles, "", Type.CAPTION, Palette.SCENE_INK);
         amount = new DfLabel(styles, "", Type.TAG, Palette.SCENE_INK);
         addActor(shadow);
         addActor(paper);
@@ -42,6 +43,12 @@ public final class PriceTag extends WidgetGroup {
         addActor(amount);
         setTransform(true);
         setTouchable(Touchable.disabled);
+    }
+
+    /** Who's asking: the customer's own words, from their line pair (CL-1). */
+    public void setCaption(CharSequence text) {
+        caption.setText(text);
+        invalidateHierarchy();
     }
 
     public void setAmount(long rupees) {

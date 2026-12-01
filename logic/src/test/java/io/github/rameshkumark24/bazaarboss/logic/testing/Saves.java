@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.testing;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
@@ -18,7 +17,7 @@ public final class Saves {
     }
 
     public static ContentPack pack() {
-        return SlicePack.create();
+        return Packs.slice();
     }
 
     /** A new slice game on the fixed day, committing into the sink. */

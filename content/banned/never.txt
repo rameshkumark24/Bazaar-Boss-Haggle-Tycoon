@@ -1,0 +1,46 @@
+# Never, anywhere: every line, in every voice, dialogue included (PRD §9; CR2).
+# One word or phrase a line, matched as whole words in any case (CL-4): "bet" stops "bet" but not "betel".
+# A phrase that holds one of these and is fine goes in allowed.txt, once the owner has reviewed it.
+
+# Gambling
+bet
+bets
+betting
+wager
+wagers
+wagering
+stake
+stakes
+gamble
+gambles
+gambling
+gambler
+casino
+casinos
+jackpot
+jackpots
+slot
+slots
+spin
+spins
+lucky draw
+lottery
+lotteries
+odds
+loot box
+loot boxes
+mystery box
+mystery boxes
+
+# Their Tanglish and Hinglish equivalents. PRD §9 names satta, juaa and soodhattam; the rest are common
+# spellings of the same words. The Hinglish reader may add more (Q2).
+satta
+juaa
+jua
+juwa
+juari
+soodhattam
+soothattam
+
+# Money: "real money" appears only in the deal card's "Game money. No real money." (allowed.txt).
+real money

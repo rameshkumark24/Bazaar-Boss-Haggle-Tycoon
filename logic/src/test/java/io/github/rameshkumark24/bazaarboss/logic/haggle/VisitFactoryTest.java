@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
-import io.github.rameshkumark24.bazaarboss.logic.content.SlicePack;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Haggles;
@@ -22,12 +22,12 @@ class VisitFactoryTest {
 
     @Test
     void aSellersWalkAwayIsNeverBelowScrapPlusTheMargin() {
-        ItemDef lamp = PACK.item(SlicePack.BRASS_LAMP);
+        ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
         ItemDef cheap = new ItemDef("cheap_tin_lamp", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
         for (ItemDef item : new ItemDef[] {lamp, cheap}) {
             long floor = item.scrapValue() + Math.max(1, item.scrapValue() * TUNING.scrapMarginBp() / 10_000);
             for (long seed = 0; seed < 1_000; seed++) {
-                Visit visit = VisitFactory.walkInSeller(1, PACK.customerType(SlicePack.WALK_IN_SELLER),
+                Visit visit = VisitFactory.walkInSeller(1, PACK.customerType(Packs.WALK_IN_SELLER),
                         Haggles.emotional(), item, TUNING, STEPS, Rng.seeded(seed));
                 assertTrue(visit.walkAway() >= floor, item.id() + ", seed " + seed + ": ₹" + visit.walkAway());
                 assertTrue(visit.walkAway() > item.scrapValue(), "never at or below scrap");
@@ -38,7 +38,7 @@ class VisitFactoryTest {
 
     @Test
     void theWalkAwayFollowsTheCondition() {
-        ItemDef lamp = PACK.item(SlicePack.BRASS_LAMP);
+        ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
         long[] expected = {320, 365, 410, 455};
         for (int condition = 2; condition <= 5; condition++) {
             assertEquals(expected[condition - 2], VisitFactory.sellerWalkAway(lamp, condition, 6_500, TUNING, STEPS));

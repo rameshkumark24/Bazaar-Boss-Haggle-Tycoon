@@ -1,0 +1,41 @@
+# Never in menus, buttons, offers, notices or any line the game itself says (PRD §9). A character may say
+# these: a line a character says has a note starting "Spoken" in strings.csv. Matched as whole words.
+
+# Money games
+earn money
+earn cash
+win cash
+cash out
+withdraw
+redeem
+prize
+prizes
+payout
+reward money
+
+# Claims
+approved
+registered
+certified
+government-approved
+licensed
+official
+
+# About ads: the promise is "no forced ads"
+no ads
+ad-free
+
+# Pressure
+hurry
+only today
+last chance
+limited time
+don't miss out
+streak
+you'll lose
+
+# DESIGN §7: errors say what to do next, and routine steps don't plead
+oops
+something went wrong
+successfully
+please

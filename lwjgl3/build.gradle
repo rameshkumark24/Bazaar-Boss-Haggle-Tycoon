@@ -19,9 +19,10 @@ sourceSets {
     }
 }
 
-// The fonts and icons are baked at build time into assets/ (TRD TD-36), before the resources are copied.
+// The fonts and icons are baked, and the content and strings built, into assets/ before the resources are
+// copied (TRD TD-36, §4.4).
 tasks.named('processResources') {
-    dependsOn ':tools:bakeFonts'
+    dependsOn ':tools:bakeFonts', ':tools:buildContent'
 }
 
 application {

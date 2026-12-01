@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
@@ -67,6 +68,7 @@ public final class HaggleView {
 
     private final long visitId;
     private final String customerLineId;
+    private final Gender customerGender;
     private final String itemDefId;
     private final String itemLineId;
     private final int condition;
@@ -81,10 +83,11 @@ public final class HaggleView {
     private final long offerMax;
     private final long maxAffordable;
 
-    private HaggleView(Visit visit, Haggle haggle, String customerLineId, String itemLineId, String moodWordId,
-            int patienceMax, List<Quick> quick, long offerMin, long offerMax, long maxAffordable) {
+    private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, String itemLineId,
+            String moodWordId, int patienceMax, List<Quick> quick, long offerMin, long offerMax, long maxAffordable) {
         this.visitId = visit.id();
         this.customerLineId = customerLineId;
+        this.customerGender = customerGender;
         this.itemDefId = visit.itemDefId();
         this.itemLineId = itemLineId;
         this.condition = visit.brings().condition();
@@ -112,7 +115,7 @@ public final class HaggleView {
         long offerMin = Math.max(1, last);
         long offerMax = Math.min(steps.previous(table), cash);
         List<Quick> quick = QuickButtons.forBuying(table, last, cash, steps);
-        return new HaggleView(visit, haggle, type.nameLineId(), item.nameLineId(),
+        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item.nameLineId(),
                 HaggleRules.moodWordId(personality, visit.mood()), personality.patienceStart(), quick, offerMin,
                 offerMax, cash);
     }
@@ -123,6 +126,15 @@ public final class HaggleView {
 
     public String customerLineId() {
         return customerLineId;
+    }
+
+    /**
+     * The row of strings.csv that holds this customer's variant of a line about them, {@code <id>.m} or
+     * {@code <id>.f} (CL-1): the mood word, each reason, and the screen's own "He asks". The screen asks this,
+     * so it never handles a gender itself.
+     */
+    public String aboutCustomer(String lineId) {
+        return customerGender.variant(lineId);
     }
 
     /** Whether the player is buying. Always, in the slice. */

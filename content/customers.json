@@ -1,0 +1,33 @@
+{
+  "personalities": [
+    {
+      "id": "emotional_seller",
+      "patienceStart": 4,
+      "params": {
+        "walkAwayBp": 6500,
+        "markupBp": 9000,
+        "moodStart": 20,
+        "insultBelowBp": 5500,
+        "insultMood": -35,
+        "insultPatience": 2,
+        "creepBelowBp": 500,
+        "creepMood": -10,
+        "fairMoveMood": 10,
+        "firstOfferMood": 0,
+        "concedeBp": 4000,
+        "concedePerMoodBp": 20,
+        "walkAtMood": -60
+      }
+    }
+  ],
+  "customerTypes": [
+    {
+      "id": "walk_in_seller",
+      "personalityId": "emotional_seller",
+      "nameLineId": "customer_walk_in_seller",
+      "sells": true,
+      "gender": "m",
+      "verdictBuyLineId": "verdict_buy"
+    }
+  ]
+}
