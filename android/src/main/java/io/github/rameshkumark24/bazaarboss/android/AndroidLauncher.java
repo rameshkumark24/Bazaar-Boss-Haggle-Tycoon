@@ -1,9 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.android;
 
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.WindowManager;
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
@@ -22,6 +24,11 @@ public class AndroidLauncher extends AndroidApplication {
     @SuppressWarnings("deprecation") // FLAG_FULLSCREEN, which libGDX sets and this clears
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Release builds log nothing (TRD §10): only a debuggable build logs, and the merged-manifest guard
+        // refuses a debuggable release. Set before initialize(), so libGDX's own start-up lines go too.
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
+            setLogLevel(Application.LOG_NONE);
+        }
         AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
         // Keep the system bars visible, so Android never shows its "Viewing full screen"
         // notice over the first screen (PRD F1; TRD TD-25). libGDX defaults this to true.
