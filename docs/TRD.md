@@ -792,7 +792,7 @@ There's no API of ours for an old build to break. Its whole world is offline. Bu
 
 **What's logged:**
 - **Development builds only:** structured lines such as `BB/haggle event=offer price=350 mood=-20 patience=3 round=2`. Game numbers only — there's no personal data to log.
-- **Release builds:** nothing. They set libGDX's log level to none (Phase 8a), and the crash note is the only record (F19).
+- **Release builds:** nothing of ours. A build that isn't debuggable sets libGDX's log level to none (Phase 8a), and the manifest guard keeps every release build that way; the crash note is the only record (F19). libGDX's GL view still writes two lines about its GL context straight to Android's log, with no data in them (BUILD-PLAN K9).
 - **Never logged, in any build:** the compliance record, purchase tokens, ad identifiers. We never read the advertising ID ourselves.
 
 **The three numbers that say the core loop is healthy:**

@@ -1050,7 +1050,7 @@ PROGRESS:
 
 ## Phase 8a — Refactor: doc check 2's code-health findings
 
-STATUS: IN PROGRESS
+STATUS: DONE
 
 GOAL: Fix the five code-health problems doc check 2 found (2026-12-01), before Phase 9 builds on them. Nothing the player sees changes.
 
@@ -1094,7 +1094,16 @@ PROGRESS:
   - **Item 3 (2026-12-06):** `ManifestGuard.settingProblems` checks the launcher's `singleTask`, `enableOnBackInvokedCallback="true"`, `appCategory="game"` and, when the build type is `release`, no `android:debuggable="true"`. `android/build.gradle` passes the build type. It sits beside the allowlists, so `ManifestGuardTest` is unchanged; `ManifestSettingsTest` has a failing and a passing manifest for each check. Both real manifests pass.
   - **Item 4 (2026-12-06):** `AndroidLauncher` sets libGDX's log level to none before `initialize()` when the app isn't debuggable, and item 3's guard keeps every release build that way. Checked on the emulator in the proof.
   - **Item 5 (2026-12-06):** `DayPhase` and `DayState` say Phase 14.
-- **Left:** the proof.
+- **Left:** nothing. The branch waits for its review and merge.
+- **DONE WHEN 1 — PASS.** `./gradlew check --offline --rerun-tasks`: `BUILD SUCCESSFUL in 38s`; logic 146 tests, core 63, tools 154, 0 failing; lint only the expected `MissingApplicationIcon`; both manifest checks print "…and the launcher, back and category settings hold". The new tests, all `PASSED`: `ManifestSettingsTest` (`todaysDebugAndReleaseShapesPass`, `aLauncherThatIsntSingleTaskIsRefused`, `aManifestWithoutTheLauncherIsRefused`, `anApplicationWithoutTheBackCallbackIsRefused`, `anApplicationThatIsntAGameIsRefused`, `aDebuggableReleaseIsRefused_aDebuggableDebugBuildIsnt`), the shared fill's `ContentBuildTest.theValidatorAndTheTextTestFillEveryLineAlike` with `LongestFillsTest`'s three, and `CustomerRulesTest`'s four for the new numbers.
+- **DONE WHEN 2 — PASS.** Each planted, refused, and reverted (`git status` clean after each):
+  - `singleTask` taken out: `ManifestGuard, debug: launches the launcher without launchMode="singleTask", so a second copy of the game could write the save beside the first (LC-1; TRD TD-28, §4.11)`
+  - the back callback taken out: `ManifestGuard, debug: lacks enableOnBackInvokedCallback="true" on <application>, so back on Android 13+ wouldn't reach the launcher's callback (TD-35; TRD §4.11)`
+  - `appCategory` taken out: `ManifestGuard, release: lacks appCategory="game" on <application>, so Android 16 would drop the portrait lock on large screens (TRD §11, §4.11)`
+  - `debuggable = true` on the release build type: `ManifestGuard, release: is a release build marked debuggable, so anyone could attach to it and read its files (TRD §4.11)`
+  - each with `> Task :android:check…MergedManifest FAILED` and `BUILD FAILED`
+- **DONE WHEN 3 — PASS.** `git diff main` on `EmotionalSeller` replaces `1_000`, `9_000`, `40`, `10`, `-15` and `-45` with the fields read from `customers.json`, which gains the six params with those values. What's left in the class is rules, not tuning (item 2). In the existing tests, only two lines changed, both inputs: the fixture personality's six new numbers, and the guard's port list naming `LongestFills`. `theMoodWordFollowsTheMood` (40/39, 10/9, −15/−16, −45/−46) and every other test pass unchanged.
+- **On the emulator (Android 16, not a real phone):** the haggle is pixel-identical to Phase 8's below the status bar (`shots/p8a-haggle.png` against `shots/p08-boss.png`), and so is the text test's first page (`shots/p8a-text-test-m.png`). An insult lands on the content's Firm step at mood −15. A build planted with `debuggable = false` wrote none of libGDX's log lines (0, against AndroidGraphics' and AndroidInput's in the debug build), apart from K9's two.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
@@ -2379,7 +2388,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-06: the code review of doc check 2's branch, fixed. Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
+**Updated 2026-12-06: Phase 8a, the refactor, is DONE on branch `phase-8a-refactor` and waits for its review and merge. Phase 9 is next. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2406,6 +2415,11 @@ PROGRESS:
   - every line comes from `content/strings.csv`, in English, Tanglish and Hinglish; the menus are English in every voice (F13)
   - `tools:validateContent` stops a build on a malformed, duplicated or unresolved ID, a missing voice line (release builds), a broken or differing placeholder, a line too long once filled in, a banned word, a line about a customer without its .m/.f pair, a file that isn't UTF-8, an invisible character, or a character the font lacks (TRD TD-39)
   - the dev menu (a long press on the cash, debug builds only) switches the voice and opens the text test
+- **Phase 8a, the refactor** (branch `phase-8a-refactor`, cut from `main` at `91f0833`): nothing the player sees changed.
+  - the validator and the text test fill lines from one class, `logic.content.LongestFills`
+  - the emotional seller's mood-word steps and concession bounds are content; Phase 9's personalities and G1's tuning change content, not code
+  - the manifest guard holds `singleTask`, the back callback, `appCategory="game"` and a release that isn't debuggable
+  - release builds set libGDX's log level to none (K9: libGDX's GL view still writes two lines)
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2413,22 +2427,24 @@ PROGRESS:
   - fixtures install through `run-as` (CLAUDE.md)
 
 **Phase status:**
-- **Phases 3, 4, 5, 6 and 8 are DONE.**
+- **Phases 3, 4, 5, 6, 8 and 8a are DONE.** Phases 6 and 8 and doc check 2 are in `main` (PRs #7 and #8).
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
-- **Phase 6 is DONE** on branch `phase-6-vertical-slice` (2026-12-01): every DONE WHEN passes. It merges into `main` at the owner's word.
-- **Phase 8 is DONE** on branch `phase-8-content-pipeline` (2026-12-01), cut from `phase-6-vertical-slice`: every DONE WHEN passes. It merges into `main` after Phase 6, at the owner's word.
+- **Phase 6 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
+- **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
+- **Phase 8a is DONE** on branch `phase-8a-refactor` (2026-12-06), cut from `main`: every DONE WHEN passes. It waits for its review and merge.
 - **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
-- **Doc check 2 is done** on branch `doc-check-2026-12-01`, cut from `phase-8-content-pipeline`. It merges after Phase 8.
+- **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
 
 **Next:**
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
-- **The owner:** merge `phase-6-vertical-slice` into `main` when you're ready, then `phase-8-content-pipeline`. On the phone: haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Agent:** Phase 8a, doc check 2's refactor (code health only), then Phase 9, the full haggle: five personalities, both directions, and bohni (Q8). Phase 7 follows Phase 2.
+- **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
+- **The owner:** review `phase-8a-refactor` and merge it into `main`.
+- **Agent:** Phase 9, the full haggle: five personalities, both directions, and bohni (Q8), once Phase 8a is merged. Phase 7 follows Phase 2.
 - **Decided after doc check 2 (the owner, 2026-12-02), all as recommended:**
   - Phase 8a, the refactor, as written: it's next, about one session
   - when selling, your price only comes down, the mirror of "offers only rise" (PRD F2); Phase 9 builds it
@@ -2493,6 +2509,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 10 measures the art drawn in code (TRD TD-40) on `LowEnd_A9`, in a build that isn't debuggable, before Phase 11 builds the face kit on it; Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
 | K7 | A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 13 adds `Repairs` beside `Invariants` (repair before reject, SV-3) and the backups to fall back on |
 | K8 | An offer off the bazaar grid crashes `HaggleRules.respond` (`Check.arg`) instead of being refused, and `HaggleFlow.startingOffer` can produce one: it clamps to the cash, e.g. ₹2,045 on a ₹10 grid. Only `HaggleScreen`'s snap through `OfferRange` keeps it off the grid | Low, latent | The code review's finding 5 (2026-12-05) | Not a bug today: `HaggleScreen` is the only display, and it always snaps before it offers. LLD §4 treats an off-grid offer as a programming error, which crashes | A second `HaggleDisplay`, or Phase 9's selling slider: have `refuseOffer` refuse an off-grid price, and `startingOffer` floor its result to the grid |
+| K9 | A release build still writes two lines to Android’s log, "creating OpenGL ES 2.0 context" and "Returning a GLES 2 context", from libGDX’s `GL2JNIView`, which calls Android’s log directly, past libGDX’s log level. TRD §10 says release builds log nothing | Low | Phase 8a’s proof (2026-12-06), on a build that isn’t debuggable | They carry no data, personal or otherwise, and everything else of libGDX’s and ours is silent | The release build (Phase 30): if code shrinking is turned on, R8 can strip Android’s log calls from release builds (`-assumenosideeffects class android.util.Log`) |
 
 ---
 
