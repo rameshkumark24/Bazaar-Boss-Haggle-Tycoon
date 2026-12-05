@@ -18,10 +18,11 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 /**
- * The merged-manifest guard (TRD §4.11; EDGE-CASES BR-1), Phase 6's part: the permission allowlist and the
- * exports allowlist. {@code android}'s {@code check<Variant>MergedManifest} tasks run it on each variant's merged
- * manifest, so a library that merges in a permission or an exported component fails the build (IDEA H4-1).
- * Phase 25 adds the rest of TRD §4.11's list.
+ * The merged-manifest guard (TRD §4.11; EDGE-CASES BR-1). {@code android}'s {@code check<Variant>MergedManifest}
+ * tasks run it on each variant's merged manifest, so a library that merges in a permission or an exported
+ * component fails the build (IDEA H4-1). Phase 6 built the allowlists ({@link #problems}); Phase 8a the settings
+ * that already exist ({@link #settingProblems}): the launcher's {@code singleTask}, the back callback, the game
+ * category, and a release build that isn't debuggable. Phase 25 adds the backup attributes and the FileProvider.
  */
 public final class ManifestGuard {
 
@@ -41,15 +42,21 @@ public final class ManifestGuard {
     private ManifestGuard() {
     }
 
-    /** Args: the variant's name, its applicationId, and its merged manifest. Exits with 1 on any problem. */
+    /**
+     * Args: the variant's name, its applicationId, its build type and its merged manifest. Exits with 1 on any
+     * problem.
+     */
     public static void main(String[] args) throws IOException {
-        if (args.length != 3) {
-            throw new IllegalArgumentException("usage: ManifestGuard <variant> <applicationId> <merged manifest>");
+        if (args.length != 4) {
+            throw new IllegalArgumentException(
+                    "usage: ManifestGuard <variant> <applicationId> <buildType> <merged manifest>");
         }
-        List<String> problems = problems(parse(new File(args[2])), args[1]);
+        Document manifest = parse(new File(args[3]));
+        List<String> problems = problems(manifest, args[1]);
+        problems.addAll(settingProblems(manifest, args[2]));
         if (problems.isEmpty()) {
             System.out.println("ManifestGuard: the " + args[0] + " manifest passes: its permissions and exports"
-                    + " are on the allowlists (TRD §4.11)");
+                    + " are on the allowlists, and the launcher, back and category settings hold (TRD §4.11)");
             return;
         }
         for (String problem : problems) {
@@ -102,6 +109,47 @@ public final class ManifestGuard {
                 problems.add("exports the " + tag + " " + name + ". Only the launcher, and AndroidX's"
                         + " ProfileInstallReceiver behind DUMP, may be exported (TRD §4.7; BR-1)");
             }
+        }
+        return problems;
+    }
+
+    /**
+     * The settings TRD §4.11 holds that the manifest has today: one game per task (LC-1), back through the
+     * launcher's own callback on Android 13+ (TD-35), the portrait lock kept on large screens, which Android 16
+     * does only for games (TRD §11), and no debuggable release (a release's build type is "release").
+     */
+    public static List<String> settingProblems(Document manifest, String buildType) {
+        List<String> problems = new ArrayList<>();
+        Element application = (Element) manifest.getElementsByTagName("application").item(0);
+        if (application == null) {
+            problems.add("has no <application>");
+            return problems;
+        }
+        if (!"true".equals(android(application, "enableOnBackInvokedCallback"))) {
+            problems.add("lacks enableOnBackInvokedCallback=\"true\" on <application>, so back on Android 13+"
+                    + " wouldn't reach the launcher's callback (TD-35; TRD §4.11)");
+        }
+        if (!"game".equals(android(application, "appCategory"))) {
+            problems.add("lacks appCategory=\"game\" on <application>, so Android 16 would drop the portrait lock"
+                    + " on large screens (TRD §11, §4.11)");
+        }
+        if ("release".equals(buildType) && "true".equals(android(application, "debuggable"))) {
+            problems.add("is a release build marked debuggable, so anyone could attach to it and read its files"
+                    + " (TRD §4.11)");
+        }
+        Element launcher = null;
+        NodeList activities = manifest.getElementsByTagName("activity");
+        for (int i = 0; i < activities.getLength(); i++) {
+            Element activity = (Element) activities.item(i);
+            if (qualified(android(activity, "name")).equals(LAUNCHER)) {
+                launcher = activity;
+            }
+        }
+        if (launcher == null) {
+            problems.add("has no " + LAUNCHER);
+        } else if (!"singleTask".equals(android(launcher, "launchMode"))) {
+            problems.add("launches the launcher without launchMode=\"singleTask\", so a second copy of the game"
+                    + " could write the save beside the first (LC-1; TRD TD-28, §4.11)");
         }
         return problems;
     }

@@ -1091,7 +1091,8 @@ PROGRESS:
 - **Done:**
   - **Item 1 (2026-12-06):** `logic.content.LongestFills` holds the fills; `Placeholders.LONGEST`, `Placeholders.fill`, `ContentValidator.longestItem` and `DevText`'s copy are gone. The validator makes its fills from `StringTable.table`, the per-voice tables `ContentBuilder` now writes from, and the text test from the built files. LLD §2.3's row 4, the guard's `DependencyRules` and TD-39 name it. Tests: `ContentBuildTest.theValidatorAndTheTextTestFillEveryLineAlike` and `LongestFillsTest`.
   - **Item 2 (2026-12-06):** the six numbers are the personality's params in `content/customers.json`; `EmotionalSeller` reads them and checks them (present, in range, the mood steps falling, the least share no more than the most). No existing test changed its expectation, so ASK FIRST IF didn't arise. New fixtures in `CustomerRulesTest`: falling and rising mood steps, and a concession's least share above its most and equal to it. The literals left in `EmotionalSeller` are rules, not tuning: the ranges the rules play (a mood −100 to 100, a share 0 to 10,000, a move ±200, an insult costing at least one patience), the "no offer yet" sign, and DR12's one patience a round.
-- **Left:** items 3–5, then the proof.
+  - **Item 3 (2026-12-06):** `ManifestGuard.settingProblems` checks the launcher's `singleTask`, `enableOnBackInvokedCallback="true"`, `appCategory="game"` and, when the build type is `release`, no `android:debuggable="true"`. `android/build.gradle` passes the build type. It sits beside the allowlists, so `ManifestGuardTest` is unchanged; `ManifestSettingsTest` has a failing and a passing manifest for each check. Both real manifests pass.
+- **Left:** items 4–5, then the proof.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
