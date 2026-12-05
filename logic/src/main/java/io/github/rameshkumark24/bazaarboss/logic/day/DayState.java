@@ -68,7 +68,7 @@ public final class DayState {
     }
 
     /**
-     * A customer walks in, and their haggle opens. Until the day loop (Phase 10) clears visits at the day's
+     * A customer walks in, and their haggle opens. Until the day loop (Phase 14) clears visits at the day's
      * end, the visits already over leave the list now, so the save stays small however long a session runs.
      */
     public void serve(Visit visit, Haggle opened) {

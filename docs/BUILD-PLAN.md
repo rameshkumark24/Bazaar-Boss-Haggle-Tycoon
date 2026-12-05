@@ -1093,7 +1093,8 @@ PROGRESS:
   - **Item 2 (2026-12-06):** the six numbers are the personality's params in `content/customers.json`; `EmotionalSeller` reads them and checks them (present, in range, the mood steps falling, the least share no more than the most). No existing test changed its expectation, so ASK FIRST IF didn't arise. New fixtures in `CustomerRulesTest`: falling and rising mood steps, and a concession's least share above its most and equal to it. The literals left in `EmotionalSeller` are rules, not tuning: the ranges the rules play (a mood −100 to 100, a share 0 to 10,000, a move ±200, an insult costing at least one patience), the "no offer yet" sign, and DR12's one patience a round.
   - **Item 3 (2026-12-06):** `ManifestGuard.settingProblems` checks the launcher's `singleTask`, `enableOnBackInvokedCallback="true"`, `appCategory="game"` and, when the build type is `release`, no `android:debuggable="true"`. `android/build.gradle` passes the build type. It sits beside the allowlists, so `ManifestGuardTest` is unchanged; `ManifestSettingsTest` has a failing and a passing manifest for each check. Both real manifests pass.
   - **Item 4 (2026-12-06):** `AndroidLauncher` sets libGDX's log level to none before `initialize()` when the app isn't debuggable, and item 3's guard keeps every release build that way. Checked on the emulator in the proof.
-- **Left:** item 5, then the proof.
+  - **Item 5 (2026-12-06):** `DayPhase` and `DayState` say Phase 14.
+- **Left:** the proof.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
