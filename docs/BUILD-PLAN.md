@@ -1088,8 +1088,9 @@ PROGRESS:
   3. **`ManifestGuard`:** the launcher's `launchMode="singleTask"`, `enableOnBackInvokedCallback="true"`, `appCategory="game"`, and no `android:debuggable="true"` in a release variant (`android/build.gradle` passes the build type). A failing and a passing fixture each.
   4. **Release builds log nothing:** `AndroidLauncher` sets libGDX's log level to none before `initialize()` unless the app is debuggable, which the guard now refuses for a release build.
   5. **`DayPhase` and `DayState`:** the day loop is Phase 14.
-- **Done:** —
-- **Left:** items 1–5, then the proof.
+- **Done:**
+  - **Item 1 (2026-12-06):** `logic.content.LongestFills` holds the fills; `Placeholders.LONGEST`, `Placeholders.fill`, `ContentValidator.longestItem` and `DevText`'s copy are gone. The validator makes its fills from `StringTable.table`, the per-voice tables `ContentBuilder` now writes from, and the text test from the built files. LLD §2.3's row 4, the guard's `DependencyRules` and TD-39 name it. Tests: `ContentBuildTest.theValidatorAndTheTextTestFillEveryLineAlike` and `LongestFillsTest`.
+- **Left:** items 2–5, then the proof.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 

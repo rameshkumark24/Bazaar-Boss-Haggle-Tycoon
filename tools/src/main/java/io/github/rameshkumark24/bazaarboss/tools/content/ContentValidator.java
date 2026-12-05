@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.tools.content;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.LongestFills;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
@@ -88,7 +89,7 @@ public final class ContentValidator {
         }
         VoiceRules.check(rows, mode, problems);
         GenderRules.check(rows, problems);
-        Placeholders.check(rows, longestItem(rows), problems);
+        Placeholders.check(rows, fills(rows), problems);
         new BannedWords(TextFiles.entries(sources.never), TextFiles.entries(sources.notInMenus),
                 TextFiles.entries(sources.allowed)).check(rows, problems);
         TextRules.check(rows, sources.font, problems);
@@ -123,19 +124,12 @@ public final class ContentValidator {
         return ids;
     }
 
-    /** The longest item name in any voice: what {item} is checked with (CL-2). */
-    static String longestItem(List<StringRow> rows) {
-        String longest = "";
-        for (StringRow row : rows) {
-            if (row.family().equals("item")) {
-                for (Voice voice : Voice.values()) {
-                    String name = row.text(voice);
-                    if (name.codePointCount(0, name.length()) > longest.codePointCount(0, longest.length())) {
-                        longest = name;
-                    }
-                }
-            }
-        }
-        return longest;
+    /**
+     * The longest fills, made from the three voices' tables exactly as the builder writes them, and as devtools'
+     * text test reads them back: so both fill each line alike (CL-2).
+     */
+    static LongestFills fills(List<StringRow> rows) {
+        return LongestFills.of(StringTable.table(rows, Voice.ENGLISH), StringTable.table(rows, Voice.TANGLISH),
+                StringTable.table(rows, Voice.HINGLISH));
     }
 }

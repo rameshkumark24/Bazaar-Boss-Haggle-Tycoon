@@ -1,7 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.tools.content;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * content/strings.csv as rows (TRD §4.4): exactly the six columns {@code id,en,tanglish,hinglish,max_len,note},
@@ -38,6 +41,18 @@ final class StringTable {
                     apostrophes(cells.get(3)), maxLen(cells.get(4)), cells.get(5)));
         }
         return rows;
+    }
+
+    /** One voice's lines, line ID to text, in the CSV's order: what tools:buildContent writes for that voice. */
+    static Map<String, String> table(List<StringRow> rows, Voice voice) {
+        Map<String, String> table = new LinkedHashMap<>();
+        for (StringRow row : rows) {
+            String text = row.text(voice);
+            if (!text.isEmpty()) {
+                table.put(row.id, text);
+            }
+        }
+        return table;
     }
 
     /** DESIGN §7's apostrophe, ’, wherever a writer typed the straight one (IN-2). */

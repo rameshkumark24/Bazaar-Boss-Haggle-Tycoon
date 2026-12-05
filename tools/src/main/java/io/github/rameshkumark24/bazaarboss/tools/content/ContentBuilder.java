@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /**
  * tools:buildContent (TRD §4.4, step 3): writes what the game reads, once the validator lets it through.
@@ -32,14 +33,11 @@ public final class ContentBuilder {
 
     /** One voice's lines as JSON, in the CSV's order. */
     static String strings(List<StringRow> rows, Voice voice) {
-        JsonValue table = new JsonValue(JsonValue.ValueType.object);
-        for (StringRow row : rows) {
-            String text = row.text(voice);
-            if (!text.isEmpty()) {
-                table.addChild(row.id, new JsonValue(text));
-            }
+        JsonValue json = new JsonValue(JsonValue.ValueType.object);
+        for (Map.Entry<String, String> line : StringTable.table(rows, voice).entrySet()) {
+            json.addChild(line.getKey(), new JsonValue(line.getValue()));
         }
-        return table.toJson(JsonWriter.OutputType.json);
+        return json.toJson(JsonWriter.OutputType.json);
     }
 
     private static void write(Path file, String text) throws IOException {
