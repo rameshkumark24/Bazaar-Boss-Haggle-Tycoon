@@ -63,6 +63,11 @@ final class AndroidPlatformServices implements PlatformServices {
         }
     }
 
+    @Override
+    public void post(Runnable task) {
+        app.postRunnable(task);
+    }
+
     /** From AndroidLauncher.onConfigurationChanged. */
     void configChanged() {
         Runnable listener = configListener;

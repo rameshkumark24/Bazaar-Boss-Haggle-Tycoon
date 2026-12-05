@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import java.util.List;
 
 /**
  * The haggle's rules, in one place (LLD §2.4): which offers may be made, and how the customer answers. The
@@ -91,6 +92,15 @@ public final class HaggleRules {
     /** The word under the face, for a mood. */
     public static String moodWordId(PersonalityDef def, int mood) {
         return Personalities.of(def).moodWordId(mood);
+    }
+
+    /**
+     * Why the game can't play a personality, or nothing, for the content validator (TRD §4.11): no rules for its
+     * id, or a number its rules read that's missing or out of their range. Content that passes never trips a
+     * rule's own check the first time a customer is served.
+     */
+    public static List<String> contentProblems(PersonalityDef def) {
+        return Personalities.problems(def);
     }
 
     private static Response deal(Visit visit, long price) {

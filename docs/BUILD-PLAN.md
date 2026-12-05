@@ -2365,7 +2365,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-02: doc check 2, and the owner's decisions on it. Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
+**Updated 2026-12-06: the code review of doc check 2's branch, fixed. Phase 8a, a refactor, is next, then Phase 9. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2407,6 +2407,7 @@ PROGRESS:
 - **Phase 8 is DONE** on branch `phase-8-content-pipeline` (2026-12-01), cut from `phase-6-vertical-slice`: every DONE WHEN passes. It merges into `main` after Phase 6, at the owner's word.
 - **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
 - **Doc check 2 is done** on branch `doc-check-2026-12-01`, cut from `phase-8-content-pipeline`. It merges after Phase 8.
+  - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
 
 **Next:**
@@ -2476,6 +2477,8 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
 | K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 10 measures the art drawn in code (TRD TD-40) on `LowEnd_A9`, in a build that isn't debuggable, before Phase 11 builds the face kit on it; Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
+| K7 | A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 13 adds `Repairs` beside `Invariants` (repair before reject, SV-3) and the backups to fall back on |
+| K8 | An offer off the bazaar grid crashes `HaggleRules.respond` (`Check.arg`) instead of being refused, and `HaggleFlow.startingOffer` can produce one: it clamps to the cash, e.g. ₹2,045 on a ₹10 grid. Only `HaggleScreen`'s snap through `OfferRange` keeps it off the grid | Low, latent | The code review's finding 5 (2026-12-05) | Not a bug today: `HaggleScreen` is the only display, and it always snaps before it offers. LLD §4 treats an off-grid offer as a programming error, which crashes | A second `HaggleDisplay`, or Phase 9's selling slider: have `refuseOffer` refuse an off-grid price, and `startingOffer` floor its result to the grid |
 
 ---
 

@@ -44,6 +44,12 @@ public interface PlatformServices {
      */
     void onConfigChange(Runnable onChange);
 
+    /**
+     * Runs {@code task} on this game's render thread, through its own activity. Never through {@code Gdx.app}:
+     * LC-1's duplicate launcher repoints it until the live activity resumes, and a task posted there never runs.
+     */
+    void post(Runnable task);
+
     /** This build's version: the save's {@code writtenBy} records its versionCode (TRD §4.5). */
     AppVersions versions();
 

@@ -47,10 +47,15 @@ final class Cards {
     }
 
     /** Pause, from its button, back or a lost focus: Resume. Settings joins it in Phase 7. */
-    static ModalCard pause(Styles styles, HaggleView haggle, Runnable onResume) {
+    static ModalCard pause(Styles styles, HaggleView haggle, boolean saved, Runnable onResume) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
-                .line(Strings.text(haggle.aboutCustomer(Strings.PAUSED_BODY)), Type.BODY, Palette.TEXT);
+                .line(Strings.text(haggle.aboutCustomer(pauseBodyId(saved))), Type.BODY, Palette.TEXT);
         return finish(styles, card, Strings.RESUME, onResume);
+    }
+
+    /** The Pause card's line: it says the haggle is saved only when it is (F15 AC4). */
+    static String pauseBodyId(boolean saved) {
+        return saved ? Strings.PAUSED_BODY : Strings.PAUSED_UNSAVED_BODY;
     }
 
     private static ModalCard finish(Styles styles, ModalCard card, String actionId, Runnable action) {

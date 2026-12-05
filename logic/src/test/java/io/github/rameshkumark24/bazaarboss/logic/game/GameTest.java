@@ -7,11 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
+import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +29,25 @@ import org.junit.jupiter.api.Test;
 class GameTest {
 
     private final RecordingSink sink = new RecordingSink();
+
+    /**
+     * A save that newer content resumes and writes again says so, as writtenBy does. Until the first release
+     * every build is versionCode 1, so a debug build tells a newer save by its contentVersion alone
+     * (TRD §4.10, step 4).
+     */
+    @Test
+    void aSaveWrittenAgainByNewerContent_carriesThatContentVersion() throws Exception {
+        Saves.newGame(42, sink);
+        ContentPack newer = ContentPackReader.fromSources(Packs.source("items.json"), Packs.source("customers.json"),
+                Packs.source("market.json").replace("\"contentVersion\": 1", "\"contentVersion\": 2"),
+                Packs.source("tuning.json"));
+        LoadOutcome loaded = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME, sink.last()),
+                newer, Saves.VERSION_CODE);
+        RecordingSink after = new RecordingSink();
+        Game game = Game.resume(loaded, newer, after, Saves.VERSION_CODE);
+        game.haggle().walkAway(game.turn());
+        assertEquals(2, new SaveCodec().decode(after.last()).contentVersion());
+    }
 
     @Test
     void aNewGameIsSavedAtOnce_withTheFirstSellerAsking() {

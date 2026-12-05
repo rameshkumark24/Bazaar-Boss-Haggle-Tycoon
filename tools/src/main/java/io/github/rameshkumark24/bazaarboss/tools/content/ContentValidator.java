@@ -2,7 +2,9 @@ package io.github.rameshkumark24.bazaarboss.tools.content;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.tools.fonts.FontBaker;
@@ -66,6 +68,14 @@ public final class ContentValidator {
         } catch (ContentFormatException e) {
             problems.error("content/*.json", e.getMessage());
             pack = null;
+        }
+        if (parsed != null) {
+            // Parsing checks the shapes; only a personality's rules know which numbers they read, and their range.
+            for (PersonalityDef personality : parsed.personalities()) {
+                for (String problem : HaggleRules.contentProblems(personality)) {
+                    problems.error("customers.json, personality " + personality.id(), problem);
+                }
+            }
         }
         String csv = TextFiles.decode(sources.strings, StringTable.FILE, problems);
         List<StringRow> rows = csv == null ? Collections.<StringRow>emptyList() : StringTable.read(csv, problems);

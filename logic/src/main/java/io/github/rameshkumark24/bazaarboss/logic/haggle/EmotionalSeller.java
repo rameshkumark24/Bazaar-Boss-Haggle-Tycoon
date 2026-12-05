@@ -2,7 +2,10 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The emotional seller, who punishes insulting lowballs (F3): an insult costs mood and extra patience, and
@@ -25,6 +28,38 @@ final class EmotionalSeller implements Personality {
     private final int concedeBp;
     private final int concedePerMoodBp;
     private final int walkAtMood;
+
+    /**
+     * What's wrong with these numbers for these rules, or nothing, for the content validator (TRD §4.11): one
+     * missing, or one outside what the haggle can play. A …Bp is a share, 0 to 10,000, so the opening price is
+     * never below the line (DR8); a mood runs −100 to 100, so one move crosses it at most; and an insult costs
+     * patience, as every round does (DR12).
+     */
+    static List<String> problems(PersonalityDef def) {
+        List<String> problems = new ArrayList<>();
+        for (String bp : new String[] {"walkAwayBp", "markupBp", "insultBelowBp", "creepBelowBp", "concedeBp",
+            "concedePerMoodBp"}) {
+            check(def, bp, 0, Bp.WHOLE, problems);
+        }
+        for (String mood : new String[] {"moodStart", "walkAtMood"}) {
+            check(def, mood, -100, 100, problems);
+        }
+        for (String move : new String[] {"insultMood", "creepMood", "fairMoveMood", "firstOfferMood"}) {
+            check(def, move, -200, 200, problems);
+        }
+        check(def, "insultPatience", 1, Integer.MAX_VALUE, problems);
+        return problems;
+    }
+
+    private static void check(PersonalityDef def, String name, int min, int max, List<String> problems) {
+        Integer value = def.params().get(name);
+        if (value == null) {
+            problems.add("has no " + name + ", which its rules read");
+        } else if (value < min || value > max) {
+            problems.add(name + " is " + value + ", but its rules play "
+                    + (max == Integer.MAX_VALUE ? min + " or more" : min + " to " + max));
+        }
+    }
 
     /** Reads every number now, so a pack missing one fails when the personality is first used. */
     EmotionalSeller(PersonalityDef def) {

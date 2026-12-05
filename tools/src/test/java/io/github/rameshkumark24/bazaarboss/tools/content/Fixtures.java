@@ -15,8 +15,12 @@ final class Fixtures {
 
     static final String ITEMS = "{\"items\": [{\"id\": \"lamp\", \"nameLineId\": \"item_lamp\", \"baseValue\": 700,"
             + " \"scrapValue\": 150, \"conditionMin\": 2, \"conditionMax\": 5, \"fakeChanceBp\": 0}]}";
-    static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"calm_seller\", \"patienceStart\": 4,"
-            + " \"params\": {}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"calm_seller\","
+    /** The game's own personality, with its shipped numbers, so the rules can play it. */
+    static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"emotional_seller\", \"patienceStart\": 4,"
+            + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultBelowBp\": 5500,"
+            + " \"insultMood\": -35, \"insultPatience\": 2, \"creepBelowBp\": 500, \"creepMood\": -10,"
+            + " \"fairMoveMood\": 10, \"firstOfferMood\": 0, \"concedeBp\": 4000, \"concedePerMoodBp\": 20,"
+            + " \"walkAtMood\": -60}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"sells\": true, \"gender\": \"f\","
             + " \"verdictBuyLineId\": \"verdict_buy\"}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";

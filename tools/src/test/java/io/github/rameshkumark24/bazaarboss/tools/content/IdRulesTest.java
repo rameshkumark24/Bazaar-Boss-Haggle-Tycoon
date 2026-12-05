@@ -5,7 +5,9 @@ import static io.github.rameshkumark24.bazaarboss.tools.content.Fixtures.passes;
 import static io.github.rameshkumark24.bazaarboss.tools.content.Fixtures.release;
 import static io.github.rameshkumark24.bazaarboss.tools.content.Fixtures.sources;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
 /** Line IDs are permanent (TRD §4.2): well formed, used once, known, resolved, and never removed once shipped. */
@@ -70,7 +72,7 @@ class IdRulesTest {
 
     @Test
     void everyIdThatShippedStillHerePasses() {
-        passes(release(sources().withShipped("# shipped in 1.0\nitem_lamp\nlamp\ncalm_seller\nseller\nverdict_buy.f\n")));
+        passes(release(sources().withShipped("# shipped in 1.0\nitem_lamp\nlamp\nemotional_seller\nseller\nverdict_buy.f\n")));
     }
 
     @Test
@@ -79,6 +81,18 @@ class IdRulesTest {
                 "content/*.json", "gender", "not m or f");
         fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"sells\"", "\"sell\""))),
                 "content/*.json", "sell");
+    }
+
+    /** A number past what the game holds (an int) is refused, never wrapped into another number that passes. */
+    @Test
+    void aNumberTooBigForTheGameFails_neverWraps() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"concedeBp\": 4000",
+                "\"concedeBp\": 4294971296"))), "content/*.json", "concedeBp", "out of range");
+        String tuning = Fixtures.TUNING.replace("6000", "4294973296"); // would wrap to 6000, which Tuning accepts
+        fails(release(new ContentSources(Fixtures.csv().getBytes(StandardCharsets.UTF_8), Fixtures.ITEMS,
+                Fixtures.CUSTOMERS, Fixtures.MARKET, tuning, Fixtures.NEVER, Fixtures.NOT_IN_MENUS, Fixtures.ALLOWED,
+                null, ContentValidator.bakedFont(), Collections.<String>emptyList())),
+                "content/*.json", "conditionBp", "out of range");
     }
 
     @Test

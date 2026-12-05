@@ -50,9 +50,13 @@ final class JsonFields {
     }
 
     int intValue(String key) throws SaveFormatException {
-        long value = longValue(key);
+        return checkedInt(longValue(key), where(key));
+    }
+
+    /** A whole number that must fit an int: refused when it doesn't, never wrapped into another number. */
+    static int checkedInt(long value, String where) throws SaveFormatException {
         if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
-            throw new SaveFormatException(where(key) + " is out of range");
+            throw new SaveFormatException(where + " is out of range");
         }
         return (int) value;
     }

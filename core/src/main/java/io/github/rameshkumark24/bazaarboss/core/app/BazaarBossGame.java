@@ -92,7 +92,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
     /** The launch's load (TRD §4.10), after the writer has finished what an earlier game queued (LC-1, LC-2). */
     private void load() {
-        writer = SaveWriter.shared(platform.filesDir(), platform.replace(), task -> Gdx.app.postRunnable(task));
+        writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         writer.awaitIdle(DRAIN_MS);
         FileSaveFiles files = new FileSaveFiles(new SaveFolder(platform.filesDir()));
         // The pack tools:buildContent wrote, read by the parser the validator used (LLD §5).
@@ -112,7 +112,7 @@ public class BazaarBossGame extends ApplicationAdapter {
             public void commitFailed(long seq, SaveProblem problem) {
                 flow.commitFailed(seq, problem);
             }
-        });
+        }, platform::post);
         Game game;
         switch (loaded.kind()) {
             case LOADED:
