@@ -59,6 +59,7 @@ public final class Game {
         Check.arg(loaded.kind() == LoadOutcome.Kind.LOADED, "only a loaded save resumes, not " + loaded.kind());
         GameState state = loaded.state();
         state.stampWrittenBy(versionCode);
+        state.stampContentVersion(pack.contentVersion());
         return new Game(state, pack, sink);
     }
 

@@ -21,6 +21,7 @@ public final class Strings {
 
     // The UI's words.
     public static final String OFFER = "ui_offer";
+    public static final String OFFER_PLAIN = "ui_offer_plain";
     public static final String ACCEPT = "ui_accept";
     public static final String WALK_AWAY = "ui_walk_away";
     public static final String CONTINUE = "ui_continue";
@@ -29,6 +30,7 @@ public final class Strings {
     public static final String PAUSED = "ui_paused";
     /** About the customer: a pair. */
     public static final String PAUSED_BODY = "ui_paused_body";
+    public static final String PAUSED_UNSAVED_BODY = "ui_paused_unsaved";
     public static final String SAVING = "ui_saving";
     public static final String PATIENCE = "ui_patience";
     public static final String PATIENCE_LEFT = "ui_patience_left";

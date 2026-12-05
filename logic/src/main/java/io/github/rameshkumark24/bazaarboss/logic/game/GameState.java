@@ -18,7 +18,7 @@ import java.util.List;
 public final class GameState {
 
     private int writtenBy;
-    private final int contentVersion;
+    private int contentVersion;
     private final long createdAtUtcMs;
     private long nextId;
     private final Rng rng;
@@ -52,6 +52,7 @@ public final class GameState {
         return writtenBy;
     }
 
+    /** The content version of the build that wrote it: a save from newer content is never touched (TRD §4.10). */
     public int contentVersion() {
         return contentVersion;
     }
@@ -102,6 +103,10 @@ public final class GameState {
 
     void stampWrittenBy(int versionCode) {
         writtenBy = versionCode;
+    }
+
+    void stampContentVersion(int version) {
+        contentVersion = version;
     }
 
     void owe(OwedResult result) {

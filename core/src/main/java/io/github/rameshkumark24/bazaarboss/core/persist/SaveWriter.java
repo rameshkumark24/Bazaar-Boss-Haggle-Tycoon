@@ -27,8 +27,8 @@ public final class SaveWriter {
     }
 
     /**
-     * Hands work to the render thread. The game passes {@code task -> Gdx.app.postRunnable(task)}, which reads
-     * {@code Gdx.app} at each post: a method reference would keep the first game's, and this writer outlives it.
+     * Hands work to one game's render thread. A game passes {@code PlatformServices.post}, which goes through its
+     * own activity (LC-1); the writer's own poster serves only this package's tests.
      */
     public interface Poster {
         void post(Runnable task);
@@ -70,14 +70,23 @@ public final class SaveWriter {
         return writer;
     }
 
-    /** The sink one game commits through. Each commit's result goes back to the game that made it. */
-    public SaveSink sinkFor(Listener listener) {
+    /**
+     * The sink one game commits through. Each commit's result goes back to the game that made it, through that
+     * game's own poster: never through whatever {@code Gdx.app} is when the write ends, which LC-1's duplicate
+     * launcher repoints until the live activity resumes.
+     */
+    public SaveSink sinkFor(Listener listener, Poster poster) {
         return (seq, document) -> {
             synchronized (lock) {
-                pending = new Job(seq, document, listener);
+                pending = new Job(seq, document, listener, poster);
                 lock.notifyAll();
             }
         };
+    }
+
+    /** A sink whose results go through this writer's own poster: for this package's tests, with one game. */
+    SaveSink sinkFor(Listener listener) {
+        return sinkFor(listener, poster);
     }
 
     /**
@@ -146,7 +155,7 @@ public final class SaveWriter {
             problem = SaveProblem.IO;
         }
         SaveProblem result = problem;
-        poster.post(() -> {
+        job.poster.post(() -> {
             if (result == null) {
                 job.listener.committed(job.seq);
             } else {
@@ -167,11 +176,13 @@ public final class SaveWriter {
         final long seq;
         final byte[] document;
         final Listener listener;
+        final Poster poster;
 
-        Job(long seq, byte[] document, Listener listener) {
+        Job(long seq, byte[] document, Listener listener, Poster poster) {
             this.seq = seq;
             this.document = document;
             this.listener = listener;
+            this.poster = poster;
         }
     }
 }

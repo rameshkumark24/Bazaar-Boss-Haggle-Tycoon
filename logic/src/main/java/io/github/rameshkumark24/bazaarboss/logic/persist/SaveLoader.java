@@ -35,7 +35,11 @@ public final class SaveLoader {
             }
             GameState state = codec.decode(document);
             String unknown = unknownContent(state, pack);
-            return unknown == null ? LoadOutcome.loaded(state) : LoadOutcome.newerSave(unknown);
+            if (unknown != null) {
+                return LoadOutcome.newerSave(unknown);
+            }
+            Invariants.check(state);
+            return LoadOutcome.loaded(state);
         } catch (SaveFormatException e) {
             return LoadOutcome.unreadable(e.getMessage());
         }

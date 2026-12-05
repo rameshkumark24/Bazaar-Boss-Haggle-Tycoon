@@ -39,6 +39,47 @@ class SaveLoaderTest {
         assertTrue(ioFailure.problem().contains("couldn't read"), ioFailure.problem());
     }
 
+    /**
+     * TRD §4.10 step 1, "references resolve". The game's first frame follows these links (Game.step), so a save
+     * whose CRC holds but whose links don't would crash every launch. It's unreadable instead: set aside, and a
+     * new game starts. Phase 13 adds the repairs, for what can be fixed rather than refused (TD-27).
+     */
+    @Test
+    void aSaveWhoseLinksDontHold_isUnreadable_neverACrashOnEveryLaunch() {
+        String json = Saves.json(SaveCodecTest.richSave());
+        String dealSeq = digitsAfter(json, "\"deals\":[{\"seq\":");
+        assertUnreadable(json.replace("\"owed\":[]", "\"owed\":[{\"kind\":\"deal\",\"dealSeq\":999}]"),
+                "an owed deal that isn't one of today's");
+        assertUnreadable(json.replace("\"owed\":[]", "\"owed\":[{\"kind\":\"deal\",\"dealSeq\":" + dealSeq + "}]"),
+                "an owed deal whose visit has gone");
+        assertUnreadable(between(json, "\"visits\":", ",\"deals\":", "[],\"haggle\":null")
+                .replace("\"owed\":[]", "\"owed\":[{\"kind\":\"lesson\",\"lessonLineId\":\"lesson_you_walked\"}]"),
+                "an owed Lesson with no visit");
+        assertUnreadable(between(json, "\"haggle\":", ",\"deals\":", "null"), "nothing owed and no haggle open");
+        assertUnreadable(json.replace("\"nextId\":" + digitsAfter(json, "\"nextId\":"), "\"nextId\":1"),
+                "a nextId the visits and deals already use");
+    }
+
+    private void assertUnreadable(String json, String what) {
+        LoadOutcome outcome = load(Saves.withJson(json), 1);
+        assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind(), what);
+    }
+
+    private static String digitsAfter(String json, String prefix) {
+        int start = json.indexOf(prefix) + prefix.length();
+        int end = start;
+        while (Character.isDigit(json.charAt(end))) {
+            end++;
+        }
+        return json.substring(start, end);
+    }
+
+    /** The JSON with what lies between the two markers replaced. */
+    private static String between(String json, String from, String to, String replacement) {
+        int start = json.indexOf(from) + from.length();
+        return json.substring(0, start) + replacement + json.substring(json.indexOf(to, start));
+    }
+
     /** TRD §4.10 step 4, F15 AC7: a save from a newer build or newer content is left exactly as it is. */
     @Test
     void aNewerSaveIsLeftUntouched() {

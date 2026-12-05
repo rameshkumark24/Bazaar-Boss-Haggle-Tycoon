@@ -36,6 +36,7 @@ verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {pric
 customer_walk_in_seller,Walk-in seller,,,24,Customer type name
 item_brass_lamp,Brass lamp,,,24,Item name
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
+ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price
 ui_walk_away,Walk away,,,24,Button: end the haggle
 ui_continue,Continue,,,24,Button: close a result card
@@ -68,3 +69,5 @@ ui_asked.m,He asked {price},,,28,Offer history row
 ui_asked.f,She asked {price},,,28,Offer history row
 ui_paused_body.m,"Your haggle is saved, and he’ll wait.",,,80,Pause card body
 ui_paused_body.f,"Your haggle is saved, and she’ll wait.",,,80,Pause card body
+ui_paused_unsaved.m,"He’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed
+ui_paused_unsaved.f,"She’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed

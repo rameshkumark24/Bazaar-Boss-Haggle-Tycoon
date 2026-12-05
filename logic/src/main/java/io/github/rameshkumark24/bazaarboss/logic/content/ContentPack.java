@@ -47,6 +47,8 @@ public final class ContentPack {
             Check.arg(customerTypesById.put(type.id(), type) == null, "two customer types share " + type.id());
             Check.arg(personalitiesById.containsKey(type.personalityId()), type.id() + " names no known personality");
         }
+        Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
+                + " give one \"sells\": true");
     }
 
     /** A permanent content id: lowercase, 2–40 characters (TRD §4.2). */

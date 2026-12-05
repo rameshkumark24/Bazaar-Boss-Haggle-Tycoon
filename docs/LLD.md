@@ -276,7 +276,7 @@ public final class Game {
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
 }
-public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter.sinkFor(game) gives each game one
+public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter.sinkFor(listener, poster) gives each game one; results come back through that game's own poster (LC-1)
 
 public final class HaggleCommands {
     public HaggleStep current();                                     // a query: what the screen shows now
@@ -327,6 +327,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    onConfigChange(Runnable onChange);      // font or display size changed with no rebuild (LC-2): libGDX calls no resize(), so core re-reads fontScale() and density()
     File    filesDir();                             // the app's private files: the save lives in save/ (TRD §4.7)
     FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
+    void    post(Runnable task);                    // runs on this game's render thread through its own activity, never Gdx.app, which a duplicate launcher repoints (LC-1)
     boolean talkBackOn();
     float   animatorScale();                        // "Remove animations" (DV-8)
 }   // HandOff: OPENED or NO_APP. On NO_APP the caller shows the address or URL instead (F16, F19 AC5).
@@ -357,7 +358,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 **Threads** (TRD §8):
 - The render thread owns `GameState`.
 - The writer thread only ever sees bytes.
-- Android's main thread (intents, billing and ad callbacks) hands work over with `Gdx.app.postRunnable`.
+- Android's main thread (intents, billing and ad callbacks) and the save writer hand work over with `PlatformServices.post`, never `Gdx.app.postRunnable`: a duplicate launcher repoints `Gdx.app` at itself, and its queue never runs (LC-1).
 - Nothing is shared and mutable across threads.
 
 ### 3.2 Every outside service has a fake

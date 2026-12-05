@@ -9,7 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import java.util.Collections;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -96,5 +100,21 @@ class HaggleRulesTest {
     })
     void theMoodWordFollowsTheMood(int mood, String word) {
         assertEquals(word, HaggleRules.moodWordId(emotional(), mood));
+    }
+
+    /**
+     * The validator's check covers every number the shipped personality has: take any one away and it says so.
+     * So a number the rules start reading can't ship unchecked, as one did before the check (TRD §4.11).
+     */
+    @Test
+    void theContentCheckCoversEveryNumberTheShippedPersonalityHas() {
+        PersonalityDef shipped = emotional();
+        assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(shipped));
+        for (String name : shipped.params().keySet()) {
+            SortedMap<String, Integer> without = new TreeMap<>(shipped.params());
+            without.remove(name);
+            assertEquals(Collections.singletonList("has no " + name + ", which its rules read"),
+                    HaggleRules.contentProblems(new PersonalityDef(shipped.id(), shipped.patienceStart(), without)));
+        }
     }
 }

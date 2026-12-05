@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
+import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
@@ -59,7 +60,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
-    private final Table banners = new Table();
+    private final Table banners = new BannerColumn();
     private Banner errorBanner;
     private SaveProblem errorShown;
 
@@ -230,7 +231,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     @Override
     public void showPause(boolean paused) {
         if (paused && pauseCard == null && view != null) {
-            pauseCard = Cards.pause(styles, view, flow::resume);
+            pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume);
             modal.show(pauseCard);
         } else if (!paused && pauseCard != null) {
             pauseCard = null;
@@ -254,6 +255,11 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
             String words = Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED);
             errorBanner = new Banner(styles, Banner.Kind.ERROR, words);
             banners.add(errorBanner).growX().padBottom(Space.S8).row();
+        }
+        if (pauseCard != null) {
+            // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
+            pauseCard = Cards.pause(styles, view, problem == null, flow::resume);
+            modal.show(pauseCard);
         }
         invalidate();
     }
@@ -340,7 +346,12 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     }
 
     private void showOfferLabel() {
-        offer.setText(Strings.price(Strings.OFFER, slider.value()));
+        offer.setText(offerLabel(slider.isEnabled(), slider.value()));
+    }
+
+    /** The Offer button's label: the slider's price, or none when no offer is within reach (F2 AC3). */
+    static String offerLabel(boolean canOffer, long price) {
+        return canOffer ? Strings.price(Strings.OFFER, price) : Strings.text(Strings.OFFER_PLAIN);
     }
 
     private void openResult(ModalCard card) {

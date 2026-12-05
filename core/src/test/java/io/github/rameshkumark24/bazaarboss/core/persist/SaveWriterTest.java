@@ -39,6 +39,22 @@ class SaveWriterTest {
         folder = new SaveFolder(dir);
     }
 
+    /**
+     * LC-1's duplicate launcher calls libGDX's initialize(), which points Gdx.app at the duplicate until the live
+     * activity resumes. A result posted through "whatever Gdx.app is now" lands in a queue that never runs, and
+     * the game's TapGuard waits for it forever. So each game's results go through that game's own poster.
+     */
+    @Test
+    void aResultReachesTheGameThatCommitted_evenWhileADuplicateHoldsGdxApp() {
+        QueuePoster duplicate = new QueuePoster(); // where Gdx.app points when the write ends
+        QueuePoster game = new QueuePoster(); // the live game's own render thread
+        SaveWriter writer = SaveWriter.open(folder.key(), new FileSaveDisk(folder, TestDisks.REPLACE), duplicate);
+        writer.sinkFor(heard, game).commit(1, bytes("a move"));
+        assertTrue(writer.awaitIdle(5_000));
+        game.runAll();
+        assertEquals(Arrays.asList("committed 1"), heard.events);
+    }
+
     @Test
     void aCommitReachesTheDisk_andOnlyThenSaysSo() throws IOException {
         SaveWriter writer = SaveWriter.open(folder.key(), new FileSaveDisk(folder, TestDisks.REPLACE), poster);

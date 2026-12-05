@@ -155,7 +155,8 @@ public final class ContentPackReader {
                 throw new SaveFormatException("personality " + personality.string("id") + "'s " + param.name()
                         + " isn't a whole number");
             }
-            params.put(param.name(), (int) param.asLong());
+            params.put(param.name(), JsonFields.checkedInt(param.asLong(),
+                    "personality " + personality.string("id") + "'s " + param.name()));
         }
         return withWhere("personality " + personality.string("id"),
                 () -> new PersonalityDef(personality.string("id"), personality.intValue("patienceStart"), params));
@@ -198,7 +199,7 @@ public final class ContentPackReader {
             if (!bp.isLong()) {
                 throw new SaveFormatException("a tuning conditionBp isn't a whole number");
             }
-            conditionBp[i++] = (int) bp.asLong();
+            conditionBp[i++] = JsonFields.checkedInt(bp.asLong(), "tuning's conditionBp");
         }
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
                 tuning.intValue("scrapMarginBp")));

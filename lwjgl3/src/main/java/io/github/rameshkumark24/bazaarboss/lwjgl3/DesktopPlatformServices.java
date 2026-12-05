@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.lwjgl3;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Rectangle;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
 import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
@@ -58,6 +59,12 @@ final class DesktopPlatformServices implements PlatformServices {
     @Override
     public void onConfigChange(Runnable onChange) {
         // The properties are read once, at start.
+    }
+
+    @Override
+    public void post(Runnable task) {
+        // One window, and no duplicate launcher to repoint Gdx.app.
+        Gdx.app.postRunnable(task);
     }
 
     @Override
