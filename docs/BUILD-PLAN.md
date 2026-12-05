@@ -1050,7 +1050,7 @@ PROGRESS:
 
 ## Phase 8a — Refactor: doc check 2's code-health findings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Fix the five code-health problems doc check 2 found (2026-12-01), before Phase 9 builds on them. Nothing the player sees changes.
 
@@ -1081,6 +1081,15 @@ DEPENDS ON: Phase 8.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-06** on branch `phase-8a-refactor`, cut from `main` at `91f0833` (Phases 6 and 8 and doc check 2 merged).
+- **The plan, one commit per item:**
+  1. **`logic.content.LongestFills`:** the longest value of each placeholder, and `of(tables…)`, which finds the longest item name in a voice's tables and fills a line. The validator builds the same tables from the CSV's rows that the builder writes, and the text test reads the built ones, so both call it identically. `Placeholders.LONGEST` and `DevText`'s copy go. LLD §2.3's row 4 and the guard's `DependencyRules` name it. Test: for every line in every voice, the validator's fill and the text test's fill (from the built files, read back) are equal.
+  2. **The emotional seller's numbers:** `pleasedFromMood` 40, `hopefulFromMood` 10, `firmFromMood` −15, `annoyedFromMood` −45, `concedeMinBp` 1,000 and `concedeMaxBp` 9,000 join its params in `customers.json`. `EmotionalSeller.problems` checks them: present, in range, the mood steps falling, and min ≤ max. The existing tests keep their expectations; `theContentCheckCoversEveryNumberTheShippedPersonalityHas` covers the six new numbers by itself.
+  3. **`ManifestGuard`:** the launcher's `launchMode="singleTask"`, `enableOnBackInvokedCallback="true"`, `appCategory="game"`, and no `android:debuggable="true"` in a release variant (`android/build.gradle` passes the build type). A failing and a passing fixture each.
+  4. **Release builds log nothing:** `AndroidLauncher` sets libGDX's log level to none before `initialize()` unless the app is debuggable, which the guard now refuses for a release build.
+  5. **`DayPhase` and `DayState`:** the day loop is Phase 14.
+- **Done:** —
+- **Left:** items 1–5, then the proof.
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
