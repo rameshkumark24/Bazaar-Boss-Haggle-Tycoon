@@ -1261,7 +1261,7 @@ PROGRESS:
 
 ## Phase 10 — Spike: faces on a cheap phone
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Know what drawing faces into textures costs in memory and time on a 2–3 GB phone, and whether screen tests need libGDX's headless backend (LLD U12, U18).
 
@@ -1290,6 +1290,15 @@ DEPENDS ON: Phase 6.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-06** on branch `phase-10-faces-spike`, cut from `main` at `e91e89a` (Phase 9 merged, PR #10). The answers go on this branch; the throwaway code on `spike/faces`, which stays local (as Phase 5 did).
+- **On `LowEnd_A9` only:** Android 9, 2 GB, 720 × 1280 at 320 dpi (density 2), so a 96 dp face is 192 × 192 pixels. Phase 2's borrowed phone isn't in hand.
+- **Found while reading, before any code:** every texture the art draws (the styles' fills and shadows, the tag, the face) is made from a Pixmap, and libGDX doesn't reload such unmanaged textures when the GL context is lost. That's LC-5's blank face, and it reaches the styles too. Item 3 tries it.
+- **The plan:**
+  1. **The harness** (`spike/faces`): a face-spike mode, switched on by an intent extra, that draws 8 faces into textures (the placeholder's 5 moods, and 3 heavier faces with the extra shapes a kit face adds: a cap, a bindi, earrings, a saree border) and shows them in a grid; timings to logcat through `System.out` (a build that isn't debuggable logs nothing through libGDX, Phase 8a); the build planted with `debuggable = false` on the debug signing, as Phase 8a did, and compiled ahead of time.
+  2. **Measure on `LowEnd_A9`,** 5 runs each, debuggable and not: milliseconds per face, and megabytes for 8 (the textures' bytes, and `dumpsys meminfo` before and after); the styles at launch and on a font-size change; the cold start from the tap to the first frame (logcat's `START` to the first frame's line).
+  3. **Force a context loss:** the GL view set not to keep its context when paused, then Home and back; and Android 9's "Don't keep activities". Screenshot what happens.
+  4. **Decide U18** from how much logic the screens hold.
+  5. **Write the answers:** LLD §10's U12 and U18 rows, LLD §6 row 13, TRD §4.10's performance rules and TD-40, K6, DV-4 and LC-5.
 
 ## Phase 11 — Faces and the haggle lab: the G1 build
 
