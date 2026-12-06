@@ -14,6 +14,9 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
  */
 public final class HaggleFlow implements TapGuard.Display {
 
+    /** The bigger quick offer's size, in percent: where the slider starts before your first price. */
+    private static final int BIGGER_QUICK = 25;
+
     private final Game game;
     private final TapGuard guard = new TapGuard(this);
     private HaggleDisplay display;
@@ -70,6 +73,13 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
+    /** "Last price?": the customer names a firm price, once a haggle (F2 AC6; DR13). */
+    public void lastPrice(Object tapped) {
+        if (canAct()) {
+            submit(game.haggle().askLastPrice(shown.turn()), tapped);
+        }
+    }
+
     public void accept(Object tapped) {
         if (canAct()) {
             submit(game.haggle().accept(shown.turn()), tapped);
@@ -82,7 +92,7 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
-    /** Continue, from a deal result or a Lesson: the next walk-in seller (decision E). */
+    /** Continue, from a deal result or a Lesson: the next customer, a seller or a buyer (decision E). */
     public void next(Object tapped) {
         if (canAct()) {
             submit(game.haggle().continueToNext(shown.turn()), tapped);
@@ -176,8 +186,10 @@ public final class HaggleFlow implements TapGuard.Display {
     }
 
     /**
-     * Where the slider starts: at your last offer, since offers only rise; before your first, at −25%, the
-     * bigger quick offer, held inside what you may offer: short of cash, that's all you can pay, never ₹1.
+     * Where the slider starts: at your last price, since it only moves toward the deal; before your first, at
+     * the bigger quick offer, −25% buying and +25% selling, held inside what you may offer: short of cash,
+     * that's all you can pay, never ₹1. The view's range is on the bazaar grid, and so is every chip, so the
+     * start is too (K8).
      */
     static long startingOffer(HaggleStep step) {
         HaggleView view = step.haggle();
@@ -193,8 +205,9 @@ public final class HaggleFlow implements TapGuard.Display {
         if (last > 0) {
             return last;
         }
+        int bigger = view.buying() ? -BIGGER_QUICK : BIGGER_QUICK;
         for (HaggleView.Quick chip : view.quick()) {
-            if (chip.percent() == -25) {
+            if (chip.percent() == bigger) {
                 return Math.max(view.offerMin(), Math.min(view.offerMax(), chip.price()));
             }
         }

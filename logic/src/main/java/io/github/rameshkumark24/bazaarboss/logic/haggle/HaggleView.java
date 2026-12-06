@@ -132,8 +132,8 @@ public final class HaggleView {
 
     /**
      * The view of a haggle in progress over this item, in this condition, for a player holding this much cash.
-     * Buying, the slider runs from the player's last offer to a step below the table, within their cash.
-     * Selling, from a step above the table to the player's last price, or before their first, to
+     * Buying, the slider runs from the player's last offer to a step below the table, within their cash, down
+     * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the player's last price, or before their first, to
      * {@link #FIRST_ASK_MAX_BP} of the table.
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
@@ -145,7 +145,7 @@ public final class HaggleView {
         long offerMax;
         if (side == Side.BUYING) {
             offerMin = Math.max(1, last);
-            offerMax = Math.min(steps.previous(table), cash);
+            offerMax = Math.min(steps.previous(table), steps.floor(cash));
         } else {
             offerMin = steps.next(table);
             offerMax = last >= 0 ? last : steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP));
@@ -238,8 +238,9 @@ public final class HaggleView {
     }
 
     /**
-     * The slider's highest stop. Buying, a step below the table, and never above cash (F2 AC3; DR2); selling,
-     * the player's own last price, since it only comes down.
+     * The slider's highest stop, always on the bazaar grid. Buying, a step below the table, and never above cash
+     * (F2 AC3; DR2): ₹2,045 on a ₹10 grid is ₹2,040. Selling, the player's own last price, since it only comes
+     * down.
      */
     public long offerMax() {
         return offerMax;

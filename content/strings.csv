@@ -96,5 +96,14 @@ ui_paused_body.m,"Your haggle is saved, and he’ll wait.",,,80,Pause card body
 ui_paused_body.f,"Your haggle is saved, and she’ll wait.",,,80,Pause card body
 ui_paused_unsaved.m,"He’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed
 ui_paused_unsaved.f,"She’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed
+ui_offers.m,He offers,,,24,"Price tag caption, selling: the buyer’s price"
+ui_offers.f,She offers,,,24,"Price tag caption, selling: the buyer’s price"
+ui_offered.m,He offered {price},,,28,"Offer history row, selling: the buyer’s price"
+ui_offered.f,She offered {price},,,28,"Offer history row, selling: the buyer’s price"
+ui_you_asked,You asked {price},,,28,"Offer history row, selling: the player’s price"
+ui_last_price,Last price?,,,16,"Quick chip: ask for a firm price, once a haggle (F2 AC6)"
+ui_you_sold,{item}: you sold it for {price}.,,,48,Deal card line after a sale
+ui_profit,+{price} profit,,,24,"Deal card line after a sale, in the profit colour, always with the word (DESIGN §2.3)"
+ui_loss,−{price} loss,,,24,"Deal card line after a sale at a loss, in the loss colour, always with the word (DESIGN §2.3)"
 reputation_fair_deal,{n} reputation: a fair deal.,{n} reputation: nermaiyaana deal.,{n} reputation: imaandaar sauda.,60,"Result line: reputation after a fair deal (F8 AC1); {n} is the signed change, such as +1"
 reputation_lowballed_collector,{n} reputation: lowballed a collector.,{n} reputation: collector-kitta romba kammiya kettinga.,{n} reputation: collector ko bahut kam bola.,60,"Result line: reputation after an insulting lowball on something a collector loves (DR22; F8 AC1); {n} is the signed change, such as −3"

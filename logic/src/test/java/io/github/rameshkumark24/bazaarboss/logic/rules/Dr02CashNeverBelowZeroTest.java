@@ -56,6 +56,17 @@ class Dr02CashNeverBelowZeroTest {
         }
     }
 
+    /** K8: cash off the bazaar grid stops the slider at the grid's price below it, never at the cash itself. */
+    @Test
+    void dr02_cashOffTheGrid_stopsTheSliderOnTheGrid() {
+        Visit visit = seller(1_000, 2_500, 4, 20);
+        HaggleView view = HaggleView.of(visit, opened(visit), PACK.customerType(Packs.WALK_IN_SELLER), emotional(),
+                PACK.item(Packs.BRASS_LAMP), visit.brings().condition(), STEPS, 2_045);
+        assertEquals(2_040, view.offerMax());
+        assertTrue(STEPS.isOnGrid(view.offerMax()));
+        assertEquals(2_045, view.maxAffordable());
+    }
+
     /** Buying lamp after lamp, at random, until nothing is affordable: cash never goes below ₹0. */
     @Test
     void dr02_cashNeverGoesBelowZero_howeverThePlayerPlays() {
