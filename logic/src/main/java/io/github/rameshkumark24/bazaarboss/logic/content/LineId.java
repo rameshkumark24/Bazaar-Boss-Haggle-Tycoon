@@ -33,6 +33,10 @@ public final class LineId {
     public static final String REASON_HURRY = "reason_hurry";
     /** The collector: an insult on something they love, which is bad faith (F3; DR22). */
     public static final String REASON_INSULT_LOVED = "reason_insult_loved";
+    /** The firm price "Last price?" gets (DR13). */
+    public static final String REASON_LAST_PRICE = "reason_last_price";
+    /** The better price a call-back brings, after the player walks away (DR14). */
+    public static final String REASON_CALL_BACK = "reason_call_back";
 
     // What went wrong, after a walk-away, without the walk-away price (F2 AC8; DR7).
     public static final String LESSON_INSULTED = "lesson_insulted";

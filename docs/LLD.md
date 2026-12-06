@@ -207,8 +207,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR7 hidden until the deal | `HaggleView` has no walk-away field; `DealResult.verdictPrice`; `WalkedAway` carries only a lesson | The type *is* the rule |
 | DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond`, both ways through `haggle.Side`: which price is better for the player, which side of the line is the customer's, which way to round (Phase 9) | Each personality is its own class over `BasePersonality` (§9), its numbers in content |
 | DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities` | A gate, not runtime code; the bots include the walker and the last-price bot (HE-3) |
-| DR13 "Last price?" | `haggle.HaggleRules.lastPrice`: once, on the customer's side of the line (HE-10) | — |
-| DR14 one call-back | `haggle.HaggleRules.walkAway` | — |
+| DR13 "Last price?" | `haggle.HaggleRules.lastPrice` and `refuseLastPrice`: once, on the customer's side of the line (HE-10); the counters after it hold there (`respond`) | Once is the save's `Haggle.lastPriceUsed`, so `kernel.Limits` isn't needed for it |
+| DR14 one call-back | `haggle.HaggleRules.playerWalksAway`: once a visit (`Visit.calledBack`), its chance from `callBackChanceBp` (HE-3), drawn from the game's `Rng` | — |
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
 | F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling, the mirror: a price above your last one is `TOO_HIGH`, and `offerMax` starts there. A price off the bazaar grid is `OFF_GRID` either way (K8) | Decided 2026-12-01 (buying) and 2026-12-02 (selling); selling built in Phase 9 |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |

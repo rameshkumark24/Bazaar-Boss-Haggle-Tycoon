@@ -20,7 +20,7 @@ public final class Visit {
     int patience;
     int mood;
     VisitStatus status;
-    private final boolean calledBack;
+    boolean calledBack;
 
     /**
      * @param regularId the regular this is, or null (regulars arrive with F3)

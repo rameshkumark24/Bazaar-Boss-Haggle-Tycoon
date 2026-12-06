@@ -4,9 +4,11 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -57,7 +59,8 @@ public final class HaggleRules {
      *       runs out with the offer meeting the line (DR8);</li>
      *   <li>a walk-away when patience runs out short of the line, or when they're too upset;</li>
      *   <li>otherwise a counter: part of the gap toward the line, or toward the offer if it's past the line,
-     *       rounded to a bazaar step on the customer's side, so never past the line (DR8).</li>
+     *       rounded to a bazaar step on the customer's side, so never past the line (DR8). After "Last
+     *       price?", the firm price holds: they don't counter below it (DR13).</li>
      * </ul>
      *
      * @param loved whether the customer loves the item's category (F3)
@@ -84,9 +87,8 @@ public final class HaggleRules {
         if (!meetsLine && personality.leavesAt(visit.mood)) {
             return walk(visit, side == Side.BUYING ? LineId.LESSON_INSULTED : LineId.LESSON_ASKED_TOO_MUCH);
         }
-        long target = side.worst(offer, visit.walkAway());
-        long counter = side.roundForCustomer(steps, side.towardPlayer(table,
-                Money.applyBp(Side.gap(table, target), personality.concedeBp(visit.mood))));
+        long counter = haggle.lastPriceUsed() ? table
+                : toward(side, steps, table, side.worst(offer, visit.walkAway()), personality.concedeBp(visit.mood));
         if (!side.better(offer, counter)) {
             return deal(visit, offer);
         }
@@ -102,10 +104,57 @@ public final class HaggleRules {
         return deal(visit, haggle.tablePrice());
     }
 
-    /** The player walks away. Without the call-back (item 3), the haggle simply ends, with a lesson (F2 AC8). */
-    public static Response playerWalksAway(Visit visit) {
-        return walk(visit, Side.of(visit.direction()) == Side.BUYING ? LineId.LESSON_YOU_WALKED
-                : LineId.LESSON_YOU_WALKED_SELLING);
+    /** Null if the player may ask "Last price?" now; otherwise why not: it's once per haggle (DR13). */
+    public static Rejected refuseLastPrice(Haggle haggle) {
+        return haggle.lastPriceUsed() ? Rejected.ALREADY_USED : null;
+    }
+
+    /**
+     * "Last price?" (DR13): the customer names a firm price, the player's to accept at once. It gives up the
+     * personality's share of the gap between the table and their line, rounded on the customer's side, so it
+     * never passes the line (HE-10). It's never better for the player than their own last offer: there, they'd
+     * simply take that. It isn't a round, so it costs no patience (DR12 counts offers), and from now on their
+     * counters hold at it.
+     */
+    public static Response lastPrice(Visit visit, Haggle haggle, PersonalityDef def, BazaarSteps steps) {
+        Check.state(refuseLastPrice(haggle) == null, "\"Last price?\" is once per haggle (DR13)");
+        long firm = promised(visit, haggle, steps, Personalities.of(def).lastPriceBp());
+        haggle.lastPriceUsed = true;
+        haggle.add(new Offer(Party.CUSTOMER, firm, visit.mood, LineId.REASON_LAST_PRICE));
+        return Response.counter(firm);
+    }
+
+    /**
+     * The player walks away (F2 AC7). Once per visit, the customer may call them back with a better price
+     * (DR14): a counter, so the haggle goes on. Their chance is the personality's, scaled by the patience they
+     * have left, so walking away late rarely brings them back; the rushed buyer never does (HE-3). Otherwise,
+     * or when the better price rounds back to the table's, the haggle ends with a lesson (F2 AC8).
+     *
+     * @param rng the game's own, drawn only when a call-back is possible, so a replay draws the same
+     */
+    public static Response playerWalksAway(Visit visit, Haggle haggle, PersonalityDef def, BazaarSteps steps,
+            Rng rng) {
+        Side side = Side.of(visit.direction());
+        Personality personality = Personalities.of(def);
+        int chance = callBackChanceBp(personality, visit.patience);
+        if (!visit.calledBack && chance > 0 && rng.nextInt(Bp.WHOLE) < chance) {
+            long better = promised(visit, haggle, steps, personality.callBackConcedeBp());
+            if (side.better(better, haggle.tablePrice())) {
+                visit.calledBack = true;
+                haggle.add(new Offer(Party.CUSTOMER, better, visit.mood, LineId.REASON_CALL_BACK));
+                return Response.counter(better);
+            }
+        }
+        return walk(visit, side == Side.BUYING ? LineId.LESSON_YOU_WALKED : LineId.LESSON_YOU_WALKED_SELLING);
+    }
+
+    /**
+     * The chance of a call-back, in basis points: the personality's own, times the share of their patience
+     * left (HE-3). Patience above the start, from reputation in a later item, counts as full.
+     */
+    static int callBackChanceBp(Personality personality, int patience) {
+        int start = personality.patienceStart();
+        return (int) ((long) personality.callBackChanceBp() * Math.min(patience, start) / start);
     }
 
     /** The word under the face, for a mood. */
@@ -141,6 +190,25 @@ public final class HaggleRules {
                     + " personality who buys");
         }
         return problems;
+    }
+
+    /**
+     * The table price moved {@code bp} of the way to {@code target}, rounded onto the grid on the customer's side.
+     * A target on the customer's side of the line gives a price there too, after rounding (DR8, HE-10).
+     */
+    private static long toward(Side side, BazaarSteps steps, long table, long target, int bp) {
+        return side.roundForCustomer(steps, side.towardPlayer(table, Money.applyBp(Side.gap(table, target), bp)));
+    }
+
+    /**
+     * A price the customer promises (DR13, DR14): {@code bp} of the way from the table to their line, and never
+     * better for the player than the player's own last offer.
+     */
+    private static long promised(Visit visit, Haggle haggle, BazaarSteps steps, int bp) {
+        Side side = Side.of(visit.direction());
+        long price = toward(side, steps, haggle.tablePrice(), visit.walkAway(), bp);
+        long last = haggle.lastPlayerOffer();
+        return last >= 0 ? side.worst(price, last) : price;
     }
 
     private static Response deal(Visit visit, long price) {

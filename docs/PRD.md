@@ -861,8 +861,8 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR10 · Every round explains itself:** one line on what changed in the customer's mood, and why.
 - **DR11 · No single habit wins.** Each personality punishes one habit (F3). The simulator's five bots must each lose to at least one personality. *Why:* if one opening offer and one step size beat everyone, haggling becomes a chore by day three.
 - **DR12 · Patience counts rounds, not seconds.** No haggle has a real-time clock [A]. *Why:* calls and app switches are common on cheap phones, and resume must be exact.
-- **DR13 · "Last price?" once per haggle.** The answer is a firm price the customer will accept at once. It isn't promised to be their walk-away price [A].
-- **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer.
+- **DR13 · "Last price?" once per haggle.** The answer is a firm price the customer will accept at once. It isn't promised to be their walk-away price [A]. *Decided in Phase 9 (2026-12-06):* it's firm, so after it their counters hold there; asking isn't an offer, so it costs no patience; and it's never better for the player than their own last offer, which the customer would simply take [A].
+- **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer. *Decided in Phase 9 (2026-12-06):* a call-back puts a better price on the table and the haggle goes on, so a second walk-away is final. Its chance is the personality's own, scaled by the patience they have left, and the rushed buyer never calls back (HE-3) [A].
 
 ### 7.3 Auctions and lots
 - **DR15 · A lot is fixed before the peek** and never changes after it — not with bids, and not with how well the player is doing [A].
@@ -1503,3 +1503,4 @@ How each part is measured:
 | 2026-12-01 | Decided by the owner in Phases 6 and 8; doc check 2 wrote the last two in: **Q8**, bohni in v1 and throw-ins after G1 (F2, §5, §10); **when buying, your offers only rise** (F2); characters call the player **"boss"**, never "sir" (DR24) |
 | 2026-12-02 | Decided by the owner after doc check 2, as recommended: **when selling, your price only comes down**, the mirror of "offers only rise" (F2). Built in Phase 9 |
 | 2026-12-06 | Decided by the owner for Phase 9, as recommended: **bohni is the stall's own first sale** of the day (F2); **the collector buys and sells**, and loves categories (F3); **the con artist's stand-in habit** until Inspect, accepting without knowing an item's worth (F3) |
+| 2026-12-06 | Decided while building Phase 9, for the owner's review: **"Last price?" is firm** (the counters after it hold there), costs no patience, and is never better for the player than their own last offer (DR13); **a call-back puts a better price on the table and the haggle goes on**, its chance scaled by the patience left (DR14) |

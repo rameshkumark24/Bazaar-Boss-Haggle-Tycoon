@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import java.util.Collections;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -73,7 +74,8 @@ class HaggleRulesTest {
         assertEquals(800, deal.price());
         assertEquals(VisitStatus.DONE, buying.status());
         Visit leaving = seller(400, 800, 4, 20);
-        Response walk = HaggleRules.playerWalksAway(leaving);
+        leaving.calledBack = true;
+        Response walk = HaggleRules.playerWalksAway(leaving, opened(leaving), emotional(), STEPS, Rng.seeded(1));
         assertEquals(LineId.LESSON_YOU_WALKED, walk.lessonLineId());
         assertEquals(VisitStatus.LEFT, leaving.status());
     }
@@ -116,5 +118,16 @@ class HaggleRulesTest {
             assertEquals(Collections.singletonList("has no " + name + ", which its rules read"),
                     HaggleRules.contentProblems(new PersonalityDef(shipped.id(), shipped.patienceStart(), without)));
         }
+    }
+
+    /** DR14, HE-3: the chance of a call-back is the personality's own, times the share of patience left. */
+    @Test
+    void theCallBacksChanceFallsWithThePatienceUsed() {
+        Personality emotional = Personalities.of(emotional());
+        assertEquals(6_000, HaggleRules.callBackChanceBp(emotional, 4));
+        assertEquals(3_000, HaggleRules.callBackChanceBp(emotional, 2));
+        assertEquals(1_500, HaggleRules.callBackChanceBp(emotional, 1));
+        assertEquals(0, HaggleRules.callBackChanceBp(emotional, 0));
+        assertEquals(6_000, HaggleRules.callBackChanceBp(emotional, 9), "patience above the start counts as full");
     }
 }

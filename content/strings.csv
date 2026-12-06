@@ -25,6 +25,10 @@ reason_insult.m,{price} felt like an insult.,{price}-a avamaanama eduthukittaaru
 reason_insult.f,{price} felt like an insult.,{price}-a avamaanama eduthukittaanga.,{price} sunke woh naraz ho gayi.,60,"Reason row: an offer far from the price, in the player’s favour"
 reason_insult_loved.m,"{price}, for something he loves? An insult.",Avarukku pidicha porulukku {price}-a? Avamaanam.,Uski pasand ki cheez ke {price}? Woh naraz ho gaya.,60,"Reason row: a lowball on something the collector loves (bad faith, DR22)"
 reason_insult_loved.f,"{price}, for something she loves? An insult.",Avangalukku pidicha porulukku {price}-a? Avamaanam.,Uski pasand ki cheez ke {price}? Woh naraz ho gayi.,60,"Reason row: a lowball on something the collector loves (bad faith, DR22)"
+reason_last_price.m,"{price}. My last price, boss.","{price}. Idhu dhaan kadaisi vilai, boss.","{price}. Yeh mera aakhri daam hai, boss.",60,"Spoken: the firm price, after the player asks Last price? (DR13)"
+reason_last_price.f,"{price}. My last price, boss.","{price}. Idhu dhaan kadaisi vilai, boss.","{price}. Yeh mera aakhri daam hai, boss.",60,"Spoken: the firm price, after the player asks Last price? (DR13)"
+reason_call_back.m,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {price}, mudichidalaam.","Achha theek hai, aao! {price}, pakka.",60,"Spoken: the customer calls the player back with a better price (DR14)"
+reason_call_back.f,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {price}, mudichidalaam.","Achha theek hai, aao! {price}, pakka.",60,"Spoken: the customer calls the player back with a better price (DR14)"
 reason_creep.m,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
 reason_creep.f,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
 reason_fair_move.m,A fair move. He’s listening.,Nalla move. Kekkuraaru.,Sahi move. Woh sun raha hai.,60,Reason row: a fair step toward the deal

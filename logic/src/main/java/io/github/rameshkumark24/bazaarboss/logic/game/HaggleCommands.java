@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -72,7 +73,27 @@ public final class HaggleCommands {
         return settle(visit, HaggleRules.accept(visit, haggle));
     }
 
-    /** The player walks away: the haggle ends, with a Lesson (F2 AC7, AC8). */
+    /** "Last price?": the customer names a firm price, once per haggle (DR13; F2 AC6). */
+    public Outcome<HaggleStep> askLastPrice(TurnRef turn) {
+        if (!game.isCurrent(turn)) {
+            return Outcome.rejected(Rejected.STALE_TURN);
+        }
+        Haggle haggle = game.state().day().haggle();
+        if (haggle == null) {
+            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        Rejected refused = HaggleRules.refuseLastPrice(haggle);
+        if (refused != null) {
+            return Outcome.rejected(refused);
+        }
+        Visit visit = game.state().day().visit(haggle.visitId());
+        return settle(visit, HaggleRules.lastPrice(visit, haggle, personalityOf(visit), game.pack().steps()));
+    }
+
+    /**
+     * The player walks away (F2 AC7, AC8): the customer may call them back once, and the haggle goes on (DR14);
+     * otherwise it ends, with a Lesson.
+     */
     public Outcome<HaggleStep> walkAway(TurnRef turn) {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
@@ -82,7 +103,8 @@ public final class HaggleCommands {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         Visit visit = game.state().day().visit(haggle.visitId());
-        return settle(visit, HaggleRules.playerWalksAway(visit));
+        return settle(visit, HaggleRules.playerWalksAway(visit, haggle, personalityOf(visit), game.pack().steps(),
+                game.state().rng()));
     }
 
     /** Continue, after a deal result or a Lesson: it's dismissed, and the next walk-in seller arrives (decision E). */
@@ -108,8 +130,12 @@ public final class HaggleCommands {
         }
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         boolean loved = type.loves(pack.item(visit.itemDefId()).categoryId());
-        return settle(visit, HaggleRules.respond(visit, haggle, pack.personality(type.personalityId()), loved,
-                pack.steps(), rupees));
+        return settle(visit, HaggleRules.respond(visit, haggle, personalityOf(visit), loved, pack.steps(), rupees));
+    }
+
+    private PersonalityDef personalityOf(Visit visit) {
+        ContentPack pack = game.pack();
+        return pack.personality(pack.customerType(visit.customerTypeId()).personalityId());
     }
 
     /** Settles the round's effects across features, then makes the command's one commit. */

@@ -650,8 +650,8 @@ A rule is enforced by the types here: `HaggleView` has no walk-away field, so a 
 | `Inspect` | `itemRef` {ownedId or visit's item} | `InspectView` {condition, cluesSeen: [clueLineId], patienceAfter?} (patience cost per Q4) |
 | `ServeVisit` | `visitId` | `HaggleView` {visitId, customerTypeId, direction, itemDefId, condition, priceOnTable, faceMood int, moodWordId, patience, patienceMax, offers: [{by, price, reasonId}], lastPriceAvailable bool, maxAffordable long} |
 | `Offer` | `rupees` long | `HaggleView`, `DealResult`, or `WalkedAway` {lessonLineId} |
-| `AskLastPrice` / `Accept` | — | `HaggleView` with `firmPrice` / `DealResult` |
-| `WalkAway` | — | `CallBack` {HaggleView with a better price} or `WalkedAway` {lessonLineId} |
+| `AskLastPrice` / `Accept` | — | `HaggleView` with `firmPrice` (−1 until asked) and `lastPriceAvailable` false / `DealResult` |
+| `WalkAway` | — | A call-back: the `HaggleView` again, with the better price on the table and `calledBack` true. Or `WalkedAway` {lessonLineId} |
 | — (result shape) | — | `DealResult` {itemDefId, price, costBasis, profit?, reputationDelta, reputationReasonId?, **verdictPrice**, verdictLineId, shareable bool} |
 | `PutOnDisplay` / `TakeOffDisplay` | `itemId`, `slot` / `itemId` | `StallView` |
 | `Scrap` | `itemIds` list | `ScrapResult` {cashGained long} |

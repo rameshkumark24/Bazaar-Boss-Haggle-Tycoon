@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
@@ -90,6 +91,9 @@ public final class HaggleView {
     private final long offerMin;
     private final long offerMax;
     private final long maxAffordable;
+    private final boolean lastPriceAvailable;
+    private final long firmPrice;
+    private final boolean calledBack;
 
     private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
             int condition, String moodWordId, int patienceMax, List<Quick> quick, long offerMin, long offerMax,
@@ -115,6 +119,15 @@ public final class HaggleView {
         this.offerMin = offerMin;
         this.offerMax = offerMax;
         this.maxAffordable = maxAffordable;
+        this.lastPriceAvailable = !haggle.lastPriceUsed();
+        long firm = -1;
+        for (Offer offer : haggle.offers()) {
+            if (LineId.REASON_LAST_PRICE.equals(offer.reasonId())) {
+                firm = offer.price();
+            }
+        }
+        this.firmPrice = firm;
+        this.calledBack = visit.calledBack();
     }
 
     /**
@@ -236,8 +249,18 @@ public final class HaggleView {
         return maxAffordable;
     }
 
-    /** "Last price?" arrives in Phase 9 (decision E). */
+    /** Whether the "Last price?" chip works: once per haggle, then greyed out (DR13; F2 AC6). */
     public boolean lastPriceAvailable() {
-        return false;
+        return lastPriceAvailable;
+    }
+
+    /** The firm price "Last price?" got, or −1 before it's asked (DR13; TRD §5.2). */
+    public long firmPrice() {
+        return firmPrice;
+    }
+
+    /** Whether the customer has called the player back, so a second walk-away is final (DR14; F2 AC7). */
+    public boolean calledBack() {
+        return calledBack;
     }
 }
