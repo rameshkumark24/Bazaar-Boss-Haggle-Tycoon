@@ -31,9 +31,12 @@
       "id": "walk_in_seller",
       "personalityId": "emotional_seller",
       "nameLineId": "customer_walk_in_seller",
+      "buys": false,
       "sells": true,
       "gender": "m",
-      "verdictBuyLineId": "verdict_buy"
+      "favouriteCategoryIds": [],
+      "verdictBuyLineId": "verdict_buy",
+      "verdictSellLineId": null
     }
   ]
 }

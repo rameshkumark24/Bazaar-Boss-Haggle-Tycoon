@@ -1,11 +1,14 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -101,6 +104,27 @@ public final class HaggleRules {
      */
     public static List<String> contentProblems(PersonalityDef def) {
         return Personalities.problems(def);
+    }
+
+    /**
+     * Why customers of this type can't be served: their personality doesn't trade the way they do. Nothing if
+     * they can, or if the personality itself has problems ({@link #contentProblems(PersonalityDef)} says those).
+     */
+    public static List<String> contentProblems(CustomerTypeDef type, PersonalityDef def) {
+        if (!Personalities.problems(def).isEmpty()) {
+            return Collections.emptyList();
+        }
+        Personality personality = Personalities.of(def);
+        List<String> problems = new ArrayList<>();
+        if (type.sells() && !personality.plays(Direction.SELLS)) {
+            problems.add("sells to the player, but " + def.id() + " only buys: make \"sells\" false, or pick a"
+                    + " personality who sells");
+        }
+        if (type.buys() && !personality.plays(Direction.BUYS)) {
+            problems.add("buys from the player, but " + def.id() + " only sells: make \"buys\" false, or pick a"
+                    + " personality who buys");
+        }
+        return problems;
     }
 
     private static Response deal(Visit visit, long price) {

@@ -13,8 +13,10 @@ import java.util.Collections;
  */
 final class Fixtures {
 
-    static final String ITEMS = "{\"items\": [{\"id\": \"lamp\", \"nameLineId\": \"item_lamp\", \"baseValue\": 700,"
-            + " \"scrapValue\": 150, \"conditionMin\": 2, \"conditionMax\": 5, \"fakeChanceBp\": 0}]}";
+    static final String ITEMS = "{\"categories\": [{\"id\": \"brass\", \"nameLineId\": \"category_brass\"}],"
+            + " \"items\": [{\"id\": \"lamp\", \"categoryId\": \"brass\", \"nameLineId\": \"item_lamp\","
+            + " \"baseValue\": 700, \"scrapValue\": 150, \"conditionMin\": 2, \"conditionMax\": 5,"
+            + " \"fakeChanceBp\": 0}]}";
     /** The game's own personality, with its shipped numbers, so the rules can play it. */
     static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"emotional_seller\", \"patienceStart\": 4,"
             + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultBelowBp\": 5500,"
@@ -22,11 +24,12 @@ final class Fixtures {
             + " \"fairMoveMood\": 10, \"firstOfferMood\": 0, \"concedeBp\": 4000, \"concedePerMoodBp\": 20,"
             + " \"concedeMinBp\": 1000, \"concedeMaxBp\": 9000, \"walkAtMood\": -60, \"pleasedFromMood\": 40,"
             + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
-            + " \"nameLineId\": \"customer_seller\", \"sells\": true, \"gender\": \"f\","
-            + " \"verdictBuyLineId\": \"verdict_buy\"}]}";
+            + " \"nameLineId\": \"customer_seller\", \"buys\": false, \"sells\": true, \"gender\": \"f\","
+            + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";
     static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
-            + " 10000], \"scrapMarginBp\": 2000}}";
+            + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"reputation\": {\"start\": 50, \"fairDeal\": 1,"
+            + " \"badFaith\": -3, \"patienceStep\": 25, \"markupSwingBp\": 3000}}}";
     static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";
     static final String NOT_IN_MENUS = "win cash\nhurry\noops\n";
     static final String ALLOWED = "Game money. No real money.\n";
@@ -37,7 +40,13 @@ final class Fixtures {
         "customer_seller,Seller,,,24,Customer type name",
         "verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Verdict",
         "verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Verdict",
+        "category_brass,Brass,,,24,Category name",
     };
+
+    /** The strings.csv line of the first row a test adds: after the header and the base rows. */
+    static final String ADDED_LINE = "strings.csv line " + (BASE.length + 2);
+    /** The line of the second row a test adds. */
+    static final String SECOND_ADDED_LINE = "strings.csv line " + (BASE.length + 3);
 
     private Fixtures() {
     }

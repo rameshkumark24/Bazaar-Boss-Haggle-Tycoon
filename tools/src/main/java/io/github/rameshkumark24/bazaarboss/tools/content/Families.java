@@ -12,7 +12,7 @@ import java.util.Set;
 final class Families {
 
     /** The game's own words: English in every voice (F13), so their tanglish and hinglish cells stay empty. */
-    static final Set<String> ENGLISH_ONLY = set("ui", "item", "customer");
+    static final Set<String> ENGLISH_ONLY = set("ui", "item", "category", "customer");
     /**
      * Lines about the customer: a {@code .m} and a {@code .f} row each (CL-1), since Hinglish and Tanglish
      * verbs, and English pronouns, agree with the customer's gender. Any other line whose English says he or

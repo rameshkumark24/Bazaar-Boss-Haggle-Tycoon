@@ -1,7 +1,14 @@
 {
+  "categories": [
+    {
+      "id": "brass",
+      "nameLineId": "category_brass"
+    }
+  ],
   "items": [
     {
       "id": "brass_lamp",
+      "categoryId": "brass",
       "nameLineId": "item_brass_lamp",
       "baseValue": 700,
       "scrapValue": 150,

@@ -60,8 +60,63 @@ class CustomerRulesTest {
     /** A game opens with a walk-in seller (PRD F1), so a pack where nobody sells could never start one. */
     @Test
     void aPackWithNoWalkInSellerFails() {
-        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"sells\": true", "\"sells\": false"))),
-                "content/*.json", "sells");
+        fails(release(sources(VERDICT_SELL).withCustomers(buyerOnly(Fixtures.CUSTOMERS))), "content/*.json",
+                "a game opens with a walk-in seller");
+    }
+
+    /** Only a personality's rules know which ways it trades: the emotional seller never buys. */
+    @Test
+    void aCustomerWhoBuysFromAPersonalityWhoOnlySellsFails() {
+        fails(release(sources(VERDICT_SELL).withCustomers(alsoBuys(Fixtures.CUSTOMERS))),
+                "customers.json, customer type seller", "emotional_seller only sells");
+    }
+
+    @Test
+    void aCustomerWhoSellsWithNoVerdictForIt_fails() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"verdictBuyLineId\": \"verdict_buy\"",
+                "\"verdictBuyLineId\": null"))), "customer type seller", "needs a verdictBuyLineId");
+    }
+
+    @Test
+    void aVerdictForAWayTheCustomerDoesntTrade_fails() {
+        fails(release(sources(VERDICT_SELL).withCustomers(Fixtures.CUSTOMERS.replace("\"verdictSellLineId\": null",
+                "\"verdictSellLineId\": \"verdict_sell\""))), "customer type seller", "has no verdictSellLineId");
+    }
+
+    @Test
+    void aCustomerWhoNeitherBuysNorSellsFails() {
+        fails(release(sources().withCustomers(buyerOnly(Fixtures.CUSTOMERS).replace("\"buys\": true",
+                "\"buys\": false"))), "customer type seller", "buys, sells or both");
+    }
+
+    @Test
+    void aFavouriteCategoryContentDoesntHaveFails() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"favouriteCategoryIds\": []",
+                "\"favouriteCategoryIds\": [\"silver\"]"))), "content/*.json", "seller loves no known category, silver");
+    }
+
+    @Test
+    void aFavouriteCategoryContentHasPasses() {
+        passes(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"favouriteCategoryIds\": []",
+                "\"favouriteCategoryIds\": [\"brass\"]"))));
+    }
+
+    /** The selling verdict's two rows: a buyer's verdict is a line about the customer (CL-1). */
+    private static final String[] VERDICT_SELL = {
+        "verdict_sell.m,He’d have gone to {price}.,{price} varaikkum poyiruppaaru.,Woh {price} tak de deta.,40,Verdict",
+        "verdict_sell.f,She’d have gone to {price}.,{price} varaikkum poyiruppaanga.,Woh {price} tak de deti.,40,Verdict",
+    };
+
+    /** The fixture's customer type, buying as well as selling. */
+    private static String alsoBuys(String customers) {
+        return customers.replace("\"buys\": false", "\"buys\": true").replace("\"verdictSellLineId\": null",
+                "\"verdictSellLineId\": \"verdict_sell\"");
+    }
+
+    /** The fixture's customer type, buying instead of selling. */
+    private static String buyerOnly(String customers) {
+        return alsoBuys(customers).replace("\"sells\": true", "\"sells\": false").replace(
+                "\"verdictBuyLineId\": \"verdict_buy\"", "\"verdictBuyLineId\": null");
     }
 
     @Test

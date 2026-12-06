@@ -35,6 +35,7 @@ verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price}
 verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Deal card verdict: the seller’s walk-away price
 customer_walk_in_seller,Walk-in seller,,,24,Customer type name
 item_brass_lamp,Brass lamp,,,24,Item name
+category_brass,Brass,,,24,Category name
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price

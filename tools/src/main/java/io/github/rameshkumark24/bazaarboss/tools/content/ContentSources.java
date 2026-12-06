@@ -61,6 +61,16 @@ public final class ContentSources {
                 font, codeLineIds);
     }
 
+    ContentSources withItems(String json) {
+        return new ContentSources(strings, json, customers, market, tuning, never, notInMenus, allowed, idsEverShipped,
+                font, codeLineIds);
+    }
+
+    ContentSources withTuning(String json) {
+        return new ContentSources(strings, items, customers, market, json, never, notInMenus, allowed, idsEverShipped,
+                font, codeLineIds);
+    }
+
     ContentSources withCustomers(String json) {
         return new ContentSources(strings, items, json, market, tuning, never, notInMenus, allowed, idsEverShipped,
                 font, codeLineIds);

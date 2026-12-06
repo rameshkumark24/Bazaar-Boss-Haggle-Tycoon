@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.tools.content;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
@@ -52,12 +53,20 @@ final class IdRules {
             wanted.put(id, "logic’s LineId");
         }
         if (pack != null) {
+            for (CategoryDef category : pack.categories()) {
+                wanted.put(category.nameLineId(), "items.json, category " + category.id());
+            }
             for (ItemDef item : pack.items()) {
                 wanted.put(item.nameLineId(), "items.json, item " + item.id());
             }
             for (CustomerTypeDef type : pack.customerTypes()) {
                 wanted.put(type.nameLineId(), "customers.json, customer type " + type.id());
-                wanted.put(type.verdictBuyLineId(), "customers.json, customer type " + type.id());
+                if (type.verdictBuyLineId() != null) {
+                    wanted.put(type.verdictBuyLineId(), "customers.json, customer type " + type.id());
+                }
+                if (type.verdictSellLineId() != null) {
+                    wanted.put(type.verdictSellLineId(), "customers.json, customer type " + type.id());
+                }
             }
         }
         return wanted;
@@ -86,6 +95,9 @@ final class IdRules {
             return;
         }
         Set<String> present = ids(rows);
+        for (CategoryDef category : pack.categories()) {
+            present.add(category.id());
+        }
         for (ItemDef item : pack.items()) {
             present.add(item.id());
         }

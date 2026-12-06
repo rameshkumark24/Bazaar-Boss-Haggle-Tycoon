@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.tools.content;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.LongestFills;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
@@ -75,6 +76,12 @@ public final class ContentValidator {
             for (PersonalityDef personality : parsed.personalities()) {
                 for (String problem : HaggleRules.contentProblems(personality)) {
                     problems.error("customers.json, personality " + personality.id(), problem);
+                }
+            }
+            // And only they know which ways they trade: a customer type can't buy from a personality who only sells.
+            for (CustomerTypeDef type : parsed.customerTypes()) {
+                for (String problem : HaggleRules.contentProblems(type, parsed.personality(type.personalityId()))) {
+                    problems.error("customers.json, customer type " + type.id(), problem);
                 }
             }
         }

@@ -469,12 +469,13 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 | `ItemDef` | `id` · `categoryId` · `nameLineId` · `baseValue` long ₹ · `scrapValue` long ₹ · `rarity` enum common/uncommon/rare · `fakeChanceBp` int 0–10,000 · `conditionMin`/`conditionMax` int 1–5 [A] · `clues` list of ClueDef (2–3) · `artKit` String · `hidden` bool (default false) | 40 in v1 (F4) |
 | `ClueDef` | `id` · `kind` enum weight/marks/wear · `genuineLineId` · `fakeLineId` String | Clues never lie (DR21). What inspecting costs is Q4 |
 | `PersonalityDef` | `id` (tough_bargainer, emotional_seller, rushed_buyer, collector, con_artist) · `punishes` enum · `patienceStart` int · `params` map of String → int (bp or counts), iterated in sorted order | DR11 |
-| `CustomerTypeDef` | `id` · `personalityId` · `faceKit` String · `buys` bool · `sells` bool · `favouriteCategoryIds` list (may be empty) · `lineSets` map of situation → list of lineIds | 8 in v1 |
+| `CustomerTypeDef` | `id` · `personalityId` · `nameLineId` · `gender` m/f · `faceKit` String · `buys` bool · `sells` bool (at least one) · `favouriteCategoryIds` list (may be empty) · `verdictBuyLineId` (null unless they sell) · `verdictSellLineId` (null unless they buy) · `lineSets` map of situation → list of lineIds | 8 in v1. The validator asks the personality's rules whether it plays each way the type trades (Phase 9) |
 | `RegularDef` | `id` · `customerTypeId` · `memoryLineIds` list | 2–3 in v1 |
 | `RivalDef` | `id` · `nameLineId` · `budgetMin`/`budgetMax` long ₹ · `riskBp` int · `favouriteCategoryIds` list · `faceKit` | 2 per auction in v1 |
 | `TierDef` | `id` (stall/shop/showroom/gallery) · `goalTarget` long ₹ · `displaySlots` int · `reachableInV1` bool | Q6, Q7 |
 | `MarketDef` | `id` (coimbatore) · `itemIds`, `customerTypeIds` lists · `peekMs` int = 10,000 · `rivalsPerAuction` int = 2 · `auctionsPerDay` int = 1 · `customersPerDayMin`/`Max` int · `godownLimit` int [A: 60, Q9] | F5, F6 |
 | `TeaserDef` / `SpecialDef` | `id` · `lineId` · `effect` (a typed spec) | DR27, DR26 |
+| `Tuning` (tuning.json) | `startingCash` long ₹ · `conditionBp` int[5] · `scrapMarginBp` · `bohniBp` int 0–9,999 · `reputation` {`start` 0–100 · `fairDeal` ≥ 0 · `badFaith` < 0 · `patienceStep` 1–50 · `markupSwingBp` 0–9,999} | The numbers are in the [tuning table](#tuning-table) |
 | String row (per voice) | `id` → text, with `{placeholders}` | Validated: present in all three voices, the same placeholders in each, ≤ `max_len`, no banned word, **every character in the baked font**. That last check prevents missing-glyph boxes |
 
 ### 4.5 The save document — `files/save/game.json`
@@ -864,6 +865,8 @@ These are the economy numbers that Q9 leaves to tuning. Fill this table as the s
 |---|---|---|---|---|
 | Godown limit | 60 [A — Q9 recommendation] | — | — | §12, 3rd |
 | Welcome-back gap | 3 calendar days [A — Q9 recommendation] | — | — | DR28 |
+| Bohni: how much lower a buyer's walk-away price is before the day's first sale | 500 bp [A] | 2026-12-06 (Phase 9) | — | PRD F2, Q8 |
+| Reputation: start · a fair deal · bad faith · patience step · markup swing | 50 · +1 · −3 · 25 points a round · 3,000 bp [A] | 2026-12-06 (Phase 9) | — | PRD F8: "−3 reputation: lowballed a collector" (AC1); a change applies from the next customer (DR23) |
 | Starting cash · item, scrap and tier prices · patience per personality · "broke" threshold · loan size and repayment share · display slots · bazaar rounding steps | — | — | — | Stall → shop in 30–45 min (Check 3); no dominant bot (DR11); no dead end (F11) |
 
 ---

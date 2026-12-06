@@ -1176,6 +1176,14 @@ PROGRESS:
   7. **The golden replay** (CODE) and **the replay through `Game` and real files** (INTEGRATION); the properties over 1,000 seeds × 5 personalities (HE-10, DR2, HE-2).
   8. **The proof:** every DONE WHEN check, and the emulator.
   Each item brings its own lines in `strings.csv`, since the validator refuses a line ID with no row.
+- **Item 1 done (2026-12-06): content.**
+  - `content.CategoryDef`, and `categories` in items.json (one, `brass`, family `category_`, English only); each item's `categoryId`. The pack refuses an item or a favourite in an unknown category.
+  - `CustomerTypeDef`: `buys`, `favouriteCategoryIds` and `verdictSellLineId`. A type buys, sells or both, and has the verdict for each way it trades and none for the others.
+  - `Tuning`: `bohniBp` 500 and `reputation` {start 50, fair deal +1, bad faith −3, patience step 25, markup swing 3,000 bp}, all [A], in TRD's tuning table. A new game's reputation now comes from tuning, not `NewGame`.
+  - The validator asks `HaggleRules.contentProblems(type, personality)` whether the personality plays each way the type trades (`Personality.plays`).
+  - Tests: `CategoryAndTuningRulesTest` (9) and 6 more in `CustomerRulesTest`. The validator's tests now count CSV lines from the fixture, not by hand.
+  - **Changed from the plan:** the five customer types arrive in item 2, with their personalities' rules. The validator refuses a personality with no rules, so they can't come first.
+- **Left:** items 2–8.
 
 ## Phase 10 — Spike: faces on a cheap phone
 

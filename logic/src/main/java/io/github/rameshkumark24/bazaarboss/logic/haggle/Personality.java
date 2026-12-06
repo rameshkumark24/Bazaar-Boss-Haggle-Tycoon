@@ -6,6 +6,9 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
  */
 interface Personality {
 
+    /** Whether customers with this personality trade this way: buy from the player, or sell to them. */
+    boolean plays(Direction direction);
+
     /** How mood and patience move for this offer, and the line that says why (DR10). */
     Judgement judge(long table, long offer, long lastPlayerOffer);
 

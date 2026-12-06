@@ -21,8 +21,6 @@ import java.util.List;
 /** A new game, and the walk-in sellers who keep the slice going (decision E). */
 final class NewGame {
 
-    /** A placeholder (Q9): reputation changes arrive in a later phase (decision E). */
-    static final int STARTING_REPUTATION = 50;
     static final String FIRST_TIER = "stall";
 
     private NewGame() {
@@ -32,7 +30,8 @@ final class NewGame {
     static GameState create(ContentPack pack, Clock clock, long seed, int versionCode) {
         long now = clock.nowUtcMs();
         long today = Dates.localEpochDay(now, clock.zoneOffsetMs(now));
-        PlayerState player = new PlayerState(pack.tuning().startingCash(), STARTING_REPUTATION, FIRST_TIER, 1, 0, false);
+        PlayerState player = new PlayerState(pack.tuning().startingCash(), pack.tuning().reputation().start(),
+                FIRST_TIER, 1, 0, false);
         DayState day = new DayState(DayPhase.TRADING, Collections.<Visit>emptyList(), null,
                 Collections.<DealRecord>emptyList(), null);
         GameState state = new GameState(versionCode, pack.contentVersion(), now, 1, Rng.seeded(seed), player, day,

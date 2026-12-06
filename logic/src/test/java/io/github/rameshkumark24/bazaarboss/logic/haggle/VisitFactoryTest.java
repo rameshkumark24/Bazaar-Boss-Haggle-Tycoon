@@ -23,7 +23,7 @@ class VisitFactoryTest {
     @Test
     void aSellersWalkAwayIsNeverBelowScrapPlusTheMargin() {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
-        ItemDef cheap = new ItemDef("cheap_tin_lamp", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
+        ItemDef cheap = new ItemDef("cheap_tin_lamp", "brass", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
         for (ItemDef item : new ItemDef[] {lamp, cheap}) {
             long floor = item.scrapValue() + Math.max(1, item.scrapValue() * TUNING.scrapMarginBp() / 10_000);
             for (long seed = 0; seed < 1_000; seed++) {

@@ -15,7 +15,7 @@ class IdRulesTest {
 
     @Test
     void aMalformedIdFails() {
-        fails(release("UI Offer,Offer {price},,,24,Button"), "strings.csv line 6, UI Offer", "isn’t a line ID");
+        fails(release("UI Offer,Offer {price},,,24,Button"), Fixtures.ADDED_LINE + ", UI Offer", "isn’t a line ID");
         fails(release("ui-offer,Offer {price},,,24,Button"), "ui-offer", "isn’t a line ID");
         fails(release("offer,Offer {price},,,24,Button"), "offer", "isn’t a line ID");
         fails(release("ui_offer.x,Offer {price},,,24,Button"), "ui_offer.x", "isn’t a line ID");
@@ -29,7 +29,7 @@ class IdRulesTest {
     @Test
     void aDuplicateIdFails() {
         fails(release("ui_offer,Offer {price},,,24,Button", "ui_offer,Make an offer,,,24,Button"),
-                "strings.csv line 7, ui_offer", "the second row with this ID");
+                Fixtures.SECOND_ADDED_LINE + ", ui_offer", "the second row with this ID");
     }
 
     @Test

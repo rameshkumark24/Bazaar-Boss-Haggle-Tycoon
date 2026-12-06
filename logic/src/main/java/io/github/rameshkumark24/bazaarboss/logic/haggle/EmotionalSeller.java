@@ -157,6 +157,11 @@ final class EmotionalSeller implements Personality {
     }
 
     @Override
+    public boolean plays(Direction direction) {
+        return direction == Direction.SELLS;
+    }
+
+    @Override
     public int patienceStart() {
         return patienceStart;
     }
