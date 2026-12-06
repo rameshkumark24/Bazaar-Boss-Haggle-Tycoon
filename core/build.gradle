@@ -22,6 +22,9 @@ tasks.named('test') {
     dependsOn ':tools:buildContent'
     systemProperty 'repo.root', rootProject.projectDir.absolutePath
     inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
+    // logic's golden replays, which ReplayThroughTheWriterTest plays through the real writer and files.
+    inputs.dir(rootProject.file('logic/src/test/resources/replays')).withPropertyName('replays')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'passed', 'skipped', 'failed'
     }

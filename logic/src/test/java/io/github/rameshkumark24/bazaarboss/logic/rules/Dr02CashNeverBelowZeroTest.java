@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -19,10 +19,14 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
+import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
+import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 
 /** DR2: cash never goes below ₹0. No offer, bid or payment above what the player holds. */
@@ -67,32 +71,64 @@ class Dr02CashNeverBelowZeroTest {
         assertEquals(2_045, view.maxAffordable());
     }
 
-    /** Buying lamp after lamp, at random, until nothing is affordable: cash never goes below ₹0. */
+    /**
+     * The property over 1,000 seeds (LLD §7.1): play at random through the game, buying and selling, with every
+     * command the screen has, and cash never goes below ₹0 after any of them. A refused command changes
+     * nothing. Each game's save still loads at the end (its invariants hold), and all five personalities are
+     * met along the way.
+     */
     @Test
     void dr02_cashNeverGoesBelowZero_howeverThePlayerPlays() {
-        for (long seed = 0; seed < 30; seed++) {
-            Game game = Saves.newGame(seed, new RecordingSink());
+        Set<String> personalitiesMet = new TreeSet<>();
+        for (long seed = 0; seed < 1_000; seed++) {
+            RecordingSink sink = new RecordingSink();
+            Game game = Saves.newGame(seed, sink);
             Rng draw = Rng.seeded(seed + 77);
-            for (int command = 0; command < 300; command++) {
+            for (int command = 0; command < 60; command++) {
                 HaggleStep step = game.haggle().current();
-                assertTrue(step.cash() >= 0, "seed " + seed + ": cash " + step.cash());
                 if (step.haggle() == null) {
-                    game.haggle().continueToNext(game.turn());
+                    assertTrue(game.haggle().continueToNext(game.turn()).isOk());
                     continue;
                 }
                 HaggleView view = step.haggle();
-                Outcome<HaggleStep> outcome;
-                if (draw.nextInt(3) == 0 || !view.offerAvailable()) {
-                    outcome = game.haggle().accept(game.turn());
-                } else {
-                    outcome = game.haggle().offer(game.turn(), STEPS.floor(view.offerMin()
-                            + draw.nextInt((int) (view.offerMax() - view.offerMin() + 1))));
-                }
+                personalitiesMet.add(personalityOf(view));
+                Outcome<HaggleStep> outcome = randomCommand(game, view, draw);
+                long cash = game.haggle().current().cash();
+                assertTrue(cash >= 0, "seed " + seed + ": cash " + cash);
                 if (!outcome.isOk()) {
-                    assertEquals(Rejected.OVER_CASH, outcome.reason(), "seed " + seed);
-                    game.haggle().walkAway(game.turn());
+                    assertEquals(step.cash(), cash, "seed " + seed + ": a refused " + outcome.reason() + " moved cash");
                 }
             }
+            assertEquals(LoadOutcome.Kind.LOADED, Saves.load(sink.last()).kind(), "seed " + seed);
         }
+        assertEquals(5, personalitiesMet.size(), "met " + personalitiesMet);
+    }
+
+    private static Outcome<HaggleStep> randomCommand(Game game, HaggleView view, Rng draw) {
+        switch (draw.nextInt(6)) {
+            case 0:
+                return game.haggle().accept(game.turn());
+            case 1:
+                return game.haggle().walkAway(game.turn());
+            case 2:
+                return game.haggle().askLastPrice(game.turn());
+            case 3:
+                return game.haggle().quick(game.turn(), view.quick().get(draw.nextInt(view.quick().size())));
+            default:
+                if (!view.offerAvailable()) {
+                    return game.haggle().accept(game.turn());
+                }
+                long span = view.offerMax() - view.offerMin();
+                return game.haggle().offer(game.turn(), STEPS.floor(view.offerMin() + draw.nextInt((int) span + 1)));
+        }
+    }
+
+    private static String personalityOf(HaggleView view) {
+        for (CustomerTypeDef type : PACK.customerTypes()) {
+            if (type.nameLineId().equals(view.customerLineId())) {
+                return type.personalityId();
+            }
+        }
+        throw new IllegalStateException("no customer type named " + view.customerLineId());
     }
 }

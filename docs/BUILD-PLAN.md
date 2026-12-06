@@ -1238,7 +1238,12 @@ PROGRESS:
   - **The result** (content 1): every bot loses somewhere, and none is best against all five: the lowballer to the rushed buyer (628 bp behind) and the emotional seller (543); the creeper to the con artist (9,077), the collector and the tough bargainer; the walker to the con artist (4,341), the rushed buyer and the collector; last-price-first to the con artist (4,182), the collector and the tough bargainer; the splitter, the impatient and the honest bots to most. `DR11 holds`. About 2 s for 98,000 haggles.
   - **Tests:** `Dr11NoHabitWinsTest` (4: the gate over the full 2,000 seeds; seven bots and five personalities; the committed report equals a fresh run, so it can't go stale; determinism), `BotsTest` (8: each bot's habit, both ways, and only moves the rules allow). `./gradlew check`: 480 tests, 0 failures.
   - CLAUDE.md gains `./gradlew sim:run`, and the validator's count is now 108 lines.
-- **Left:** items 7–8.
+- **Item 7 done (2026-12-06): the golden replays, the replay through real files, and the properties.**
+  - **Golden replays** (CODE; LLD §7.1): `logic/src/test/resources/replays/both-ways-seed-11.txt` and `…-12.txt`, each a seed and its first 14 customers' commands, with the state's hash after every result. Between them: buying and selling, "Last price?", both quick chips, offers, walk-aways with a call-back, bohni and a lowballed collector. The hash is the save's own header CRC32, so the phone can print the same one (slice 6). `testing.Replay` reads and plays them (LLD's `ReplayRunner`, renamed in LLD). `ReplayTest`: every hash matches straight through, and from every checkpoint the game resumed from its save plays on to the same hashes (F15 AC1, LC-3).
+  - **The replay through `Game` and real files** (INTEGRATION; LLD §7.2): `core`'s `ReplayThroughTheWriterTest` plays the same files through the real `SaveWriter` thread to real files; at every checkpoint `game.json` on disk has the replay's hash, and halfway the game is dropped, loaded from disk and played on to the same hashes. Its clock is the same instant as logic's `FakeClock.sliceDay`.
+  - **The properties over 1,000 seeds × every personality** (LLD §7.1): DR2, random play through the game with every command, both ways: cash never below ₹0 after any command, a refused one moves nothing, each game's save still loads (its invariants hold), and all five personalities are met (4 s). HE-2: every selling personality's walk-away price above scrap plus the margin, at both ends of the reputation meter. HE-10 was already over 1,000 seeds × every type and direction (item 3).
+  - `./gradlew check`: 484 tests, 0 failures.
+- **Left:** item 8, the proof.
 
 ## Phase 10 — Spike: faces on a cheap phone
 

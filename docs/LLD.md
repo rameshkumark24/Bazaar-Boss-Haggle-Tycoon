@@ -476,7 +476,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `ReplayRunner` | — | Every test level |
+| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replay` (reads and plays `replays/*.txt`; its hash is the save's header CRC, Phase 9) | — | Every test level |
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.
