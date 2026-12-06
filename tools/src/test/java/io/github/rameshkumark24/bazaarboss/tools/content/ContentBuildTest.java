@@ -2,10 +2,12 @@ package io.github.rameshkumark24.bazaarboss.tools.content;
 
 import static io.github.rameshkumark24.bazaarboss.tools.content.Fixtures.passes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.LongestFills;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
@@ -14,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.EnumMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,6 +74,39 @@ class ContentBuildTest {
         assertEquals(sourced.customerType("walk_in_seller").gender(), built.customerType("walk_in_seller").gender());
         assertEquals(sourced.personality("emotional_seller").params(), built.personality("emotional_seller").params());
         assertEquals(sourced.tuning().startingCash(), built.tuning().startingCash());
+    }
+
+    /**
+     * The validator checks max_len with the fills it makes from the CSV's rows; devtools' text test makes its own
+     * from the built files it reads back (TextTestScreen). Every line, in every voice, comes out the same (CL-2).
+     */
+    @Test
+    void theValidatorAndTheTextTestFillEveryLineAlike(@TempDir Path assets) throws IOException, ContentFormatException {
+        ContentValidator.Result result = ContentValidator.validate(ContentSources.fromDir(content()),
+                ContentValidator.Mode.DEBUG);
+        ContentBuilder.write(result, assets);
+        Map<Voice, Map<String, String>> built = new EnumMap<>(Voice.class);
+        for (Voice voice : Voice.values()) {
+            built.put(voice, ContentPackReader.readStrings(new String(Files.readAllBytes(
+                    assets.resolve("strings").resolve(voice.id() + ".json")), StandardCharsets.UTF_8)));
+        }
+        LongestFills textTest = LongestFills.of(built.get(Voice.ENGLISH), built.get(Voice.TANGLISH),
+                built.get(Voice.HINGLISH));
+        LongestFills validator = ContentValidator.fills(result.rows());
+        assertEquals(validator.item(), textTest.item());
+        int lines = 0;
+        for (StringRow row : result.rows()) {
+            for (Voice voice : Voice.values()) {
+                if (row.text(voice).isEmpty()) {
+                    continue;
+                }
+                String filled = validator.fill(row.text(voice));
+                assertEquals(filled, textTest.fill(built.get(voice).get(row.id)), row.id + " in " + voice.id());
+                assertFalse(filled.contains("{"), row.id + " in " + voice.id() + " kept a placeholder: " + filled);
+                lines++;
+            }
+        }
+        assertTrue(lines > 100, lines + " lines");
     }
 
     @Test

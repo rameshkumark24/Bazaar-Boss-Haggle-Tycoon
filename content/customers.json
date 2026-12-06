@@ -16,7 +16,13 @@
         "firstOfferMood": 0,
         "concedeBp": 4000,
         "concedePerMoodBp": 20,
-        "walkAtMood": -60
+        "concedeMinBp": 1000,
+        "concedeMaxBp": 9000,
+        "walkAtMood": -60,
+        "pleasedFromMood": 40,
+        "hopefulFromMood": 10,
+        "firmFromMood": -15,
+        "annoyedFromMood": -45
       }
     }
   ],

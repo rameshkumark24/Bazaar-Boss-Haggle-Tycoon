@@ -20,7 +20,8 @@ final class Fixtures {
             + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultBelowBp\": 5500,"
             + " \"insultMood\": -35, \"insultPatience\": 2, \"creepBelowBp\": 500, \"creepMood\": -10,"
             + " \"fairMoveMood\": 10, \"firstOfferMood\": 0, \"concedeBp\": 4000, \"concedePerMoodBp\": 20,"
-            + " \"walkAtMood\": -60}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
+            + " \"concedeMinBp\": 1000, \"concedeMaxBp\": 9000, \"walkAtMood\": -60, \"pleasedFromMood\": 40,"
+            + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"sells\": true, \"gender\": \"f\","
             + " \"verdictBuyLineId\": \"verdict_buy\"}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";

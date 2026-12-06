@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.content.LongestFills;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import java.util.Map;
@@ -38,7 +39,8 @@ final class TextTestScreen extends WidgetGroup {
         Map<String, String> english = table(Voice.ENGLISH);
         Map<String, String> tanglish = table(Voice.TANGLISH);
         Map<String, String> hinglish = table(Voice.HINGLISH);
-        String item = DevText.longestItem(english, tanglish, hinglish);
+        // The validator's fills, made the same way from the same tables (TRD TD-39).
+        LongestFills fills = LongestFills.of(english, tanglish, hinglish);
 
         // A screen title that isn’t speech: Roboto, not Rozha One (DESIGN §2.2).
         top.add(new DfLabel(styles, "Text test", Type.TITLE, Palette.TEXT)).left().expandX();
@@ -46,18 +48,18 @@ final class TextTestScreen extends WidgetGroup {
 
         Table lines = new Table();
         lines.top().left();
-        lines.add(wrapped("Every line in English, Tanglish and Hinglish, with {price} at " + DevText.PRICE
-                + " and {item} at its longest name, " + item + ".", Type.CAPTION, Palette.TEXT_MUTED))
+        lines.add(wrapped("Every line in English, Tanglish and Hinglish, with {price} at " + LongestFills.PRICE
+                + " and {item} at its longest name, " + fills.item() + ".", Type.CAPTION, Palette.TEXT_MUTED))
                 .colspan(2).growX().left().row();
         for (Map.Entry<String, String> line : english.entrySet()) {
             String id = line.getKey();
             boolean voiced = tanglish.containsKey(id) || hinglish.containsKey(id);
             lines.add(wrapped(voiced ? id : id + " (English in every voice)", Type.CAPTION, Palette.TEXT_MUTED))
                     .colspan(2).growX().left().padTop(Space.S16).row();
-            add(lines, Voice.ENGLISH, DevText.fill(line.getValue(), item));
+            add(lines, Voice.ENGLISH, fills.fill(line.getValue()));
             if (voiced) {
-                add(lines, Voice.TANGLISH, tanglish.containsKey(id) ? DevText.fill(tanglish.get(id), item) : null);
-                add(lines, Voice.HINGLISH, hinglish.containsKey(id) ? DevText.fill(hinglish.get(id), item) : null);
+                add(lines, Voice.TANGLISH, tanglish.containsKey(id) ? fills.fill(tanglish.get(id)) : null);
+                add(lines, Voice.HINGLISH, hinglish.containsKey(id) ? fills.fill(hinglish.get(id)) : null);
             }
         }
         scroll = new ScrollPane(lines);

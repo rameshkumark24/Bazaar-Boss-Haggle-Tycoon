@@ -72,6 +72,7 @@ dependencies {
 // The merged-manifest guard (TRD §4.11, EDGE-CASES BR-1): after each variant's manifest merge, it fails the
 // build if the app asks for a permission off the allowlist, or exports anything but the launcher and AndroidX's
 // ProfileInstallReceiver behind DUMP. It reads the merged manifest, so a library's additions count too (H4-1).
+// It also holds the settings: singleTask, the back callback, appCategory, and no debuggable release (Phase 8a).
 androidComponents {
     onVariants(selector().all()) { variant ->
         def name = variant.name.substring(0, 1).toUpperCase(Locale.ROOT) + variant.name.substring(1)
@@ -79,13 +80,13 @@ androidComponents {
         def applicationId = variant.applicationId
         def guard = tasks.register("check${name}MergedManifest", JavaExec) {
             group = 'verification'
-            description = "Checks the ${variant.name} merged manifest's permissions and exports (TRD §4.11)."
+            description = "Checks the ${variant.name} merged manifest's permissions, exports and settings (TRD §4.11)."
             classpath = configurations.manifestGuard
             defaultCharacterEncoding = 'UTF-8'
             mainClass = 'io.github.rameshkumark24.bazaarboss.tools.guards.ManifestGuard'
             inputs.file(manifest).withPropertyName('mergedManifest')
             argumentProviders.add({
-                [variant.name, applicationId.get(), manifest.get().asFile.absolutePath]
+                [variant.name, applicationId.get(), variant.buildType, manifest.get().asFile.absolutePath]
             } as CommandLineArgumentProvider)
         }
         tasks.named('check') {

@@ -1,38 +1,24 @@
 package io.github.rameshkumark24.bazaarboss.tools.content;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.LongestFills;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
-import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
 /**
  * The {placeholders} a line holds, which the game fills in: the same ones in every voice, none it doesn't
  * know, and each line within its max_len once they're filled with the longest value each can take (CL-2).
- * devtools' text test screen fills them the same way (DevText.LONGEST), so the overflow shows on a phone too.
+ * The fills are logic's {@link LongestFills}, which devtools' text test fills with too, so the overflow the
+ * build refuses is the one a phone would show.
  */
 final class Placeholders {
-
-    /** The longest value of each placeholder the game fills, but {item}: that's the longest item name. */
-    static final Map<String, String> LONGEST;
-
-    static {
-        Map<String, String> longest = new LinkedHashMap<>();
-        // CL-2's example; the formats write ASCII digits, so the font check covers them (DV-1).
-        longest.put("price", IndianNumberFormat.rupees(9_999_999));
-        longest.put("n", "9999");
-        longest.put("percent", IndianNumberFormat.MINUS + "100");
-        longest.put("item", "");
-        LONGEST = Collections.unmodifiableMap(longest);
-    }
 
     private Placeholders() {
     }
 
-    static void check(List<StringRow> rows, String longestItem, Problems problems) {
+    static void check(List<StringRow> rows, LongestFills fills, Problems problems) {
         for (StringRow row : rows) {
             if (row.maxLen < 0) {
                 problems.error(row.where(), "has a max_len that isn’t a whole number from 1 to 9999.");
@@ -51,9 +37,9 @@ final class Placeholders {
                 }
                 Set<String> names = namesOrEmpty(text);
                 for (String name : names) {
-                    if (!LONGEST.containsKey(name)) {
+                    if (!LongestFills.NAMES.contains(name)) {
                         problems.error(row.where(voice), "has {" + name + "}, which the game doesn’t fill in. It fills"
-                                + " in " + braced(LONGEST.keySet()) + ".");
+                                + " in " + braced(LongestFills.NAMES) + ".");
                     }
                 }
                 if (voice != Voice.ENGLISH && !row.en.isEmpty() && !names.equals(english)) {
@@ -61,7 +47,7 @@ final class Placeholders {
                             + braced(english) + ". Every voice takes the same placeholders.");
                 }
                 if (row.maxLen > 0) {
-                    String filled = fill(text, longestItem);
+                    String filled = fills.fill(text);
                     int length = filled.codePointCount(0, filled.length());
                     if (length > row.maxLen) {
                         problems.error(row.where(voice), "is " + length + " characters with the longest values filled"
@@ -71,16 +57,6 @@ final class Placeholders {
                 }
             }
         }
-    }
-
-    /** The line with each placeholder at its longest. */
-    static String fill(String text, String longestItem) {
-        String filled = text;
-        for (Map.Entry<String, String> entry : LONGEST.entrySet()) {
-            String value = entry.getKey().equals("item") ? longestItem : entry.getValue();
-            filled = filled.replace("{" + entry.getKey() + "}", value);
-        }
-        return filled;
     }
 
     /** The names of the well-formed placeholders, sorted. */
@@ -128,7 +104,7 @@ final class Placeholders {
     }
 
     /** "{item}, {price}", or "none". */
-    static String braced(Set<String> names) {
+    static String braced(Collection<String> names) {
         if (names.isEmpty()) {
             return "none";
         }

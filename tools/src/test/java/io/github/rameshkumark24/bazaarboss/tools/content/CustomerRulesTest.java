@@ -34,6 +34,29 @@ class CustomerRulesTest {
                 "customers.json, personality emotional_seller", "moodStart is 150");
     }
 
+    /** The mood words' steps fall: a step not below the one before leaves a word that could never show. */
+    @Test
+    void moodWordStepsThatDontFallFail() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"firmFromMood\": -15", "\"firmFromMood\": 10"))),
+                "customers.json, personality emotional_seller", "firmFromMood is 10, not below hopefulFromMood's 10");
+    }
+
+    @Test
+    void moodWordStepsThatFallPass() {
+        passes(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"firmFromMood\": -15", "\"firmFromMood\": 9"))));
+    }
+
+    @Test
+    void aConcessionWhoseLeastIsAboveItsMostFails() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"concedeMinBp\": 1000", "\"concedeMinBp\": 9500"))),
+                "customers.json, personality emotional_seller", "concedeMinBp is 9500, above concedeMaxBp's 9000");
+    }
+
+    @Test
+    void aConcessionFixedAtOneShareMayPass() {
+        passes(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("\"concedeMinBp\": 1000", "\"concedeMinBp\": 9000"))));
+    }
+
     /** A game opens with a walk-in seller (PRD F1), so a pack where nobody sells could never start one. */
     @Test
     void aPackWithNoWalkInSellerFails() {

@@ -38,7 +38,7 @@ final class DependencyRules {
     static final Map<String, List<String>> PORTS = new HashMap<>();
 
     static {
-        PORTS.put("content", Arrays.asList("LineId", "Voice", "ContentPack"));
+        PORTS.put("content", Arrays.asList("LineId", "Voice", "ContentPack", "LongestFills"));
         PORTS.put("persist", Arrays.asList("LoadOutcome", "SaveFiles", "SaveLoader", "ContentPackReader"));
     }
 

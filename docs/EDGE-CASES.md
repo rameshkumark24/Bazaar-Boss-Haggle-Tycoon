@@ -273,6 +273,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** one activity, one game, one writer.
 - **Fix in:** `android` — `launchMode="singleTask"`, plus finishing any launcher instance that isn't its task's root. `core` — one `SaveWriter` per process; a new game object waits for its queue before loading.
 - **Reproduce:** the command above. Afterwards there must be one instance: `"$ADB" shell dumpsys activity activities | grep -o "ActivityRecord{[0-9a-f]* u0 $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher t[0-9]*}" | sort -u`.
+- **Guarded since Phase 8a (2026-12-06):** the merged-manifest guard fails the build if the launcher loses `launchMode="singleTask"`.
 - **Fixed in Phase 6 (2026-11-29), on Android 16:**
   - With `singleTask`, the command above printed "Activity not started, intent has been delivered to currently running top-most instance", leaving one instance.
   - With `singleTask` taken out for the test, the launcher's own check closed the second copy: one instance, in the same process, with no crash.
