@@ -994,6 +994,11 @@ PROGRESS:
   6. **Play Console, with the owner** (a step-by-step checklist): the privacy URL; Data safety "No data collected or shared"; ads "No"; the advertising ID "No"; the content rating, after reading its gambling definitions (Q16); target audience 18+; app access; then the internal testing track, Play App Signing, the bundle uploaded, the owner as tester, and the build installed on the owner's phone from Play.
   7. **The proof:** every DONE WHEN check.
 - **Item 1 done (2026-12-07): the docs.** TRD §5.3 (a Terms row), §5.4 (`…/terms/`, `…/terms/v1/`) and §6.1 (the terms URL permanent); LLD (the router's three classes and what each owns; `LaunchRouter` with Phase 22); APP-FLOW row 9 (v1's Settings from Pause, back to the paused haggle); DESIGN §2.5 (the subset's icons, `arrow_back` added); PRD CR15 (the developer's name) and its change log. **The data table is unchanged:** Settings shows two versions and opens two pages, and collects nothing.
+- **Item 2 done (2026-12-07): the pages,** waiting for the owner's read before they're published.
+  - `site/bazaar-boss/privacy/v1/` and `privacy/` (identical), the privacy policy v1, effective 7 December 2026: each section traces to a row of PRD §8.5 and a point of CR15 (who: Rameshkumar Kannan, the contact email; no personal data, ads, analytics or accounts; saves on the phone; Android's backup to the player's own Drive; shares only where sent; emails kept 12 months; crash reports are Google's own; testers' list; the waitlist; not for children; requests within 7 days; changes and the version addresses).
+  - `site/bazaar-boss/terms/v1/` and `terms/` (identical), the short terms v1: game money has no value and can't be traded; no prizes; for 18 and over; no warranty; the privacy link; Indian law; changes; the contact.
+  - Styled like the waitlist page, from the palette and DESIGN's scales: no cookies, trackers, scripts or outside loads, and long addresses wrap. Checked against DESIGN §7: no em dash, "!", "Please", "Oops" or "Successfully"; curly apostrophes.
+  - Rendered at a true 360 px (headless Chrome and Edge lay pages out wider than 360, so each page was framed at 360 px): `shots/p07-privacy-360-local.png`, `shots/p07-terms-360-local.png`.
 
 ## Phase 8 — The words: the content pipeline and three voices
 
