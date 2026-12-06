@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -13,9 +14,10 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
  * The save is from a newer version of the game: it's left untouched, and nothing else can happen until an
- * update (F15 AC7; APP-FLOW §1.7). Back, and the one button, leave the game.
+ * update (F15 AC7; APP-FLOW §1.7). Back, and the one button, leave the game. Its card is the screen itself, not
+ * one of the app's queued cards, so back takes this screen's row of the table (BackDispatcher).
  */
-final class NewerSaveScreen extends WidgetGroup {
+final class NewerSaveScreen extends WidgetGroup implements ScreenRouter.Screen {
 
     private final Styles styles;
     private final ModalLayer layer;
@@ -34,7 +36,23 @@ final class NewerSaveScreen extends WidgetGroup {
         layer.show(card);
     }
 
-    void setInsets(Insets next) {
+    @Override
+    public Actor actor() {
+        return this;
+    }
+
+    @Override
+    public ScreenRouter.Kind kind() {
+        return ScreenRouter.Kind.NEWER_SAVE;
+    }
+
+    /** Nothing changes under it: it's always the root. */
+    @Override
+    public void shown() {
+    }
+
+    @Override
+    public void setInsets(Insets next) {
         if (!next.equals(insets)) {
             insets = next;
             invalidate();

@@ -115,15 +115,12 @@ public final class HaggleFlow implements TapGuard.Display {
     }
 
     /**
-     * Back (APP-FLOW §1.7), the safe choice: Pause goes back to the haggle; a result card continues; a haggle
-     * pauses, and never walks away (F15 AC6). While a commit runs, back waits like any tap.
+     * The haggle's row of APP-FLOW §1.7, which BackDispatcher runs when no card is up: back pauses, and never
+     * walks away (F15 AC6). While a commit runs, back waits like any tap. Pause's own back (Resume) and a
+     * result's (Continue) are their cards' safe choices.
      */
-    public void back() {
-        if (paused) {
-            resume();
-        } else if (shown.haggle() == null) {
-            next(null);
-        } else if (!guard.isBusy()) {
+    public void backFromHaggle() {
+        if (!guard.isBusy()) {
             pause();
         }
     }

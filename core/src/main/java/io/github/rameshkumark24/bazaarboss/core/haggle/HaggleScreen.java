@@ -12,6 +12,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import com.badlogic.gdx.utils.Align;
+import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
+import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -22,7 +24,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
-import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
@@ -48,9 +49,10 @@ import java.util.List;
  * customer's face, mood word, reason and patience; what they say; the item with its price tag; the offers so
  * far; then the bottom panel with the quick chips and "Last price?", the slider, and Walk away, Accept and
  * Offer, the one marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay
- * inside the safe insets. It renders what {@link HaggleFlow} hands it and decides nothing.
+ * inside the safe insets. It renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through
+ * the app's {@link ModalQueue}, and what back does is BackDispatcher's (APP-FLOW §1.7).
  */
-public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
+public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, ScreenRouter.Screen {
 
     private final Styles styles;
     private final HaggleFlow flow;
@@ -89,7 +91,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private final GameButton accept;
     private final GameButton offer;
 
-    private final ModalLayer modal;
+    private final ModalQueue modals;
     private ModalCard pauseCard;
     private GameButton resultButton;
     private HaggleView view;
@@ -98,8 +100,10 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private Insets insets = Insets.NONE;
     private final Rectangle excluded = new Rectangle();
 
-    public HaggleScreen(Styles styles, HaggleFlow flow, PlatformServices platform, BazaarSteps steps) {
+    public HaggleScreen(Styles styles, HaggleFlow flow, PlatformServices platform, BazaarSteps steps,
+            ModalQueue modals) {
         this.styles = styles;
+        this.modals = modals;
         this.flow = flow;
         this.platform = platform;
         this.steps = steps;
@@ -167,12 +171,10 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         panel.add(slider).growX().padTop(Space.S16).row();
         panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
 
-        modal = new ModalLayer(styles);
         addActor(top);
         addActor(banners);
         addActor(scroll);
         addActor(panel);
-        addActor(modal);
         flow.attach(this);
     }
 
@@ -196,9 +198,22 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         }
     }
 
-    /** Back, while this screen is up: a card's safe choice, or the flow's (APP-FLOW §1.7). */
-    public void back() {
-        flow.back();
+    @Override
+    public Actor actor() {
+        return this;
+    }
+
+    @Override
+    public ScreenRouter.Kind kind() {
+        return ScreenRouter.Kind.HAGGLE;
+    }
+
+    /** Back on top, Settings gone: the haggle as it stands, its card (Pause or a result) shown again. */
+    @Override
+    public void shown() {
+        pauseCard = null;
+        resultButton = null;
+        flow.attach(this);
     }
 
     /** An info banner that leaves on its own: "Couldn't read your save…" after a new game replaced it. */
@@ -242,10 +257,10 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     public void showPause(boolean paused) {
         if (paused && pauseCard == null && view != null) {
             pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume);
-            modal.show(pauseCard);
+            modals.show(pauseCard);
         } else if (!paused && pauseCard != null) {
             pauseCard = null;
-            modal.hide(null);
+            modals.hide();
         }
         applyControls();
     }
@@ -269,7 +284,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         if (pauseCard != null) {
             // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
             pauseCard = Cards.pause(styles, view, problem == null, flow::resume);
-            modal.show(pauseCard);
+            modals.show(pauseCard);
         }
         invalidate();
     }
@@ -301,8 +316,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         float scrollTop = banners.getChildren().size == 0 ? top.getY() - Space.S8 : banners.getY();
         // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
         scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, scrollTop - panelHeight));
-        modal.setSafeArea(left, bottom, right, topInset);
-        modal.setBounds(0, 0, width, getHeight());
         // Laid out here, inside this group's own validate, so wrapped lines settle in the same frame.
         top.validate();
         banners.validate();
@@ -370,19 +383,19 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private void openResult(ModalCard card) {
         pauseCard = null;
         resultButton = (GameButton) card.findActor(Cards.ACTION);
-        modal.show(card);
+        modals.show(card);
     }
 
     private void closeResult() {
         if (resultButton != null) {
             resultButton = null;
-            modal.hide(null);
+            modals.hide();
         }
     }
 
     /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */
     private void applyControls() {
-        boolean open = view != null && !modal.isShowing();
+        boolean open = view != null && !modals.isShowing();
         pause.setDisabled(!open);
         walk.setDisabled(!open);
         accept.setDisabled(!open || !view.acceptAvailable());

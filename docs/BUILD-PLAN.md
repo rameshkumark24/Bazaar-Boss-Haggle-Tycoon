@@ -999,6 +999,13 @@ PROGRESS:
   - `site/bazaar-boss/terms/v1/` and `terms/` (identical), the short terms v1: game money has no value and can't be traded; no prizes; for 18 and over; no warranty; the privacy link; Indian law; changes; the contact.
   - Styled like the waitlist page, from the palette and DESIGN's scales: no cookies, trackers, scripts or outside loads, and long addresses wrap. Checked against DESIGN §7: no em dash, "!", "Please", "Oops" or "Successfully"; curly apostrophes.
   - Rendered at a true 360 px (headless Chrome and Edge lay pages out wider than 360, so each page was framed at 360 px): `shots/p07-privacy-360-local.png`, `shots/p07-terms-360-local.png`.
+- **Item 3 done (2026-12-07): the router.**
+  - `core.app.ScreenRouter`: a stack of screens on their own layer; only the top one is on it, and a screen that comes back to the top re-renders (`Screen.shown`). `root` keeps the new root's own card; `push` and `pop` clear the cards.
+  - `core.app.ModalQueue`: the app's one card layer, above every screen, replacing `HaggleScreen`'s own: one card at a time, a screen's own card replacing the one up, an offered card waiting its turn.
+  - `core.app.BackDispatcher`: APP-FLOW §1.7's table in one place: a card up takes its own safe choice; otherwise the haggle pauses (never a walk-away, and not while a step is saving), Settings goes one level up, the newer-save block leaves the app. `HaggleFlow.back()` became `backFromHaggle()`, the haggle's own row.
+  - `HaggleScreen` and `NewerSaveScreen` are routed screens; `BazaarBossGame` builds the stage as the screens' layer under the cards' layer, and a whole-screen devtools overlay hides both.
+  - Tests: `BackDispatcherTest` (6: each row, a card first, the stack), and `HaggleFlowTest`'s back tests split into the haggle's row, waiting while saving, and a result's Continue. `./gradlew check`: 491 tests, 0 failures.
+  - On the emulator (Medium_Phone_API_36.1): back paused the haggle, back on Pause resumed it, back on the deal card brought the next customer; the crash buffer stayed empty.
 
 ## Phase 8 — The words: the content pipeline and three voices
 

@@ -1,0 +1,102 @@
+package io.github.rameshkumark24.bazaarboss.core.app;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * The stack of screens (LLD §1.2; from Phase 7): the haggle at the bottom, Settings pushed over it; the
+ * newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
+ * and take no taps, and keep their state for when they come back. What back does on each is
+ * {@link BackDispatcher}'s; this only pushes and pops.
+ */
+public final class ScreenRouter {
+
+    /** Which row of APP-FLOW §1.7 back takes on a screen. */
+    public enum Kind {
+        HAGGLE,
+        SETTINGS,
+        NEWER_SAVE
+    }
+
+    /** A screen the router holds. */
+    public interface Screen {
+        Actor actor();
+
+        Kind kind();
+
+        /** The bars and cutout, in screen pixels (DV-3; TD-25). */
+        void setInsets(Insets insets);
+
+        /** Back on top, after the screen over it went: it shows what's true now, its own card too. */
+        void shown();
+    }
+
+    private final Group layer;
+    private final List<Screen> stack = new ArrayList<>();
+    private Runnable onChange = () -> { };
+
+    /** Screens go on this layer, under the cards. */
+    public ScreenRouter(Group layer) {
+        this.layer = layer;
+    }
+
+    /** Runs whenever a screen goes over another or comes off: the cards over the one below go (ModalQueue). */
+    public void onChange(Runnable action) {
+        onChange = action;
+    }
+
+    /** This screen alone: any others go. Its own card, if it showed one as it was made, stays. */
+    public void root(Screen screen) {
+        for (Screen gone : stack) {
+            gone.actor().remove();
+        }
+        stack.clear();
+        stack.add(screen);
+        layer.addActor(screen.actor());
+    }
+
+    /** This screen over the top one, which keeps its state underneath. */
+    public void push(Screen screen) {
+        Check.state(!stack.isEmpty(), "a screen is pushed over another");
+        top().actor().remove();
+        stack.add(screen);
+        layer.addActor(screen.actor());
+        onChange.run();
+    }
+
+    /** The top screen goes, and the one under it comes back. False at the root, which never goes this way. */
+    public boolean pop() {
+        if (stack.size() < 2) {
+            return false;
+        }
+        stack.remove(stack.size() - 1).actor().remove();
+        Screen under = top();
+        layer.addActor(under.actor());
+        onChange.run();
+        under.shown();
+        return true;
+    }
+
+    public Screen top() {
+        Check.state(!stack.isEmpty(), "no screen yet");
+        return stack.get(stack.size() - 1);
+    }
+
+    public boolean isEmpty() {
+        return stack.isEmpty();
+    }
+
+    /** The screens' kinds from the root up: what a rebuild makes again (a font-size change). */
+    public List<Kind> kinds() {
+        List<Kind> kinds = new ArrayList<>();
+        for (Screen screen : stack) {
+            kinds.add(screen.kind());
+        }
+        return Collections.unmodifiableList(kinds);
+    }
+}

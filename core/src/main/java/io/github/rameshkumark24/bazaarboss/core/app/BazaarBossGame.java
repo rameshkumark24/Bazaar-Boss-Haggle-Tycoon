@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
@@ -18,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
@@ -34,10 +36,12 @@ import java.io.IOException;
 import java.security.SecureRandom;
 
 /**
- * The game: the shell around the slice's one screen (LLD §1; TRD §4.10). At start it waits for the process's
- * writer to finish anything an earlier game left, then loads the save: a first launch or an unreadable save
- * starts a new game, a newer save blocks the game untouched (F15 AC7). Every frame is drawn on demand; a font
- * or display size change rebuilds the styles and the screen, while the game and the flow carry on (LC-2).
+ * The game: the shell around the screens (LLD §1; TRD §4.10). At start it waits for the process's writer to
+ * finish anything an earlier game left, then loads the save: a first launch or an unreadable save starts a new
+ * game, a newer save blocks the game untouched (F15 AC7). The screens are a stack ({@link ScreenRouter}) under
+ * one layer of cards ({@link ModalQueue}), and back goes to one table ({@link BackDispatcher}). Every frame is
+ * drawn on demand; a font or display size change rebuilds the styles and the screens, while the game and the
+ * flow carry on (LC-2).
  */
 public class BazaarBossGame extends ApplicationAdapter {
 
@@ -52,8 +56,12 @@ public class BazaarBossGame extends ApplicationAdapter {
     private ContentPack pack;
     /** Null while a newer save blocks the game. */
     private HaggleFlow flow;
-    private HaggleScreen screen;
-    private NewerSaveScreen blocked;
+    /** The screens and their cards; hidden while a devtools overlay takes the whole screen. */
+    private WidgetGroup app;
+    private ScreenRouter router;
+    private ModalQueue modals;
+    private BackDispatcher dispatcher;
+    private HaggleScreen haggleScreen;
     /** A new game replaced a save nobody could read: the first screen says so. */
     private boolean unreadable;
     /** Debug builds and the desktop window only; null in a release build. */
@@ -143,7 +151,10 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
     }
 
-    /** Styles for the density and font scale now, and the screen built with them from the flow. */
+    /**
+     * Styles for the density and font scale now, and the screens built with them from the flow: the stage holds
+     * the screens' layer under the cards' layer, and the router's stack is made again as it stood.
+     */
     private void rebuild() {
         stage.clear();
         devOverlay = null;
@@ -153,30 +164,38 @@ public class BazaarBossGame extends ApplicationAdapter {
         styles = new Styles(fonts, platform.density(), TextSize.forFontScale(platform.fontScale()));
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
+        app = new WidgetGroup();
+        app.setFillParent(true);
+        WidgetGroup screens = new WidgetGroup();
+        screens.setFillParent(true);
+        modals = new ModalQueue(new ModalLayer(styles));
+        app.addActor(screens);
+        app.addActor(modals.layer());
+        stage.addActor(app);
+        router = new ScreenRouter(screens);
+        router.onChange(modals::clear);
         if (flow == null) {
-            blocked = new NewerSaveScreen(styles);
-            stage.addActor(blocked);
+            router.root(new NewerSaveScreen(styles));
         } else {
-            screen = new HaggleScreen(styles, flow, platform, pack.steps());
-            stage.addActor(screen);
+            haggleScreen = new HaggleScreen(styles, flow, platform, pack.steps(), modals);
+            router.root(haggleScreen);
             if (devTools != null) {
-                screen.onCashLongPress(() -> devTools.open(new Dev()));
+                haggleScreen.onCashLongPress(() -> devTools.open(new Dev()));
             }
             if (unreadable) {
-                screen.inform(Strings.UNREADABLE);
+                haggleScreen.inform(Strings.UNREADABLE);
                 unreadable = false;
             }
         }
+        dispatcher = new BackDispatcher(router, modals, () -> flow.backFromHaggle(), () -> Gdx.app.exit());
         Gdx.graphics.requestRendering();
     }
 
     private void back() {
         if (devOverlay != null) {
             new Dev().close();
-        } else if (screen != null) {
-            screen.back();
         } else {
-            Gdx.app.exit();
+            dispatcher.back();
         }
     }
 
@@ -187,11 +206,10 @@ public class BazaarBossGame extends ApplicationAdapter {
 
     @Override
     public void render() {
-        if (screen != null) {
-            screen.setInsets(platform.safeInsets());
-        } else if (blocked != null) {
-            blocked.setInsets(platform.safeInsets());
-        }
+        Insets insets = platform.safeInsets();
+        router.top().setInsets(insets);
+        float d = styles.density;
+        modals.setSafeArea(insets.left / d, insets.bottom / d, insets.right / d, insets.top / d);
         ScreenUtils.clear(Palette.SURFACE);
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
@@ -234,9 +252,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         public void show(Actor overlay, boolean wholeScreen) {
             close();
             devOverlay = overlay;
-            if (screen != null) {
-                screen.setVisible(!wholeScreen);
-            }
+            app.setVisible(!wholeScreen);
             stage.addActor(overlay);
             Gdx.graphics.requestRendering();
         }
@@ -247,9 +263,7 @@ public class BazaarBossGame extends ApplicationAdapter {
                 devOverlay.remove();
                 devOverlay = null;
             }
-            if (screen != null) {
-                screen.setVisible(true);
-            }
+            app.setVisible(true);
             Gdx.graphics.requestRendering();
         }
 
