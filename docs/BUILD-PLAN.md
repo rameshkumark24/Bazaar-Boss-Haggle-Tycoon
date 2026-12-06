@@ -216,7 +216,12 @@ PROGRESS:
   - **People:** 20 people are ready to play (the owner, 2026-11-25). That's enough for 16–18 closed testers plus the 5 G1 playtesters, who can be among them. Their Android versions aren't checked yet.
   - **Item 7, in part:** yes to Roboto, Rozha One and gdx-freetype (the owner, 2026-11-25), so Phase 3 can start. Material Symbols, gdx-tools, the API 24 image and the sounds aren't answered yet.
   - **Item 7, more:** yes to Material Symbols (the owner, 2026-11-26), for Phase 6's icon atlas (LLD U20). gdx-tools, the API 24 image and the sounds aren't answered yet.
-- **Left:** items 1–6, apart from the head count; the rest of item 7.
+- **Done on 2026-12-07, by the owner, with the agent's step-by-step guide:**
+  - **Item 1:** 2-step verification is on for Google and GitHub (the owner confirmed in chat).
+  - **Item 3:** the upload key exists outside git, at `C:\Users\Asus\keys\bazaarboss-upload.jks` (PKCS12, alias `upload`, RSA 4096, 10,000 days). Its password is in a password manager, and the file is backed up twice (the owner confirmed). `git status` shows no `.jks` or `.keystore`. In Git Bash `keytool` isn't on the PATH, and a pasted command picked up invisible characters, so the key was made by double-clicking `make-upload-key.bat` in that folder: it runs the JDK's `keytool` in a Windows console, where the password stays hidden.
+  - **Item 4:** the Play Console app entry exists: "Bazaar Boss: Haggle Tycoon", a free game, package `io.github.rameshkumark24.bazaarboss` (a screenshot of its dashboard, 2026-12-07). Play Console shows a "Declare your trader status" banner (the EU's Digital Services Act); it doesn't block the internal track.
+  - Phase 7's needs from this phase are met: the upload key, the Play Console entry, and the game's email (the owner's own, PRD CR12).
+- **Left:** item 2 (the requests log), item 5 (each tester's Android version), item 6 (the borrowed phone) and the rest of item 7 (gdx-tools, the API 24 image, the sounds).
 
 ---
 
@@ -920,7 +925,7 @@ PROGRESS:
 
 ## Phase 7 — The legal pages and the first Play upload
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: The privacy policy and short terms are live at public URLs and linked inside the game, and the vertical slice is installed on the owner's phone from Play's internal testing track.
 
@@ -966,6 +971,21 @@ DEPENDS ON: Phase 6; Phase 2 (the upload key, the Play Console entry, the game's
 PLAN MODE: Yes. It makes statements about user data, and it handles the signing key.
 
 PROGRESS:
+- **Started 2026-12-07** on branch `phase-7-legal-and-play`, cut from `main` at `1994f16` (Phase 10 merged, PR #11), once Phase 2's upload key, Play Console entry and 2-step verification were done (Phase 2's PROGRESS). Plan mode: the plan below waits for the owner's approval before any code.
+- **Found while reading:**
+  - TRD §5.4 and §6.1 name the policy's URLs but not the terms', which DONE WHEN 5 names (`…/terms/`); §5.3 has no intent row for Terms.
+  - `PlatformServices` can't open a URL yet. libGDX's `Gdx.net.openURI` checks for a browser first, which Android 11+ hides without a `<queries>` block, so TRD §5.3's rule (start the intent, catch `ActivityNotFoundException`) needs our own method.
+  - The icon subset has no back arrow (pause, add, remove, coin, info, error), so Settings' way back needs either a new icon (a download) or a text button.
+  - `AppVersions` holds only the versionCode; Settings shows the versionName too (F16 AC4). The save's version is `SaveFormat.CURRENT`.
+  - LLD lists `LaunchRouter` with the router for Phase 7, but this phase's BUILD doesn't; launch routing stays in `BazaarBossGame` until Phase 22's first launch.
+- **The plan (awaiting approval), one commit per item:**
+  1. **Docs first:** TRD §5.3 (a Terms row, like the policy's), §5.4 and §6.1 (`…/terms/` and `…/terms/v1/`, permanent); LLD (what `ScreenRouter`, `ModalQueue` and `BackDispatcher` own); APP-FLOW's Settings row for v1; DESIGN's Settings screen; the PRD data table checked unchanged (Settings shows versions and opens two pages; nothing is collected).
+  2. **The pages:** privacy policy v1 at `site/bazaar-boss/privacy/` and `privacy/v1/`, written only from PRD §8.5 and CR15; short terms v1 at `terms/` and `terms/v1/` (game money has no value; no prizes; no warranty; Indian law; the contact). Styled like the waitlist page: no cookies, trackers or outside loads. 360-px screenshots. Published after the owner reads them.
+  3. **The router:** `core.app.ScreenRouter` (a stack: the haggle, Settings; the newer-save block as a root), `ModalQueue` (one card at a time) and `BackDispatcher` (APP-FLOW §1.7's rows, moved out of `HaggleFlow.back()`). Tests for the back table and the stack.
+  4. **Settings, from Pause:** a Settings button on the Pause card; the screen holds Privacy policy and Terms (opened in the browser through a new `PlatformServices.openUrl`; with no browser, a card shows the address), the app version (versionName and versionCode) and the save version. Its lines in `strings.csv`. Tests: the view shows both versions (CODE).
+  5. **The release build:** a signing config read from a properties file outside git (with none, the release build is unsigned and says so); R8 with shrinking, and keep rules for libGDX; `assembleRelease` and `bundleRelease`; `aapt2 dump permissions`; the R8 build plays the slice, is killed and resumes, on the emulator.
+  6. **Play Console, with the owner** (a step-by-step checklist): the privacy URL; Data safety "No data collected or shared"; ads "No"; the advertising ID "No"; the content rating, after reading its gambling definitions (Q16); target audience 18+; app access; then the internal testing track, Play App Signing, the bundle uploaded, the owner as tester, and the build installed on the owner's phone from Play.
+  7. **The proof:** every DONE WHEN check.
 
 ## Phase 8 — The words: the content pipeline and three voices
 
