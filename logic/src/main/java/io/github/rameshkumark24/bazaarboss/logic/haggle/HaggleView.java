@@ -152,7 +152,7 @@ public final class HaggleView {
         }
         List<Quick> quick = QuickButtons.of(side, table, last, cash, steps);
         return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, condition,
-                HaggleRules.moodWordId(personality, visit.mood()), personality.patienceStart(), quick, offerMin,
+                HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
                 offerMax, cash);
     }
 

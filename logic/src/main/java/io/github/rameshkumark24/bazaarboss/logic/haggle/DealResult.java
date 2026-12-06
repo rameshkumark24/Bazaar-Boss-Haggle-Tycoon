@@ -16,6 +16,7 @@ public final class DealResult {
     private final long costBasis;
     private final Long profit;
     private final int reputationDelta;
+    private final String reputationReasonId;
     private final long verdictPrice;
     private final String verdictLineId;
 
@@ -27,6 +28,7 @@ public final class DealResult {
         this.costBasis = deal.costBasis();
         this.profit = deal.profit();
         this.reputationDelta = deal.reputationDelta();
+        this.reputationReasonId = deal.reputationReasonId();
         this.verdictPrice = deal.walkAway();
         this.verdictLineId = verdictLineId;
     }
@@ -67,14 +69,14 @@ public final class DealResult {
         return profit;
     }
 
-    /** Reputation changes arrive in a later phase (decision E), so this is 0 in the slice. */
+    /** How far reputation moved, or 0 (F8 AC1). */
     public int reputationDelta() {
         return reputationDelta;
     }
 
-    /** No reputation change, so no reason line, in the slice. */
+    /** The line that says why, its {n} the signed change: "−3 reputation: lowballed a collector." Null at 0. */
     public String reputationReasonId() {
-        return null;
+        return reputationReasonId;
     }
 
     /** The exact price they'd have gone to (DR7). */

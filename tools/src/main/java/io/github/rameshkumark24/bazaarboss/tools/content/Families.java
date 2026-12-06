@@ -19,11 +19,14 @@ final class Families {
      * she needs the pair too.
      */
     static final Set<String> ABOUT_CUSTOMER = set("mood", "reason", "lesson", "verdict");
+    /** Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). */
+    static final Set<String> ABOUT_PLAYER = set("reputation");
     static final Set<String> KNOWN;
 
     static {
         Set<String> known = new LinkedHashSet<>(ENGLISH_ONLY);
         known.addAll(ABOUT_CUSTOMER);
+        known.addAll(ABOUT_PLAYER);
         KNOWN = Collections.unmodifiableSet(known);
     }
 

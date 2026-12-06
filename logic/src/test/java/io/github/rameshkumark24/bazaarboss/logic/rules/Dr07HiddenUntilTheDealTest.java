@@ -40,13 +40,14 @@ class Dr07HiddenUntilTheDealTest {
         }
     }
 
+    /** Its lesson, and any reputation change with its reason (F8 AC1): nothing that could hold a price. */
     @Test
     void dr07_aWalkAwayCarriesOnlyItsLesson() {
         Set<String> methods = new TreeSet<>();
         for (Method method : WalkedAway.class.getDeclaredMethods()) {
             methods.add(method.getName());
         }
-        assertEquals(new TreeSet<>(Arrays.asList("lessonLineId")), methods);
+        assertEquals(new TreeSet<>(Arrays.asList("lessonLineId", "reputationDelta", "reputationReasonId")), methods);
     }
 
     @Test
@@ -64,7 +65,7 @@ class Dr07HiddenUntilTheDealTest {
     @Test
     void dr07_aSaleShowsTheBuyersVerdict() {
         CustomerTypeDef trader = Haggles.PACK.customerType("shrewd_trader");
-        DealRecord sale = new DealRecord(1, 1, Packs.BRASS_LAMP, Direction.BUYS, 900, 500, 400L, 0, 1_050, 1);
+        DealRecord sale = new DealRecord(1, 1, Packs.BRASS_LAMP, Direction.BUYS, 900, 500, 400L, 0, null, 1_050, 1);
         DealResult result = DealResult.of(sale, Haggles.PACK.item(Packs.BRASS_LAMP), trader);
         assertFalse(result.bought());
         assertEquals(1_050, result.verdictPrice());

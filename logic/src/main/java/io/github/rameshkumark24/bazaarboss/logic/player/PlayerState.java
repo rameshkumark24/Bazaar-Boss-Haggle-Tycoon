@@ -9,7 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 public final class PlayerState {
 
     long cash;
-    private final int reputation;
+    int reputation;
     private final String tierId;
     private final int dayNumber;
     private final long goalProgress;

@@ -148,14 +148,14 @@ class PersonalitiesTest {
         assertTrue(loving.loves(lamp.categoryId()));
         for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
             Visit lovedBuy = VisitFactory.buyer(1, loving, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS);
+                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
             Visit plainBuy = VisitFactory.buyer(1, indifferent, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS);
+                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
             assertTrue(lovedBuy.walkAway() > plainBuy.walkAway(), "they'd pay more for a lamp they love");
         }
         Visit lovedSell = Haggles.fromSeed(loving, Direction.SELLS, 7);
         Visit plainSell = VisitFactory.walkInSeller(1, indifferent, PACK.personality("collector"), lamp,
-                PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(7));
+                PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(7), Haggles.MIDDLE);
         assertTrue(lovedSell.walkAway() > plainSell.walkAway(), "they'd ask more for a lamp they love");
     }
 

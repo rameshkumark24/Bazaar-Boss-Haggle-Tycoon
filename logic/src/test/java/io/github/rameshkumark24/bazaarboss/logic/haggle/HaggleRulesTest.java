@@ -124,10 +124,10 @@ class HaggleRulesTest {
     @Test
     void theCallBacksChanceFallsWithThePatienceUsed() {
         Personality emotional = Personalities.of(emotional());
-        assertEquals(6_000, HaggleRules.callBackChanceBp(emotional, 4));
-        assertEquals(3_000, HaggleRules.callBackChanceBp(emotional, 2));
-        assertEquals(1_500, HaggleRules.callBackChanceBp(emotional, 1));
-        assertEquals(0, HaggleRules.callBackChanceBp(emotional, 0));
-        assertEquals(6_000, HaggleRules.callBackChanceBp(emotional, 9), "patience above the start counts as full");
+        assertEquals(6_000, HaggleRules.callBackChanceBp(emotional, 4, 4));
+        assertEquals(3_000, HaggleRules.callBackChanceBp(emotional, 2, 4));
+        assertEquals(1_500, HaggleRules.callBackChanceBp(emotional, 1, 4));
+        assertEquals(0, HaggleRules.callBackChanceBp(emotional, 0, 4));
+        assertEquals(3_000, HaggleRules.callBackChanceBp(emotional, 3, 6), "a share of the patience they arrived with");
     }
 }

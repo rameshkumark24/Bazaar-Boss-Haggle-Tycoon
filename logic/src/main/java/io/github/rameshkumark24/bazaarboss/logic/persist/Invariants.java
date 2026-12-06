@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,6 +31,10 @@ final class Invariants {
         for (DealRecord deal : day.deals()) {
             highest = Math.max(highest, claim(ids, deal.seq(), "deal"));
         }
+        for (OwnedItem item : state.godown().items()) {
+            highest = Math.max(highest, claim(ids, item.id(), "godown item"));
+        }
+        reservations(state);
         if (state.nextId() <= highest) {
             throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
         }
@@ -37,10 +42,6 @@ final class Invariants {
             Haggle open = day.haggle();
             if (open == null) {
                 throw new SaveFormatException("nothing is owed, and no haggle is open");
-            }
-            // DayState already holds the haggle to one of today's visits.
-            if (visit(day, open.visitId()).direction() != Direction.SELLS) {
-                throw new SaveFormatException("the open haggle is with a buyer, and buyers arrive in Phase 9");
             }
         }
         for (OwedResult owed : state.owed()) {
@@ -51,6 +52,31 @@ final class Invariants {
                 }
             } else if (day.visits().isEmpty()) {
                 throw new SaveFormatException("an owed Lesson, with no visit to have taught it");
+            }
+        }
+    }
+
+    /**
+     * Only the buyer haggling now holds an item, and they hold the one they want (TRD §4.5; PRD §7.10): a
+     * reservation left behind would hide the item from every buyer to come.
+     */
+    private static void reservations(GameState state) throws SaveFormatException {
+        Haggle open = state.day().haggle();
+        // DayState already holds the haggle to one of today's visits.
+        Visit buyer = open == null ? null : visit(state.day(), open.visitId());
+        if (buyer != null && buyer.direction() == Direction.BUYS) {
+            OwnedItem wanted = state.godown().find(buyer.wantsItemId());
+            if (wanted == null || wanted.reservedByVisit() == null || wanted.reservedByVisit() != buyer.id()) {
+                throw new SaveFormatException("the buyer haggling, visit " + buyer.id() + ", doesn't hold the item"
+                        + " they want, " + buyer.wantsItemId());
+            }
+        } else {
+            buyer = null;
+        }
+        for (OwnedItem item : state.godown().items()) {
+            if (item.reserved() && (buyer == null || item.reservedByVisit() != buyer.id())) {
+                throw new SaveFormatException("item " + item.id() + " is reserved by visit " + item.reservedByVisit()
+                        + ", who isn't haggling for it");
             }
         }
     }

@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
+import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,7 +19,8 @@ import java.util.Collections;
  * Makes visits (DR6, DR9). A walk-away price is fixed here, once, from the item, its condition and the
  * personality, never from anything the player did or paid. A seller's is never below the item's scrap value
  * plus a margin, so buying only to scrap never pays (HE-2). Whether the customer loves the item's category
- * (F3) is read from content, never stored.
+ * (F3) is read from content, never stored. The player's reputation is read here too, as the customer arrives,
+ * and never again (DR23): it sets how patient they start and how far past their line they open (F8).
  */
 public final class VisitFactory {
 
@@ -26,37 +28,50 @@ public final class VisitFactory {
     }
 
     public static Visit walkInSeller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
-            Tuning tuning, BazaarSteps steps, Rng rng) {
+            Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
         Check.arg(type.sells(), type.id() + " doesn't sell");
         Personality personality = Personalities.of(personalityDef);
         int condition = item.conditionMin() + rng.nextInt(item.conditionMax() - item.conditionMin() + 1);
         boolean loved = type.loves(item.categoryId());
         long walkAway = sellerWalkAway(item, condition, personality.walkAwayBp(Direction.SELLS, loved), tuning, steps);
-        long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + personality.openingGapBp(Direction.SELLS)));
+        int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.SELLS), reputation, tuning.reputation());
+        long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + gap));
         OfferedItem brings = new OfferedItem(item.id(), condition, false, Collections.<String>emptyList());
-        return new Visit(id, type.id(), null, Direction.SELLS, null, brings, walkAway, opening,
-                personality.patienceStart(), personality.moodStart(), VisitStatus.HAGGLING, false);
+        int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
+        return new Visit(id, type.id(), null, Direction.SELLS, null, brings, walkAway, opening, patience, patience,
+                personality.moodStart(), VisitStatus.HAGGLING, false);
     }
 
     /**
      * A customer who wants to buy one of the player's items. Their walk-away price is the most they'd pay: from
-     * the item, its condition and their personality. They open below it.
+     * the item, its condition and their personality, and {@code bohniBp} lower before the stall's first sale
+     * of the day, "for luck" (PRD F2, bohni). They open below it.
+     *
+     * @param bohni whether the stall's first sale of the day is still to come
      */
     public static Visit buyer(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
-            int condition, long ownedItemId, Tuning tuning, BazaarSteps steps) {
+            int condition, long ownedItemId, Tuning tuning, BazaarSteps steps, int reputation, boolean bohni) {
         Check.arg(type.buys(), type.id() + " doesn't buy");
         Personality personality = Personalities.of(personalityDef);
         boolean loved = type.loves(item.categoryId());
-        long walkAway = buyerWalkAway(item, condition, personality.walkAwayBp(Direction.BUYS, loved), tuning, steps);
-        long opening = Math.max(steps.next(0), steps.floor(Money.applyBp(walkAway,
-                Bp.WHOLE - personality.openingGapBp(Direction.BUYS))));
-        return new Visit(id, type.id(), null, Direction.BUYS, ownedItemId, null, walkAway, opening,
-                personality.patienceStart(), personality.moodStart(), VisitStatus.HAGGLING, false);
+        long walkAway = buyerWalkAway(item, condition, personality.walkAwayBp(Direction.BUYS, loved), tuning, steps,
+                bohni);
+        int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.BUYS), reputation, tuning.reputation());
+        long opening = Math.max(steps.next(0), steps.floor(Money.applyBp(walkAway, Bp.WHOLE - gap)));
+        int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
+        return new Visit(id, type.id(), null, Direction.BUYS, ownedItemId, null, walkAway, opening, patience,
+                patience, personality.moodStart(), VisitStatus.HAGGLING, false);
     }
 
     /** The haggle a visit opens with: the customer names their price first. */
     public static Haggle openHaggle(Visit visit) {
-        String reason = visit.direction() == Direction.SELLS ? LineId.REASON_OPENING : LineId.REASON_BUYER_OPENING;
+        return openHaggle(visit, false);
+    }
+
+    /** The haggle a visit opens with; a buyer before the day's first sale says it's bohni, "for luck". */
+    public static Haggle openHaggle(Visit visit, boolean bohni) {
+        String reason = visit.direction() == Direction.SELLS ? LineId.REASON_OPENING
+                : bohni ? LineId.REASON_BOHNI : LineId.REASON_BUYER_OPENING;
         Offer opening = new Offer(Party.CUSTOMER, visit.openingPrice(), visit.mood(), reason);
         return new Haggle(visit.id(), 0, new ArrayList<>(Collections.singletonList(opening)), false);
     }
@@ -68,9 +83,17 @@ public final class VisitFactory {
         return steps.ceil(Math.max(fromItem, Money.add(item.scrapValue(), margin)));
     }
 
-    /** A buyer's walk-away price, down on the bazaar grid, and never below its lowest price above ₹0. */
-    static long buyerWalkAway(ItemDef item, int condition, int walkAwayBp, Tuning tuning, BazaarSteps steps) {
-        return Math.max(steps.next(0), steps.floor(Money.applyBp(worth(item, condition, tuning), walkAwayBp)));
+    /**
+     * A buyer's walk-away price, down on the bazaar grid, and never below its lowest price above ₹0. Bohni takes
+     * {@code bohniBp} off it.
+     */
+    static long buyerWalkAway(ItemDef item, int condition, int walkAwayBp, Tuning tuning, BazaarSteps steps,
+            boolean bohni) {
+        long most = Money.applyBp(worth(item, condition, tuning), walkAwayBp);
+        if (bohni) {
+            most = Money.applyBp(most, Bp.WHOLE - tuning.bohniBp());
+        }
+        return Math.max(steps.next(0), steps.floor(most));
     }
 
     /** What an item is worth in this condition. */

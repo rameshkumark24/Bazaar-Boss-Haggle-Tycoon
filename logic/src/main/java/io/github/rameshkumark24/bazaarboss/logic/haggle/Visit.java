@@ -18,6 +18,7 @@ public final class Visit {
     private final long walkAway;
     private final long openingPrice;
     int patience;
+    private final int patienceMax;
     int mood;
     VisitStatus status;
     boolean calledBack;
@@ -28,13 +29,14 @@ public final class Visit {
      * @param brings when they sell: what they bring; otherwise null
      */
     public Visit(long id, String customerTypeId, String regularId, Direction direction, Long wantsItemId,
-            OfferedItem brings, long walkAway, long openingPrice, int patience, int mood, VisitStatus status,
-            boolean calledBack) {
+            OfferedItem brings, long walkAway, long openingPrice, int patience, int patienceMax, int mood,
+            VisitStatus status, boolean calledBack) {
         Check.arg(id >= 1, "ids come from the save's counter, from 1");
         Check.arg(direction == Direction.SELLS ? brings != null && wantsItemId == null
                 : brings == null && wantsItemId != null, "a seller brings an item; a buyer wants one on display");
         Check.arg(walkAway >= 1 && openingPrice >= 1, "prices are at least ₹1");
-        Check.arg(patience >= 0, "patience never goes below 0");
+        Check.arg(patienceMax >= 1 && patience >= 0 && patience <= patienceMax,
+                "patience runs from its start, at least 1, down to 0: not " + patience + " of " + patienceMax);
         Check.arg(mood >= -100 && mood <= 100, "mood runs −100 to 100, not " + mood);
         this.id = id;
         this.customerTypeId = customerTypeId;
@@ -45,6 +47,7 @@ public final class Visit {
         this.walkAway = walkAway;
         this.openingPrice = openingPrice;
         this.patience = patience;
+        this.patienceMax = patienceMax;
         this.mood = mood;
         this.status = status;
         this.calledBack = calledBack;
@@ -87,6 +90,11 @@ public final class Visit {
         return patience;
     }
 
+    /** The patience they arrived with: their personality's, and more or less with the player's reputation (F8). */
+    public int patienceMax() {
+        return patienceMax;
+    }
+
     public int mood() {
         return mood;
     }
@@ -100,9 +108,9 @@ public final class Visit {
         return calledBack;
     }
 
-    /** The item this visit is about: what a seller brings. */
+    /** What a seller brings. A buyer's item is in the godown, as {@link #wantsItemId()}. */
     public String itemDefId() {
-        Check.state(brings != null, "buyers' visits arrive in Phase 9");
+        Check.state(brings != null, "a buyer's item is in the godown, not in the visit");
         return brings.itemDefId();
     }
 }

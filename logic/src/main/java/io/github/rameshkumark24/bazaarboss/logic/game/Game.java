@@ -1,8 +1,9 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
@@ -143,13 +144,25 @@ public final class Game {
             // ended, and its customer's gender picks the lesson's variant (CL-1). The save needs no new field.
             Visit ended = day.visits().get(day.visits().size() - 1);
             Gender gender = pack.customerType(ended.customerTypeId()).gender();
-            return HaggleStep.ofWalkedAway(now, cash, new WalkedAway(gender.variant(owed.lessonLineId())));
+            return HaggleStep.ofWalkedAway(now, cash, new WalkedAway(gender.variant(owed.lessonLineId()),
+                    owed.reputationDelta(), owed.reputationReasonId()));
         }
         Haggle open = day.haggle();
         Check.state(open != null, "with no result owed, a haggle is open");
         Visit visit = day.visit(open.visitId());
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         return HaggleStep.ofHaggle(now, cash, HaggleView.of(visit, open, type, pack.personality(type.personalityId()),
-                pack.item(visit.itemDefId()), visit.brings().condition(), pack.steps(), cash));
+                itemOf(visit), conditionOf(visit), pack.steps(), cash));
+    }
+
+    /** The item a visit is about: what a seller brings, or the godown item a buyer wants. */
+    ItemDef itemOf(Visit visit) {
+        Long wanted = visit.wantsItemId();
+        return pack.item(wanted == null ? visit.itemDefId() : state.godown().item(wanted).itemDefId());
+    }
+
+    int conditionOf(Visit visit) {
+        Long wanted = visit.wantsItemId();
+        return wanted == null ? visit.brings().condition() : state.godown().item(wanted).condition();
     }
 }

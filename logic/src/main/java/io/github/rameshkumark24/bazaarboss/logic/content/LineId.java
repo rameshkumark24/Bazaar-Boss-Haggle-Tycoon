@@ -37,6 +37,13 @@ public final class LineId {
     public static final String REASON_LAST_PRICE = "reason_last_price";
     /** The better price a call-back brings, after the player walks away (DR14). */
     public static final String REASON_CALL_BACK = "reason_call_back";
+    /** A buyer's first price before the stall's first sale of the day: a little off, for bohni (PRD F2). */
+    public static final String REASON_BOHNI = "reason_bohni";
+
+    // Why reputation moved, on the deal result or the Lesson (F8 AC1). About the player, so one row each; {n} is
+    // the signed change.
+    public static final String REPUTATION_FAIR_DEAL = "reputation_fair_deal";
+    public static final String REPUTATION_LOWBALLED_COLLECTOR = "reputation_lowballed_collector";
 
     // What went wrong, after a walk-away, without the walk-away price (F2 AC8; DR7).
     public static final String LESSON_INSULTED = "lesson_insulted";

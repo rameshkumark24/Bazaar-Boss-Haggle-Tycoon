@@ -28,7 +28,7 @@ class VisitFactoryTest {
             long floor = item.scrapValue() + Math.max(1, item.scrapValue() * TUNING.scrapMarginBp() / 10_000);
             for (long seed = 0; seed < 1_000; seed++) {
                 Visit visit = VisitFactory.walkInSeller(1, PACK.customerType(Packs.WALK_IN_SELLER),
-                        Haggles.emotional(), item, TUNING, STEPS, Rng.seeded(seed));
+                        Haggles.emotional(), item, TUNING, STEPS, Rng.seeded(seed), Haggles.MIDDLE);
                 assertTrue(visit.walkAway() >= floor, item.id() + ", seed " + seed + ": ₹" + visit.walkAway());
                 assertTrue(visit.walkAway() > item.scrapValue(), "never at or below scrap");
             }

@@ -2,7 +2,10 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.BadFaith;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -13,8 +16,11 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Side;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
 /**
  * The haggle's commands (TRD §5.2). Each takes the turn the screen last saw: an older one returns
@@ -107,7 +113,10 @@ public final class HaggleCommands {
                 game.state().rng()));
     }
 
-    /** Continue, after a deal result or a Lesson: it's dismissed, and the next walk-in seller arrives (decision E). */
+    /**
+     * Continue, after a deal result or a Lesson: it's dismissed, and the next customer arrives, a buyer or a
+     * seller (decision E; the stall's real queue is Phase 14).
+     */
     public Outcome<HaggleStep> continueToNext(TurnRef turn) {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
@@ -116,7 +125,7 @@ public final class HaggleCommands {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         game.state().dismissOwed();
-        NewGame.serveNextSeller(game.state(), game.pack());
+        NewGame.serveNext(game.state(), game.pack());
         game.commit();
         return Outcome.ok(game.step());
     }
@@ -129,7 +138,7 @@ public final class HaggleCommands {
             return Outcome.rejected(refused);
         }
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
-        boolean loved = type.loves(pack.item(visit.itemDefId()).categoryId());
+        boolean loved = type.loves(game.itemOf(visit).categoryId());
         return settle(visit, HaggleRules.respond(visit, haggle, personalityOf(visit), loved, pack.steps(), rupees));
     }
 
@@ -138,24 +147,59 @@ public final class HaggleCommands {
         return pack.personality(pack.customerType(visit.customerTypeId()).personalityId());
     }
 
-    /** Settles the round's effects across features, then makes the command's one commit. */
+    /**
+     * Settles the round's effects across features, then makes the command's one commit. A counter changes
+     * nothing more. When the haggle ends, reputation moves first (bad faith, or a fair deal: F8), and only the
+     * next customer reads it (DR23). A deal moves the cash and the item: bought into the godown, or sold out of
+     * it, the day's first sale being its bohni. A walk-away frees the item a buyer wanted.
+     */
     private Outcome<HaggleStep> settle(Visit visit, Response response) {
-        GameState state = game.state();
-        if (response.kind() == Response.Kind.DEAL) {
-            Check.state(visit.direction() == Direction.SELLS, "the game serves buyers once it holds stock (item 4)");
-            boolean paid = game.wallet().payForPurchase(response.price()).isOk();
-            Check.state(paid, "the price was checked against cash before the round (DR2)");
-            DealRecord deal = new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), visit.direction(),
-                    response.price(), response.price(), null, 0, visit.walkAway(), state.player().dayNumber());
-            state.day().recordDeal(deal);
+        if (response.kind() != Response.Kind.COUNTER) {
+            GameState state = game.state();
+            Haggle haggle = state.day().haggle();
+            boolean deal = response.kind() == Response.Kind.DEAL;
+            Tuning.Reputation numbers = game.pack().tuning().reputation();
+            boolean badFaith = BadFaith.in(visit, haggle);
+            int change = badFaith || deal
+                    ? Reputation.change(state.player(), badFaith ? numbers.badFaith() : numbers.fairDeal()) : 0;
+            String reason = change == 0 ? null
+                    : badFaith ? LineId.REPUTATION_LOWBALLED_COLLECTOR : LineId.REPUTATION_FAIR_DEAL;
             state.day().endHaggle();
-            state.stats().noteDeal();
-            state.owe(OwedResult.deal(deal.seq()));
-        } else if (response.kind() == Response.Kind.WALK) {
-            state.day().endHaggle();
-            state.owe(OwedResult.lesson(response.lessonLineId()));
+            if (deal) {
+                DealRecord record = visit.direction() == Direction.SELLS ? bought(visit, response.price(), change,
+                        reason) : sold(visit, response.price(), change, reason);
+                state.day().recordDeal(record);
+                state.stats().noteDeal();
+                state.owe(OwedResult.deal(record.seq()));
+            } else {
+                if (visit.direction() == Direction.BUYS) {
+                    state.godown().release(visit.wantsItemId());
+                }
+                state.owe(OwedResult.lesson(response.lessonLineId(), change, reason));
+            }
         }
         game.commit();
         return Outcome.ok(game.step());
+    }
+
+    /** The player bought what a seller brought: paid for, and into the godown at what it cost. */
+    private DealRecord bought(Visit visit, long price, int change, String reason) {
+        GameState state = game.state();
+        boolean paid = game.wallet().payForPurchase(price).isOk();
+        Check.state(paid, "the price was checked against cash before the round (DR2)");
+        int day = state.player().dayNumber();
+        state.godown().add(OwnedItem.bought(state.takeId(), visit.brings(), price, day));
+        return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
+                change, reason, visit.walkAway(), day);
+    }
+
+    /** The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. */
+    private DealRecord sold(Visit visit, long price, int change, String reason) {
+        GameState state = game.state();
+        game.wallet().receiveForSale(price);
+        OwnedItem item = state.godown().removeSold(visit.wantsItemId(), visit.id());
+        state.day().noteSale();
+        return new DealRecord(state.takeId(), visit.id(), item.itemDefId(), Direction.BUYS, price, item.paid(),
+                Money.subtract(price, item.paid()), change, reason, visit.walkAway(), state.player().dayNumber());
     }
 }

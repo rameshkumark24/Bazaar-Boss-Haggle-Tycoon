@@ -154,7 +154,7 @@ class Dr14OneCallBackTest {
     private static int callBacks(int patience) {
         int calls = 0;
         for (long seed = 1; seed <= SEEDS; seed++) {
-            Visit visit = seller(400, 800, patience, 20);
+            Visit visit = seller(400, 800, patience, 4, 20);
             if (walkAway(visit, opened(visit), seed).kind() == Response.Kind.COUNTER) {
                 calls++;
             }

@@ -136,7 +136,7 @@ public final class HaggleRules {
             Rng rng) {
         Side side = Side.of(visit.direction());
         Personality personality = Personalities.of(def);
-        int chance = callBackChanceBp(personality, visit.patience);
+        int chance = callBackChanceBp(personality, visit.patience, visit.patienceMax());
         if (!visit.calledBack && chance > 0 && rng.nextInt(Bp.WHOLE) < chance) {
             long better = promised(visit, haggle, steps, personality.callBackConcedeBp());
             if (side.better(better, haggle.tablePrice())) {
@@ -149,12 +149,11 @@ public final class HaggleRules {
     }
 
     /**
-     * The chance of a call-back, in basis points: the personality's own, times the share of their patience
-     * left (HE-3). Patience above the start, from reputation in a later item, counts as full.
+     * The chance of a call-back, in basis points: the personality's own, times the share of the patience they
+     * arrived with that's left (HE-3).
      */
-    static int callBackChanceBp(Personality personality, int patience) {
-        int start = personality.patienceStart();
-        return (int) ((long) personality.callBackChanceBp() * Math.min(patience, start) / start);
+    static int callBackChanceBp(Personality personality, int patience, int patienceMax) {
+        return (int) ((long) personality.callBackChanceBp() * Math.min(patience, patienceMax) / patienceMax);
     }
 
     /** The word under the face, for a mood. */

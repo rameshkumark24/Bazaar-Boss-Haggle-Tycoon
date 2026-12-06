@@ -215,8 +215,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
 | DR21 clues never lie | `stock.Clues.lineFor`; every fake has a giveaway clue: `tools` validator | — |
-| DR22 bad faith | `haggle.BadFaith` says *when*; the amounts are tuning, in content | — |
-| DR23 reputation from the next customer | `player.Reputation`: a pending change, applied at the next `ServeVisit` | — |
+| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends | — |
+| DR23 reputation from the next customer | `player.Reputation` changes the meter when a haggle ends (`game.HaggleCommands.settle`); `haggle.VisitFactory` reads it only as a customer arrives, into `Visit.patienceMax`, `patience` and `openingPrice`. Nothing in `HaggleRules` takes reputation, so the haggle in progress can't change (decided in Phase 9: simpler than a pending change, with the same effect) | — |
 | DR24 content rules | `tools.ContentValidator`, plus the human read | Build time only |
 | DR25 time moves only when the player acts | Structural: no timers in `logic`; only `day`, `records` and `ads` read the `Clock` | `DependencyRulesTest` |
 | DR26 Today's special | `day.Specials.availability` | — |

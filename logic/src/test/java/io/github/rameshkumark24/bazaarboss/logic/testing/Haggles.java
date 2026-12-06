@@ -4,6 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
@@ -30,6 +31,8 @@ public final class Haggles {
     public static final BazaarSteps STEPS = PACK.steps();
     /** The owned item a test buyer wants: the rules never look it up. */
     public static final long WANTED_ITEM = 1;
+    /** The reputation meter's middle, where it neither helps nor hurts (F8). */
+    public static final int MIDDLE = Tuning.REPUTATION_MIDDLE;
 
     private Haggles() {
     }
@@ -41,20 +44,27 @@ public final class Haggles {
     /** A seller asking {@code opening}, who'd walk away below {@code walkAway}. */
     public static Visit seller(long walkAway, long opening, int patience, int mood) {
         OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
-        return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience, mood,
-                VisitStatus.HAGGLING, false);
+        return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
+                patience, mood, VisitStatus.HAGGLING, false);
+    }
+
+    /** The same seller partway through: {@code patience} left of the {@code patienceMax} they arrived with. */
+    public static Visit seller(long walkAway, long opening, int patience, int patienceMax, int mood) {
+        OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
+        return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
+                patienceMax, mood, VisitStatus.HAGGLING, false);
     }
 
     /** A buyer offering {@code opening}, who'd walk away above {@code walkAway}. */
     public static Visit buyer(String customerTypeId, long walkAway, long opening, int patience, int mood) {
-        return new Visit(1, customerTypeId, null, Direction.BUYS, WANTED_ITEM, null, walkAway, opening, patience, mood,
-                VisitStatus.HAGGLING, false);
+        return new Visit(1, customerTypeId, null, Direction.BUYS, WANTED_ITEM, null, walkAway, opening, patience,
+                patience, mood, VisitStatus.HAGGLING, false);
     }
 
     /** A seller as the game would make one, from this seed. */
     public static Visit sellerFromSeed(long seed) {
         return VisitFactory.walkInSeller(1, PACK.customerType(Packs.WALK_IN_SELLER), emotional(),
-                PACK.item(Packs.BRASS_LAMP), PACK.tuning(), STEPS, Rng.seeded(seed));
+                PACK.item(Packs.BRASS_LAMP), PACK.tuning(), STEPS, Rng.seeded(seed), MIDDLE);
     }
 
     /** A customer of this type trading this way, as the game would make one, from this seed. */
@@ -63,10 +73,11 @@ public final class Haggles {
         PersonalityDef personality = PACK.personality(type.personalityId());
         Rng rng = Rng.seeded(seed);
         if (direction == Direction.SELLS) {
-            return VisitFactory.walkInSeller(1, type, personality, lamp, PACK.tuning(), STEPS, rng);
+            return VisitFactory.walkInSeller(1, type, personality, lamp, PACK.tuning(), STEPS, rng, MIDDLE);
         }
         int condition = lamp.conditionMin() + rng.nextInt(lamp.conditionMax() - lamp.conditionMin() + 1);
-        return VisitFactory.buyer(1, type, personality, lamp, condition, WANTED_ITEM, PACK.tuning(), STEPS);
+        return VisitFactory.buyer(1, type, personality, lamp, condition, WANTED_ITEM, PACK.tuning(), STEPS, MIDDLE,
+                false);
     }
 
     /** Every customer type in the pack, with each way it trades: the pairs a rule must hold for. */

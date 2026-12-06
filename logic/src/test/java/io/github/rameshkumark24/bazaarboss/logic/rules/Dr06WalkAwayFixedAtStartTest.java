@@ -107,9 +107,9 @@ class Dr06WalkAwayFixedAtStartTest {
         for (CustomerTypeDef type : PACK.buyers()) {
             for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
                 long first = VisitFactory.buyer(1, type, PACK.personality(type.personalityId()), lamp, condition, 1,
-                        PACK.tuning(), STEPS).walkAway();
+                        PACK.tuning(), STEPS, Haggles.MIDDLE, false).walkAway();
                 long again = VisitFactory.buyer(9, type, PACK.personality(type.personalityId()), lamp, condition, 7,
-                        PACK.tuning(), STEPS).walkAway();
+                        PACK.tuning(), STEPS, 0, false).walkAway();
                 assertEquals(first, again, type.id() + ", condition " + condition);
                 assertTrue(STEPS.isOnGrid(first));
             }
@@ -117,7 +117,7 @@ class Dr06WalkAwayFixedAtStartTest {
         // The busy shopper pays up to 115% of the lamp's worth: ₹700 at 90% for condition 4 is ₹630, and 115% of
         // that is ₹724.50, which rounds half up to ₹725, a bazaar price.
         assertEquals(725, VisitFactory.buyer(1, PACK.customerType("busy_shopper"), PACK.personality("rushed_buyer"),
-                lamp, 4, 1, PACK.tuning(), STEPS).walkAway());
+                lamp, 4, 1, PACK.tuning(), STEPS, Haggles.MIDDLE, false).walkAway());
     }
 
     /** HE-2: every seller's walk-away price stays above scrap, whoever they are. */
