@@ -1,13 +1,15 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.QuickButtons;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Side;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
@@ -48,8 +50,9 @@ public final class HaggleCommands {
         if (haggle == null) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
-        Check.arg(QuickButtons.isBuyingChip(chip.percent()), "there's no " + chip.percent() + "% chip");
-        return offerNow(haggle, QuickButtons.priceFor(chip.percent(), haggle.tablePrice(), game.pack().steps()));
+        Side side = Side.of(game.state().day().visit(haggle.visitId()).direction());
+        Check.arg(QuickButtons.isChip(side, chip.percent()), "there's no " + chip.percent() + "% chip");
+        return offerNow(haggle, QuickButtons.priceFor(side, chip.percent(), haggle.tablePrice(), game.pack().steps()));
     }
 
     /** The player takes the price on the table. */
@@ -61,11 +64,11 @@ public final class HaggleCommands {
         if (haggle == null) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
-        Rejected refused = HaggleRules.refuseAccept(haggle, game.wallet().cash());
+        Visit visit = game.state().day().visit(haggle.visitId());
+        Rejected refused = HaggleRules.refuseAccept(visit, haggle, game.wallet().cash());
         if (refused != null) {
             return Outcome.rejected(refused);
         }
-        Visit visit = game.state().day().visit(haggle.visitId());
         return settle(visit, HaggleRules.accept(visit, haggle));
     }
 
@@ -98,19 +101,22 @@ public final class HaggleCommands {
 
     private Outcome<HaggleStep> offerNow(Haggle haggle, long rupees) {
         Visit visit = game.state().day().visit(haggle.visitId());
-        Rejected refused = HaggleRules.refuseOffer(visit, haggle, rupees, game.wallet().cash());
+        ContentPack pack = game.pack();
+        Rejected refused = HaggleRules.refuseOffer(visit, haggle, pack.steps(), rupees, game.wallet().cash());
         if (refused != null) {
             return Outcome.rejected(refused);
         }
-        ContentPack pack = game.pack();
-        PersonalityDef personality = pack.personality(pack.customerType(visit.customerTypeId()).personalityId());
-        return settle(visit, HaggleRules.respond(visit, haggle, personality, pack.steps(), rupees));
+        CustomerTypeDef type = pack.customerType(visit.customerTypeId());
+        boolean loved = type.loves(pack.item(visit.itemDefId()).categoryId());
+        return settle(visit, HaggleRules.respond(visit, haggle, pack.personality(type.personalityId()), loved,
+                pack.steps(), rupees));
     }
 
     /** Settles the round's effects across features, then makes the command's one commit. */
     private Outcome<HaggleStep> settle(Visit visit, Response response) {
         GameState state = game.state();
         if (response.kind() == Response.Kind.DEAL) {
+            Check.state(visit.direction() == Direction.SELLS, "the game serves buyers once it holds stock (item 4)");
             boolean paid = game.wallet().payForPurchase(response.price()).isOk();
             Check.state(paid, "the price was checked against cash before the round (DR2)");
             DealRecord deal = new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), visit.direction(),

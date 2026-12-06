@@ -10,7 +10,7 @@ interface Personality {
     boolean plays(Direction direction);
 
     /** How mood and patience move for this offer, and the line that says why (DR10). */
-    Judgement judge(long table, long offer, long lastPlayerOffer);
+    Judgement judge(Round round);
 
     /** The share of the gap a counter gives up, at this mood, in basis points. */
     int concedeBp(int mood);
@@ -25,9 +25,21 @@ interface Personality {
 
     int moodStart();
 
-    /** Where a seller walks away, as a share of the item's value in its condition (DR9). */
-    int walkAwayBp();
+    /**
+     * Where they walk away, as a share of the item's worth in its condition (DR9): the least a seller takes,
+     * or the most a buyer pays. A collector's is higher for an item they love (F3).
+     */
+    int walkAwayBp(Direction direction, boolean loved);
 
-    /** The opening price, above the walk-away price. */
-    int markupBp();
+    /** How far past their walk-away price they open, as a share of it: above when selling, below when buying. */
+    int openingGapBp(Direction direction);
+
+    /** "Last price?" (DR13): the share of the gap between the table and their line that the firm price gives up. */
+    int lastPriceBp();
+
+    /** The chance they call the player back after a walk-away, with full patience left (DR14). */
+    int callBackChanceBp();
+
+    /** The share of the gap between the table and their line that a call-back gives up (DR14). */
+    int callBackConcedeBp();
 }

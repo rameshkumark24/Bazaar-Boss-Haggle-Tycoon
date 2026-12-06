@@ -19,10 +19,11 @@ final class Fixtures {
             + " \"fakeChanceBp\": 0}]}";
     /** The game's own personality, with its shipped numbers, so the rules can play it. */
     static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"emotional_seller\", \"patienceStart\": 4,"
-            + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultBelowBp\": 5500,"
-            + " \"insultMood\": -35, \"insultPatience\": 2, \"creepBelowBp\": 500, \"creepMood\": -10,"
+            + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultGapBp\": 4500,"
+            + " \"insultMood\": -35, \"insultPatience\": 2, \"creepBelowBp\": 500, \"creepMood\": -10, \"creepPatience\": 1,"
             + " \"fairMoveMood\": 10, \"firstOfferMood\": 0, \"concedeBp\": 4000, \"concedePerMoodBp\": 20,"
-            + " \"concedeMinBp\": 1000, \"concedeMaxBp\": 9000, \"walkAtMood\": -60, \"pleasedFromMood\": 40,"
+            + " \"concedeMinBp\": 1000, \"concedeMaxBp\": 9000, \"walkAtMood\": -60, \"lastPriceBp\": 5000, \"callBackChanceBp\": 6000,"
+            + " \"callBackConcedeBp\": 5000, \"pleasedFromMood\": 40,"
             + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"buys\": false, \"sells\": true, \"gender\": \"f\","
             + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}]}";

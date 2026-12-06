@@ -150,6 +150,6 @@ public final class Game {
         Visit visit = day.visit(open.visitId());
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         return HaggleStep.ofHaggle(now, cash, HaggleView.of(visit, open, type, pack.personality(type.personalityId()),
-                pack.item(visit.itemDefId()), pack.steps(), cash));
+                pack.item(visit.itemDefId()), visit.brings().condition(), pack.steps(), cash));
     }
 }

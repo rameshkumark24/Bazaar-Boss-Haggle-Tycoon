@@ -25,13 +25,13 @@ class HaggleRulesTest {
     void anOfferMustBeatTheTable_neverDropBelowYourLastOne_andFitYourCash() {
         Visit visit = seller(400, 800, 4, 20);
         Haggle haggle = opened(visit);
-        assertNull(HaggleRules.refuseOffer(visit, haggle, 500, 2_500));
-        assertEquals(Rejected.WORSE_THAN_TABLE, HaggleRules.refuseOffer(visit, haggle, 800, 2_500));
-        assertEquals(Rejected.WORSE_THAN_TABLE, HaggleRules.refuseOffer(visit, haggle, 900, 2_500));
-        assertEquals(Rejected.TOO_LOW, HaggleRules.refuseOffer(visit, haggle, 0, 2_500));
-        HaggleRules.respond(visit, haggle, emotional(), STEPS, 500);
-        assertEquals(Rejected.TOO_LOW, HaggleRules.refuseOffer(visit, haggle, 495, 2_500), "offers only rise");
-        assertNull(HaggleRules.refuseOffer(visit, haggle, 500, 2_500), "holding firm is allowed");
+        assertNull(HaggleRules.refuseOffer(visit, haggle, STEPS, 500, 2_500));
+        assertEquals(Rejected.WORSE_THAN_TABLE, HaggleRules.refuseOffer(visit, haggle, STEPS, 800, 2_500));
+        assertEquals(Rejected.WORSE_THAN_TABLE, HaggleRules.refuseOffer(visit, haggle, STEPS, 900, 2_500));
+        assertEquals(Rejected.TOO_LOW, HaggleRules.refuseOffer(visit, haggle, STEPS, 0, 2_500));
+        HaggleRules.respond(visit, haggle, emotional(), false, STEPS, 500);
+        assertEquals(Rejected.TOO_LOW, HaggleRules.refuseOffer(visit, haggle, STEPS, 495, 2_500), "offers only rise");
+        assertNull(HaggleRules.refuseOffer(visit, haggle, STEPS, 500, 2_500), "holding firm is allowed");
     }
 
     @Test
@@ -39,7 +39,7 @@ class HaggleRulesTest {
         // Below the line: the gap is to ₹500. 44% of ₹300 is ₹132, so ₹668, up to the grid: ₹670.
         Visit visit = seller(500, 800, 6, 20);
         Haggle haggle = opened(visit);
-        Response response = HaggleRules.respond(visit, haggle, emotional(), STEPS, 450);
+        Response response = HaggleRules.respond(visit, haggle, emotional(), false, STEPS, 450);
         assertEquals(Response.Kind.COUNTER, response.kind());
         assertEquals(670, response.price());
         assertEquals(LineId.REASON_COUNTER, haggle.offers().get(2).reasonId());
@@ -49,7 +49,7 @@ class HaggleRulesTest {
     void whenTheConcessionRoundsAwayTheyHold() {
         Visit visit = seller(400, 405, 4, 20);
         Haggle haggle = opened(visit);
-        Response response = HaggleRules.respond(visit, haggle, emotional(), STEPS, 395);
+        Response response = HaggleRules.respond(visit, haggle, emotional(), false, STEPS, 395);
         assertEquals(Response.Kind.COUNTER, response.kind());
         assertEquals(405, response.price());
         assertEquals(LineId.REASON_HOLDS, haggle.offers().get(2).reasonId());
@@ -59,8 +59,8 @@ class HaggleRulesTest {
     void aSellerInsultedTooFarLeaves() {
         Visit visit = seller(400, 800, 10, -20);
         Haggle haggle = opened(visit);
-        assertEquals(Response.Kind.COUNTER, HaggleRules.respond(visit, haggle, emotional(), STEPS, 300).kind());
-        Response response = HaggleRules.respond(visit, haggle, emotional(), STEPS, 320);
+        assertEquals(Response.Kind.COUNTER, HaggleRules.respond(visit, haggle, emotional(), false, STEPS, 300).kind());
+        Response response = HaggleRules.respond(visit, haggle, emotional(), false, STEPS, 320);
         assertEquals(Response.Kind.WALK, response.kind());
         assertEquals(LineId.LESSON_INSULTED, response.lessonLineId());
         assertEquals(-90, visit.mood());
@@ -82,7 +82,7 @@ class HaggleRulesTest {
     void anOfferOffTheBazaarGridIsABug() {
         Visit visit = seller(400, 800, 4, 20);
         assertThrows(IllegalArgumentException.class,
-                () -> HaggleRules.respond(visit, opened(visit), emotional(), STEPS, 503));
+                () -> HaggleRules.respond(visit, opened(visit), emotional(), false, STEPS, 503));
     }
 
     @ParameterizedTest(name = "mood {0} reads {1}")

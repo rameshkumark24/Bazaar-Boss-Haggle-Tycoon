@@ -37,16 +37,22 @@ final class NewGame {
         GameState state = new GameState(versionCode, pack.contentVersion(), now, 1, Rng.seeded(seed), player, day,
                 Records.fresh(today), Stats.fresh(today), Collections.<String>emptyList(),
                 Collections.<OwedResult>emptyList());
-        serveNextSeller(state, pack);
+        serve(state, pack, pack.sellers().get(0));
         return state;
     }
 
     /** The next walk-in seller arrives: who, and with what, drawn from the game's own randomness (TRD §4.3). */
     static void serveNextSeller(GameState state, ContentPack pack) {
-        Check.state(state.owed().isEmpty(), "a result is still owed, so it's shown first (LC-3)");
         List<CustomerTypeDef> sellers = pack.sellers();
-        Check.state(!sellers.isEmpty(), "the pack has walk-in sellers");
-        CustomerTypeDef type = sellers.get(state.rng().nextInt(sellers.size()));
+        serve(state, pack, sellers.get(state.rng().nextInt(sellers.size())));
+    }
+
+    /**
+     * This seller arrives, with an item drawn from the game's own randomness. A new game's first is the pack's
+     * first seller, the walk-in seller (PRD F1), so every game opens the same way.
+     */
+    private static void serve(GameState state, ContentPack pack, CustomerTypeDef type) {
+        Check.state(state.owed().isEmpty(), "a result is still owed, so it's shown first (LC-3)");
         ItemDef item = pack.items().get(state.rng().nextInt(pack.items().size()));
         Visit visit = VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item,
                 pack.tuning(), pack.steps(), state.rng());

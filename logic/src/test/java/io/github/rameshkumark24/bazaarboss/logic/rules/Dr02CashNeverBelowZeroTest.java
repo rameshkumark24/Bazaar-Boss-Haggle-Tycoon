@@ -40,15 +40,15 @@ class Dr02CashNeverBelowZeroTest {
     void dr02_offersAndAcceptsAboveCashAreRefused() {
         Visit visit = seller(400, 800, 4, 20);
         Haggle haggle = opened(visit);
-        assertEquals(Rejected.OVER_CASH, HaggleRules.refuseOffer(visit, haggle, 500, 450));
-        assertEquals(Rejected.OVER_CASH, HaggleRules.refuseAccept(haggle, 799));
+        assertEquals(Rejected.OVER_CASH, HaggleRules.refuseOffer(visit, haggle, STEPS, 500, 450));
+        assertEquals(Rejected.OVER_CASH, HaggleRules.refuseAccept(visit, haggle, 799));
     }
 
     @Test
     void dr02_theSliderAndTheChipsStopAtCash() {
         Visit visit = seller(400, 800, 4, 20);
         HaggleView view = HaggleView.of(visit, opened(visit), PACK.customerType(Packs.WALK_IN_SELLER), emotional(),
-                PACK.item(Packs.BRASS_LAMP), STEPS, 450);
+                PACK.item(Packs.BRASS_LAMP), visit.brings().condition(), STEPS, 450);
         assertEquals(450, view.offerMax());
         assertFalse(view.acceptAvailable());
         for (HaggleView.Quick chip : view.quick()) {

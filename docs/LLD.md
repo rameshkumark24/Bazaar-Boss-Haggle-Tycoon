@@ -205,12 +205,12 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR5 nothing depends on spend or ads | Structural: `haggle`, `auction` and `day` can't import `shop` or `ads` | `DependencyRulesTest` |
 | DR6, DR9 the walk-away price: fixed at creation, from the item, condition and personality, never below scrap | `haggle.VisitFactory`; `Visit.walkAway` is final | — |
 | DR7 hidden until the deal | `HaggleView` has no walk-away field; `DealResult.verdictPrice`; `WalkedAway` carries only a lesson | The type *is* the rule |
-| DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond` | — |
+| DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond`, both ways through `haggle.Side`: which price is better for the player, which side of the line is the customer's, which way to round (Phase 9) | Each personality is its own class over `BasePersonality` (§9), its numbers in content |
 | DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities` | A gate, not runtime code; the bots include the walker and the last-price bot (HE-3) |
 | DR13 "Last price?" | `haggle.HaggleRules.lastPrice`: once, on the customer's side of the line (HE-10) | — |
 | DR14 one call-back | `haggle.HaggleRules.walkAway` | — |
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
-| F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling (Phase 9), the mirror: a price above your last one is refused, and `offerMax` starts there | Decided 2026-12-01 (buying) and 2026-12-02 (selling) |
+| F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling, the mirror: a price above your last one is `TOO_HIGH`, and `offerMax` starts there. A price off the bazaar grid is `OFF_GRID` either way (K8) | Decided 2026-12-01 (buying) and 2026-12-02 (selling); selling built in Phase 9 |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
@@ -260,8 +260,8 @@ public final class Outcome<V> {   // expected results only; bugs are never an Ou
     public static <V> Outcome<V> rejected(Rejected reason);
     public boolean isOk();  public V view();  public Rejected reason();
 }
-public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, WORSE_THAN_TABLE, LEADING, GODOWN_FULL,
-                       NOT_AVAILABLE, ALREADY_USED, NOT_BROKE, LOAN_OPEN }
+public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, TOO_HIGH, OFF_GRID, WORSE_THAN_TABLE, LEADING,
+                       GODOWN_FULL, NOT_AVAILABLE, ALREADY_USED, NOT_BROKE, LOAN_OPEN }   // TOO_HIGH, OFF_GRID: Phase 9
 
 // logic.game: the only door from core into the rules ─────────────────────────
 public final class Game {
