@@ -1107,7 +1107,7 @@ PROGRESS:
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Haggle with all five personalities, buying from sellers and selling to customers:
 - "Last price?", walking away and the call-back
@@ -1160,6 +1160,7 @@ DEPENDS ON: Phases 6, 8 and 8a.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-06** on branch `phase-9-full-haggle`, cut from `main` at `a141079` (Phase 8a merged, PR #9). Four questions went to the owner before code: the con artist and F2 AC9, the collector, bohni, and the lines' voices.
 
 ## Phase 10 — Spike: faces on a cheap phone
 
