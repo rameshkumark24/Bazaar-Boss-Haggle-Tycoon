@@ -675,6 +675,7 @@ All of them are started from the Android main thread through `PlatformServices`.
 | **Report a problem** (F19) | `ACTION_SENDTO`, `mailto:{game email}` | `EXTRA_SUBJECT` = "Bazaar Boss: {reason}"<br>`EXTRA_TEXT` = the reason · a free line for the player · app {versionName} ({versionCode}) · save v{n} · Android {release} (API {n}) · and the crash note, only if ticked<br><br>No IDs, no device model, no save contents | The game shows the email address to write to (F19 AC5) |
 | **Report this line** (F19 AC4) | As above | Reason = "a line that offends"; the body adds `Line: {lineId} "{text}"` | As above |
 | **Privacy policy** (F16) | `ACTION_VIEW`, https | The policy URL (§5.4) | The game shows the URL (F16) |
+| **Terms** (Phase 7) | `ACTION_VIEW`, https | The terms URL (§5.4) | The game shows the URL, as for the policy |
 | **Update the game** (F15 AC7) | `ACTION_VIEW`, `market://details?id=io.github.rameshkumark24.bazaarboss`, falling back to the https Play URL | — | The game shows the Play link |
 
 The game starts each intent and catches `ActivityNotFoundException`, rather than checking first. That way the manifest needs no `<queries>` block (Android 11+ package visibility) — one less declaration.
@@ -686,6 +687,8 @@ The game starts each intent and catches `ActivityNotFoundException`, rather than
 | `GET https://rameshkumark24.github.io/bazaar-boss/` | The waitlist page (built) | People |
 | `GET …/bazaar-boss/privacy/` | Privacy policy, current version (to be written, CR15) | The app's Settings; Play Console; people |
 | `GET …/bazaar-boss/privacy/v1/`, `…/v2/` | Every dated version, kept forever | Old builds (§6); the audit trail (H2-10) |
+| `GET …/bazaar-boss/terms/` | Short terms, current version (Phase 7): game money has no value, no prizes, no warranty, Indian law, the contact | The app's Settings; people |
+| `GET …/bazaar-boss/terms/v1/`, `…/v2/` | Every dated version, kept forever (decided by the owner 2026-12-07) | Old builds (§6) |
 | `GET …/bazaar-boss/notice/ta/`, `…/notice/hi/` (M4) | The ads notice in Tamil and Hindi (CR21) | The consent screen's links |
 | `GET https://rameshkumark24.github.io/app-ads.txt` (M4) | AdMob's publisher line — it must sit at the root of the developer website named on Play (RESEARCH L-6) | AdMob's crawler |
 
@@ -708,7 +711,7 @@ There's no API of ours for an old build to break. Its whole world is offline. Bu
 
 | Baked into every build | The rule |
 |---|---|
-| The privacy-policy URL and the notice-page URLs | Never moved or deleted. A new policy version is added at `/privacy/vN/` and becomes the page at `/privacy/`. Old versions stay. The current policy must describe **every build still installed** — v2 covers both the ad-free v1 builds and the ad builds |
+| The privacy-policy URL, the terms URL and the notice-page URLs | Never moved or deleted. A new policy version is added at `/privacy/vN/` and becomes the page at `/privacy/`; the terms, the same at `/terms/vN/`. Old versions stay. The current policy must describe **every build still installed** — v2 covers both the ad-free v1 builds and the ad builds |
 | The game's email address (used by Report a problem) | Kept for as long as any build that uses it may exist |
 | *M4:* the AdMob app ID and ad-unit IDs | Never deleted while any build ships them. New placements get new units; old ones stay alive |
 | *Purchases:* product IDs | Never deleted or reused. A changed product gets a new ID; the old one stays restorable |

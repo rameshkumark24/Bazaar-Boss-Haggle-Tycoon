@@ -978,7 +978,14 @@ PROGRESS:
   - The icon subset has no back arrow (pause, add, remove, coin, info, error), so Settings' way back needs either a new icon (a download) or a text button.
   - `AppVersions` holds only the versionCode; Settings shows the versionName too (F16 AC4). The save's version is `SaveFormat.CURRENT`.
   - LLD lists `LaunchRouter` with the router for Phase 7, but this phase's BUILD doesn't; launch routing stays in `BazaarBossGame` until Phase 22's first launch.
-- **The plan (awaiting approval), one commit per item:**
+- **Approved by the owner (2026-12-07), with every recommendation:**
+  1. The pages name the developer as **Rameshkumar Kannan**, with the contact email `rameshkumaroff@gmail.com` (PRD CR12; already public on the waitlist page).
+  2. Settings' way back is Material Symbols' **back arrow**, added to the icon subset: a download from Google Fonts' own API (Apache-2.0), pinned like the rest.
+  3. The release build reads the key's path and password from **`C:\Users\Asus\keys\bazaarboss-upload.properties`**, which the owner makes from the agent's template. It stays outside git, and the agent never opens it.
+  4. The agent **publishes the pages** to `rameshkumark24.github.io` once the owner has read them, as in Phase 1.
+  5. Play's **"Declare your trader status"** (the EU's Digital Services Act) waits until an EU release; v1 is India only (PRD CR10).
+  6. The terms keep a **`…/terms/v1/`**, as the policy keeps `…/privacy/v1/` (TRD §6.1).
+- **The plan, one commit per item:**
   1. **Docs first:** TRD §5.3 (a Terms row, like the policy's), §5.4 and §6.1 (`…/terms/` and `…/terms/v1/`, permanent); LLD (what `ScreenRouter`, `ModalQueue` and `BackDispatcher` own); APP-FLOW's Settings row for v1; DESIGN's Settings screen; the PRD data table checked unchanged (Settings shows versions and opens two pages; nothing is collected).
   2. **The pages:** privacy policy v1 at `site/bazaar-boss/privacy/` and `privacy/v1/`, written only from PRD §8.5 and CR15; short terms v1 at `terms/` and `terms/v1/` (game money has no value; no prizes; no warranty; Indian law; the contact). Styled like the waitlist page: no cookies, trackers or outside loads. 360-px screenshots. Published after the owner reads them.
   3. **The router:** `core.app.ScreenRouter` (a stack: the haggle, Settings; the newer-save block as a root), `ModalQueue` (one card at a time) and `BackDispatcher` (APP-FLOW §1.7's rows, moved out of `HaggleFlow.back()`). Tests for the back table and the stack.
@@ -986,6 +993,7 @@ PROGRESS:
   5. **The release build:** a signing config read from a properties file outside git (with none, the release build is unsigned and says so); R8 with shrinking, and keep rules for libGDX; `assembleRelease` and `bundleRelease`; `aapt2 dump permissions`; the R8 build plays the slice, is killed and resumes, on the emulator.
   6. **Play Console, with the owner** (a step-by-step checklist): the privacy URL; Data safety "No data collected or shared"; ads "No"; the advertising ID "No"; the content rating, after reading its gambling definitions (Q16); target audience 18+; app access; then the internal testing track, Play App Signing, the bundle uploaded, the owner as tester, and the build installed on the owner's phone from Play.
   7. **The proof:** every DONE WHEN check.
+- **Item 1 done (2026-12-07): the docs.** TRD §5.3 (a Terms row), §5.4 (`…/terms/`, `…/terms/v1/`) and §6.1 (the terms URL permanent); LLD (the router's three classes and what each owns; `LaunchRouter` with Phase 22); APP-FLOW row 9 (v1's Settings from Pause, back to the paused haggle); DESIGN §2.5 (the subset's icons, `arrow_back` added); PRD CR15 (the developer's name) and its change log. **The data table is unchanged:** Settings shows two versions and opens two pages, and collects nothing.
 
 ## Phase 8 — The words: the content pipeline and three voices
 

@@ -190,6 +190,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 - **Size:** 24 dp, centred in a 48 dp target.
 - **Colour:** `text` or `text-muted`. Never accent.
 - **Baked:** only the glyphs we use go into an atlas at build time (TRD TD-26), through the fonts' distance-field baker if LLD U20 confirms it (TD-36). No other icon set.
+- **The subset holds:** `pause`, `add`, `remove`, `currency_rupee_circle` (the coin), `info`, `error`, and from Phase 7 `arrow_back`, Settings' way back, top left (*the owner's yes, 2026-12-07*).
 
 ### 2.6 Large screens and landscape
 
