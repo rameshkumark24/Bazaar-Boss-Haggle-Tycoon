@@ -1,0 +1,100 @@
+package io.github.rameshkumark24.bazaarboss.logic.rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Haggles;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
+import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Bohni (PRD F2; decided by the owner 2026-12-06): the stall's first sale of the day comes a little cheaper,
+ * "for luck". Until it happens, a buyer arrives with their walk-away price {@code bohniBp} lower, fixed as they
+ * arrive (DR6), and says so. After it, no more that day. Buying from a seller isn't a sale.
+ */
+class BohniOnTheFirstSaleTest {
+
+    private static final int SEEDS = 30;
+
+    @Test
+    void aBohniBuyer_walksAwayLower_fixedAsTheyArrive() {
+        ItemDef lamp = Haggles.PACK.item(Packs.BRASS_LAMP);
+        int bohniBp = Haggles.PACK.tuning().bohniBp();
+        for (CustomerTypeDef type : Haggles.PACK.buyers()) {
+            PersonalityDef personality = Haggles.PACK.personality(type.personalityId());
+            for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
+                Visit plain = buyer(type, personality, lamp, condition, false);
+                Visit bohni = buyer(type, personality, lamp, condition, true);
+                long expected = Haggles.STEPS.floor(Money.applyBp(plain.walkAway(), Bp.WHOLE - bohniBp));
+                assertTrue(bohni.walkAway() <= plain.walkAway(), type.id());
+                assertTrue(Math.abs(bohni.walkAway() - expected) <= Haggles.STEPS.stepAt(plain.walkAway()),
+                        type.id() + " condition " + condition + ": " + bohni.walkAway() + " vs " + expected);
+                assertTrue(bohni.openingPrice() <= bohni.walkAway(), type.id());
+            }
+        }
+    }
+
+    @Test
+    void theFirstBuyer_beforeAnySale_saysBohni_andBuyingIsntASale() {
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            RecordingSink sink = new RecordingSink();
+            Game game = Saves.newGame(seed, sink);
+            assertTrue(Play.untilABuyer(game, sink, 30), "seed " + seed);
+            GameState state = Play.state(sink);
+            assertFalse(state.day().deals().isEmpty(), "the stall bought before it could sell");
+            assertFalse(state.day().bohniDone(), "seed " + seed);
+            assertEquals(LineId.REASON_BOHNI, openingReason(state), "seed " + seed);
+        }
+    }
+
+    @Test
+    void aBuyerWhoLeaves_leavesTheBohniForTheNext() {
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            RecordingSink sink = new RecordingSink();
+            Game game = Saves.newGame(seed, sink);
+            assertTrue(Play.untilABuyer(game, sink, 30));
+            Play.leave(game);
+            Play.next(game);
+            assertTrue(Play.untilABuyer(game, sink, 30), "seed " + seed);
+            assertEquals(LineId.REASON_BOHNI, openingReason(Play.state(sink)), "seed " + seed);
+        }
+    }
+
+    @Test
+    void afterTheFirstSale_noMoreBohniThatDay() {
+        for (long seed = 1; seed <= SEEDS; seed++) {
+            RecordingSink sink = new RecordingSink();
+            Game game = Saves.newGame(seed, sink);
+            assertTrue(Play.untilABuyer(game, sink, 30));
+            Play.accept(game);
+            assertTrue(Play.state(sink).day().bohniDone(), "seed " + seed);
+            Play.next(game);
+            assertTrue(Play.untilABuyer(game, sink, 40), "seed " + seed);
+            assertEquals(LineId.REASON_BUYER_OPENING, openingReason(Play.state(sink)), "seed " + seed);
+        }
+    }
+
+    private static Visit buyer(CustomerTypeDef type, PersonalityDef personality, ItemDef item, int condition,
+            boolean bohni) {
+        return VisitFactory.buyer(1, type, personality, item, condition, Haggles.WANTED_ITEM, Haggles.PACK.tuning(),
+                Haggles.STEPS, Haggles.MIDDLE, bohni);
+    }
+
+    private static String openingReason(GameState state) {
+        return state.day().haggle().offers().get(0).reasonId();
+    }
+}

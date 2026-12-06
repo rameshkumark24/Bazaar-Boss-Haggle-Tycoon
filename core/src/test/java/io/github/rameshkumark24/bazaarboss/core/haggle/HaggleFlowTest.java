@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import java.util.ArrayList;
@@ -176,6 +177,61 @@ class HaggleFlowTest {
         fail("cash never ran short in 10 sellers: the test needs another seed");
     }
 
+    /** Selling, the mirror (PRD F2; DESIGN §2.7, 3): +25% first, then your last price, since it only comes down. */
+    @Test
+    void sellingTheSliderStartsAtPlusTwentyFiveThenAtYourLastPrice() {
+        untilABuyer();
+        HaggleView view = display.rendered.haggle();
+        long plus25 = chipPrice(view, 25);
+        assertEquals(Math.max(view.offerMin(), Math.min(view.offerMax(), plus25)), display.chosen);
+        long asked = display.chosen;
+        flow.offer("offer");
+        flow.committed(lastCommit());
+        if (display.rendered.haggle() != null) {
+            assertEquals(asked, display.chosen, "your price only comes down, so the slider starts at your last");
+            assertEquals(asked, display.rendered.haggle().offerMax());
+        }
+    }
+
+    /** F2 AC6: "Last price?" names a firm price, then rests for the rest of the haggle. */
+    @Test
+    void lastPriceIsAskedOnce_thenItsChipRests() {
+        assertTrue(display.rendered.haggle().lastPriceAvailable());
+        flow.lastPrice("chip");
+        flow.committed(lastCommit());
+        HaggleView view = display.rendered.haggle();
+        assertNotNull(view, "asking costs no patience, so the haggle goes on");
+        assertFalse(view.lastPriceAvailable());
+        assertEquals(view.firmPrice(), view.priceOnTable());
+        int before = commits.size();
+        flow.lastPrice("chip");
+        assertEquals(before, commits.size(), "a second ask is refused, and nothing is committed");
+        assertFalse(display.busy);
+    }
+
+    /** K8: wherever it starts, buying or selling, short of cash or not, the slider starts on the bazaar grid. */
+    @Test
+    void theSliderAlwaysStartsOnTheGrid() {
+        BazaarSteps steps = Content.pack().steps();
+        for (int customer = 0; customer < 30; customer++) {
+            HaggleView view = display.rendered.haggle();
+            if (view.offerAvailable()) {
+                assertTrue(steps.isOnGrid(display.chosen), "₹" + display.chosen + " is off the grid");
+                assertTrue(steps.isOnGrid(view.offerMax()) && steps.isOnGrid(view.offerMin()));
+            }
+            if (view.acceptAvailable()) {
+                flow.accept("accept");
+            } else {
+                flow.walkAway("walk");
+            }
+            flow.committed(lastCommit());
+            if (display.rendered.haggle() == null) {
+                flow.next("continue");
+                flow.committed(lastCommit());
+            }
+        }
+    }
+
     @Test
     void aRebuiltScreenShowsTheSameStepAndTheSameChoice() {
         flow.choose(500);
@@ -185,6 +241,36 @@ class HaggleFlowTest {
         assertSame(flow.shown(), rebuilt.rendered);
         assertEquals(500, rebuilt.chosen);
         assertTrue(rebuilt.paused, "LC-2: Pause survives a rebuild");
+    }
+
+    /** Plays on, buying what's affordable, until a buyer is haggling. */
+    private void untilABuyer() {
+        for (int customer = 0; customer < 30; customer++) {
+            HaggleView view = display.rendered.haggle();
+            if (!view.buying()) {
+                return;
+            }
+            if (view.acceptAvailable()) {
+                flow.accept("accept");
+            } else {
+                flow.walkAway("walk");
+            }
+            flow.committed(lastCommit());
+            if (display.rendered.haggle() == null) {
+                flow.next("continue");
+                flow.committed(lastCommit());
+            }
+        }
+        fail("no buyer in 30 customers: the test needs another seed");
+    }
+
+    private static long chipPrice(HaggleView view, int percent) {
+        for (HaggleView.Quick chip : view.quick()) {
+            if (chip.percent() == percent) {
+                return chip.price();
+            }
+        }
+        throw new AssertionError("no " + percent + "% chip");
     }
 
     private long lastCommit() {

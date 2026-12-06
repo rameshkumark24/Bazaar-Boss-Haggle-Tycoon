@@ -37,22 +37,31 @@ public final class OwedResult {
     private final Kind kind;
     private final long dealSeq;
     private final String lessonLineId;
+    private final int reputationDelta;
+    private final String reputationReasonId;
 
-    private OwedResult(Kind kind, long dealSeq, String lessonLineId) {
+    private OwedResult(Kind kind, long dealSeq, String lessonLineId, int reputationDelta, String reputationReasonId) {
         this.kind = kind;
         this.dealSeq = dealSeq;
         this.lessonLineId = lessonLineId;
+        this.reputationDelta = reputationDelta;
+        this.reputationReasonId = reputationReasonId;
     }
 
     /** The deal result for today's deal with this seq. */
     public static OwedResult deal(long dealSeq) {
         Check.arg(dealSeq >= 1, "deal seqs come from the save's counter, from 1");
-        return new OwedResult(Kind.DEAL, dealSeq, null);
+        return new OwedResult(Kind.DEAL, dealSeq, null, 0, null);
     }
 
-    public static OwedResult lesson(String lessonLineId) {
+    /**
+     * A Lesson, with the reputation change the haggle brought, or 0 and null: bad faith costs reputation even
+     * with no deal (F8 AC2).
+     */
+    public static OwedResult lesson(String lessonLineId, int reputationDelta, String reputationReasonId) {
         Check.arg(lessonLineId != null, "a Lesson has its line");
-        return new OwedResult(Kind.LESSON, 0, lessonLineId);
+        Check.arg((reputationDelta == 0) == (reputationReasonId == null), "a reputation change has its reason");
+        return new OwedResult(Kind.LESSON, 0, lessonLineId, reputationDelta, reputationReasonId);
     }
 
     public Kind kind() {
@@ -67,5 +76,17 @@ public final class OwedResult {
     public String lessonLineId() {
         Check.state(kind == Kind.LESSON, "only a Lesson has a lesson line");
         return lessonLineId;
+    }
+
+    /** A Lesson's reputation change, or 0. A deal's is on its DealRecord. */
+    public int reputationDelta() {
+        Check.state(kind == Kind.LESSON, "a deal's reputation change is on its DealRecord");
+        return reputationDelta;
+    }
+
+    /** A Lesson's reputation reason, or null. */
+    public String reputationReasonId() {
+        Check.state(kind == Kind.LESSON, "a deal's reputation reason is on its DealRecord");
+        return reputationReasonId;
     }
 }

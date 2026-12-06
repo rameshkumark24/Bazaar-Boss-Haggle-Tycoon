@@ -4,6 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 
 /**
@@ -58,6 +59,11 @@ public final class SaveLoader {
         for (DealRecord deal : state.day().deals()) {
             if (!pack.hasItem(deal.itemDefId())) {
                 return "unknown item " + deal.itemDefId();
+            }
+        }
+        for (OwnedItem item : state.godown().items()) {
+            if (!pack.hasItem(item.itemDefId())) {
+                return "unknown item " + item.itemDefId();
             }
         }
         return null;

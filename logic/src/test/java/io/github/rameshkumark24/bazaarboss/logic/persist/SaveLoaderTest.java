@@ -60,6 +60,31 @@ class SaveLoaderTest {
                 "a nextId the visits and deals already use");
     }
 
+    /**
+     * Only the buyer haggling holds an item, and they hold the one they want (TRD §4.5). The v1 fixture's buyer,
+     * visit 10, holds item 5.
+     */
+    @Test
+    void aSaveWhoseReservationsDontHold_isUnreadable() throws Exception {
+        String json = Saves.json(SaveCodecTest.v1Fixture());
+        assertTrue(json.contains("\"reservedByVisit\":10"), "the fixture's buyer holds item 5");
+        assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json), 1).kind());
+        assertUnreadable(json.replace("\"reservedByVisit\":10", "\"reservedByVisit\":null"),
+                "the buyer haggling doesn't hold the item they want");
+        assertUnreadable(json.replace("\"reservedByVisit\":10", "\"reservedByVisit\":4"),
+                "an item held by a visit that isn't haggling for it");
+        assertUnreadable(json.replace("\"wantsItemId\":5", "\"wantsItemId\":99"),
+                "a buyer who wants an item the godown doesn't hold");
+        String unknownItem = json.replace("\"itemDefId\":\"brass_lamp\",\"condition\"",
+                "\"itemDefId\":\"gold_crown\",\"condition\"");
+        assertEquals(LoadOutcome.Kind.NEWER_SAVE, load(Saves.withJson(unknownItem), 1).kind(),
+                "an item this content doesn't have is newer content's, so the save is left untouched");
+        assertUnreadable(json.replace("\"displaySlot\":null", "\"displaySlot\":1"),
+                "an item on the stall's display, which arrives in Phase 14");
+        assertUnreadable(json.replace("\"id\":5,\"itemDefId\"", "\"id\":3,\"itemDefId\"")
+                .replace("\"wantsItemId\":5", "\"wantsItemId\":3"), "an item id a deal already uses");
+    }
+
     private void assertUnreadable(String json, String what) {
         LoadOutcome outcome = load(Saves.withJson(json), 1);
         assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind(), what);

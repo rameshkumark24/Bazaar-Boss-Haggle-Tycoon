@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
+import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -45,8 +46,8 @@ import java.util.List;
 /**
  * The haggle (APP-FLOW row 3; PRD F2), in the waitlist sketch's order: the top bar with Pause and cash; the
  * customer's face, mood word, reason and patience; what they say; the item with its price tag; the offers so
- * far; then the bottom panel with the quick chips, the slider, and Walk away, Accept and Offer, the one
- * marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay
+ * far; then the bottom panel with the quick chips and "Last price?", the slider, and Walk away, Accept and
+ * Offer, the one marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay
  * inside the safe insets. It renders what {@link HaggleFlow} hands it and decides nothing.
  */
 public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
@@ -79,8 +80,10 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
     private final OfferHistory history;
 
     private final Panel panel;
-    private final Table chips = new Table();
+    /** The quick chips and "Last price?": a row that wraps when it doesn't fit (XL text on a small phone). */
+    private final HorizontalGroup chips = new HorizontalGroup();
     private final List<GameButton> chipButtons = new ArrayList<>();
+    private final GameButton lastPrice;
     private final OfferSlider slider;
     private final GameButton walk;
     private final GameButton accept;
@@ -121,7 +124,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         about.add(mood).left().row();
         reasonRow = about.add(reason).growX().left();
         about.row();
-        about.add(patience).left().padTop(Space.S8);
+        about.add(patience).growX().left().padTop(Space.S8);
         Table customer = new Table();
         customer.add(face).size(MoodFace.SIZE).top().padRight(Space.S12);
         customer.add(about).growX().top();
@@ -140,6 +143,9 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         content.add(goods).growX().padTop(Space.BETWEEN).row();
         content.add(history).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
         scroll = new ScrollPane(content);
+        // Never sideways: the content takes the screen's width, so a row too wide wraps instead of widening
+        // everything, and a speech line wraps at the screen's edge (DESIGN §6; DV-2).
+        scroll.setScrollingDisabled(true, false);
         scroll.setOverscroll(false, true);
         scroll.setupOverscroll(Space.S32, 30, 200);
 
@@ -150,11 +156,14 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         walk = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.WALK_AWAY));
         accept = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "");
         offer = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "");
+        lastPrice = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.LAST_PRICE));
+        lastPrice.onTap(() -> flow.lastPrice(lastPrice));
+        chips.wrap().space(Space.GAP).wrapSpace(Space.GAP).rowLeft().left();
         walk.onTap(() -> flow.walkAway(walk));
         accept.onTap(() -> flow.accept(accept));
         offer.onTap(() -> flow.offer(offer));
         panel = new Panel(styles, true);
-        panel.add(chips).left().row();
+        panel.add(chips).growX().left().row();
         panel.add(slider).growX().padTop(Space.S16).row();
         panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
 
@@ -208,7 +217,8 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         } else if (step.deal() != null) {
             openResult(Cards.deal(styles, step.deal(), () -> flow.next(resultButton)));
         } else {
-            openResult(Cards.lesson(styles, step.walkedAway().lessonLineId(), () -> flow.next(resultButton)));
+            openResult(Cards.lesson(styles, step.walkedAway().lessonLineId(), step.walkedAway().reputationDelta(),
+                    step.walkedAway().reputationReasonId(), () -> flow.next(resultButton)));
         }
         // Behind a result card is the haggle it ended; after a restart there is none, so nothing is drawn.
         scroll.setVisible(haggleDrawn);
@@ -325,7 +335,8 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         patience.show(haggle.patience(), haggle.patienceMax());
         speech.say(said == null ? "" : Strings.price(haggle.aboutCustomer(said.reasonId()), said.price()));
         item.setText(Strings.text(haggle.itemLineId()));
-        tag.setCaption(Strings.text(haggle.aboutCustomer(Strings.ASKS)));
+        // Their price, both ways: "He asks" from a seller, "She offers" from a buyer.
+        tag.setCaption(Strings.text(haggle.aboutCustomer(haggle.buying() ? Strings.ASKS : Strings.OFFERS)));
         tag.setAmount(haggle.priceOnTable());
         history.show(haggle);
         chips.clearChildren();
@@ -334,9 +345,11 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
             GameButton chip = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.quick(quick.percent()));
             chip.onTap(() -> flow.quick(quick, chip));
             chip.setDisabled(!quick.enabled());
-            chips.add(chip).padRight(Space.GAP);
+            chips.addActor(chip);
             chipButtons.add(chip);
         }
+        // Once used, it rests for the rest of this haggle (F2 AC6; DESIGN §2.7, 2).
+        chips.addActor(lastPrice);
         slider.setRange(OfferRange.of(haggle.offerMin(), haggle.offerMax(), steps), chosenOffer);
         if (slider.isEnabled() && slider.value() != chosenOffer) {
             flow.choose(slider.value());
@@ -377,10 +390,12 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay {
         for (int i = 0; i < chipButtons.size(); i++) {
             chipButtons.get(i).setDisabled(!open || !view.quick().get(i).enabled());
         }
+        lastPrice.setDisabled(!open || !view.lastPriceAvailable());
     }
 
     private List<GameButton> controls() {
         List<GameButton> all = new ArrayList<>(chipButtons);
+        all.add(lastPrice);
         all.add(pause);
         all.add(walk);
         all.add(accept);

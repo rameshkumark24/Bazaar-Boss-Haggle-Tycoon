@@ -3,8 +3,10 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -52,7 +54,7 @@ public final class HaggleView {
             this.enabled = enabled;
         }
 
-        /** −10 or −25 when buying. */
+        /** −10 or −25 when buying; +10 or +25 when selling. */
         public int percent() {
             return percent;
         }
@@ -66,7 +68,14 @@ public final class HaggleView {
         }
     }
 
+    /**
+     * Selling, the slider's highest stop before the player's first price: this share of the buyer's offer. An
+     * ask this far above is an insult to every personality, so the range never hides a sensible price.
+     */
+    static final int FIRST_ASK_MAX_BP = 20_000;
+
     private final long visitId;
+    private final Side side;
     private final String customerLineId;
     private final Gender customerGender;
     private final String itemDefId;
@@ -82,15 +91,20 @@ public final class HaggleView {
     private final long offerMin;
     private final long offerMax;
     private final long maxAffordable;
+    private final boolean lastPriceAvailable;
+    private final long firmPrice;
+    private final boolean calledBack;
 
-    private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, String itemLineId,
-            String moodWordId, int patienceMax, List<Quick> quick, long offerMin, long offerMax, long maxAffordable) {
+    private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
+            int condition, String moodWordId, int patienceMax, List<Quick> quick, long offerMin, long offerMax,
+            long maxAffordable) {
         this.visitId = visit.id();
+        this.side = Side.of(visit.direction());
         this.customerLineId = customerLineId;
         this.customerGender = customerGender;
-        this.itemDefId = visit.itemDefId();
-        this.itemLineId = itemLineId;
-        this.condition = visit.brings().condition();
+        this.itemDefId = item.id();
+        this.itemLineId = item.nameLineId();
+        this.condition = condition;
         this.priceOnTable = haggle.tablePrice();
         this.mood = visit.mood();
         this.moodWordId = moodWordId;
@@ -105,18 +119,40 @@ public final class HaggleView {
         this.offerMin = offerMin;
         this.offerMax = offerMax;
         this.maxAffordable = maxAffordable;
+        this.lastPriceAvailable = !haggle.lastPriceUsed();
+        long firm = -1;
+        for (Offer offer : haggle.offers()) {
+            if (LineId.REASON_LAST_PRICE.equals(offer.reasonId())) {
+                firm = offer.price();
+            }
+        }
+        this.firmPrice = firm;
+        this.calledBack = visit.calledBack();
     }
 
-    /** The view of a haggle in progress, for a player holding this much cash. */
+    /**
+     * The view of a haggle in progress over this item, in this condition, for a player holding this much cash.
+     * Buying, the slider runs from the player's last offer to a step below the table, within their cash, down
+     * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the player's last price, or before their first, to
+     * {@link #FIRST_ASK_MAX_BP} of the table.
+     */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
-            ItemDef item, BazaarSteps steps, long cash) {
+            ItemDef item, int condition, BazaarSteps steps, long cash) {
+        Side side = Side.of(visit.direction());
         long table = haggle.tablePrice();
         long last = haggle.lastPlayerOffer();
-        long offerMin = Math.max(1, last);
-        long offerMax = Math.min(steps.previous(table), cash);
-        List<Quick> quick = QuickButtons.forBuying(table, last, cash, steps);
-        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item.nameLineId(),
-                HaggleRules.moodWordId(personality, visit.mood()), personality.patienceStart(), quick, offerMin,
+        long offerMin;
+        long offerMax;
+        if (side == Side.BUYING) {
+            offerMin = Math.max(1, last);
+            offerMax = Math.min(steps.previous(table), steps.floor(cash));
+        } else {
+            offerMin = steps.next(table);
+            offerMax = last >= 0 ? last : steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP));
+        }
+        List<Quick> quick = QuickButtons.of(side, table, last, cash, steps);
+        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, condition,
+                HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
                 offerMax, cash);
     }
 
@@ -137,9 +173,9 @@ public final class HaggleView {
         return customerGender.variant(lineId);
     }
 
-    /** Whether the player is buying. Always, in the slice. */
+    /** Whether the player is buying from a seller; otherwise they're selling to a buyer. */
     public boolean buying() {
-        return true;
+        return side == Side.BUYING;
     }
 
     public String itemDefId() {
@@ -183,9 +219,9 @@ public final class HaggleView {
         return quick;
     }
 
-    /** Whether Accept can be tapped: the price on the table is within the player's cash (DR2). */
+    /** Whether Accept can be tapped: buying, the price on the table is within the player's cash (DR2). */
     public boolean acceptAvailable() {
-        return priceOnTable <= maxAffordable;
+        return side == Side.SELLING || priceOnTable <= maxAffordable;
     }
 
     /** Whether any offer is possible: the slider's range isn't empty. */
@@ -193,12 +229,19 @@ public final class HaggleView {
         return offerMin <= offerMax;
     }
 
-    /** The slider's lowest stop: the player's own last offer, since offers only rise. */
+    /**
+     * The slider's lowest stop. Buying, the player's own last offer, since offers only rise; selling, a step
+     * above the buyer's price.
+     */
     public long offerMin() {
         return offerMin;
     }
 
-    /** The slider's highest stop: a step below the table, and never above cash (F2 AC3; DR2). */
+    /**
+     * The slider's highest stop, always on the bazaar grid. Buying, a step below the table, and never above cash
+     * (F2 AC3; DR2): ₹2,045 on a ₹10 grid is ₹2,040. Selling, the player's own last price, since it only comes
+     * down.
+     */
     public long offerMax() {
         return offerMax;
     }
@@ -207,8 +250,18 @@ public final class HaggleView {
         return maxAffordable;
     }
 
-    /** "Last price?" arrives in Phase 9 (decision E). */
+    /** Whether the "Last price?" chip works: once per haggle, then greyed out (DR13; F2 AC6). */
     public boolean lastPriceAvailable() {
-        return false;
+        return lastPriceAvailable;
+    }
+
+    /** The firm price "Last price?" got, or −1 before it's asked (DR13; TRD §5.2). */
+    public long firmPrice() {
+        return firmPrice;
+    }
+
+    /** Whether the customer has called the player back, so a second walk-away is final (DR14; F2 AC7). */
+    public boolean calledBack() {
+        return calledBack;
     }
 }

@@ -15,7 +15,7 @@ import java.util.Map;
  * shows a character's line not yet written in the voice. A release build can't lack one (the validator).
  * The UI's own IDs are here; the rules' are in logic's LineId. A line about the customer is a .m and .f pair,
  * and the screen gets the customer's row from the view ({@code aboutCustomer}), never handling a gender.
- * Placeholders: {price} (₹ and Indian grouping), {n}, {item}, {percent}.
+ * Placeholders: {price} (₹ and Indian grouping), {n} (a count, or a signed change), {item}, {percent}.
  */
 public final class Strings {
 
@@ -38,7 +38,14 @@ public final class Strings {
     public static final String ASKS = "ui_asks";
     /** About the customer: "He asked {price}" or "She asked {price}". */
     public static final String ASKED = "ui_asked";
+    /** About the customer, selling: "He offers" or "She offers". */
+    public static final String OFFERS = "ui_offers";
+    /** About the customer, selling: "He offered {price}" or "She offered {price}". */
+    public static final String OFFERED = "ui_offered";
     public static final String YOU_OFFERED = "ui_you_offered";
+    /** Selling: "You asked {price}". */
+    public static final String YOU_ASKED = "ui_you_asked";
+    public static final String LAST_PRICE = "ui_last_price";
     public static final String YOUR_OFFER = "ui_your_offer";
     public static final String LOWER_OFFER = "ui_lower_offer";
     public static final String RAISE_OFFER = "ui_raise_offer";
@@ -46,6 +53,11 @@ public final class Strings {
     public static final String CASH = "ui_cash";
     public static final String DEAL_DONE = "ui_deal_done";
     public static final String YOU_PAID = "ui_you_paid";
+    public static final String YOU_SOLD = "ui_you_sold";
+    /** "+{price} profit": the word always comes with the colour (DESIGN §2.3). */
+    public static final String PROFIT = "ui_profit";
+    /** "−{price} loss", with a true minus sign. */
+    public static final String LOSS = "ui_loss";
     public static final String GAME_MONEY = "ui_game_money";
     public static final String NO_DEAL = "ui_no_deal";
     public static final String CLOSE = "ui_close";
@@ -98,6 +110,11 @@ public final class Strings {
     /** The line with {n} filled. */
     public static String count(String id, long n) {
         return fill(text(id), "n", Long.toString(n));
+    }
+
+    /** The line with {n} filled as a change: "+1", or "−3" with a true minus sign (DESIGN §2.7). */
+    public static String signed(String id, long n) {
+        return fill(text(id), "n", (n < 0 ? IndianNumberFormat.MINUS : "+") + Math.abs(n));
     }
 
     /** The quick-offer chip's label, "−10%": a true minus sign (U+2212), never a hyphen (DESIGN §2.7). */

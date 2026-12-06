@@ -6,14 +6,14 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * The whole game, the save's root (TRD §4.5). The render thread owns it; the writer thread only ever sees its
- * bytes (LLD §3.1). No field says who owns it: where the file lives does (TRD §4.7). The godown is always empty
- * in the slice (decision E), and the save writes it as an empty list until Phase 18.
+ * bytes (LLD §3.1). No field says who owns it: where the file lives does (TRD §4.7).
  */
 public final class GameState {
 
@@ -23,6 +23,7 @@ public final class GameState {
     private long nextId;
     private final Rng rng;
     private final PlayerState player;
+    private final Godown godown;
     private final DayState day;
     private final Records records;
     private final Stats stats;
@@ -30,7 +31,7 @@ public final class GameState {
     private final List<OwedResult> owed;
 
     public GameState(int writtenBy, int contentVersion, long createdAtUtcMs, long nextId, Rng rng, PlayerState player,
-            DayState day, Records records, Stats stats, List<String> hintsSeen, List<OwedResult> owed) {
+            Godown godown, DayState day, Records records, Stats stats, List<String> hintsSeen, List<OwedResult> owed) {
         Check.arg(nextId >= 1, "ids count from 1");
         List<String> sortedHints = new ArrayList<>(hintsSeen);
         Collections.sort(sortedHints);
@@ -40,6 +41,7 @@ public final class GameState {
         this.nextId = nextId;
         this.rng = rng;
         this.player = player;
+        this.godown = godown;
         this.day = day;
         this.records = records;
         this.stats = stats;
@@ -72,6 +74,11 @@ public final class GameState {
 
     public PlayerState player() {
         return player;
+    }
+
+    /** Everything the player holds (PRD F9). */
+    public Godown godown() {
+        return godown;
     }
 
     public DayState day() {

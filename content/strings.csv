@@ -11,30 +11,55 @@ mood_hurt.m,Hurt,Varutham,Dukhi,12,Mood word under the face
 mood_hurt.f,Hurt,Varutham,Dukhi,12,Mood word under the face
 reason_opening.m,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
 reason_opening.f,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
-reason_counter.m,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the seller comes down to a counter price
-reason_counter.f,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the seller comes down to a counter price
+reason_counter.m,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
+reason_counter.f,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
 reason_holds.m,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karunga!",60,Spoken: the seller won’t come down this round
 reason_holds.f,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karungi!",60,Spoken: the seller won’t come down this round
+reason_buyer_opening.m,"I can give {price}, boss. A fair price.","{price} tharen, boss. Nyaayamaana vilai.","{price} de sakta hoon, boss. Sahi daam hai.",60,"Spoken: a buyer’s first price, in the speech line"
+reason_buyer_opening.f,"I can give {price}, boss. A fair price.","{price} tharen, boss. Nyaayamaana vilai.","{price} de sakti hoon, boss. Sahi daam hai.",60,"Spoken: a buyer’s first price, in the speech line"
+reason_buyer_holds.m,"{price}, boss. Not a rupee more!","{price}, boss. Oru rupaa kooda adhigama illa!","{price}, boss. Ek rupaya bhi zyada nahi dunga!",60,Spoken: the buyer won’t go up this round
+reason_buyer_holds.f,"{price}, boss. Not a rupee more!","{price}, boss. Oru rupaa kooda adhigama illa!","{price}, boss. Ek rupaya bhi zyada nahi dungi!",60,Spoken: the buyer won’t go up this round
 reason_first_offer.m,Weighing your first offer.,Unga first offer-a yosikkiraaru.,Aapke pehle offer pe soch raha hai.,60,Reason row under the player’s first offer
 reason_first_offer.f,Weighing your first offer.,Unga first offer-a yosikkiraanga.,Aapke pehle offer pe soch rahi hai.,60,Reason row under the player’s first offer
-reason_insult.m,{price} felt like an insult.,{price}-a avamaanama eduthukittaaru.,{price} sunke woh naraz ho gaya.,60,Reason row: an offer far below the price
-reason_insult.f,{price} felt like an insult.,{price}-a avamaanama eduthukittaanga.,{price} sunke woh naraz ho gayi.,60,Reason row: an offer far below the price
-reason_creep.m,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer rose by very little
-reason_creep.f,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer rose by very little
-reason_fair_move.m,A fair move. He’s listening.,Nalla move. Kekkuraaru.,Sahi move. Woh sun raha hai.,60,Reason row: a fair step up
-reason_fair_move.f,A fair move. She’s listening.,Nalla move. Kekkuraanga.,Sahi move. Woh sun rahi hai.,60,Reason row: a fair step up
+reason_insult.m,{price} felt like an insult.,{price}-a avamaanama eduthukittaaru.,{price} sunke woh naraz ho gaya.,60,"Reason row: an offer far from the price, in the player’s favour"
+reason_insult.f,{price} felt like an insult.,{price}-a avamaanama eduthukittaanga.,{price} sunke woh naraz ho gayi.,60,"Reason row: an offer far from the price, in the player’s favour"
+reason_insult_loved.m,"{price}, for something he loves? An insult.",Avarukku pidicha porulukku {price}-a? Avamaanam.,Uski pasand ki cheez ke {price}? Woh naraz ho gaya.,60,"Reason row: a lowball on something the collector loves (bad faith, DR22)"
+reason_insult_loved.f,"{price}, for something she loves? An insult.",Avangalukku pidicha porulukku {price}-a? Avamaanam.,Uski pasand ki cheez ke {price}? Woh naraz ho gayi.,60,"Reason row: a lowball on something the collector loves (bad faith, DR22)"
+reason_last_price.m,"{price}. My last price, boss.","{price}. Idhu dhaan kadaisi vilai, boss.","{price}. Yeh mera aakhri daam hai, boss.",60,"Spoken: the firm price, after the player asks Last price? (DR13)"
+reason_last_price.f,"{price}. My last price, boss.","{price}. Idhu dhaan kadaisi vilai, boss.","{price}. Yeh mera aakhri daam hai, boss.",60,"Spoken: the firm price, after the player asks Last price? (DR13)"
+reason_call_back.m,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {price}, mudichidalaam.","Achha theek hai, aao! {price}, pakka.",60,"Spoken: the customer calls the player back with a better price (DR14)"
+reason_call_back.f,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {price}, mudichidalaam.","Achha theek hai, aao! {price}, pakka.",60,"Spoken: the customer calls the player back with a better price (DR14)"
+reason_bohni.m,"Bohni, boss! {price}, for luck.","Bohni, boss! {price}, raasikkaaga.","Bohni hai, boss! {price}, shagun ke liye.",60,"Spoken: a buyer’s first price before the stall’s first sale of the day, its bohni (PRD F2)"
+reason_bohni.f,"Bohni, boss! {price}, for luck.","Bohni, boss! {price}, raasikkaaga.","Bohni hai, boss! {price}, shagun ke liye.",60,"Spoken: a buyer’s first price before the stall’s first sale of the day, its bohni (PRD F2)"
+reason_creep.m,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
+reason_creep.f,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
+reason_fair_move.m,A fair move. He’s listening.,Nalla move. Kekkuraaru.,Sahi move. Woh sun raha hai.,60,Reason row: a fair step toward the deal
+reason_fair_move.f,A fair move. She’s listening.,Nalla move. Kekkuraanga.,Sahi move. Woh sun rahi hai.,60,Reason row: a fair step toward the deal
+reason_hurry.m,No time to waste. Another round annoys him.,Avarukku neram illa. Innoru round-na kaduppu.,Uske paas waqt nahi. Ek aur round se chidh jaayega.,60,"Reason row: the rushed buyer, after the first round"
+reason_hurry.f,No time to waste. Another round annoys her.,Avangalukku neram illa. Innoru round-na kaduppu.,Uske paas waqt nahi. Ek aur round se chidh jaayegi.,60,"Reason row: the rushed buyer, after the first round"
 reason_backtrack.m,You went back on your own offer.,Unga offer-la irundhu neengale pinvaangiteenga.,Aap apne hi offer se peeche hat gaye.,60,Reason row: the offer went backwards
 reason_backtrack.f,You went back on your own offer.,Unga offer-la irundhu neengale pinvaangiteenga.,Aap apne hi offer se peeche hat gaye.,60,Reason row: the offer went backwards
 lesson_insulted.m,Lesson: offers that low cost him patience and mood. Start nearer his price.,Lesson: romba kammi offer-ala avarukku patience-um mood-um poachu. Avar price pakkathula start pannunga.,Lesson: itne kam offer se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: the customer left, insulted"
 lesson_insulted.f,Lesson: offers that low cost her patience and mood. Start nearer her price.,Lesson: romba kammi offer-ala avangalukku patience-um mood-um poachu. Avanga price pakkathula start pannunga.,Lesson: itne kam offer se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: the customer left, insulted"
+lesson_asked_too_much.m,Lesson: asking that much cost him patience and mood. Start nearer his price.,Lesson: romba adhigama kettadhaala avarukku patience-um mood-um poachu. Avar price pakkathula start pannunga.,Lesson: itna zyada maangne se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: selling, the customer left at prices far above theirs"
+lesson_asked_too_much.f,Lesson: asking that much cost her patience and mood. Start nearer her price.,Lesson: romba adhigama kettadhaala avangalukku patience-um mood-um poachu. Avanga price pakkathula start pannunga.,Lesson: itna zyada maangne se uska patience aur mood dono gaye. Uske daam ke paas se shuru karo.,120,"Lesson card: selling, the customer left at prices far above theirs"
 lesson_out_of_patience.m,Lesson: he ran out of patience. Bigger moves close a deal sooner.,Lesson: avarukku patience theernthuduchu. Periya move pottaa deal seekiram mudiyum.,Lesson: uska patience khatam ho gaya. Bade move se deal jaldi hoti hai.,120,Lesson card: patience ran out
 lesson_out_of_patience.f,Lesson: she ran out of patience. Bigger moves close a deal sooner.,Lesson: avangalukku patience theernthuduchu. Periya move pottaa deal seekiram mudiyum.,Lesson: uska patience khatam ho gaya. Bade move se deal jaldi hoti hai.,120,Lesson card: patience ran out
 lesson_you_walked.m,"Lesson: walking away keeps your cash, but the deal is gone.","Lesson: walk away panna cash micham, aana deal poachu.","Lesson: walk away karne se cash bacha, par deal gayi.",120,Lesson card: the player walked away
 lesson_you_walked.f,"Lesson: walking away keeps your cash, but the deal is gone.","Lesson: walk away panna cash micham, aana deal poachu.","Lesson: walk away karne se cash bacha, par deal gayi.",120,Lesson card: the player walked away
+lesson_you_walked_selling.m,"Lesson: walking away keeps your item, but the sale is gone.","Lesson: walk away panna porul micham, aana sale poachu.","Lesson: walk away karne se cheez bachi, par sale gayi.",120,"Lesson card: selling, the player walked away"
+lesson_you_walked_selling.f,"Lesson: walking away keeps your item, but the sale is gone.","Lesson: walk away panna porul micham, aana sale poachu.","Lesson: walk away karne se cheez bachi, par sale gayi.",120,"Lesson card: selling, the player walked away"
 verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Deal card verdict: the seller’s walk-away price
 verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Deal card verdict: the seller’s walk-away price
+verdict_sell.m,He’d have gone to {price}.,{price} varaikkum kuduthiruppaaru.,Woh {price} tak de deta.,40,Deal card verdict: the buyer’s walk-away price
+verdict_sell.f,She’d have gone to {price}.,{price} varaikkum kuduthiruppaanga.,Woh {price} tak de deti.,40,Deal card verdict: the buyer’s walk-away price
 customer_walk_in_seller,Walk-in seller,,,24,Customer type name
+customer_shrewd_trader,Shrewd trader,,,24,Customer type name
+customer_busy_shopper,Busy shopper,,,24,Customer type name
+customer_antique_collector,Antique collector,,,24,Customer type name
+customer_smooth_talker,Smooth talker,,,24,Customer type name
 item_brass_lamp,Brass lamp,,,24,Item name
+category_brass,Brass,,,24,Category name
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price
@@ -71,3 +96,14 @@ ui_paused_body.m,"Your haggle is saved, and he’ll wait.",,,80,Pause card body
 ui_paused_body.f,"Your haggle is saved, and she’ll wait.",,,80,Pause card body
 ui_paused_unsaved.m,"He’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed
 ui_paused_unsaved.f,"She’ll wait, but your last move isn’t saved yet.",,,80,Pause card body while the last save failed
+ui_offers.m,He offers,,,24,"Price tag caption, selling: the buyer’s price"
+ui_offers.f,She offers,,,24,"Price tag caption, selling: the buyer’s price"
+ui_offered.m,He offered {price},,,28,"Offer history row, selling: the buyer’s price"
+ui_offered.f,She offered {price},,,28,"Offer history row, selling: the buyer’s price"
+ui_you_asked,You asked {price},,,28,"Offer history row, selling: the player’s price"
+ui_last_price,Last price?,,,16,"Quick chip: ask for a firm price, once a haggle (F2 AC6)"
+ui_you_sold,{item}: you sold it for {price}.,,,48,Deal card line after a sale
+ui_profit,+{price} profit,,,24,"Deal card line after a sale, in the profit colour, always with the word (DESIGN §2.3)"
+ui_loss,−{price} loss,,,24,"Deal card line after a sale at a loss, in the loss colour, always with the word (DESIGN §2.3)"
+reputation_fair_deal,{n} reputation: a fair deal.,{n} reputation: nermaiyaana deal.,{n} reputation: imaandaar sauda.,60,"Result line: reputation after a fair deal (F8 AC1); {n} is the signed change, such as +1"
+reputation_lowballed_collector,{n} reputation: lowballed a collector.,{n} reputation: collector-kitta romba kammiya kettinga.,{n} reputation: collector ko bahut kam bola.,60,"Result line: reputation after an insulting lowball on something a collector loves (DR22; F8 AC1); {n} is the signed change, such as −3"

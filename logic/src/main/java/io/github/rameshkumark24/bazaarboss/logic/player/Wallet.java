@@ -40,4 +40,11 @@ public final class Wallet {
         player.cash = Money.subtract(player.cash, price);
         return Outcome.ok(player.cash);
     }
+
+    /** A buyer pays for an item the player sold them in a haggle. Selling needs no cash, so it never fails. */
+    public long receiveForSale(long price) {
+        Check.arg(price >= 1, "a sale brings at least ₹1, not " + price);
+        player.cash = Money.add(player.cash, price);
+        return player.cash;
+    }
 }

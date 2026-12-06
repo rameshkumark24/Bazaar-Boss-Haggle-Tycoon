@@ -9,7 +9,12 @@ public enum Rejected {
     STALE_TURN,
     /** More than the player's cash (DR2). */
     OVER_CASH,
+    /** Buying: below the player's own last offer, since offers only rise (PRD F2). Or below ₹1. */
     TOO_LOW,
+    /** Selling: above the player's own last price, since it only comes down (PRD F2). */
+    TOO_HIGH,
+    /** Not a price on the bazaar grid (K8). */
+    OFF_GRID,
     /** No better for the player than the price on the table: that's what Accept is for (HE-1). */
     WORSE_THAN_TABLE,
     LEADING,

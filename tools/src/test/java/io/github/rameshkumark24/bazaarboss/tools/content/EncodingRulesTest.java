@@ -62,7 +62,7 @@ class EncodingRulesTest {
     @Test
     void aZeroWidthSpacePastedIntoTanglishFails() {
         fails(release("reason_creep.m,You barely moved.,Neenga\u200B nagarala.,Aap hile nahi.,60,Reason", TWIN),
-                "strings.csv line 6, reason_creep.m (tanglish)", "U+200B ZERO WIDTH SPACE", "at character 7");
+                Fixtures.ADDED_LINE + ", reason_creep.m (tanglish)", "U+200B ZERO WIDTH SPACE", "at character 7");
     }
 
     @Test
@@ -88,7 +88,7 @@ class EncodingRulesTest {
 
     @Test
     void aCommaOutsideQuotesThatShiftsTheColumnsFails() {
-        fails(release("ui_paid,Lamp, brass: you paid {price}.,,,40,Deal card"), "strings.csv line 6", "has 7 cells, not 6",
+        fails(release("ui_paid,Lamp, brass: you paid {price}.,,,40,Deal card"), Fixtures.ADDED_LINE, "has 7 cells, not 6",
                 "double quotes");
     }
 
@@ -102,7 +102,7 @@ class EncodingRulesTest {
 
     @Test
     void aQuoteThatNeverClosesFails() {
-        fails(release("ui_paid,\"Lamp: you paid {price}.,,,40,Deal card"), "strings.csv line 6", "never closes");
+        fails(release("ui_paid,\"Lamp: you paid {price}.,,,40,Deal card"), Fixtures.ADDED_LINE, "never closes");
     }
 
     @Test

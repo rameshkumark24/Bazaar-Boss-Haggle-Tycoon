@@ -167,7 +167,7 @@ Each feature lists four things:
   - loses patience each round
 - Every round says what changed and why.
 - After a deal, a verdict line gives the exact price they'd have gone to.
-- **Bohni:** a seller's first sale of the day comes a little cheaper, "for luck", and a few lines say so (Q8, decided 2026-12-01). How much cheaper is a tuning number [A].
+- **Bohni:** the stall's first sale of the day is its bohni, and it comes a little cheaper, "for luck". Until that sale happens, a buyer arrives asking a little off for luck: their walk-away price is that much lower, fixed when they arrive (DR6). After the first sale, no more that day. A few lines say so (Q8, decided 2026-12-01; whose sale it is, decided by the owner 2026-12-06). How much cheaper is a tuning number [A].
 
 **Acceptance**
 1. Given a haggle, when I make an offer, then the customer counters, accepts or walks away, and one line explains their mood ("Annoyed. You barely moved.").
@@ -210,6 +210,8 @@ Each feature lists four things:
   | Collector | lowballing them on things they love — costs reputation |
   | Con artist | skipping inspection — you buy a fake |
 
+- **The collector buys and sells,** and loves certain categories of items (decided by the owner 2026-12-06). Buying from a collector, an insulting lowball on an item they love costs reputation (DR22), shown on the deal result or the Lesson. Selling to a collector, they pay more for what they love.
+- **The con artist, until Inspect and fakes arrive (Phase 15),** opens high and comes down fast, but never sells below about the item's worth. A quick deal that looks like a bargain still overpays: it punishes accepting without knowing what the item is worth. With Inspect, their items become fakes with a giveaway clue (decided by the owner 2026-12-06).
 - 2–3 regulars come back and remember your last deal.
 - Women and men appear as both traders and customers.
 
@@ -857,10 +859,10 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR8 · No deal past the line.** A customer never agrees to a price past their walk-away price. If patience runs out while the player's offer already meets it, they accept rather than walk [A].
 - **DR9 · Customers don't know your cost.** A walk-away price comes from the item, its condition and the customer's personality — never from what the player paid [A]. A seller's walk-away price is never below the item's scrap value plus a margin [A], so buying only to scrap never pays. *Why:* Dealer's Life 2 players complain that buyers anchor on what they paid.
 - **DR10 · Every round explains itself:** one line on what changed in the customer's mood, and why.
-- **DR11 · No single habit wins.** Each personality punishes one habit (F3). The simulator's five bots must each lose to at least one personality. *Why:* if one opening offer and one step size beat everyone, haggling becomes a chore by day three.
+- **DR11 · No single habit wins.** Each personality punishes one habit (F3). The simulator's five bots must each lose to at least one personality. *Why:* if one opening offer and one step size beat everyone, haggling becomes a chore by day three. *Decided by the owner in Phase 9 (2026-12-06):* a bot's score against a personality is the money it makes per customer, in basis points of the item's worth (buying, worth − price; selling, price − worth; no deal, 0), and it **loses** to that personality when another bot makes at least 5% of the item's worth more there [A — 500 bp]. The tournament has seven bots (HE-3).
 - **DR12 · Patience counts rounds, not seconds.** No haggle has a real-time clock [A]. *Why:* calls and app switches are common on cheap phones, and resume must be exact.
-- **DR13 · "Last price?" once per haggle.** The answer is a firm price the customer will accept at once. It isn't promised to be their walk-away price [A].
-- **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer.
+- **DR13 · "Last price?" once per haggle.** The answer is a firm price the customer will accept at once. It isn't promised to be their walk-away price [A]. *Decided in Phase 9 (2026-12-06):* it's firm, so after it their counters hold there; asking isn't an offer, so it costs no patience; and it's never better for the player than their own last offer, which the customer would simply take [A].
+- **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer. *Decided in Phase 9 (2026-12-06):* a call-back puts a better price on the table and the haggle goes on, so a second walk-away is final. Its chance is the personality's own, scaled by the patience they have left, and the rushed buyer never calls back (HE-3) [A].
 
 ### 7.3 Auctions and lots
 - **DR15 · A lot is fixed before the peek** and never changes after it — not with bids, and not with how well the player is doing [A].
@@ -884,7 +886,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - lowballing a collector on something they love
   - selling a known fake at a genuine price
 
-  An unknowing sale is open (Q5).
+  An unknowing sale is open (Q5). *Decided while building Phase 9 (2026-12-06), for the owner's review:* only the lowball counts. Asking a collector far too much for something they love annoys them ("An insult."), but costs no reputation. The change applies when the haggle ends, and shows on the deal result or the Lesson (F8 AC1).
 - **DR23 · Reputation touches future customers only.** It never changes the haggle in progress. It can always be rebuilt, and at its lowest, customers still come.
 - **DR24 · The content rules hold in every line and every item:**
   - no real brands, people, shops, films, coins, stamps, banknotes, idols or temple artefacts
@@ -1500,3 +1502,7 @@ How each part is measured:
 | 2026-11-25 | Doc check: the data table's support-email row names the contact mailbox, the owner's own Gmail (CR12). No product change |
 | 2026-12-01 | Decided by the owner in Phases 6 and 8; doc check 2 wrote the last two in: **Q8**, bohni in v1 and throw-ins after G1 (F2, §5, §10); **when buying, your offers only rise** (F2); characters call the player **"boss"**, never "sir" (DR24) |
 | 2026-12-02 | Decided by the owner after doc check 2, as recommended: **when selling, your price only comes down**, the mirror of "offers only rise" (F2). Built in Phase 9 |
+| 2026-12-06 | Decided by the owner for Phase 9, as recommended: **bohni is the stall's own first sale** of the day (F2); **the collector buys and sells**, and loves categories (F3); **the con artist's stand-in habit** until Inspect, accepting without knowing an item's worth (F3) |
+| 2026-12-06 | Decided while building Phase 9, for the owner's review: **"Last price?" is firm** (the counters after it hold there), costs no patience, and is never better for the player than their own last offer (DR13); **a call-back puts a better price on the table and the haggle goes on**, its chance scaled by the patience left (DR14) |
+| 2026-12-06 | Decided by the owner from Phase 9's bot tournament: **what "loses" means in DR11** (another bot makes at least 5% of the item's worth more per customer against that personality; scored against worth, no deal 0). The tough bargainer not punishing the creeper in money is logged for the haggle lab (BUILD-PLAN K13) |
+| 2026-12-06 | Decided while building Phase 9, for the owner's review: **bad faith is the lowball only** (DR22): asking a collector too much isn't. **Reputation changes when a haggle ends,** and customers read it only as they arrive (DR23; LLD's DR23 row) |

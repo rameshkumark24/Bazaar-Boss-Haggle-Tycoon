@@ -16,14 +16,19 @@ public final class DealRecord {
     private final long costBasis;
     private final Long profit;
     private final int reputationDelta;
+    private final String reputationReasonId;
     private final long walkAway;
     private final int day;
 
-    /** @param profit null when the player bought */
+    /**
+     * @param profit null when the player bought
+     * @param reputationReasonId the line that says why reputation changed (F8 AC1), or null when it didn't
+     */
     public DealRecord(long seq, long visitId, String itemDefId, Direction direction, long price, long costBasis,
-            Long profit, int reputationDelta, long walkAway, int day) {
+            Long profit, int reputationDelta, String reputationReasonId, long walkAway, int day) {
         Check.arg(seq >= 1 && price >= 1 && costBasis >= 0 && walkAway >= 1 && day >= 1, "a deal's numbers are set");
         Check.arg((profit == null) == (direction == Direction.SELLS), "profit exists only when the player sold");
+        Check.arg((reputationDelta == 0) == (reputationReasonId == null), "a reputation change has its reason");
         this.seq = seq;
         this.visitId = visitId;
         this.itemDefId = itemDefId;
@@ -32,6 +37,7 @@ public final class DealRecord {
         this.costBasis = costBasis;
         this.profit = profit;
         this.reputationDelta = reputationDelta;
+        this.reputationReasonId = reputationReasonId;
         this.walkAway = walkAway;
         this.day = day;
     }
@@ -67,6 +73,11 @@ public final class DealRecord {
 
     public int reputationDelta() {
         return reputationDelta;
+    }
+
+    /** The line that says why reputation changed, or null when it didn't (F8 AC1). */
+    public String reputationReasonId() {
+        return reputationReasonId;
     }
 
     /** The verdict's price (DR7): shown exactly, once the deal is done. */

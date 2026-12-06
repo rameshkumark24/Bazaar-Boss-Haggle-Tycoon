@@ -25,17 +25,42 @@ public final class LineId {
     public static final String REASON_BACKTRACK = "reason_backtrack";
     public static final String REASON_COUNTER = "reason_counter";
     public static final String REASON_HOLDS = "reason_holds";
+    /** A buyer names what they'll pay, the first time (a seller's is {@link #REASON_OPENING}). */
+    public static final String REASON_BUYER_OPENING = "reason_buyer_opening";
+    /** A buyer won't go up this round (a seller's is {@link #REASON_HOLDS}). */
+    public static final String REASON_BUYER_HOLDS = "reason_buyer_holds";
+    /** The rushed buyer: another round costs mood (F3). */
+    public static final String REASON_HURRY = "reason_hurry";
+    /** The collector: an insult on something they love, which is bad faith (F3; DR22). */
+    public static final String REASON_INSULT_LOVED = "reason_insult_loved";
+    /** The firm price "Last price?" gets (DR13). */
+    public static final String REASON_LAST_PRICE = "reason_last_price";
+    /** The better price a call-back brings, after the player walks away (DR14). */
+    public static final String REASON_CALL_BACK = "reason_call_back";
+    /** A buyer's first price before the stall's first sale of the day: a little off, for bohni (PRD F2). */
+    public static final String REASON_BOHNI = "reason_bohni";
+
+    // Why reputation moved, on the deal result or the Lesson (F8 AC1). About the player, so one row each; {n} is
+    // the signed change.
+    public static final String REPUTATION_FAIR_DEAL = "reputation_fair_deal";
+    public static final String REPUTATION_LOWBALLED_COLLECTOR = "reputation_lowballed_collector";
 
     // What went wrong, after a walk-away, without the walk-away price (F2 AC8; DR7).
     public static final String LESSON_INSULTED = "lesson_insulted";
     public static final String LESSON_OUT_OF_PATIENCE = "lesson_out_of_patience";
     public static final String LESSON_YOU_WALKED = "lesson_you_walked";
+    /** Selling, the customer left after prices too far above theirs. */
+    public static final String LESSON_ASKED_TOO_MUCH = "lesson_asked_too_much";
+    /** Selling, the player walked away: they keep the item. */
+    public static final String LESSON_YOU_WALKED_SELLING = "lesson_you_walked_selling";
 
     // The slice's people and things.
     public static final String CUSTOMER_WALK_IN_SELLER = "customer_walk_in_seller";
     public static final String ITEM_BRASS_LAMP = "item_brass_lamp";
     /** "He'd have taken {price}." or "She'd …" (F2 AC5). */
     public static final String VERDICT_BUY = "verdict_buy";
+    /** "He'd have gone to {price}." or "She'd …", after the player sells (F2 AC5). */
+    public static final String VERDICT_SELL = "verdict_sell";
 
     private LineId() {
     }

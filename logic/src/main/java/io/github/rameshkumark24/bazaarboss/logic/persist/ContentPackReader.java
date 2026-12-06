@@ -4,6 +4,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
+import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
@@ -26,8 +27,8 @@ import java.util.TreeMap;
  */
 public final class ContentPackReader {
 
-    static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "items", "personalities",
-        "customerTypes"};
+    static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "categories", "items",
+        "personalities", "customerTypes"};
 
     private ContentPackReader() {
     }
@@ -77,6 +78,10 @@ public final class ContentPackReader {
     public static ContentPack read(String packJson) throws ContentFormatException {
         try {
             JsonFields pack = JsonFields.of(parse(packJson, "pack.json"), "pack", PACK_KEYS);
+            List<CategoryDef> categories = new ArrayList<>();
+            for (JsonValue category = pack.array("categories").child(); category != null; category = category.next()) {
+                categories.add(category(category));
+            }
             List<ItemDef> items = new ArrayList<>();
             for (JsonValue item = pack.array("items").child(); item != null; item = item.next()) {
                 items.add(item(item));
@@ -90,7 +95,7 @@ public final class ContentPackReader {
             for (JsonValue type = pack.array("customerTypes").child(); type != null; type = type.next()) {
                 types.add(customerType(type));
             }
-            return new ContentPack(pack.intValue("contentVersion"), items, personalities, types,
+            return new ContentPack(pack.intValue("contentVersion"), categories, items, personalities, types,
                     steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
         } catch (SaveFormatException e) {
             throw new ContentFormatException(e.getMessage(), e);
@@ -138,13 +143,19 @@ public final class ContentPackReader {
         return lines;
     }
 
+    private static CategoryDef category(JsonValue value) throws SaveFormatException {
+        JsonFields category = JsonFields.of(value, "a category", "id", "nameLineId");
+        return withWhere("category " + category.string("id"),
+                () -> new CategoryDef(category.string("id"), category.string("nameLineId")));
+    }
+
     private static ItemDef item(JsonValue value) throws SaveFormatException {
-        JsonFields item = JsonFields.of(value, "an item", "id", "nameLineId", "baseValue", "scrapValue",
+        JsonFields item = JsonFields.of(value, "an item", "id", "categoryId", "nameLineId", "baseValue", "scrapValue",
                 "conditionMin", "conditionMax", "fakeChanceBp");
         String where = "item " + item.string("id");
-        return withWhere(where, () -> new ItemDef(item.string("id"), item.string("nameLineId"), item.longValue("baseValue"),
-                item.longValue("scrapValue"), item.intValue("conditionMin"), item.intValue("conditionMax"),
-                item.intValue("fakeChanceBp")));
+        return withWhere(where, () -> new ItemDef(item.string("id"), item.string("categoryId"),
+                item.string("nameLineId"), item.longValue("baseValue"), item.longValue("scrapValue"),
+                item.intValue("conditionMin"), item.intValue("conditionMax"), item.intValue("fakeChanceBp")));
     }
 
     private static PersonalityDef personality(JsonValue value) throws SaveFormatException {
@@ -163,15 +174,22 @@ public final class ContentPackReader {
     }
 
     private static CustomerTypeDef customerType(JsonValue value) throws SaveFormatException {
-        JsonFields type = JsonFields.of(value, "a customer type", "id", "personalityId", "nameLineId", "sells",
-                "gender", "verdictBuyLineId");
+        JsonFields type = JsonFields.of(value, "a customer type", "id", "personalityId", "nameLineId", "buys",
+                "sells", "gender", "favouriteCategoryIds", "verdictBuyLineId", "verdictSellLineId");
         Gender gender = Gender.fromId(type.string("gender"));
         if (gender == null) {
             throw new SaveFormatException(type.where("gender") + " is \"" + type.string("gender") + "\", not m or f");
         }
+        List<String> favourites = new ArrayList<>();
+        for (JsonValue id = type.array("favouriteCategoryIds").child(); id != null; id = id.next()) {
+            if (!id.isString()) {
+                throw new SaveFormatException(type.where("favouriteCategoryIds") + " holds something that isn't an id");
+            }
+            favourites.add(id.asString());
+        }
         return withWhere("customer type " + type.string("id"), () -> new CustomerTypeDef(type.string("id"),
-                type.string("personalityId"), type.string("nameLineId"), type.bool("sells"), gender,
-                type.string("verdictBuyLineId")));
+                type.string("personalityId"), type.string("nameLineId"), type.bool("buys"), type.bool("sells"),
+                gender, favourites, type.nullableString("verdictBuyLineId"), type.nullableString("verdictSellLineId")));
     }
 
     private static BazaarSteps steps(JsonValue list) throws SaveFormatException {
@@ -191,7 +209,10 @@ public final class ContentPackReader {
     }
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
-        JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp");
+        JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
+                "reputation");
+        JsonFields reputation = JsonFields.of(tuning.object("reputation"), "tuning.reputation", "start", "fairDeal",
+                "badFaith", "patienceStep", "markupSwingBp");
         JsonValue list = tuning.array("conditionBp");
         int[] conditionBp = new int[list.size];
         int i = 0;
@@ -202,7 +223,9 @@ public final class ContentPackReader {
             conditionBp[i++] = JsonFields.checkedInt(bp.asLong(), "tuning's conditionBp");
         }
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
-                tuning.intValue("scrapMarginBp")));
+                tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), new Tuning.Reputation(
+                        reputation.intValue("start"), reputation.intValue("fairDeal"), reputation.intValue("badFaith"),
+                        reputation.intValue("patienceStep"), reputation.intValue("markupSwingBp"))));
     }
 
     private static JsonValue parse(String json, String name) throws ContentFormatException {

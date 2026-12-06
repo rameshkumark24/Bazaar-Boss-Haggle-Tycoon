@@ -11,8 +11,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 
 /**
- * The offers so far, oldest first, each with its reason (F2 AC2): what he asked and said, what you offered and
- * how it landed. Nothing here can name the walk-away price: the view has none (DR7).
+ * The offers so far, oldest first, each with its reason (F2 AC2): what he asked or offered and said, what you
+ * offered or asked and how it landed. Nothing here can name the walk-away price: the view has none (DR7).
  */
 final class OfferHistory extends Table {
 
@@ -27,8 +27,7 @@ final class OfferHistory extends Table {
         clearChildren();
         boolean first = true;
         for (HaggleView.Line line : haggle.offers()) {
-            String who = Strings.price(line.byPlayer() ? Strings.YOU_OFFERED : haggle.aboutCustomer(Strings.ASKED),
-                    line.price());
+            String who = Strings.price(rowId(haggle, line.byPlayer()), line.price());
             String reason = Strings.price(haggle.aboutCustomer(line.reasonId()), line.price());
             if (!line.byPlayer()) {
                 reason = "“" + reason + "”";
@@ -39,5 +38,13 @@ final class OfferHistory extends Table {
             add(why).growX().left().row();
             first = false;
         }
+    }
+
+    /** Whose price it was: "He asked" and "You offered" when buying; "He offered" and "You asked" when selling. */
+    static String rowId(HaggleView haggle, boolean byPlayer) {
+        if (byPlayer) {
+            return haggle.buying() ? Strings.YOU_OFFERED : Strings.YOU_ASKED;
+        }
+        return haggle.aboutCustomer(haggle.buying() ? Strings.ASKED : Strings.OFFERED);
     }
 }

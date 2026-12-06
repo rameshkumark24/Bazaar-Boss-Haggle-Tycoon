@@ -20,14 +20,20 @@ public final class DayState {
     private Haggle haggle;
     private final List<DealRecord> deals;
     private final String specialId;
+    private boolean bohniDone;
 
-    /** @param haggle the haggle in progress, or null */
-    public DayState(DayPhase phase, List<Visit> visits, Haggle haggle, List<DealRecord> deals, String specialId) {
+    /**
+     * @param haggle the haggle in progress, or null
+     * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
+     */
+    public DayState(DayPhase phase, List<Visit> visits, Haggle haggle, List<DealRecord> deals, String specialId,
+            boolean bohniDone) {
         this.phase = phase;
         this.visits = new ArrayList<>(visits);
         this.haggle = haggle;
         this.deals = new ArrayList<>(deals);
         this.specialId = specialId;
+        this.bohniDone = bohniDone;
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
     }
 
@@ -50,6 +56,19 @@ public final class DayState {
 
     public String specialId() {
         return specialId;
+    }
+
+    /**
+     * Whether today's first sale, the stall's bohni, is made. Until it is, buyers ask a little off "for luck"
+     * (PRD F2). The day loop clears it each morning (Phase 14).
+     */
+    public boolean bohniDone() {
+        return bohniDone;
+    }
+
+    /** The stall made a sale: if it was today's first, bohni is done. */
+    public void noteSale() {
+        bohniDone = true;
     }
 
     public Visit visit(long id) {

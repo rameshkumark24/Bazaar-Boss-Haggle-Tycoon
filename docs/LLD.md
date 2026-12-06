@@ -205,18 +205,18 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR5 nothing depends on spend or ads | Structural: `haggle`, `auction` and `day` can't import `shop` or `ads` | `DependencyRulesTest` |
 | DR6, DR9 the walk-away price: fixed at creation, from the item, condition and personality, never below scrap | `haggle.VisitFactory`; `Visit.walkAway` is final | — |
 | DR7 hidden until the deal | `HaggleView` has no walk-away field; `DealResult.verdictPrice`; `WalkedAway` carries only a lesson | The type *is* the rule |
-| DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond` | — |
-| DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities` | A gate, not runtime code; the bots include the walker and the last-price bot (HE-3) |
-| DR13 "Last price?" | `haggle.HaggleRules.lastPrice`: once, on the customer's side of the line (HE-10) | — |
-| DR14 one call-back | `haggle.HaggleRules.walkAway` | — |
+| DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond`, both ways through `haggle.Side`: which price is better for the player, which side of the line is the customer's, which way to round (Phase 9) | Each personality is its own class over `BasePersonality` (§9), its numbers in content |
+| DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities`, through `HaggleRules` as `game.HaggleCommands` calls them; `sim.TournamentResult` scores and judges | A gate, not runtime code: `sim.Dr11NoHabitWinsTest` in `check`, and `./gradlew sim:run` writes `sim/reports/bot-tournament.csv`. Seven bots (HE-3). A bot loses to a personality when another makes at least 500 bp of the item's worth more per customer there (PRD DR11, the owner, 2026-12-06) |
+| DR13 "Last price?" | `haggle.HaggleRules.lastPrice` and `refuseLastPrice`: once, on the customer's side of the line (HE-10); the counters after it hold there (`respond`) | Once is the save's `Haggle.lastPriceUsed`, so `kernel.Limits` isn't needed for it |
+| DR14 one call-back | `haggle.HaggleRules.playerWalksAway`: once a visit (`Visit.calledBack`), its chance from `callBackChanceBp` (HE-3), drawn from the game's `Rng` | — |
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
-| F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling (Phase 9), the mirror: a price above your last one is refused, and `offerMax` starts there | Decided 2026-12-01 (buying) and 2026-12-02 (selling) |
+| F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling, the mirror: a price above your last one is `TOO_HIGH`, and `offerMax` starts there. A price off the bazaar grid is `OFF_GRID` either way (K8) | Decided 2026-12-01 (buying) and 2026-12-02 (selling); selling built in Phase 9 |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
 | DR21 clues never lie | `stock.Clues.lineFor`; every fake has a giveaway clue: `tools` validator | — |
-| DR22 bad faith | `haggle.BadFaith` says *when*; the amounts are tuning, in content | — |
-| DR23 reputation from the next customer | `player.Reputation`: a pending change, applied at the next `ServeVisit` | — |
+| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends | — |
+| DR23 reputation from the next customer | `player.Reputation` changes the meter when a haggle ends (`game.HaggleCommands.settle`); `haggle.VisitFactory` reads it only as a customer arrives, into `Visit.patienceMax`, `patience` and `openingPrice`. Nothing in `HaggleRules` takes reputation, so the haggle in progress can't change (decided in Phase 9: simpler than a pending change, with the same effect) | — |
 | DR24 content rules | `tools.ContentValidator`, plus the human read | Build time only |
 | DR25 time moves only when the player acts | Structural: no timers in `logic`; only `day`, `records` and `ads` read the `Clock` | `DependencyRulesTest` |
 | DR26 Today's special | `day.Specials.availability` | — |
@@ -260,8 +260,8 @@ public final class Outcome<V> {   // expected results only; bugs are never an Ou
     public static <V> Outcome<V> rejected(Rejected reason);
     public boolean isOk();  public V view();  public Rejected reason();
 }
-public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, WORSE_THAN_TABLE, LEADING, GODOWN_FULL,
-                       NOT_AVAILABLE, ALREADY_USED, NOT_BROKE, LOAN_OPEN }
+public enum Rejected { STALE_TURN, OVER_CASH, TOO_LOW, TOO_HIGH, OFF_GRID, WORSE_THAN_TABLE, LEADING,
+                       GODOWN_FULL, NOT_AVAILABLE, ALREADY_USED, NOT_BROKE, LOAN_OPEN }   // TOO_HIGH, OFF_GRID: Phase 9
 
 // logic.game: the only door from core into the rules ─────────────────────────
 public final class Game {
@@ -476,7 +476,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `ReplayRunner` | — | Every test level |
+| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replay` (reads and plays `replays/*.txt`; its hash is the save's header CRC, Phase 9) | — | Every test level |
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.

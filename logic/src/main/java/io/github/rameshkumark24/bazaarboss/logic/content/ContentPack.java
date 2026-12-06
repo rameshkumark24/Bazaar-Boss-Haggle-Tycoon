@@ -18,27 +18,36 @@ public final class ContentPack {
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]{1,39}");
 
     private final int contentVersion;
+    private final List<CategoryDef> categories;
     private final List<ItemDef> items;
     private final List<PersonalityDef> personalities;
     private final List<CustomerTypeDef> customerTypes;
     private final BazaarSteps steps;
     private final Tuning tuning;
+    private final Map<String, CategoryDef> categoriesById = new HashMap<>();
     private final Map<String, ItemDef> itemsById = new HashMap<>();
     private final Map<String, PersonalityDef> personalitiesById = new HashMap<>();
     private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
 
-    public ContentPack(int contentVersion, List<ItemDef> items, List<PersonalityDef> personalities,
-            List<CustomerTypeDef> customerTypes, BazaarSteps steps, Tuning tuning) {
+    public ContentPack(int contentVersion, List<CategoryDef> categories, List<ItemDef> items,
+            List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, BazaarSteps steps, Tuning tuning) {
         Check.arg(contentVersion >= 1, "the content version starts at 1");
-        Check.arg(!items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(), "a pack's lists are never empty");
+        Check.arg(!categories.isEmpty() && !items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(),
+                "a pack's lists are never empty");
         this.contentVersion = contentVersion;
+        this.categories = Collections.unmodifiableList(new ArrayList<>(categories));
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         this.personalities = Collections.unmodifiableList(new ArrayList<>(personalities));
         this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
         this.steps = steps;
         this.tuning = tuning;
+        for (CategoryDef category : categories) {
+            Check.arg(categoriesById.put(category.id(), category) == null, "two categories share the id " + category.id());
+        }
         for (ItemDef item : items) {
             Check.arg(itemsById.put(item.id(), item) == null, "two items share the id " + item.id());
+            Check.arg(categoriesById.containsKey(item.categoryId()), "item " + item.id() + " names no known category, "
+                    + item.categoryId());
         }
         for (PersonalityDef personality : personalities) {
             Check.arg(personalitiesById.put(personality.id(), personality) == null, "two personalities share " + personality.id());
@@ -46,6 +55,9 @@ public final class ContentPack {
         for (CustomerTypeDef type : customerTypes) {
             Check.arg(customerTypesById.put(type.id(), type) == null, "two customer types share " + type.id());
             Check.arg(personalitiesById.containsKey(type.personalityId()), type.id() + " names no known personality");
+            for (String categoryId : type.favouriteCategoryIds()) {
+                Check.arg(categoriesById.containsKey(categoryId), type.id() + " loves no known category, " + categoryId);
+            }
         }
         Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
                 + " give one \"sells\": true");
@@ -58,6 +70,10 @@ public final class ContentPack {
 
     public int contentVersion() {
         return contentVersion;
+    }
+
+    public List<CategoryDef> categories() {
+        return categories;
     }
 
     public List<ItemDef> items() {
@@ -78,6 +94,12 @@ public final class ContentPack {
 
     public Tuning tuning() {
         return tuning;
+    }
+
+    public CategoryDef category(String id) {
+        CategoryDef category = categoriesById.get(id);
+        Check.state(category != null, "no category " + id + " in content version " + contentVersion);
+        return category;
     }
 
     public ItemDef item(String id) {
@@ -116,5 +138,16 @@ public final class ContentPack {
             }
         }
         return sellers;
+    }
+
+    /** The customer types who come to buy from the player, in the pack's order. May be empty. */
+    public List<CustomerTypeDef> buyers() {
+        List<CustomerTypeDef> buyers = new ArrayList<>();
+        for (CustomerTypeDef type : customerTypes) {
+            if (type.buys()) {
+                buyers.add(type);
+            }
+        }
+        return buyers;
     }
 }

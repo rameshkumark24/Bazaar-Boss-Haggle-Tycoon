@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 public final class ItemDef {
 
     private final String id;
+    private final String categoryId;
     private final String nameLineId;
     private final long baseValue;
     private final long scrapValue;
@@ -13,13 +14,14 @@ public final class ItemDef {
     private final int conditionMax;
     private final int fakeChanceBp;
 
-    public ItemDef(String id, String nameLineId, long baseValue, long scrapValue, int conditionMin, int conditionMax,
-            int fakeChanceBp) {
+    public ItemDef(String id, String categoryId, String nameLineId, long baseValue, long scrapValue, int conditionMin,
+            int conditionMax, int fakeChanceBp) {
         Check.arg(ContentPack.isValidId(id), "a content id is lowercase, 2–40 characters: " + id);
         Check.arg(scrapValue >= 1 && scrapValue < baseValue, id + ": scrap is worth at least ₹1, and less than the item");
         Check.arg(1 <= conditionMin && conditionMin <= conditionMax && conditionMax <= 5, id + ": condition runs 1–5");
         Check.arg(fakeChanceBp >= 0 && fakeChanceBp <= 10_000, id + ": the fake chance is 0–10,000 bp");
         this.id = id;
+        this.categoryId = categoryId;
         this.nameLineId = nameLineId;
         this.baseValue = baseValue;
         this.scrapValue = scrapValue;
@@ -30,6 +32,11 @@ public final class ItemDef {
 
     public String id() {
         return id;
+    }
+
+    /** Its category: a collector may love it (PRD F3). The pack checks the category exists. */
+    public String categoryId() {
+        return categoryId;
     }
 
     public String nameLineId() {

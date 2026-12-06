@@ -1,0 +1,80 @@
+# A golden replay (LLD §7.1; TRD §4.3): seed 11's first 14 customers, both ways, with "Last price?",
+# the quick chips, offers, walk-aways (a call-back among them), bohni and a lowballed collector. A hash
+# follows each result. Recorded 2026-12-06 in Phase 9, item 7. If a rule or a number changes on purpose,
+# the hashes change: record it again, and say why in the commit.
+seed 11
+# customer 1: walk_in_seller sells brass_lamp
+last-price
+accept
+hash 6ea0dd4b
+continue
+# customer 2: smooth_talker sells brass_lamp
+quick -25
+offer 1150
+accept
+hash 6afde462
+continue
+# customer 3: shrewd_trader sells brass_lamp
+walk
+hash 68083df5
+continue
+# customer 4: antique_collector sells brass_lamp
+offer 1
+walk
+hash b046fb9d
+continue
+# customer 5: antique_collector buys brass_lamp
+last-price
+accept
+hash 609350fd
+continue
+# customer 6: smooth_talker sells brass_lamp
+quick -25
+offer 1300
+accept
+hash 0073a90e
+continue
+# customer 7: shrewd_trader sells brass_lamp
+walk
+hash 10b53bc5
+continue
+# customer 8: antique_collector sells brass_lamp
+offer 15
+offer 22
+hash bda46bb4
+continue
+# customer 9: smooth_talker sells brass_lamp
+last-price
+walk
+walk
+hash 3059aa98
+continue
+# customer 10: busy_shopper buys brass_lamp
+quick 25
+offer 650
+hash 1bd1cf75
+continue
+# customer 11: shrewd_trader buys brass_lamp
+walk
+hash 1783523d
+continue
+# customer 12: smooth_talker sells brass_lamp
+offer 340
+offer 510
+offer 595
+walk
+accept
+hash aa366bb7
+continue
+# customer 13: shrewd_trader buys brass_lamp
+last-price
+accept
+hash 32fcb8b4
+continue
+# customer 14: antique_collector buys brass_lamp
+quick 25
+offer 655
+accept
+hash b393e36a
+continue
+hash 1c063297

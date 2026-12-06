@@ -11,7 +11,7 @@ public final class Haggle {
     private final long visitId;
     int round;
     private final List<Offer> offers;
-    private final boolean lastPriceUsed;
+    boolean lastPriceUsed;
 
     public Haggle(long visitId, int round, List<Offer> offers, boolean lastPriceUsed) {
         Check.arg(round >= 0, "rounds count from 0");
@@ -35,7 +35,7 @@ public final class Haggle {
         return Collections.unmodifiableList(offers);
     }
 
-    /** Whether "Last price?" was asked (DR13; Phase 9). */
+    /** Whether "Last price?" was asked: once per haggle (DR13). */
     public boolean lastPriceUsed() {
         return lastPriceUsed;
     }

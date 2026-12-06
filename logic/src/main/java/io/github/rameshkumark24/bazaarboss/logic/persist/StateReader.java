@@ -16,7 +16,9 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,11 +43,11 @@ final class StateReader {
         if (rng.size != 2 || !rng.get(0).isLong() || !rng.get(1).isLong()) {
             throw new SaveFormatException("the save's rng isn't two whole numbers");
         }
-        f.requireEmpty("godown", "the godown arrives in Phase 18");
         try {
             return new GameState(f.intValue("writtenBy"), f.intValue("contentVersion"), f.longValue("createdAtUtcMs"),
                     f.longValue("nextId"), Rng.restore(rng.get(0).asLong(), rng.get(1).asLong()),
-                    player(f.object("player")), day(f.object("day")), records(f.object("records")),
+                    player(f.object("player")), godown(f.array("godown")), day(f.object("day")),
+                    records(f.object("records")),
                     stats(f.object("stats")), strings(f.array("hintsSeen"), "hintsSeen"), owed(f.array("owed")));
         } catch (IllegalArgumentException e) {
             throw new SaveFormatException("a value is out of range: " + e.getMessage(), e);
@@ -62,7 +64,7 @@ final class StateReader {
 
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
-                "specialId");
+                "specialId", "bohniDone");
         f.requireNull("auction", "auctions arrive in Phase 15");
         f.requireNull("reveal", "the reveal arrives in Phase 17");
         List<Visit> visits = new ArrayList<>();
@@ -78,12 +80,13 @@ final class StateReader {
         if (phase == null) {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
-        return new DayState(phase, visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"));
+        return new DayState(phase, visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"),
+                f.bool("bohniDone"));
     }
 
     private static Visit visit(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "a visit", "id", "customerTypeId", "regularId", "direction", "wantsItemId",
-                "brings", "walkAway", "openingPrice", "patience", "mood", "status", "calledBack");
+                "brings", "walkAway", "openingPrice", "patience", "patienceMax", "mood", "status", "calledBack");
         Direction direction = Direction.fromId(f.string("direction"));
         VisitStatus status = VisitStatus.fromId(f.string("status"));
         if (direction == null || status == null) {
@@ -92,13 +95,27 @@ final class StateReader {
         JsonValue brings = f.nullableObject("brings");
         return new Visit(f.longValue("id"), f.string("customerTypeId"), f.nullableString("regularId"), direction,
                 f.nullableLong("wantsItemId"), brings == null ? null : offeredItem(brings), f.longValue("walkAway"),
-                f.longValue("openingPrice"), f.intValue("patience"), f.intValue("mood"), status, f.bool("calledBack"));
+                f.longValue("openingPrice"), f.intValue("patience"), f.intValue("patienceMax"), f.intValue("mood"),
+                status, f.bool("calledBack"));
     }
 
     private static OfferedItem offeredItem(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "an offered item", "itemDefId", "condition", "fake", "cluesSeen");
         return new OfferedItem(f.string("itemDefId"), f.intValue("condition"), f.bool("fake"),
                 strings(f.array("cluesSeen"), "cluesSeen"));
+    }
+
+    private static Godown godown(JsonValue list) throws SaveFormatException {
+        List<OwnedItem> items = new ArrayList<>();
+        for (JsonValue value = list.child(); value != null; value = value.next()) {
+            JsonFields f = JsonFields.of(value, "a godown item", "id", "itemDefId", "condition", "fake", "cluesSeen",
+                    "paid", "acquiredDay", "displaySlot", "reservedByVisit");
+            f.requireNull("displaySlot", "the stall's display arrives in Phase 14");
+            items.add(new OwnedItem(f.longValue("id"), f.string("itemDefId"), f.intValue("condition"), f.bool("fake"),
+                    strings(f.array("cluesSeen"), "cluesSeen"), f.longValue("paid"), f.intValue("acquiredDay"), null,
+                    f.nullableLong("reservedByVisit")));
+        }
+        return new Godown(items);
     }
 
     private static Haggle haggle(JsonValue value) throws SaveFormatException {
@@ -117,14 +134,14 @@ final class StateReader {
 
     private static DealRecord deal(JsonValue value, String where) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, where, "seq", "visitId", "itemDefId", "direction", "price", "costBasis",
-                "profit", "reputationDelta", "walkAway", "day");
+                "profit", "reputationDelta", "reputationReasonId", "walkAway", "day");
         Direction direction = Direction.fromId(f.string("direction"));
         if (direction == null) {
             throw new SaveFormatException(where + ": the direction is unknown");
         }
         return new DealRecord(f.longValue("seq"), f.longValue("visitId"), f.string("itemDefId"), direction,
                 f.longValue("price"), f.longValue("costBasis"), f.nullableLong("profit"), f.intValue("reputationDelta"),
-                f.longValue("walkAway"), f.intValue("day"));
+                f.nullableString("reputationReasonId"), f.longValue("walkAway"), f.intValue("day"));
     }
 
     private static Records records(JsonValue value) throws SaveFormatException {
@@ -153,8 +170,10 @@ final class StateReader {
             if (which == OwedResult.Kind.DEAL) {
                 owed.add(OwedResult.deal(JsonFields.of(value, "an owed deal", "kind", "dealSeq").longValue("dealSeq")));
             } else if (which == OwedResult.Kind.LESSON) {
-                owed.add(OwedResult.lesson(
-                        JsonFields.of(value, "an owed Lesson", "kind", "lessonLineId").string("lessonLineId")));
+                JsonFields f = JsonFields.of(value, "an owed Lesson", "kind", "lessonLineId", "reputationDelta",
+                        "reputationReasonId");
+                owed.add(OwedResult.lesson(f.string("lessonLineId"), f.intValue("reputationDelta"),
+                        f.nullableString("reputationReasonId")));
             } else {
                 throw new SaveFormatException("an owed result of an unknown kind");
             }

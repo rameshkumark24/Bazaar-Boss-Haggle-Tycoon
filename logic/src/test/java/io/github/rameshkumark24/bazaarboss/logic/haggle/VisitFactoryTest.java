@@ -5,12 +5,14 @@ import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.STEPS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
-import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
+import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Haggles;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import java.util.Set;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
@@ -23,14 +25,19 @@ class VisitFactoryTest {
     @Test
     void aSellersWalkAwayIsNeverBelowScrapPlusTheMargin() {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
-        ItemDef cheap = new ItemDef("cheap_tin_lamp", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
+        ItemDef cheap = new ItemDef("cheap_tin_lamp", "brass", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
+        // The property over 1,000 seeds × every personality that sells (LLD §7.1), at both ends of the meter.
         for (ItemDef item : new ItemDef[] {lamp, cheap}) {
             long floor = item.scrapValue() + Math.max(1, item.scrapValue() * TUNING.scrapMarginBp() / 10_000);
-            for (long seed = 0; seed < 1_000; seed++) {
-                Visit visit = VisitFactory.walkInSeller(1, PACK.customerType(Packs.WALK_IN_SELLER),
-                        Haggles.emotional(), item, TUNING, STEPS, Rng.seeded(seed));
-                assertTrue(visit.walkAway() >= floor, item.id() + ", seed " + seed + ": ₹" + visit.walkAway());
-                assertTrue(visit.walkAway() > item.scrapValue(), "never at or below scrap");
+            for (CustomerTypeDef type : PACK.sellers()) {
+                for (long seed = 0; seed < 1_000; seed++) {
+                    int reputation = seed % 2 == 0 ? Reputation.LOWEST : Reputation.HIGHEST;
+                    Visit visit = VisitFactory.walkInSeller(1, type, PACK.personality(type.personalityId()), item,
+                            TUNING, STEPS, Rng.seeded(seed), reputation);
+                    assertTrue(visit.walkAway() >= floor, type.id() + ", " + item.id() + ", seed " + seed + ": ₹"
+                            + visit.walkAway());
+                    assertTrue(visit.walkAway() > item.scrapValue(), "never at or below scrap");
+                }
             }
         }
         assertEquals(180, VisitFactory.sellerWalkAway(cheap, 1, 6_500, TUNING, STEPS), "the floor holds the price up");

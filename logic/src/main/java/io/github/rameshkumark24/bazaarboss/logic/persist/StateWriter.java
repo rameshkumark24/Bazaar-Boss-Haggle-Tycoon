@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
@@ -38,7 +39,11 @@ final class StateWriter {
             json.set("nextId", state.nextId());
             json.array("rng").value(state.rng().s0()).value(state.rng().s1()).pop();
             player(json, state.player());
-            json.array("godown").pop();
+            json.array("godown");
+            for (OwnedItem item : state.godown().items()) {
+                ownedItem(json, item);
+            }
+            json.pop();
             day(json, state.day());
             records(json, state.records());
             stats(json, state.stats());
@@ -50,6 +55,8 @@ final class StateWriter {
                     json.set("dealSeq", owed.dealSeq());
                 } else {
                     json.set("lessonLineId", owed.lessonLineId());
+                    json.set("reputationDelta", owed.reputationDelta());
+                    nullableString(json, "reputationReasonId", owed.reputationReasonId());
                 }
                 json.pop();
             }
@@ -91,6 +98,7 @@ final class StateWriter {
         }
         json.pop();
         nullableString(json, "specialId", day.specialId());
+        json.set("bohniDone", day.bohniDone());
         json.pop();
     }
 
@@ -115,9 +123,28 @@ final class StateWriter {
         json.set("walkAway", visit.walkAway());
         json.set("openingPrice", visit.openingPrice());
         json.set("patience", visit.patience());
+        json.set("patienceMax", visit.patienceMax());
         json.set("mood", visit.mood());
         json.set("status", visit.status().id());
         json.set("calledBack", visit.calledBack());
+        json.pop();
+    }
+
+    private static void ownedItem(JsonWriter json, OwnedItem item) throws IOException {
+        json.object();
+        json.set("id", item.id());
+        json.set("itemDefId", item.itemDefId());
+        json.set("condition", item.condition());
+        json.set("fake", item.fake());
+        strings(json, "cluesSeen", item.cluesSeen());
+        json.set("paid", item.paid());
+        json.set("acquiredDay", item.acquiredDay());
+        if (item.displaySlot() == null) {
+            json.json("displaySlot", "null");
+        } else {
+            json.set("displaySlot", item.displaySlot().intValue());
+        }
+        nullableLong(json, "reservedByVisit", item.reservedByVisit());
         json.pop();
     }
 
@@ -158,6 +185,7 @@ final class StateWriter {
         json.set("costBasis", deal.costBasis());
         nullableLong(json, "profit", deal.profit());
         json.set("reputationDelta", deal.reputationDelta());
+        nullableString(json, "reputationReasonId", deal.reputationReasonId());
         json.set("walkAway", deal.walkAway());
         json.set("day", deal.day());
         json.pop();

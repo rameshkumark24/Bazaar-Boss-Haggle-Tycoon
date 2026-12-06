@@ -11,8 +11,10 @@ import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.io.ByteArrayOutputStream;
@@ -63,38 +65,61 @@ class SaveCodecTest {
     /** The v1 fixture, value by value, and written back byte for byte: a renamed key would differ here. */
     @Test
     void theV1FixtureStillReads_valueByValue() throws Exception {
-        byte[] fixture = resource("/saves/v1.json");
+        byte[] fixture = v1Fixture();
         GameState state = codec.decode(fixture);
         assertEquals(1, state.writtenBy());
         assertEquals(1, state.contentVersion());
         assertEquals(1_795_667_400_000L, state.createdAtUtcMs());
-        assertEquals(4, state.nextId());
-        assertEquals(866_822_334_380_435_011L, state.rng().s0());
-        assertEquals(-3_850_286_043_186_702_316L, state.rng().s1());
-        assertEquals(2_500 - 610, state.player().cash());
+        assertEquals(11, state.nextId());
+        assertEquals(1_306_568_399_842_537_876L, state.rng().s0());
+        assertEquals(-1_372_760_031_469_710_812L, state.rng().s1());
+        assertEquals(2_500 - 695 - 610 + 455, state.player().cash());
+        assertEquals(50 + 3, state.player().reputation());
         assertEquals("stall", state.player().tierId());
-        DealRecord deal = state.day().deals().get(0);
-        assertEquals(2, deal.seq());
-        assertEquals(1, deal.visitId());
-        assertEquals(610, deal.price());
-        assertEquals(320, deal.walkAway());
-        assertNull(deal.profit());
+        assertEquals(3, state.day().deals().size());
+        DealRecord bought = state.day().deals().get(0);
+        assertEquals(Direction.SELLS, bought.direction());
+        assertEquals(695, bought.price());
+        assertNull(bought.profit());
+        DealRecord sale = state.day().deals().get(2);
+        assertEquals(8, sale.seq());
+        assertEquals(7, sale.visitId());
+        assertEquals(Direction.BUYS, sale.direction());
+        assertEquals(455, sale.price());
+        assertEquals(695, sale.costBasis());
+        assertEquals(Long.valueOf(455 - 695), sale.profit());
+        assertEquals(1, sale.reputationDelta());
+        assertEquals("reputation_fair_deal", sale.reputationReasonId());
+        assertEquals(610, sale.walkAway());
+        assertTrue(state.day().bohniDone());
+        OwnedItem lamp = state.godown().items().get(0);
+        assertEquals(1, state.godown().items().size());
+        assertEquals(5, lamp.id());
+        assertEquals("brass_lamp", lamp.itemDefId());
+        assertEquals(2, lamp.condition());
+        assertEquals(610, lamp.paid());
+        assertEquals(1, lamp.acquiredDay());
+        assertNull(lamp.displaySlot());
+        assertEquals(Long.valueOf(10), lamp.reservedByVisit());
         Visit visit = state.day().visits().get(0);
-        assertEquals(3, visit.id());
-        assertEquals(2, visit.brings().condition());
-        assertEquals(320, visit.walkAway());
-        assertEquals(610, visit.openingPrice());
-        assertEquals(3, visit.patience());
-        assertEquals(20, visit.mood());
+        assertEquals(10, visit.id());
+        assertEquals(Direction.BUYS, visit.direction());
+        assertEquals(Long.valueOf(lamp.id()), visit.wantsItemId());
+        assertNull(visit.brings());
+        assertEquals(560, visit.walkAway());
+        assertEquals(420, visit.openingPrice());
+        assertEquals(1, visit.patience());
+        assertEquals(2, visit.patienceMax());
+        assertEquals(10, visit.mood());
         Haggle haggle = state.day().haggle();
         assertNotNull(haggle);
         assertEquals(visit.id(), haggle.visitId());
         assertEquals(1, haggle.round());
-        assertEquals(Arrays.asList(610L, 455L, 545L), Arrays.asList(haggle.offers().get(0).price(),
+        assertEquals(Arrays.asList(420L, 465L, 445L), Arrays.asList(haggle.offers().get(0).price(),
                 haggle.offers().get(1).price(), haggle.offers().get(2).price()));
         assertTrue(state.owed().isEmpty());
-        assertEquals(2, state.stats().haggles());
-        assertEquals(1, state.stats().deals());
+        assertEquals(5, state.stats().haggles());
+        assertEquals(3, state.stats().deals());
         assertArrayEquals(fixture, codec.encode(state));
     }
 
@@ -125,7 +150,7 @@ class SaveCodecTest {
         String json = Saves.json(richSave());
         assertTrue(refused(json.replace("\"loan\":null", "\"loan\":{\"principal\":100}")).getMessage()
                 .contains("can't read yet"));
-        assertTrue(refused(json.replace("\"godown\":[]", "\"godown\":[{}]")).getMessage().contains("can't read yet"));
+        assertTrue(refused(json.replace("\"auction\":null", "\"auction\":{}")).getMessage().contains("can't read yet"));
     }
 
     @Test
@@ -164,6 +189,11 @@ class SaveCodecTest {
 
     private SaveFormatException refusedBytes(byte[] document) {
         return assertThrows(SaveFormatException.class, () -> codec.decode(document));
+    }
+
+    /** The v1 fixture: a real save, a buyer haggling for an item from the godown (TRD §4.5). */
+    static byte[] v1Fixture() throws IOException {
+        return resource("/saves/v1.json");
     }
 
     private static byte[] resource(String name) throws IOException {
