@@ -1261,7 +1261,7 @@ PROGRESS:
 
 ## Phase 10 — Spike: faces on a cheap phone
 
-STATUS: IN PROGRESS
+STATUS: DONE
 
 GOAL: Know what drawing faces into textures costs in memory and time on a 2–3 GB phone, and whether screen tests need libGDX's headless backend (LLD U12, U18).
 
@@ -1299,6 +1299,15 @@ PROGRESS:
   3. **Force a context loss:** the GL view set not to keep its context when paused, then Home and back; and Android 9's "Don't keep activities". Screenshot what happens.
   4. **Decide U18** from how much logic the screens hold.
   5. **Write the answers:** LLD §10's U12 and U18 rows, LLD §6 row 13, TRD §4.10's performance rules and TD-40, K6, DV-4 and LC-5.
+- **Items 1–4 done (2026-12-06), on `spike/faces` (local, commit `176fd35`):** a face-spike mode behind an intent extra (`--ez faceSpike true`) drew 8 faces into textures in a 3-column grid; `System.out` timings for the fonts, the strings, the load, the styles, the face, the screen and the first frame; the build planted with `debuggable = false` (flags without `DEBUGGABLE`, installed at `speed-profile`), and once compiled with `cmd package compile -m speed -f`; a second extra (`--ez dropContext true`) told the GL view not to keep its context on pause. A parser read each run's logcat, from `START u0` to the first frame's line.
+  - **Changed from the plan:** four faces of 96 dp don't fit across a 360 dp screen, so the grid has three columns.
+- **Item 5 done (2026-12-06): the answers,** in LLD §10 (U12, U18) and §6 row 13, TRD §4.10's performance rules and TD-40, EDGE-CASES LC-5 and DV-4, K6 (now Low) and the new K15. The numbers are in U12.
+- **The proof.** DONE WHEN 1 passes:
+  - **U12** carries its dated answer: on `LowEnd_A9` (density 2, a 192 px face), a face 7.5–33 ms in a build that isn't debuggable and is compiled (a mean of 14.5–18.5 ms; 116–148 ms for 8; 40–78 ms as first installed), and 1.13 MB of textures for 8; a lost context blanks every drawn texture, not only the faces, with nothing crashing; the 8 faces in `shots/p10-eight-faces.png`; the styles 84–171 ms at launch as first installed (14–27 ms compiled) and 21–72 ms on a font-size change (9–58 ms compiled); the cold start from the launch intent to the first frame 1.0–1.55 s as first installed and 0.96–1.10 s compiled, against 1.4–3.1 s for the debug build.
+  - **U18** carries its dated answer: no. The screens hold no logic of their own, and the 65 tests in `core` run on the JVM with no GL. Nothing to download, so ASK FIRST IF didn't apply.
+  - **Not available:** Phase 2's borrowed phone (the DONE WHEN asks for it only if it's in hand). `LowEnd_A9` is an emulator on the PC's CPU, so a real cheap phone will be slower: Phase 29 measures one.
+  - **Evidence** in `shots/` (not in git): `p10-eight-faces.png`, `p10-eight-faces-debuggable.png`, `p10-context-before.png`, `p10-context-after.png`, `p10-context-after-resume.png`, `p10-dont-keep-activities.png`.
+- **What worried me:** K15. A phone that drops the GL context while the game is paused shows a broken screen until the game restarts. It's for Phase 11, with the face kit, and Phase 11's BUILD list should name it: that's the owner's call.
 
 ## Phase 11 — Faces and the haggle lab: the G1 build
 
@@ -2495,7 +2504,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-06: Phase 9, the full haggle, is DONE on branch `phase-9-full-haggle` and waits for its review and merge. Phase 10 is next. Phase 7 waits on Phase 2.**
+**Updated 2026-12-06: Phase 10, the faces spike, is DONE on branch `phase-10-faces-spike` and waits for its review and merge. No agent phase is open after it: Phase 11 needs Phase 7, and Phase 7 needs Phase 2's upload key, Play Console entry and the game's email.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2533,6 +2542,11 @@ PROGRESS:
   - the godown, the customer chain (a buyer half the time when there's stock), bohni on the day's first sale, reputation (+1 a fair deal, −3 lowballing a collector), read only as a customer arrives
   - the screen both ways: "She offers", +10% and +25%, the cards' profit or loss and reputation lines; K8 resolved
   - `sim`: the bot tournament, 7 bots, DR11 holds (the owner's rule: a bot loses where another makes 5% of worth more); golden replays, through real files too; properties over 1,000 seeds
+- **Phase 10's answers** (LLD U12, U18):
+  - faces drawn in code are cheap enough on `LowEnd_A9` (8–33 ms each compiled; 1.13 MB for 8), if each customer's faces are drawn when they arrive, on a worker, never mid-haggle
+  - the cold start, in a build that isn't debuggable, is 1.0–1.55 s there, inside the 4 s budget
+  - **a lost GL context blanks every texture drawn in code** (K15): Phase 11 makes them redraw themselves
+  - no headless backend: the screens hold no logic of their own
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2540,14 +2554,15 @@ PROGRESS:
   - fixtures install through `run-as` (CLAUDE.md)
 
 **Phase status:**
-- **Phases 3, 4, 5, 6, 8, 8a and 9 are DONE.** Phases 6, 8 and 8a and doc check 2 are in `main` (PRs #7, #8 and #9).
+- **Phases 3, 4, 5, 6, 8, 8a, 9 and 10 are DONE.** Phases 6, 8, 8a and 9 and doc check 2 are in `main` (PRs #7, #8, #9 and #10).
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
 - **Phase 6 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8a is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #9).
-- **Phase 9 is DONE** on branch `phase-9-full-haggle` (2026-12-06): every DONE WHEN passes. It waits for its review and merge.
+- **Phase 9 is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #10).
+- **Phase 10 is DONE** on branch `phase-10-faces-spike` (2026-12-06): its DONE WHEN passes. It waits for its review and merge. Its throwaway code is on `spike/faces`, local.
 - **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
@@ -2557,8 +2572,10 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **The owner:** review `phase-9-full-haggle` and merge it into `main`. Decided while building it, for the owner's review (PRD DR13, DR14, DR22's wording, DR23's mechanism; each in its doc): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives (`Visit.patienceMax`, a new save field).
-- **Agent:** Phase 10, the spike: faces on a cheap phone, once Phase 9 is merged. Phase 7 follows Phase 2.
+- **The owner:** review `phase-10-faces-spike` and merge it into `main`. **Recommended:** add K15 (every drawn texture redraws itself after a lost GL context) to Phase 11's BUILD list, with a test that forces the loss as Phase 10 did.
+- **The owner, to unblock the agent:** Phase 2's upload key, Play Console entry and the game's email. Then Phase 7 (the legal pages and the first Play upload), then Phase 11 (faces and the haggle lab, the G1 build).
+- **Agent:** nothing open until Phase 2's items arrive. Phase 7 is next after them, then Phase 11.
+- **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
 - **On the phone, for Phase 9:** buy a lamp, then sell it to the next buyer (the first sale of the day says "Bohni, boss!"); tap "Last price?" buying and selling, and see it grey out; walk away until someone calls you back, then walk away again; lowball the antique collector (drag the slider to ₹1) and read the Lesson's reputation line; sell with +25% and +10%; try XL text with "Display size" at its largest (K14).
 - **Decided after doc check 2 (the owner, 2026-12-02), all as recommended:**
@@ -2593,7 +2610,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 13: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, and about 3 for Phase 9 | Phases 3, 4, 5, 6, 8, 8a and 9 done; Phase 10 next; Phase 7 after Phase 2 |
+| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 14: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, and 1 for Phase 10 | Phases 3, 4, 5, 6, 8, 8a, 9 and 10 done; Phase 7 after Phase 2, then 11 and 12 |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2622,7 +2639,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K3 | libGDX 1.14.2's own back callback (Android 13+) asks for no frame, so back stalls when drawing on demand | Medium, worked around | Phase 4 (2026-11-25) | The launcher's own callback routes back instead (TD-35) | A libGDX release asks for a frame in its callback; then the workaround can go |
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
-| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone | Medium | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted; the release build isn't measured yet | Phase 10 measures the art drawn in code (TRD TD-40) on `LowEnd_A9`, in a build that isn't debuggable, before Phase 11 builds the face kit on it; Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
+| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone. **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`:** 1.0–1.55 s in a build that isn't debuggable, as first installed, and 0.96–1.10 s once compiled, against 1.4–3.1 s for the debug build; the art is now 0.1–0.25 s of it, and the fonts the biggest part (LLD U12) | Low | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted. On `LowEnd_A9` a build that isn't debuggable is well inside the budget, but the emulator runs on the PC's CPU | Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
 | K7 | A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 13 adds `Repairs` beside `Invariants` (repair before reject, SV-3) and the backups to fall back on |
 | K8 | ~~An offer off the bazaar grid crashes `HaggleRules.respond`, and `HaggleFlow.startingOffer` can produce one~~ **Resolved in Phase 9 (2026-12-06):** item 2 made `refuseOffer` refuse an off-grid price (`Rejected.OFF_GRID`); item 5 floored `HaggleView`'s buying range to the grid at its source, so the slider and its starting price are always on it (`HaggleFlowTest.theSliderAlwaysStartsOnTheGrid`, DR2's off-grid cash) | — | The code review's finding 5 (2026-12-05) | — | — |
 | K9 | A release build still writes two lines to Android’s log, "creating OpenGL ES 2.0 context" and "Returning a GLES 2 context", from libGDX’s `GL2JNIView`, which calls Android’s log directly, past libGDX’s log level. TRD §10 says release builds log nothing | Low | Phase 8a’s proof (2026-12-06), on a build that isn’t debuggable | They carry no data, personal or otherwise, and everything else of libGDX’s and ours is silent | The release build (Phase 30): if code shrinking is turned on, R8 can strip Android’s log calls from release builds (`-assumenosideeffects class android.util.Log`) |
@@ -2631,6 +2648,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K12 | Bohni and today's deals reset only at a day's end, and there's no day loop yet, so bohni comes once a game and `day.deals` grows with the session (about 230 bytes a deal in the save) | Low | Phase 9, item 4 (2026-12-06) | About 200 deals in one session would pass TRD §0's 50 KB ceiling for the save; at ~30 s a haggle that's hours of play, longer than any test session so far | Phase 14's day loop clears both at the day's end, after the kanakku |
 | K13 | The tough bargainer doesn't punish creeping in money, though F3 pairs them. A creeper opens at −25%, already above his walk-away price, then creeps a step a round; when that uses up his patience, DR8 makes him accept the creeper's price, so the creeper does second-best against him in the tournament (−760 bp of worth, against the median −1,611). He still reacts visibly to it (mood and patience: F2 AC9 holds) | Medium, design | Phase 9's bot tournament (2026-12-06) | DR11 still holds: the creeper loses to the con artist by 9,077 bp. The owner chose to leave DR8 as it is for now (2026-12-06) | The haggle lab and G1 (Phases 11–12), where the haggle's feel is tuned with players: for example a lower opening share for him, so −25% is below his line, or creeping costing him more mood than patience. A change to DR8 is a PRD decision |
 | K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in Phase 12: for example the chips in one row of smaller targets at that width, "Earlier offers" for the history, or the panel's caption dropped when space is short |
+| K15 | **A lost GL context blanks every texture drawn in code** (EDGE-CASES LC-5): the face, the patience marks, the panels and cards, the buttons' fills, the tag and the slider come back black or empty and stay so; only the text survives. libGDX reloads only textures it loaded from files, and the art's (TRD TD-40) come from Pixmaps | High when it happens | Phase 10's spike (2026-12-06), forcing the loss on `LowEnd_A9` | It needs a phone that drops the context while the game is paused; the emulators keep it unless told not to. No crash, and the save is untouched: a restart draws everything again | Phase 11, with the face kit (TRD §4.10's performance rules): each drawn texture keeps its inputs (the kit, the mood, the size, the density) and redraws itself when libGDX reloads textures, for example as a managed `TextureData` that redraws its canvas. Tested by forcing the loss as Phase 10 did |
 
 ---
 

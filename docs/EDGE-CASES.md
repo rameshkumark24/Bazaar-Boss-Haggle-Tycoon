@@ -312,6 +312,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** cached faces are redrawn from their inputs (kit and mood) when the context is new.
 - **Fix in:** `core`.
 - **Reproduce:** depends on the phone (from memory). On the borrowed 2–3 GB phone (Q13): mid-haggle, Home, open three heavy apps, come back. Developer options → "Don't keep activities" must be switched by hand: `settings put global always_finish_activities 1` alone did **not** take effect on Android 16 (verified).
+- **Verified in Phase 10 (2026-12-06), and wider than this says:** a spike told libGDX's GL view not to keep its context on pause (`GLSurfaceView.setPreserveEGLContextOnPause(false)`), then Home and back on `LowEnd_A9`. **Every texture drawn in code came back black or empty,** not just the face: the patience marks, the panels and cards, the buttons' fills, the tag and the slider, and they stayed that way after Resume. The text survived: libGDX reloads only textures it loaded from files, and the art's come from Pixmaps (TRD TD-40). Nothing crashed. `settings put global always_finish_activities 1` didn't take effect on Android 9 either. **Should, then:** every drawn texture redraws itself from its inputs when the context is new, the styles' as well as the faces' (TRD §4.10; BUILD-PLAN K15).
 
 #### LC-6 · Rivals bid while the player can't — 9 · v1 · 8
 - **Trigger:** the notification shade pulled down, a system dialog, or the other half of split screen. The game loses focus but isn't paused, because `onPause` doesn't run.
@@ -500,6 +501,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 #### DV-4 · Little room left on start-up time — 9 · v1 · 1, 14
 - **Trigger:** **verified:** the empty project's first cold start took 3,986 ms on the emulator, and 2,673 ms after a force-stop. TRD §0.4's target is 4 s at p95 on a cheap phone, and the content, fonts and save aren't loaded yet. Separately, older phone GPUs can't load font atlases larger than 2,048 px (from memory).
 - **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29 the release build on the phone.
+- **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`,** from the launch intent to the first frame, 5 runs each: 1.4–3.1 s in the debug build; 1.0–1.55 s in a build that isn't debuggable, as first installed; 0.96–1.10 s once compiled. The fonts are now the biggest part (98–223 ms), then the screen with its face. The emulator runs on the PC's CPU, so Phase 29's phone is the real test (LLD U12).
 - **Unhandled:** the first offer misses F1 AC3's 30 seconds, and text goes blank on some older phones.
 - **Should:** measure start-up at every slice, load only the chosen voice (the three font atlases serve every text-size step, TRD TD-36), and keep atlases at 2,048 px or less.
 - **Fix in:** `core`, `tools` (the font baker).
