@@ -1107,7 +1107,7 @@ PROGRESS:
 
 ## Phase 9 — The full haggle: five personalities, both directions
 
-STATUS: IN PROGRESS
+STATUS: DONE
 
 GOAL: Haggle with all five personalities, buying from sellers and selling to customers:
 - "Last price?", walking away and the call-back
@@ -1243,7 +1243,21 @@ PROGRESS:
   - **The replay through `Game` and real files** (INTEGRATION; LLD §7.2): `core`'s `ReplayThroughTheWriterTest` plays the same files through the real `SaveWriter` thread to real files; at every checkpoint `game.json` on disk has the replay's hash, and halfway the game is dropped, loaded from disk and played on to the same hashes. Its clock is the same instant as logic's `FakeClock.sliceDay`.
   - **The properties over 1,000 seeds × every personality** (LLD §7.1): DR2, random play through the game with every command, both ways: cash never below ₹0 after any command, a refused one moves nothing, each game's save still loads (its invariants hold), and all five personalities are met (4 s). HE-2: every selling personality's walk-away price above scrap plus the margin, at both ends of the reputation meter. HE-10 was already over 1,000 seeds × every type and direction (item 3).
   - `./gradlew check`: 484 tests, 0 failures.
-- **Left:** item 8, the proof.
+- **Item 8 done (2026-12-06): the proof.** Every DONE WHEN check passes:
+  1. **CODE — PASS.** `./gradlew check` from clean test results: `BUILD SUCCESSFUL in 37s`, 484 tests passed, 0 failed. It lists every DR6–DR14 test (`Dr06…` with DR9's cases, `Dr07…`, `Dr08…`, `Dr10…`, `Dr11NoHabitWinsTest` in `sim`, `Dr12…`, `Dr13…`, `Dr14…`) and the properties: `Dr02CashNeverBelowZeroTest > dr02_cashNeverGoesBelowZero_howeverThePlayerPlays` (1,000 seeds), `VisitFactoryTest > aSellersWalkAwayIsNeverBelowScrapPlusTheMargin` (HE-2), `He10PromisedPricesStayOnTheLineTest` (2), `Dr08…anyPersonality_eitherWay`, plus `ReplayTest` (3) and `ReplayThroughTheWriterTest`.
+  2. **CODE — PASS.** `./gradlew sim:run`: `DR11 holds: every bot loses to at least one personality, and none is best against all.`, in about 2 s; `sim/reports/bot-tournament.csv`, committed in item 6, came out unchanged.
+  3. **USER — PASS**, on the emulator (Medium_Phone_API_36.1, a fresh install), screenshots in `shots/`:
+     - "Last price?" used with its chip greyed: `p09-last-price-used.png` (buying, "₹465. My last price, boss.") and `p09-selling-last-price.png` (selling, "₹520. My last price, boss.").
+     - A call-back: `p09-call-back.png` (a seller, ₹610 → "Okay okay, come back! ₹465, done.") and `p09-call-back-buyer.png` (a buyer, ₹370 → ₹410).
+     - A Lesson after a walk-away: `p09-lesson-after-call-back.png` (the second walk-away is final), `p09-lesson-selling.png` ("walking away keeps your item, but the sale is gone"), `p09-lesson-bad-faith.png` ("−3 reputation: lowballed a collector.").
+     - Selling with +25% and +10%: `p09-selling-bohni.png`, `p09-selling-plus25.png` (asked ₹520 in one tap; +25% then rests), `p09-selling-plus10.png` (asked ₹505), and the sale's card `p09-deal-sold.png` ("+₹10 profit", "+1 reputation: a fair deal.").
+     - Also `p09-buying-chips.png`, `p09-deal-bought.png`, and XL text at 316 dp: `p09-xl-316dp-eight-marks.png`, `…-scrolled.png`, `p09-xl-316dp-lesson.png`.
+     - **DESIGN §10, all 16 yes:** 1 the new gaps are `Space.GAP` (8) and S4/S8; 2 every size is a `Type`; 3 one marigold element, Offer, or the card's Continue (the controls behind a card take the tonal fill); 4 text left-aligned, labels centred only inside buttons; 5 a face plus a word, and "+₹10 profit" / "−₹45 loss" carry their words; 6 ₹, Indian grouping (₹1,060, ₹2,510), Roboto's tabular digits; 7 Rozha One only for what's said; 8 nothing under the bars; 9 chips 48 dp high, 8 dp apart; 10 corners 8 and 24; 11 shadows only on the panel, the cards and the tag; 12 at XL on 316 dp nothing is clipped or overlapping: the patience row and the chips wrap, and the middle scrolls (cramped with a four-digit Accept: K14); 13 no em dash, "Oops", "Please" or "Successfully", and "!" only in what customers say; 14 none of §1's patterns; 15 the price tag on every haggle; 16 the 4× zooms `p09-zoom-caption-she-offers.png`, `p09-zoom-price-505.png` and `p09-zoom-profit-line.png` are sharp.
+  4. **PRODUCT — PASS**, each checked on the emulator or in the simulator:
+     - F2 AC6, both ways: the firm price, accepted with one tap (₹465 bought), the chip greyed. AC7, both ways: a call-back from a seller and from a buyer, with a better price; a second walk-away ends it; the rushed buyer never called back (HE-3). AC8, both ways: the buying and the selling Lessons, never a walk-away price. AC9: each personality's reaction to its habit is `PersonalitiesTest` (F2 AC9, per the owner's decision 1) and the simulator's report; on the emulator the collector's "An insult." and the mood words. AC10, both ways: −10% and −25% buying; +25% then +10% selling, each one tap, a chip that can't beat the table greyed.
+     - F3 AC1: the tournament, above.
+     - F8 AC1: "+1 reputation: a fair deal." on the deal cards, "−3 reputation: lowballed a collector." on the Lesson. AC2: lowballing the antique collector at ₹1 on a brass lamp took reputation 52 → 49. AC5: a save fixture with reputation set to 100 mid-haggle: the shrewd trader in progress kept 5 of 5 patience (`p09-rep100-in-progress.png`); the next customer, the smooth talker (6 to start), came with 8 (`p09-rep100-next-customer.png`).
+  - All five personalities met on the emulator, in both directions where they trade. Font scale and density put back; the crash buffer stayed empty throughout.
 
 ## Phase 10 — Spike: faces on a cheap phone
 
@@ -2472,7 +2486,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-06: Phase 8a, the refactor, is DONE on branch `phase-8a-refactor` and waits for its review and merge. Phase 9 is next. Phase 7 waits on Phase 2.**
+**Updated 2026-12-06: Phase 9, the full haggle, is DONE on branch `phase-9-full-haggle` and waits for its review and merge. Phase 10 is next. Phase 7 waits on Phase 2.**
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2504,6 +2518,12 @@ PROGRESS:
   - the emotional seller's mood-word steps and concession bounds are content; Phase 9's personalities and G1's tuning change content, not code
   - the manifest guard holds `singleTask`, the back callback, `appCategory="game"` and a release that isn't debuggable
   - release builds set libGDX's log level to none (K9: libGDX's GL view still writes two lines)
+- **Phase 9, the full haggle** (branch `phase-9-full-haggle`, cut from `main` at `a141079`):
+  - five personalities, each its own class, every number in content; buying from sellers and selling to buyers, every price rule mirrored (`haggle.Side`)
+  - "Last price?" (firm, once a haggle, its chip greyed) and one call-back (a better price, and the haggle goes on); the rushed buyer never calls back
+  - the godown, the customer chain (a buyer half the time when there's stock), bohni on the day's first sale, reputation (+1 a fair deal, −3 lowballing a collector), read only as a customer arrives
+  - the screen both ways: "She offers", +10% and +25%, the cards' profit or loss and reputation lines; K8 resolved
+  - `sim`: the bot tournament, 7 bots, DR11 holds (the owner's rule: a bot loses where another makes 5% of worth more); golden replays, through real files too; properties over 1,000 seeds
 - **Phase 5's answers:**
   - the save's JSON is fast enough when warm (50 KB encodes at p95 20 ms on `LowEnd_A9`), and longs are exact
   - a commit takes p95 8–20 ms on the emulators
@@ -2511,13 +2531,14 @@ PROGRESS:
   - fixtures install through `run-as` (CLAUDE.md)
 
 **Phase status:**
-- **Phases 3, 4, 5, 6, 8 and 8a are DONE.** Phases 6 and 8 and doc check 2 are in `main` (PRs #7 and #8).
+- **Phases 3, 4, 5, 6, 8, 8a and 9 are DONE.** Phases 6, 8 and 8a and doc check 2 are in `main` (PRs #7, #8 and #9).
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
 - **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
 - **Phase 6 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
-- **Phase 8a is DONE** on branch `phase-8a-refactor` (2026-12-06), cut from `main`: every DONE WHEN passes. It waits for its review and merge.
+- **Phase 8a is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #9).
+- **Phase 9 is DONE** on branch `phase-9-full-haggle` (2026-12-06): every DONE WHEN passes. It waits for its review and merge.
 - **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
@@ -2527,8 +2548,10 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **The owner:** review `phase-8a-refactor` and merge it into `main`.
-- **Agent:** Phase 9, the full haggle: five personalities, both directions, and bohni (Q8), once Phase 8a is merged. Phase 7 follows Phase 2.
+- **The owner:** review `phase-9-full-haggle` and merge it into `main`. Decided while building it, for the owner's review (PRD DR13, DR14, DR22's wording, DR23's mechanism; each in its doc): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives (`Visit.patienceMax`, a new save field).
+- **Agent:** Phase 10, the spike: faces on a cheap phone, once Phase 9 is merged. Phase 7 follows Phase 2.
+- **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
+- **On the phone, for Phase 9:** buy a lamp, then sell it to the next buyer (the first sale of the day says "Bohni, boss!"); tap "Last price?" buying and selling, and see it grey out; walk away until someone calls you back, then walk away again; lowball the antique collector (drag the slider to ₹1) and read the Lesson's reputation line; sell with +25% and +10%; try XL text with "Display size" at its largest (K14).
 - **Decided after doc check 2 (the owner, 2026-12-02), all as recommended:**
   - Phase 8a, the refactor, as written: it's next, about one session
   - when selling, your price only comes down, the mirror of "offers only rise" (PRD F2); Phase 9 builds it
@@ -2561,7 +2584,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 9: Phases 4, 3 and 5, about 5 for Phase 6, and 1 for Phase 8 | Phases 3, 4, 5, 6 and 8 done; Phase 8a next, then 9; Phase 7 after Phase 2 |
+| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 13: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, and about 3 for Phase 9 | Phases 3, 4, 5, 6, 8, 8a and 9 done; Phase 10 next; Phase 7 after Phase 2 |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2598,6 +2621,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K11 | Buyers ask for items in the godown, since the stall's display doesn't exist yet | Low, by design until Phase 14 | Phase 9, item 4 (2026-12-06) | `displaySlot` is always null, and the reader refuses anything else | Phase 14's stall: buyers want what's on display (PRD F4), and `VisitFactory.buyer`'s callers pick from the display |
 | K12 | Bohni and today's deals reset only at a day's end, and there's no day loop yet, so bohni comes once a game and `day.deals` grows with the session (about 230 bytes a deal in the save) | Low | Phase 9, item 4 (2026-12-06) | About 200 deals in one session would pass TRD §0's 50 KB ceiling for the save; at ~30 s a haggle that's hours of play, longer than any test session so far | Phase 14's day loop clears both at the day's end, after the kanakku |
 | K13 | The tough bargainer doesn't punish creeping in money, though F3 pairs them. A creeper opens at −25%, already above his walk-away price, then creeps a step a round; when that uses up his patience, DR8 makes him accept the creeper's price, so the creeper does second-best against him in the tournament (−760 bp of worth, against the median −1,611). He still reacts visibly to it (mood and patience: F2 AC9 holds) | Medium, design | Phase 9's bot tournament (2026-12-06) | DR11 still holds: the creeper loses to the con artist by 9,077 bp. The owner chose to leave DR8 as it is for now (2026-12-06) | The haggle lab and G1 (Phases 11–12), where the haggle's feel is tuned with players: for example a lower opening share for him, so −25% is below his line, or creeping costing him more mood than patience. A change to DR8 is a PRD decision |
+| K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in Phase 12: for example the chips in one row of smaller targets at that width, "Earlier offers" for the history, or the panel's caption dropped when space is short |
 
 ---
 

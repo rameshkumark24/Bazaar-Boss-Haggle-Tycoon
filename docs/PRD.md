@@ -886,7 +886,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - lowballing a collector on something they love
   - selling a known fake at a genuine price
 
-  An unknowing sale is open (Q5).
+  An unknowing sale is open (Q5). *Decided while building Phase 9 (2026-12-06), for the owner's review:* only the lowball counts. Asking a collector far too much for something they love annoys them ("An insult."), but costs no reputation. The change applies when the haggle ends, and shows on the deal result or the Lesson (F8 AC1).
 - **DR23 · Reputation touches future customers only.** It never changes the haggle in progress. It can always be rebuilt, and at its lowest, customers still come.
 - **DR24 · The content rules hold in every line and every item:**
   - no real brands, people, shops, films, coins, stamps, banknotes, idols or temple artefacts
@@ -1505,3 +1505,4 @@ How each part is measured:
 | 2026-12-06 | Decided by the owner for Phase 9, as recommended: **bohni is the stall's own first sale** of the day (F2); **the collector buys and sells**, and loves categories (F3); **the con artist's stand-in habit** until Inspect, accepting without knowing an item's worth (F3) |
 | 2026-12-06 | Decided while building Phase 9, for the owner's review: **"Last price?" is firm** (the counters after it hold there), costs no patience, and is never better for the player than their own last offer (DR13); **a call-back puts a better price on the table and the haggle goes on**, its chance scaled by the patience left (DR14) |
 | 2026-12-06 | Decided by the owner from Phase 9's bot tournament: **what "loses" means in DR11** (another bot makes at least 5% of the item's worth more per customer against that personality; scored against worth, no deal 0). The tough bargainer not punishing the creeper in money is logged for the haggle lab (BUILD-PLAN K13) |
+| 2026-12-06 | Decided while building Phase 9, for the owner's review: **bad faith is the lowball only** (DR22): asking a collector too much isn't. **Reputation changes when a haggle ends,** and customers read it only as they arrive (DR23; LLD's DR23 row) |
