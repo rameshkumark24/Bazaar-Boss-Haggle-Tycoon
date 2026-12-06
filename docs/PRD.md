@@ -167,7 +167,7 @@ Each feature lists four things:
   - loses patience each round
 - Every round says what changed and why.
 - After a deal, a verdict line gives the exact price they'd have gone to.
-- **Bohni:** a seller's first sale of the day comes a little cheaper, "for luck", and a few lines say so (Q8, decided 2026-12-01). How much cheaper is a tuning number [A].
+- **Bohni:** the stall's first sale of the day is its bohni, and it comes a little cheaper, "for luck". Until that sale happens, a buyer arrives asking a little off for luck: their walk-away price is that much lower, fixed when they arrive (DR6). After the first sale, no more that day. A few lines say so (Q8, decided 2026-12-01; whose sale it is, decided by the owner 2026-12-06). How much cheaper is a tuning number [A].
 
 **Acceptance**
 1. Given a haggle, when I make an offer, then the customer counters, accepts or walks away, and one line explains their mood ("Annoyed. You barely moved.").
@@ -210,6 +210,8 @@ Each feature lists four things:
   | Collector | lowballing them on things they love — costs reputation |
   | Con artist | skipping inspection — you buy a fake |
 
+- **The collector buys and sells,** and loves certain categories of items (decided by the owner 2026-12-06). Buying from a collector, an insulting lowball on an item they love costs reputation (DR22), shown on the deal result or the Lesson. Selling to a collector, they pay more for what they love.
+- **The con artist, until Inspect and fakes arrive (Phase 15),** opens high and comes down fast, but never sells below about the item's worth. A quick deal that looks like a bargain still overpays: it punishes accepting without knowing what the item is worth. With Inspect, their items become fakes with a giveaway clue (decided by the owner 2026-12-06).
 - 2–3 regulars come back and remember your last deal.
 - Women and men appear as both traders and customers.
 
@@ -1500,3 +1502,4 @@ How each part is measured:
 | 2026-11-25 | Doc check: the data table's support-email row names the contact mailbox, the owner's own Gmail (CR12). No product change |
 | 2026-12-01 | Decided by the owner in Phases 6 and 8; doc check 2 wrote the last two in: **Q8**, bohni in v1 and throw-ins after G1 (F2, §5, §10); **when buying, your offers only rise** (F2); characters call the player **"boss"**, never "sir" (DR24) |
 | 2026-12-02 | Decided by the owner after doc check 2, as recommended: **when selling, your price only comes down**, the mirror of "offers only rise" (F2). Built in Phase 9 |
+| 2026-12-06 | Decided by the owner for Phase 9, as recommended: **bohni is the stall's own first sale** of the day (F2); **the collector buys and sells**, and loves categories (F3); **the con artist's stand-in habit** until Inspect, accepting without knowing an item's worth (F3) |

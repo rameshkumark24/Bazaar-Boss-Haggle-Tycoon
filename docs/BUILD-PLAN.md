@@ -1161,6 +1161,21 @@ PLAN MODE: No.
 
 PROGRESS:
 - **Started 2026-12-06** on branch `phase-9-full-haggle`, cut from `main` at `a141079` (Phase 8a merged, PR #9). Four questions went to the owner before code: the con artist and F2 AC9, the collector, bohni, and the lines' voices.
+- **Decided by the owner (2026-12-06), all as recommended:**
+  1. **The con artist, until Phase 15:** a walk-in seller who opens high and comes down fast, but never sells below about the item's worth, so a quick deal that looks like a bargain still overpays: it punishes accepting without knowing what the item is worth. Phase 15 gives their items fakes with giveaway clues. **F2 AC9 is checked in this phase by a unit test per personality and the simulator's report,** and again in the haggle lab in Phase 11 (PRD F3).
+  2. **The collector buys and sells,** and loves categories. Content gains categories now, as TRD §4.4 describes them: one, `brass`, until Phase 15's 40 items. Buying from a collector, an insulting lowball on a loved item costs reputation (DR22), shown on the deal result or the Lesson. Selling to one, they pay more for what they love (PRD F3).
+  3. **Bohni is the stall's own first sale of the day.** Until it happens, a buyer arrives asking a little off "for luck": their walk-away price is that much lower, fixed when they arrive (DR6). After the first sale, no more that day (PRD F2).
+  4. **The new lines are written in all three voices,** as Phase 8's samples were, and marked for CR4's human read and Q2's native Hinglish read before the closed test. `check` keeps the release rules (TRD TD-39).
+- **The plan, one commit per item:**
+  1. **Content:** categories, and each item's category; a customer type's `buys`, favourite categories and selling verdict; tuning's reputation and bohni numbers. The validator asks the rules whether each customer type's personality plays its directions. Five customer types, one per personality, men and women.
+  2. **The haggle both ways:** `haggle.Side` holds every price rule's mirror (which way is better for the player, which side of the line is the customer's, which way to round). The five personalities, each its own class over a shared base. Buyers' visits, for an item the player owns. `QuickButtons` +10% and +25%. Your price only comes down: a higher one is `Rejected.TOO_HIGH`, and `offerMax` starts at your last price. DR6–DR10 and DR12 tested both ways, and each personality's reaction to its habit (F2 AC9).
+  3. **"Last price?" (DR13) and the call-back (DR14),** each on the customer's side of the line after rounding (HE-10). The call-back's chance falls with the patience used, and the rushed buyer never calls back (HE-3).
+  4. **Stock, bohni, bad faith, reputation and the chain:** `stock.OwnedItem` and `stock.Godown` (the save's godown, each item reserved while a buyer haggles for it); `Wallet.receiveForSale`; `haggle.BadFaith`; `player.Reputation`, read when a customer arrives (DR23); the bohni rule; the customer chain in `game`, with cash and stock carried over. Save format v1 changes in place (`bohniDone`, the godown, a deal's reputation reason, a Lesson's reputation change), and `saves/v1.json` is made again. The invariants follow.
+  5. **The screen:** selling (the tag says what they offer, +10% and +25%, the slider coming down), the "Last price?" chip, greyed once used, the call-back, and the reputation line on the deal result and the Lesson.
+  6. **`sim`:** 7 bots, `BotTournament`, the report committed, and DR11's gate as a test in `check`.
+  7. **The golden replay** (CODE) and **the replay through `Game` and real files** (INTEGRATION); the properties over 1,000 seeds × 5 personalities (HE-10, DR2, HE-2).
+  8. **The proof:** every DONE WHEN check, and the emulator.
+  Each item brings its own lines in `strings.csv`, since the validator refuses a line ID with no row.
 
 ## Phase 10 — Spike: faces on a cheap phone
 
