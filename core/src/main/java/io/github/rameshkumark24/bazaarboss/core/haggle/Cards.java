@@ -68,10 +68,15 @@ final class Cards {
         return reasonId == null ? null : Strings.signed(reasonId, delta);
     }
 
-    /** Pause, from its button, back or a lost focus: Resume. Settings joins it in Phase 7. */
-    static ModalCard pause(Styles styles, HaggleView haggle, boolean saved, Runnable onResume) {
+    /**
+     * Pause, from its button, back or a lost focus: Settings, then Resume, the one primary (APP-FLOW §1.7:
+     * "Pause (Resume · Settings)"). Back is Resume.
+     */
+    static ModalCard pause(Styles styles, HaggleView haggle, boolean saved, Runnable onResume, Runnable onSettings) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
                 .line(Strings.text(haggle.aboutCustomer(pauseBodyId(saved))), Type.BODY, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.SETTINGS))
+                .onTap(onSettings));
         return finish(styles, card, Strings.RESUME, onResume);
     }
 

@@ -28,9 +28,9 @@ public final class FontBaker {
     public static final String TEXT = ascii() + "₹−‘’“”–…";
     /**
      * The slice's icons (decision D), at their Material Symbols codepoints: pause, add, remove, the rupee coin,
-     * and the banners' info and error (the owner's yes, 2026-12-01).
+     * the banners' info and error (the owner's yes, 2026-12-01), and Settings' back arrow (2026-12-07).
      */
-    static final String ICONS = "\uE034\uE145\uE15B\uF460\uE88E\uF8B6";
+    static final String ICONS = "\uE034\uE145\uE15B\uF460\uE88E\uF8B6\uE5C4";
 
     /** TD-36's faces and bases. The spread is an eighth of the base. */
     static final List<Face> FACES = Collections.unmodifiableList(Arrays.asList(

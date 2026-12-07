@@ -17,6 +17,8 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
+import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
@@ -34,6 +36,8 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The game: the shell around the screens (LLD §1; TRD §4.10). At start it waits for the process's writer to
@@ -156,6 +160,7 @@ public class BazaarBossGame extends ApplicationAdapter {
      * the screens' layer under the cards' layer, and the router's stack is made again as it stood.
      */
     private void rebuild() {
+        List<ScreenRouter.Kind> open = router == null ? Collections.<ScreenRouter.Kind>emptyList() : router.kinds();
         stage.clear();
         devOverlay = null;
         if (styles != null) {
@@ -177,8 +182,11 @@ public class BazaarBossGame extends ApplicationAdapter {
         if (flow == null) {
             router.root(new NewerSaveScreen(styles));
         } else {
-            haggleScreen = new HaggleScreen(styles, flow, platform, pack.steps(), modals);
+            haggleScreen = new HaggleScreen(styles, flow, platform, pack.steps(), modals, this::openSettings);
             router.root(haggleScreen);
+            if (open.contains(ScreenRouter.Kind.SETTINGS)) {
+                openSettings();
+            }
             if (devTools != null) {
                 haggleScreen.onCashLongPress(() -> devTools.open(new Dev()));
             }
@@ -188,6 +196,13 @@ public class BazaarBossGame extends ApplicationAdapter {
             }
         }
         dispatcher = new BackDispatcher(router, modals, () -> flow.backFromHaggle(), () -> Gdx.app.exit());
+        Gdx.graphics.requestRendering();
+    }
+
+    /** Settings over the haggle, which stays paused under it (APP-FLOW row 9; F16 AC1). */
+    private void openSettings() {
+        router.push(new SettingsScreen(styles, platform, modals,
+                SettingsRows.of(platform.versions(), Game.saveFormat()), router::pop));
         Gdx.graphics.requestRendering();
     }
 

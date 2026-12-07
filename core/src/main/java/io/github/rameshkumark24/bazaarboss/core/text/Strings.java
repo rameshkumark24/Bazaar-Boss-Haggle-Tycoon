@@ -67,6 +67,15 @@ public final class Strings {
     public static final String NEWER_SAVE_TITLE = "ui_newer_save_title";
     public static final String NEWER_SAVE = "ui_newer_save";
     public static final String CLOSE_GAME = "ui_close_game";
+    public static final String SETTINGS = "ui_settings";
+    public static final String BACK = "ui_back";
+    public static final String PRIVACY_POLICY = "ui_privacy_policy";
+    public static final String TERMS = "ui_terms";
+    public static final String OPENS_IN_BROWSER = "ui_opens_in_browser";
+    public static final String APP_VERSION = "ui_app_version";
+    public static final String SAVE_VERSION = "ui_save_version";
+    public static final String NO_BROWSER_TITLE = "ui_no_browser_title";
+    public static final String NO_BROWSER = "ui_no_browser";
 
     private static Voice voice = Voice.ENGLISH;
     private static Map<String, String> english = Collections.emptyMap();

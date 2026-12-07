@@ -92,6 +92,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private final GameButton offer;
 
     private final ModalQueue modals;
+    private final Runnable onSettings;
     private ModalCard pauseCard;
     private GameButton resultButton;
     private HaggleView view;
@@ -100,10 +101,12 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private Insets insets = Insets.NONE;
     private final Rectangle excluded = new Rectangle();
 
+    /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
     public HaggleScreen(Styles styles, HaggleFlow flow, PlatformServices platform, BazaarSteps steps,
-            ModalQueue modals) {
+            ModalQueue modals, Runnable onSettings) {
         this.styles = styles;
         this.modals = modals;
+        this.onSettings = onSettings;
         this.flow = flow;
         this.platform = platform;
         this.steps = steps;
@@ -256,7 +259,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     @Override
     public void showPause(boolean paused) {
         if (paused && pauseCard == null && view != null) {
-            pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume);
+            pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume, onSettings);
             modals.show(pauseCard);
         } else if (!paused && pauseCard != null) {
             pauseCard = null;
@@ -283,7 +286,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         }
         if (pauseCard != null) {
             // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
-            pauseCard = Cards.pause(styles, view, problem == null, flow::resume);
+            pauseCard = Cards.pause(styles, view, problem == null, flow::resume, onSettings);
             modals.show(pauseCard);
         }
         invalidate();

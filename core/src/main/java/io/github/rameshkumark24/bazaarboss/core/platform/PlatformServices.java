@@ -53,6 +53,13 @@ public interface PlatformServices {
     /** This build's version: the save's {@code writtenBy} records its versionCode (TRD §4.5). */
     AppVersions versions();
 
+    /**
+     * Opens a page in the phone's browser, the player's own action (TRD §5.3): it starts the intent and catches
+     * a missing browser rather than asking first, so the manifest needs no {@code <queries>}. With no browser,
+     * {@code noBrowser} runs on the render thread, and the game shows the address (F16).
+     */
+    void openUrl(String url, Runnable noBrowser);
+
     /** The app's private files folder: the save lives in its {@code save/} (TRD §4.7). */
     File filesDir();
 

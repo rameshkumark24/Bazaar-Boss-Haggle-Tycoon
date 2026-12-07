@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
 
@@ -49,6 +50,11 @@ public final class Game {
      * @param seed from SecureRandom, once per game (TRD §4.3)
      * @param versionCode this build's, written into the save
      */
+    /** The save format this build writes, as Settings shows it (F16 AC4): {@code SaveFormat.CURRENT}. */
+    public static int saveFormat() {
+        return SaveFormat.CURRENT;
+    }
+
     public static Game newGame(ContentPack pack, Clock clock, SaveSink sink, long seed, int versionCode) {
         Game game = new Game(NewGame.create(pack, clock, seed, versionCode), pack, sink);
         game.commit();
