@@ -18,6 +18,7 @@ bin/
 # Signing keys never go in git (PRD CR11, TRD §11)
 *.jks
 *.keystore
+bazaarboss-upload.properties*
 
 # Screenshots taken while checking a build
 /shots/
