@@ -11,7 +11,6 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -30,26 +29,6 @@ public final class HaggleLab {
     public static final int WEEK = 7 * 8;
     /** The cash a lab view is drawn with: enough that it never limits an offer, as in the tournament. */
     static final long CASH = 10_000_000;
-    /** The build a lab game says it was written by: it's never saved. */
-    private static final int VERSION_CODE = 1;
-    /** The replays' slice day, so a week plays the same on every run: 2026-11-25 10:00 in India. */
-    private static final Clock CLOCK = new Clock() {
-        @Override
-        public long nowUtcMs() {
-            return 20_783L * 86_400_000L + 16_200_000L;
-        }
-
-        @Override
-        public long monotonicMs() {
-            return 0;
-        }
-
-        @Override
-        public int zoneOffsetMs(long utcMs) {
-            return 19_800_000;
-        }
-    };
-
     private HaggleLab() {
     }
 
@@ -134,7 +113,8 @@ public final class HaggleLab {
      * the cash covers and walks away from the rest, so stock builds and buyers come (F3 AC3).
      */
     public static Week week(ContentPack pack, long seed) {
-        Game game = Game.newGame(pack, CLOCK, (seq, document) -> { }, seed, VERSION_CODE);
+        // On the replays' day and version, so a week plays the same on every run.
+        Game game = Game.newGame(pack, Replay.SLICE_DAY, (seq, document) -> { }, seed, Replay.VERSION_CODE);
         Map<String, Integer> byPersonality = new LinkedHashMap<>();
         for (PersonalityDef personality : pack.personalities()) {
             byPersonality.put(personality.id(), 0);

@@ -1,63 +1,64 @@
-package io.github.rameshkumark24.bazaarboss.logic.testing;
+package io.github.rameshkumark24.bazaarboss.logic.game;
 
-import io.github.rameshkumark24.bazaarboss.logic.game.Game;
-import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * A golden replay (LLD §7.1; TRD §4.3): a seed, then the player's commands one a line, with the hash the state
- * must have at each {@code hash} line. The hash is the save's own CRC32, as its header carries it, so the
- * phone can print the same one from the dev menu (LLD §7.5, slice 6). Every command must be accepted: a
- * refused one fails the replay. Lines:
+ * must have at each {@code hash} line. The hash is the save's own CRC32, as its header carries it, so the phone
+ * prints the same one from the dev menu (LLD §7.5, slice 6). Every command must be accepted: a refused one is a
+ * broken replay. Lines:
  * <pre>
  * # a comment
- * seed 1795667400        the first line: the new game's seed, on FakeClock's slice day
+ * seed 1795667400        the first line: the new game's seed, on the replays' slice day
  * offer 520              the slider's price, then Offer
  * quick -25              a quick chip, by its percent: −10 or −25 buying, +10 or +25 selling
  * last-price             "Last price?"
  * accept | walk | continue
  * hash 1a2b3c4d          the state now
  * </pre>
- * core's {@code ReplayThroughTheWriterTest} plays the same files through the real writer and files; it keeps
- * its own copy of the few lines that apply a command, as core's tests keep a copy of {@link Packs}.
+ * The tests, core's replay through the writer, and the dev menu all play them through this one class (Phase 11;
+ * it was test code, and the phone made the third copy). Reading the files is the caller's: logic touches none.
  */
 public final class Replay {
 
+    /** The build a replay's game says wrote it: the hashes depend on it, as on the day. */
+    public static final int VERSION_CODE = 1;
+    /** The replays' day, 2026-11-25 at 10:00 in India: the slice day, which logic's FakeClock also gives. */
+    static final Clock SLICE_DAY = new Clock() {
+        @Override
+        public long nowUtcMs() {
+            return 20_783L * 86_400_000L + 16_200_000L;
+        }
+
+        @Override
+        public long monotonicMs() {
+            return 0;
+        }
+
+        @Override
+        public int zoneOffsetMs(long utcMs) {
+            return 19_800_000;
+        }
+    };
+
     public final String name;
     public final long seed;
-    /** The lines after the seed, each split at its space, with its line number at index 0. */
+    /** The lines after the seed, each split at its spaces, with its line number at index 0. */
     private final List<String[]> lines;
 
     private Replay(String name, long seed, List<String[]> lines) {
         this.name = name;
         this.seed = seed;
-        this.lines = lines;
-    }
-
-    /** Every replay in logic/src/test/resources/replays, by name. */
-    public static List<Replay> all() throws IOException {
-        Path folder = Paths.get(System.getProperty("repo.root"), "logic/src/test/resources/replays");
-        List<Path> files = new ArrayList<>();
-        try (java.util.stream.Stream<Path> listed = Files.list(folder)) {
-            listed.filter(p -> p.toString().endsWith(".txt")).forEach(files::add);
-        }
-        Collections.sort(files);
-        List<Replay> replays = new ArrayList<>();
-        for (Path file : files) {
-            replays.add(parse(file.getFileName().toString(), new String(Files.readAllBytes(file),
-                    StandardCharsets.UTF_8)));
-        }
-        return replays;
+        this.lines = Collections.unmodifiableList(lines);
     }
 
     public static Replay parse(String name, String text) {
@@ -88,6 +89,11 @@ public final class Replay {
         return new Replay(name, seed, lines);
     }
 
+    /** A new game for this replay: its seed, on the replays' day and version, so its hashes are the file's. */
+    public Game newGame(ContentPack pack, SaveSink sink) {
+        return Game.newGame(pack, SLICE_DAY, sink, seed, VERSION_CODE);
+    }
+
     /** How many command and hash lines it has. */
     public int size() {
         return lines.size();
@@ -103,38 +109,70 @@ public final class Replay {
         return lines.get(index)[2];
     }
 
-    /** "replay.txt line 12": where a failure points. */
+    /** "replay.txt line 12": where a check or a failure points. */
     public String where(int index) {
         return name + " line " + lines.get(index)[0];
     }
 
     /**
-     * Plays lines {@code from} (inclusive) to {@code to} (exclusive), checking each hash against
-     * {@code lastSave}'s; throws AssertionError on the first difference.
+     * Plays lines {@code from} (inclusive) to {@code to} (exclusive), and checks each hash line against
+     * {@code lastSave}'s hash. A refused command is a broken replay: an IllegalStateException.
      */
-    public void play(Game game, java.util.function.Supplier<byte[]> lastSave, int from, int to) {
+    public List<Check> play(Game game, Supplier<byte[]> lastSave, int from, int to) {
+        List<Check> checks = new ArrayList<>();
         for (int i = from; i < to; i++) {
             String[] line = lines.get(i);
             if (line[1].equals("hash")) {
-                String actual = hashOf(lastSave.get());
-                if (!actual.equals(line[2])) {
-                    throw new AssertionError(where(i) + ": the state's hash is " + actual + ", not " + line[2]
-                            + ". If a rule or a number changed on purpose, record the replay again.");
-                }
+                checks.add(new Check(where(i), line[2], hashOf(lastSave.get())));
                 continue;
             }
             Outcome<HaggleStep> outcome = apply(game, line);
             if (!outcome.isOk()) {
-                throw new AssertionError(where(i) + ": " + String.join(" ", java.util.Arrays.copyOfRange(line, 1,
-                        line.length)) + " was refused: " + outcome.reason());
+                throw new IllegalStateException(where(i) + ": " + command(line) + " was refused: " + outcome.reason());
             }
         }
+        return checks;
+    }
+
+    /**
+     * The whole replay in memory, its saves kept by a sink of its own: each hash line's check. The phone runs
+     * this from the dev menu (LLD §7.5).
+     */
+    public List<Check> playInMemory(ContentPack pack) {
+        byte[][] last = new byte[1][];
+        Game game = newGame(pack, (seq, document) -> last[0] = document);
+        return play(game, () -> last[0], 0, size());
     }
 
     /** The state's hash: the CRC32 in the save's header, "BBSAVE c036fc91 2005". */
     public static String hashOf(byte[] save) {
         String text = new String(save, StandardCharsets.UTF_8);
         return text.substring(0, text.indexOf('\n')).split(" ")[1].toLowerCase(Locale.ROOT);
+    }
+
+    /** One hash line: where it is, the hash the file holds, and the state's. */
+    public static final class Check {
+        public final String where;
+        public final String expected;
+        public final String actual;
+
+        Check(String where, String expected, String actual) {
+            this.where = where;
+            this.expected = expected;
+            this.actual = actual;
+        }
+
+        public boolean matches() {
+            return expected.equals(actual);
+        }
+    }
+
+    private static String command(String[] line) {
+        StringBuilder words = new StringBuilder();
+        for (int i = 1; i < line.length; i++) {
+            words.append(i > 1 ? " " : "").append(line[i]);
+        }
+        return words.toString();
     }
 
     private static Outcome<HaggleStep> apply(Game game, String[] line) {
@@ -165,6 +203,6 @@ public final class Replay {
                 }
             }
         }
-        throw new AssertionError("no " + percent + "% chip on the screen now");
+        throw new IllegalStateException("no " + percent + "% chip on the screen now");
     }
 }

@@ -1503,6 +1503,12 @@ PROGRESS:
     - "Count a week", seed 1: 13, 14, 3, 16, 10 by personality, 30 women and 26 men, the JVM's numbers exactly (`shots/p11-lab-week-seed-1.png`).
     - The face sheet: all five types, three moods each (`shots/p11-face-sheet-m.png`, `…-scrolled.png`). The crash buffer stayed empty after the fix.
   - Docs: PRD §6 (three dev screens) and its change log, TRD §2, APP-FLOW, LLD §1 and §5.
+- **Item 6 done (2026-12-10): the replay hash on the phone.**
+  - `logic.game.Replay`, moved from the test code (`git mv`): it parses a replay, plays it against a `Game` and checks each hash line (`Check`), and `playInMemory` plays a whole one with a sink of its own. Its game runs on the replays' own day and version (`SLICE_DAY`, `VERSION_CODE`), which the lab's week now shares. It uses nothing past Android 7 and no files.
+  - The tests' `testing.Replays` lists the files and fails on a differing hash. `ReplayTest` and core's `ReplayThroughTheWriterTest` both play through `game.Replay`; core's copy of the parser and the commands is gone.
+  - `devtools` carries the golden replays as resources: its `copyReplays` task copies `logic/src/test/resources/replays` with an index, so only debug builds and the desktop window have them. The dev menu's "Play the golden replays" plays each in memory and shows every hash beside the file's, and logs each one.
+  - Tests: `ReplayTest.playedInMemory_asOnThePhone_eachHashIsTheFiles` plays the phone's way and prints the hashes. `ReplayTest` (4) and `ReplayThroughTheWriterTest` (1) pass.
+  - **DONE WHEN 2's evidence, on `Medium_Phone_API_36.1`:** the phone printed 30 hashes, 15 a replay, and `diff shots/p11-replay-hashes-jvm.txt shots/p11-replay-hashes-phone.txt` is empty: the same 30 as the JVM's, line for line. The screen says "All 30 hashes are the files'" (`shots/p11-replay-hashes-phone.png`).
 
 ## Phase 12 — G1: is the haggle fun?
 
