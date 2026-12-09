@@ -34,6 +34,9 @@ final class DependencyRules {
     static final List<String> OUTSIDE_LOGIC = Arrays.asList("core", "android", "lwjgl3", "devtools");
     /** The entities that live in game, never handed to a screen. */
     static final List<String> GAME_ENTITIES = Collections.singletonList("GameState");
+    /** The haggle lab shows the walk-away price (DR7): of the modules held here, only devtools may use it. */
+    static final String LAB = "HaggleLab";
+    static final String LAB_USER = "devtools";
     /** What modules outside logic may use from content and persist, by class (LLD §2.3, §3.1). */
     static final Map<String, List<String>> PORTS = new HashMap<>();
 
@@ -151,6 +154,10 @@ final class DependencyRules {
                 continue;
             }
             String why = screensMayUse(ref);
+            if (why == null && ref.feature.equals("game") && ref.type.equals(LAB) && !file.module.equals(LAB_USER)) {
+                why = "uses the haggle lab, which shows the walk-away price: only devtools, the simulator and tests"
+                        + " may (DR7; LLD §2.3)";
+            }
             if (why != null) {
                 problems.add(file.at(ref.offset, why));
             }

@@ -1,5 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.sim;
 
+import io.github.rameshkumark24.bazaarboss.logic.game.Habit;
+import io.github.rameshkumark24.bazaarboss.logic.game.HabitMatch;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,8 +38,8 @@ final class TournamentResult {
         long reputation;
     }
 
-    TournamentResult(List<Bot> bots, List<String> personalityIds) {
-        for (Bot bot : bots) {
+    TournamentResult(List<Habit> bots, List<String> personalityIds) {
+        for (Habit bot : bots) {
             this.bots.add(bot.id());
         }
         for (String id : personalityIds) {
@@ -47,16 +49,16 @@ final class TournamentResult {
         }
     }
 
-    void add(String bot, String personality, Direction direction, long worth, Match.Result result,
+    void add(String bot, String personality, Direction direction, long worth, HabitMatch.Result result,
             int reputationChange) {
         Cell cell = cells.computeIfAbsent(bot + "|" + personality, key -> new Cell());
         cell.directions.add(direction == Direction.SELLS ? "buying" : "selling");
         cell.haggles++;
-        cell.moves += result.moves;
+        cell.moves += result.moves();
         cell.reputation += reputationChange;
         if (result.deal()) {
             cell.deals++;
-            long surplus = direction == Direction.SELLS ? worth - result.price : result.price - worth;
+            long surplus = direction == Direction.SELLS ? worth - result.price() : result.price() - worth;
             cell.scoreBp += surplus * 10_000 / worth;
         }
     }

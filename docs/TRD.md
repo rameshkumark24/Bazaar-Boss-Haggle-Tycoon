@@ -221,7 +221,7 @@ Hardening's rule of thumb (H4) applies. If getting around a rule only changes th
 | `core` | The libGDX game: screens, scene2d UI, shape kits, sound, `BackDispatcher` (from Phase 7), `SaveWriter`, and the `PlatformServices` interface | `logic`, libGDX | Yes |
 | `android` | `AndroidLauncher`, the `PlatformServices` implementation (share, email, browser, cache folder, versions), FileProvider, the manifest, the backup rules, the crash handler. *Later:* the ads and billing adapters | `core`, AndroidX Core | Yes |
 | `lwjgl3` | The desktop launcher, with a stub `PlatformServices` that logs instead of sharing | `core`, `devtools` | No — development only |
-| `devtools` | The dev menu, the haggle lab, the text test and the screen-fixture loader | `core` | No — plugged in only by `android/src/debug` and `lwjgl3`, so release builds can't contain it (PRD §6; LLD L-1) |
+| `devtools` | The dev menu, the haggle lab, the face sheet, the text test and the screen-fixture loader | `core` | No — plugged in only by `android/src/debug` and `lwjgl3`, so release builds can't contain it (PRD §6; LLD L-1) |
 | `sim` | The simulator and haggle-lab batch runs; writes CSV reports | `logic` | No |
 | `tools` | The content validator and builder, the font baker (FreeType runs here, at build time only), and the repo's guards | `logic`, libGDX, gdx-freetype (desktop) | No |
 

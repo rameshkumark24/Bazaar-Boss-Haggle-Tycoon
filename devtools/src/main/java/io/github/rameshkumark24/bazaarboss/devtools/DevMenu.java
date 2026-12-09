@@ -16,7 +16,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in (F13; the
- * player's voice picker comes in Phase 22), and open the text test. Debug builds and the desktop window only,
+ * player's voice picker comes in Phase 22), and open the text test, the haggle lab or the face sheet. Debug builds and the desktop window only,
  * so its words are written here rather than in strings.csv, which holds what players see.
  */
 public final class DevMenu implements DevTools {
@@ -33,7 +33,13 @@ public final class DevMenu implements DevTools {
         }
         GameButton textTest = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the text test")
                 .onTap(() -> game.show(new TextTestScreen(game), true));
-        voices.add(textTest).growX();
+        voices.add(textTest).growX().padBottom(Space.S8).row();
+        GameButton lab = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the haggle lab")
+                .onTap(() -> game.show(new LabScreen(game), true));
+        voices.add(lab).growX().padBottom(Space.S8).row();
+        GameButton sheet = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the face sheet")
+                .onTap(() -> game.show(new FaceSheetScreen(game), true));
+        voices.add(sheet).growX();
         ModalCard card = new ModalCard(styles, "Dev menu")
                 .line("Characters speak " + DevText.name(game.voice()) + ".", Type.BODY, Palette.TEXT_MUTED)
                 .content(voices)

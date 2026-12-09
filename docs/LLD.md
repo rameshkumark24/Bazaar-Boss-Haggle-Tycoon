@@ -45,7 +45,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | `core` | Yes | The libGDX game: the app shell, the DESIGN components, art, text, sound, screens per feature, the save writer, and the platform ports | `logic`, libGDX |
 | `android` | Yes | `AndroidLauncher`, the port implementations, FileProvider, the crash handler, the manifest and backup rules | `core`, AndroidX Core |
 | `lwjgl3` | No | The desktop window, with stub ports that log | `core`, `devtools` |
-| `devtools` → TRD | No | The dev menu, the haggle lab, the text test, the fixture loader. **New:** a module, so release builds can't contain them (PRD §6) | `core` |
+| `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the text test, the fixture loader. **New:** a module, so release builds can't contain them (PRD §6) | `core` |
 | `sim` | No | The simulator and the bots (DR11, F11 AC4, Check 3) | `logic` |
 | `tools` | No | The content validator and builder, the font baker, and the repo-wide guard tests (§7) | `logic` (to parse content exactly as the game will), gdx-freetype |
 
@@ -481,7 +481,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`) | — | Every test level |
 | Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6) |
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
-| The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3) |
+| The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look |
 | Faces | `core.art.FaceKit` (Phase 11): a `Look` from a visit's seed and the customer's gender, and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10) | — | `MoodFace`; the lab's face sheet |
 | Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces |
 

@@ -259,6 +259,11 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
 
         @Override
+        public ContentPack pack() {
+            return pack;
+        }
+
+        @Override
         public Insets safeInsets() {
             return platform.safeInsets();
         }

@@ -82,7 +82,8 @@ public final class MoodFace extends WidgetGroup {
         shown = image;
     }
 
-    static FaceKit.Mood moodOf(String moodWordId) {
+    /** The face for a mood word's line ID: the dev tools' faces follow the game's. */
+    public static FaceKit.Mood moodOf(String moodWordId) {
         if (LineId.MOOD_PLEASED.equals(moodWordId)) {
             return FaceKit.Mood.PLEASED;
         }
