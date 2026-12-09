@@ -1,8 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.android;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
+import android.net.Uri;
 import android.os.Build;
 import android.view.DisplayCutout;
 import android.view.View;
@@ -134,10 +137,22 @@ final class AndroidPlatformServices implements PlatformServices {
     public AppVersions versions() {
         try {
             PackageInfo info = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
-            return new AppVersions(Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode);
+            int code = Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode;
+            return new AppVersions(code, info.versionName);
         } catch (PackageManager.NameNotFoundException e) {
             throw new IllegalStateException("the app can't find its own package", e);
         }
+    }
+
+    @Override
+    public void openUrl(String url, Runnable noBrowser) {
+        app.runOnUiThread(() -> {
+            try {
+                app.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException e) {
+                app.postRunnable(noBrowser);
+            }
+        });
     }
 
     @Override

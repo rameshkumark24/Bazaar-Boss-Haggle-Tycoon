@@ -1,0 +1,51 @@
+package io.github.rameshkumark24.bazaarboss.core.app;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * What back does, on every screen (APP-FLOW §1.7; LLD §1.2): one table, here and nowhere else. The rule: back
+ * never does anything irreversible, and never quits by accident. It takes the safe choice.
+ * <ul>
+ *   <li><b>Any card:</b> its own safe choice: Continue on a result, Resume on Pause, Close on a page's
+ *       address. The card says which ({@code ModalCard.onBack}).</li>
+ *   <li><b>Haggle:</b> Pause, never a walk-away (PRD §7.7, F15 AC6). While a step is saving, back waits, like
+ *       any tap.</li>
+ *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
+ *   <li><b>The newer-save block:</b> leaves the app; nothing else is possible until an update.</li>
+ * </ul>
+ * The devtools' overlays close first (BazaarBossGame); they aren't screens.
+ */
+public final class BackDispatcher {
+
+    /** What's over the top screen: a card, whose own safe choice back takes. */
+    public interface Cards {
+        boolean isShowing();
+
+        void back();
+    }
+
+    private final ScreenRouter router;
+    private final Cards cards;
+    private final Map<ScreenRouter.Kind, Runnable> rows = new EnumMap<>(ScreenRouter.Kind.class);
+
+    /**
+     * @param pauseHaggle the haggle's row: pause it, unless a step is saving
+     * @param leaveApp the newer-save block's row
+     */
+    public BackDispatcher(ScreenRouter router, Cards cards, Runnable pauseHaggle, Runnable leaveApp) {
+        this.router = router;
+        this.cards = cards;
+        rows.put(ScreenRouter.Kind.HAGGLE, pauseHaggle);
+        rows.put(ScreenRouter.Kind.SETTINGS, router::pop);
+        rows.put(ScreenRouter.Kind.NEWER_SAVE, leaveApp);
+    }
+
+    public void back() {
+        if (cards.isShowing()) {
+            cards.back();
+        } else if (!router.isEmpty()) {
+            rows.get(router.top().kind()).run();
+        }
+    }
+}

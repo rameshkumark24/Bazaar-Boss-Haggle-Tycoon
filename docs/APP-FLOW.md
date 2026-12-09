@@ -158,7 +158,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | 6b | **Sort** *(split)* | none | Push: after the Reveal | L: no · E: an all-junk lot shows "Scrap all for ₹X" · Er: — · O: n/a | — | 9 |
 | 7 | Godown | none | Push: from the stall | L: no · **E: two kinds** — never had items / filtered to nothing (F9) · Er: — · O: n/a | Sold or scrapped items simply aren't listed | 9 |
 | 8 | Day end (kanakku) | none | Automatic, after the last customer | L: no · E: "No deals today", still followed by tomorrow's teaser (F10) · Er: — · O: n/a | Deals are stored as copies (TRD §4.5), so they always show | 11 |
-| 9 | Settings | none | Gear, from every screen | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy address is shown (F16) · O: the privacy page needs the internet in the *browser*; the game itself doesn't | — | 12 |
+| 9 | Settings | none | Gear, from every screen. **Phase 7's v1:** the Pause card's Settings button, during a haggle; back returns to the haggle, still paused | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy's or the terms' address is shown (F16) · O: the privacy and terms pages need the internet in the *browser*; the game itself doesn't | — | 12; a minimal one in Phase 7 (Privacy policy, Terms, the app and save versions) |
 | — | Credits & licences | none | Push: Settings | static | — | 12 |
 | — | Deal result | none | Modal: a deal closes | never empty | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
 | — | Tier-up | none | Modal: Upgrade on the kanakku | — | — | 10 |

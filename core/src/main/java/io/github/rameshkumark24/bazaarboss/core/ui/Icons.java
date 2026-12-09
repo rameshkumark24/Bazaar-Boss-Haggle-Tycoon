@@ -16,6 +16,8 @@ public final class Icons {
     public static final char INFO = '\uE88E';
     /** An error banner's mark. */
     public static final char ERROR = '\uF8B6';
+    /** {@code arrow_back}: Settings' way back, top left (the owner's yes, 2026-12-07). */
+    public static final char BACK = '\uE5C4';
 
     private Icons() {
     }

@@ -69,7 +69,15 @@ final class DesktopPlatformServices implements PlatformServices {
 
     @Override
     public AppVersions versions() {
-        return new AppVersions(VERSION_CODE);
+        return new AppVersions(VERSION_CODE, "desktop");
+    }
+
+    /** The desktop's own browser, through libGDX; a window with none shows the address. */
+    @Override
+    public void openUrl(String url, Runnable noBrowser) {
+        if (!Gdx.net.openURI(url)) {
+            noBrowser.run();
+        }
     }
 
     @Override

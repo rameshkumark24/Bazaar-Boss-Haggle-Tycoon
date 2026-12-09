@@ -93,26 +93,41 @@ class HaggleFlowTest {
         assertNotNull(display.rendered.haggle(), "the next walk-in seller");
     }
 
+    /** The haggle's row of APP-FLOW §1.7: back pauses, and never walks away; Pause's own back is Resume. */
     @Test
     void backPausesAndNeverWalksAway() {
         int before = commits.size();
-        flow.back();
+        flow.backFromHaggle();
         assertTrue(display.paused);
         assertEquals(before, commits.size());
         flow.offer("offer");
         flow.walkAway("walk");
         assertEquals(before, commits.size(), "paused, every tap rests");
-        flow.back();
+        flow.resume();
         assertFalse(display.paused);
         assertNotNull(display.rendered.haggle());
     }
 
+    /** While a step is saving, back waits like any tap: it doesn't pause over a commit in flight. */
     @Test
-    void backOnAResultTakesItsSafeChoiceContinue() {
+    void backWaitsWhileAStepIsSaving() {
+        flow.offer("offer");
+        flow.backFromHaggle();
+        assertFalse(display.paused);
+        flow.committed(lastCommit());
+        flow.backFromHaggle();
+        assertTrue(display.paused);
+    }
+
+    /** A result's back is its card's Continue (Cards.finish), which is the flow's next. */
+    @Test
+    void aResultsContinueBringsTheNextCustomer() {
         flow.accept("accept");
         flow.committed(lastCommit());
         assertNotNull(display.rendered.deal());
-        flow.back();
+        flow.backFromHaggle();
+        assertFalse(display.paused, "no Pause over a result");
+        flow.next("continue");
         flow.committed(lastCommit());
         assertNotNull(display.rendered.haggle());
     }

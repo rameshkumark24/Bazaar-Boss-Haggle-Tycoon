@@ -1150,7 +1150,7 @@ These are product requirements. The legal reasoning and sources are in RESEARCH.
     - that the game is not designed for children
     - its effective date, and how changes are announced
 
-  *(L-14, H2-1)*
+  *Decided by the owner 2026-12-07 (Phase 7):* the policy and the short terms name the developer as **Rameshkumar Kannan**, with the contact email of CR12. *(L-14, H2-1)*
 - **CR16 · Auto Backup carries saves and settings only,** within Android's 25 MB, and the policy mentions it. *(H1-10)*
 - **CR17 · The closed test.**
   - At least 12 of the 14 testers stay opted in for 14 days in a row.
@@ -1506,3 +1506,4 @@ How each part is measured:
 | 2026-12-06 | Decided while building Phase 9, for the owner's review: **"Last price?" is firm** (the counters after it hold there), costs no patience, and is never better for the player than their own last offer (DR13); **a call-back puts a better price on the table and the haggle goes on**, its chance scaled by the patience left (DR14) |
 | 2026-12-06 | Decided by the owner from Phase 9's bot tournament: **what "loses" means in DR11** (another bot makes at least 5% of the item's worth more per customer against that personality; scored against worth, no deal 0). The tough bargainer not punishing the creeper in money is logged for the haggle lab (BUILD-PLAN K13) |
 | 2026-12-06 | Decided while building Phase 9, for the owner's review: **bad faith is the lowball only** (DR22): asking a collector too much isn't. **Reputation changes when a haggle ends,** and customers read it only as they arrive (DR23; LLD's DR23 row) |
+| 2026-12-07 | Decided by the owner for Phase 7: the policy and the terms name the developer as **Rameshkumar Kannan** (CR15). The terms keep every version at `…/terms/vN/`, as the policy does (TRD §5.4, §6.1). The data table is unchanged: v1's Settings shows the app and save versions and opens two pages in the browser, and collects nothing |

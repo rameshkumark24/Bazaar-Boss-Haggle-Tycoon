@@ -100,7 +100,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools (the hook)
-│  │                     from Phase 7, the first routed screen: ScreenRouter · ModalQueue · BackDispatcher · LaunchRouter
+│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter with Phase 22's first launch
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Styles)
 │  ├─ text/  art/  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
@@ -233,6 +233,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 The rest of PRD §7 is placed the same way:
 - **§7.6, the maximums:** fixed rules in `kernel.Limits`, each citing its DR; tunable numbers in content (`MarketDef`, `tuning.json`).
 - **§7.7, conflicts:** back goes to `core.app.BackDispatcher`'s one policy table (APP-FLOW §1.7), from Phase 7; until then, `core.haggle.HaggleFlow.back()` holds the slice's rows. The rest go to the rules above.
+- **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `LaunchRouter` arrives with Phase 22's first launch; until then `BazaarBossGame` chooses the first screen.
 - **§7.10, never twice:** `game` (one commit per command, the turn check, owed results), plus the named rule for each item: the special in `Specials`, the found counter in `Records.discover`, hints in `Records.hints`.
 
 ---
