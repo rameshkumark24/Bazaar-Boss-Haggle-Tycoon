@@ -1387,7 +1387,7 @@ PROGRESS:
 
 ## Phase 11 — Faces and the haggle lab: the G1 build
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Customers have drawn faces that show their mood beside the mood word, a stranger can play mixed haggles for more than 10 minutes, and debug builds have the haggle lab.
 
@@ -1426,6 +1426,31 @@ DEPENDS ON: Phases 9 and 10; Phase 7 (the internal track).
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-10** on branch `phase-11-faces-and-lab`, cut from `main` at `0549df6` (Phase 7 merged, PR #12). Its first commit closes Phase 7 by the owner's decision (Phase 7's PROGRESS).
+- **Found while reading:**
+  - Every customer shows Phase 6's one placeholder man with glasses and a moustache, even a woman ("She offers"). Customer types have a fixed gender (`customers.json`), and `HaggleView` hides it behind `aboutCustomer`, so the face can't tell yet.
+  - The simulator's habits (`sim.Bot`, `Bots`, `Table`, `Match`) are package-private in `sim`, which the phone can't use (it reads files with `java.nio.file`, past the Android 7 API guard). The lab needs the same habits on the phone.
+  - The golden replays' runner (`logic.testing.Replay`) is test code, and core's `ReplayThroughTheWriterTest` keeps its own copy of the lines that apply a command. The phone needs a third.
+  - There's no dev overlay for frame time yet; DONE WHEN 5 reads F20 AC3 from one.
+  - DV-8 already holds by construction: `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation. What's left is the face's 100 ms crossfade with animations off; the cards' scale goes in Phase 23, whose edge cases include DV-8.
+  - DONE WHEN 6 puts the G1 build on the internal track. The owner has just decided that the Play Store work waits until the app is built (Phase 7), so how the G1 build reaches the owner's phone is the owner's call, asked at the proof.
+- **Decided while planning, for the owner's review** (each written into its doc in item 1):
+  1. **A face belongs to a visit, not a personality.** The kit picks a look from the visit's id and the customer's gender: face shape, skin, hair, and a moustache, glasses, a cap, a bindi, earrings or a saree border. Nothing about the look comes from the personality, so no look can tie one to a community (F3 AC4). Regulars get a lasting look in Phase 20.
+  2. **The simulator's habits move into `logic.game`**, shared by the simulator and the lab: one copy. The tournament's committed report must come out unchanged, which proves the move changed nothing.
+  3. **The lab is a use case, `logic.game.HaggleLab`.** It shows the walk-away price, so a guard row lets only `devtools`, `sim` and tests use it (DR7).
+  4. **"Earlier offers" collapses the history only when the haggle's middle can't hold it all** (DV-2); a tap shows every round again.
+  5. **Every texture drawn in code is managed:** it keeps its recipe and redraws itself when libGDX reloads textures after a lost context (K15, LC-5). A debug-only launch extra stops libGDX keeping the context on pause, so the emulator can prove it.
+  6. **The dev menu shows frame time:** the p95 of the render's own time over the last 300 frames drawn, for F20 AC3 on `LowEnd_A9`.
+- **The plan, one commit per item:**
+  1. **Docs first:** TRD §4.10 and TD-40 (managed drawn textures; faces drawn on a worker as a customer arrives); LLD (`core.art.FaceKit`, the habits and `HaggleLab` in `game`, `game.Replay`, the guard row); DESIGN §2.7 component 5 (the kit's parts and colours) and "Earlier offers"; the data table checked unchanged (a look is drawn from the visit's id; nothing is collected).
+  2. **Textures that survive a lost context:** `core.art.CanvasTextureData`, a managed `TextureData` that redraws its canvas from its recipe; `Drawables` and the tag make every texture through it. Tests: the data is managed, and preparing it again draws again.
+  3. **The face kit:** `core.art.FaceKit` (a `Look` from a seed and gender; the face for a look and a mood) replaces `FaceArt`. `HaggleView` gives the look's seed and whether the customer is a woman. A customer's five moods are drawn on a worker as they arrive and uploaded on the render thread; `MoodFace` crossfades in 150 ms, or 100 ms with animations off (`PlatformServices.animatorScale()`). Tests: looks are deterministic, women never get a moustache or men a bindi, every colour is the palette's, and every mood draws a different face.
+  4. **The offer history at XL on 316 dp:** the last two rounds plus "Earlier offers" when the middle can't hold them all (DV-2). The line in `strings.csv`. Tests: which rounds show, collapsed and expanded.
+  5. **The habits shared, and the haggle lab:** `sim`'s habits move to `logic.game` (the tournament's report unchanged); `logic.game.HaggleLab` plays a habit against a customer type, an item, a direction and a seed, round by round, with the walk-away price, and counts a week of customers by personality and gender (F3 AC3); the guard row. In `devtools`, the lab screen: pick the type, the way, the habit and the seed, play, and read each round with its face; a sheet of every personality's face in three moods. Tests: the lab's rounds match `Match`'s; the guard bites.
+  6. **The replay hash on the phone:** `logic.game.Replay` (the parser and the commands, from the test code) shared by the tests and `devtools`; the dev menu plays the golden replays in memory, on the replays' own day and version, and prints each hash.
+  7. **Frame time in the dev menu**, as decided above.
+  8. **The G1 build:** a mixed chain of buying and selling with cash carried over (Phase 9's chain), played 10 minutes on the emulator; how it reaches the owner's phone, asked.
+  9. **The proof:** every DONE WHEN, on `Medium_Phone_API_36.1` and `LowEnd_A9`.
 
 ## Phase 12 — G1: is the haggle fun?
 
