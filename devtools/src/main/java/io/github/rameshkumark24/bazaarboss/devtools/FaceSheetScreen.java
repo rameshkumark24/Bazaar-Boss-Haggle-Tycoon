@@ -19,7 +19,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import java.util.List;
 
 /**
- * The face sheet (Phase 11): each customer type's face in three moods, each with its mood word beside it, as
+ * The face sheet (Phase 11): each customer type's face in three moods, each with its mood word under it, as
  * the haggle screen draws them. A look belongs to a visit, never the personality (F3 AC4), so "Other faces"
  * draws every type again as another visit's customer.
  */
@@ -78,9 +78,10 @@ final class FaceSheetScreen extends DevScreen {
                 one.add(face).size(SIZE).row();
                 DfLabel word = new DfLabel(styles, Strings.text(customer.aboutCustomer(mood)), Type.CAPTION,
                         Palette.TEXT_MUTED);
-                word.setWrap(true, Align.center);
-                one.add(word).width(SIZE).padTop(Space.S4);
-                sheet.add(one).expandX().top().padTop(Space.S8);
+                // Left-aligned, as all text is but a button's (DESIGN §10, 4).
+                word.setWrap(true, Align.left);
+                one.add(word).width(SIZE).left().padTop(Space.S4);
+                sheet.add(one).expandX().left().top().padTop(Space.S8);
             }
             sheet.row();
         }

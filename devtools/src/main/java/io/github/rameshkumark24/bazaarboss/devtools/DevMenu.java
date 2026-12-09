@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.devtools;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.app.DevContext;
@@ -18,45 +19,48 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in (F13; the
  * player's voice picker comes in Phase 22); open the text test, the haggle lab or the face sheet; and play the
- * golden replays, printing their hashes. It says the frame time, F20 AC3's p95, and logs it. Debug builds and the desktop window only,
- * so its words are written here rather than in strings.csv, which holds what players see.
+ * golden replays, printing their hashes. It says the frame time, F20 AC3's p95, and logs it. Debug builds and
+ * the desktop window only, so its words are written here rather than in strings.csv, which holds what players see.
  */
 public final class DevMenu implements DevTools {
 
     @Override
     public void open(DevContext game) {
         Styles styles = game.styles();
-        Table voices = new Table();
+        String frames = DevText.frameTime(game.frameTimes());
+        Gdx.app.log("BazaarBoss", "dev menu: " + frames);
+        // The choices scroll: at XL text on a 316 dp phone the card is taller than the screen, and the layer
+        // keeps a card inside the safe area, so this row is the one that gives way. Only buttons scroll here:
+        // wrapped text in a scroll pane inside the card lost its first letters to the clip.
+        Table options = new Table();
         for (Voice voice : Voice.values()) {
             GameButton use = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Switch to " + DevText.name(voice))
                     .onTap(() -> game.useVoice(voice));
             use.setDisabled(voice == game.voice());
-            voices.add(use).growX().padBottom(Space.S8).row();
+            options.add(use).growX().padBottom(Space.S8).row();
         }
-        GameButton textTest = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the text test")
-                .onTap(() -> game.show(new TextTestScreen(game), true));
-        voices.add(textTest).growX().padBottom(Space.S8).row();
-        GameButton lab = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the haggle lab")
-                .onTap(() -> game.show(new LabScreen(game), true));
-        voices.add(lab).growX().padBottom(Space.S8).row();
-        GameButton sheet = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Open the face sheet")
-                .onTap(() -> game.show(new FaceSheetScreen(game), true));
-        voices.add(sheet).growX().padBottom(Space.S8).row();
-        GameButton replays = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Play the golden replays")
-                .onTap(() -> game.show(new ReplayScreen(game), true));
-        voices.add(replays).growX();
-        String frames = DevText.frameTime(game.frameTimes());
-        Gdx.app.log("BazaarBoss", "dev menu: " + frames);
+        option(options, styles, "Open the text test", () -> game.show(new TextTestScreen(game), true));
+        option(options, styles, "Open the haggle lab", () -> game.show(new LabScreen(game), true));
+        option(options, styles, "Open the face sheet", () -> game.show(new FaceSheetScreen(game), true));
+        option(options, styles, "Play the golden replays", () -> game.show(new ReplayScreen(game), true));
+        ScrollPane scroll = new ScrollPane(options);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setOverscroll(false, true);
         ModalCard card = new ModalCard(styles, "Dev menu")
                 .line("Characters speak " + DevText.name(game.voice()) + ".", Type.BODY, Palette.TEXT_MUTED)
                 .line(frames, Type.BODY, Palette.TEXT_MUTED)
-                .content(voices)
+                .content(scroll)
                 .action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, "Close").onTap(game::close))
                 .onBack(game::close)
                 .done();
         ModalLayer layer = new ModalLayer(styles);
         layer.show(card);
         game.show(new Overlay(game, layer), false);
+    }
+
+    private static void option(Table options, Styles styles, String label, Runnable open) {
+        options.add(GameButton.labelled(styles, GameButton.Kind.SECONDARY, label).onTap(open)).growX()
+                .padBottom(Space.S8).row();
     }
 
     /** What the hook logs, so a debug build shows the dev tools are plugged in. */
