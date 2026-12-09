@@ -26,6 +26,12 @@ final class DesktopPlatformServices implements PlatformServices {
         return Float.parseFloat(System.getProperty("bazaarboss.fontScale", "1"));
     }
 
+    /** As Android's "Remove animations" with {@code -Dbazaarboss.animatorScale=0}; 1 otherwise. */
+    @Override
+    public float animatorScale() {
+        return Float.parseFloat(System.getProperty("bazaarboss.animatorScale", "1"));
+    }
+
     @Override
     public float density() {
         return Float.parseFloat(System.getProperty("bazaarboss.density", "1"));

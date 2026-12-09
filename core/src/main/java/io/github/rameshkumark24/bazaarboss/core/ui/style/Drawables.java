@@ -11,7 +11,6 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.art.Canvas;
 import io.github.rameshkumark24.bazaarboss.core.art.CanvasTextureData;
-import io.github.rameshkumark24.bazaarboss.core.art.FaceArt;
 import io.github.rameshkumark24.bazaarboss.core.art.Shape;
 import io.github.rameshkumark24.bazaarboss.core.art.Shapes;
 import io.github.rameshkumark24.bazaarboss.core.art.TagArt;
@@ -38,7 +37,6 @@ public final class Drawables implements Disposable {
     private final float density;
     private final Array<Texture> textures = new Array<>();
     private final Map<String, Drawable> tinted = new HashMap<>();
-    private final Map<String, TextureRegion> regions = new HashMap<>();
     private final Map<String, TagTextures> tags = new HashMap<>();
     private final NinePatch round4;
     private final NinePatch round8;
@@ -119,18 +117,6 @@ public final class Drawables implements Disposable {
         return density;
     }
 
-    /** The placeholder face for this mood, {@code size} dp square (Phase 11 brings the face kit). */
-    public TextureRegion face(FaceArt.Mood mood, float size) {
-        String key = "face/" + mood + "/" + size;
-        TextureRegion face = regions.get(key);
-        if (face == null) {
-            int pixels = Math.round(size * density);
-            face = region(() -> FaceArt.draw(pixels, mood));
-            regions.put(key, face);
-        }
-        return face;
-    }
-
     /** A price tag's two textures: its paper at the screen's density, and its shadow at the shadows'. */
     public static final class TagTextures {
         public final TextureRegion paper;
@@ -161,7 +147,6 @@ public final class Drawables implements Disposable {
         }
         textures.clear();
         tinted.clear();
-        regions.clear();
         tags.clear();
     }
 

@@ -120,7 +120,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         top.add().expandX();
         top.add(purse).right();
 
-        face = new MoodFace(styles);
+        face = new MoodFace(styles, platform);
         who = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         mood = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
         reason = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
@@ -329,7 +329,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
 
     private void showHaggle(HaggleView haggle, long chosenOffer) {
         haggleDrawn = true;
-        face.setMood(haggle.moodWordId());
+        face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
         who.setText(Strings.text(haggle.customerLineId()));
         mood.setText(Strings.text(haggle.aboutCustomer(haggle.moodWordId())));
         HaggleView.Line said = null;

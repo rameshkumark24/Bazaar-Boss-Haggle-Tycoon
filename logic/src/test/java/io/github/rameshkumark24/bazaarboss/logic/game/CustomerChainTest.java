@@ -6,15 +6,20 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -113,6 +118,29 @@ class CustomerChainTest {
             assertNotNull(game.haggle().current().walkedAway());
             assertFalse(state.godown().item(wanted).reserved(), "seed " + seed);
             assertEquals(cash, state.player().cash());
+        }
+    }
+
+    /**
+     * Each customer's face is drawn from their own visit, never from their personality (F3 AC4): the view's look
+     * seed is the visit's id, so two customers of one type look different, and the face is a woman's exactly
+     * when the type is.
+     */
+    @Test
+    void eachCustomersLook_comesFromTheirVisit_andTheirTypesGender() {
+        ContentPack pack = Packs.slice();
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(5, sink);
+        Set<Long> seeds = new HashSet<>();
+        for (int i = 0; i < 20; i++) {
+            Visit visit = Play.haggling(sink);
+            HaggleView view = game.haggle().current().haggle();
+            assertEquals(visit.id(), view.lookSeed());
+            assertTrue(seeds.add(view.lookSeed()), "a new face for each visit");
+            assertEquals(pack.customerType(visit.customerTypeId()).gender() == Gender.FEMALE,
+                    view.customerIsWoman(), visit.customerTypeId());
+            Play.leave(game);
+            Play.next(game);
         }
     }
 

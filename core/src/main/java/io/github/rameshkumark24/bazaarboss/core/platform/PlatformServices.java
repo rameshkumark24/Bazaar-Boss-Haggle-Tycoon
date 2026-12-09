@@ -17,6 +17,13 @@ public interface PlatformServices {
     float density();
 
     /**
+     * Android's animator duration scale: 0 when "Remove animations" is on, which shortens the fades to 100 ms
+     * and drops every movement and scaling (DESIGN §4). Read when a fade starts, since changing it needs no
+     * restart.
+     */
+    float animatorScale();
+
+    /**
      * The system bars and the display cutout, in screen pixels, from the view's WindowInsets: never libGDX's,
      * which leave the bars out (DV-3; TD-35).
      */

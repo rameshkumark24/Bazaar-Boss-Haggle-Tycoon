@@ -1457,6 +1457,22 @@ PROGRESS:
   - `Drawables` makes every texture through it: the fills, shadows, thumb, marks, the tag's paper and shadow, and the face. It was the only place making textures from Pixmaps.
   - A debug-only launch extra, `--ez dropGlContext true`, makes the GL view drop its context on pause (`DevToolsHook.afterInitialize`; the release twin does nothing). The emulator proof runs with item 3's faces.
   - `core`'s tests get libGDX's desktop natives (`gdx-platform:natives-desktop`, already in the Gradle cache for `lwjgl3`), so they can make Pixmaps. `CanvasTextureDataTest` (6): managed; drawn once when made; a reload draws again at the same size and pixels; a worker's Pixmap is used first; a size change or a double prepare is a bug. `./gradlew check`: `BUILD SUCCESSFUL`.
+- **Item 3 done (2026-12-10): the face kit.**
+  - `core.art.FaceKit` replaces Phase 6's placeholder `FaceArt`. A `Look` comes from the visit's id and the customer's gender: face shape, skin-1 to skin-5, hair, clothes and glasses; a man may have a moustache or a cap, a woman a bindi, earrings or a saree border. `HaggleView` gives `lookSeed()` (the visit's id) and `customerIsWoman()`.
+  - `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five faces on a daemon worker as they arrive and uploads them on the render thread through `PlatformServices.post`. Each is a managed `CanvasTextureData`, so it redraws after a lost context. The last customer's faces are kept until the next customer's arrive, so theirs can fade out (TRD §4.10 and LLD §5 updated to say so).
+  - `MoodFace`: the last customer's face fades out at once and the new one fades in once drawn; a mood change crossfades in 150 ms, or 100 ms with "Remove animations" (`PlatformServices.animatorScale()`, `Motion.faceCrossfade`).
+  - Tests:
+    - `FaceKitTest` (6): the same seed gives the same look and face; women never get a moustache or a cap, men never a bindi, earrings or a saree; every part turns up over 2,000 visits; the cheek is the look's skin role; every solid pixel is a palette colour; each mood is its own face.
+    - `FaceTexturesTest` (4): drawn once, off the render thread; faces for a customer who has gone, or after the styles went, are dropped.
+    - `MotionTest` (1): the crossfade's two lengths.
+    - `CustomerChainTest`: each look comes from its visit and the type's gender (F3 AC4).
+    - `./gradlew check`: `BUILD SUCCESSFUL`.
+  - **On `Medium_Phone_API_36.1` (`/verify`), which is also item 2's emulator proof:**
+    - Launched with `--ez dropGlContext true`, then Home and back. libGDX logged `Managed textures/app: { 22 }`, a new context, and the face, tag, panel, buttons, patience marks and the Pause card all came back drawn (`shots/p11-face-after-context-loss.png`). Phase 10 found every one of them black.
+    - Customers in turn, each with their own face (`shots/p11-faces-women-and-men.png`): walk-in sellers, a smooth talker in a cap, a busy shopper, shrewd traders and an antique collector as women, with "She offers" beside them.
+    - With "Remove animations" on, a change to Annoyed showed cleanly (`shots/p11-face-annoyed-animations-off.png`); the setting was put back.
+    - The zoom test: one-pixel edges, the same after the lost context. The crash buffer stayed empty.
+  - **A slip, owned:** item 2 was committed before its emulator proof, against the rule that `/verify` runs before a code commit. This item is that proof.
 
 ## Phase 12 — G1: is the haggle fun?
 

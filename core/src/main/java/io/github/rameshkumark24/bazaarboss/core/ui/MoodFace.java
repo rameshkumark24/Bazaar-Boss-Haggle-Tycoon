@@ -1,18 +1,22 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import io.github.rameshkumark24.bazaarboss.core.art.FaceArt;
+import io.github.rameshkumark24.bazaarboss.core.art.FaceKit;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 
 /**
- * DESIGN §2.7's face, as Phase 6's placeholder (shapes from the waitlist sketch). Its expression changes as a
- * 150 ms crossfade. The screen always puts the mood word beside it: mood is never the face alone (F2).
+ * DESIGN §2.7's face (component 5): the customer's own, from the face kit, in their mood. A new customer's faces
+ * are drawn off the frame (TRD §4.10): the last customer's face fades out at once, and theirs fades in when it's
+ * drawn. A change of mood is a crossfade, 150 ms, or 100 ms with animations off (DESIGN §4). The screen always
+ * puts the mood word beside it: mood is never the face alone (F2).
  */
 public final class MoodFace extends WidgetGroup {
 
@@ -20,31 +24,24 @@ public final class MoodFace extends WidgetGroup {
     public static final float SIZE = 96;
 
     private final Styles styles;
-    private FaceArt.Mood mood;
+    private final PlatformServices platform;
+    private FaceKit.Mood mood;
+    /** The face on screen, and its image; null while a new customer's faces are drawn. */
+    private TextureRegion showing;
     private Image shown;
 
-    public MoodFace(Styles styles) {
+    public MoodFace(Styles styles, PlatformServices platform) {
         this.styles = styles;
+        this.platform = platform;
         setTouchable(Touchable.disabled);
     }
 
-    /** Shows the mood named by this mood word's line ID. */
-    public void setMood(String moodWordId) {
-        FaceArt.Mood next = moodOf(moodWordId);
-        if (next == mood) {
-            return;
-        }
-        Image face = new Image(new TextureRegionDrawable(styles.drawables.face(next, SIZE)));
-        face.setSize(SIZE, SIZE);
-        if (shown != null) {
-            Image leaving = shown;
-            leaving.addAction(Actions.sequence(Actions.fadeOut(Motion.FACE_CROSSFADE), Actions.removeActor()));
-            face.getColor().a = 0;
-            face.addAction(Actions.fadeIn(Motion.FACE_CROSSFADE));
-        }
-        addActor(face);
-        shown = face;
-        mood = next;
+    /** Shows this customer, by their visit's seed and gender, in the mood this mood word's line ID names. */
+    public void show(long seed, boolean woman, String moodWordId) {
+        mood = moodOf(moodWordId);
+        TextureRegion[] faces = styles.faces.faces(seed, woman, SIZE, platform::post, this::arrived);
+        // A face already on screen crossfades; the first one, as the screen is built again, is simply there.
+        fadeTo(faces == null ? null : faces[mood.ordinal()], shown != null);
     }
 
     @Override
@@ -57,21 +54,49 @@ public final class MoodFace extends WidgetGroup {
         return SIZE;
     }
 
-    static FaceArt.Mood moodOf(String moodWordId) {
+    /** Their faces are drawn: the mood shown by then fades in. */
+    private void arrived(TextureRegion[] faces) {
+        fadeTo(faces[mood.ordinal()], true);
+    }
+
+    private void fadeTo(TextureRegion face, boolean fade) {
+        if (face == showing) {
+            return;
+        }
+        float seconds = Motion.faceCrossfade(platform.animatorScale());
+        if (shown != null) {
+            shown.addAction(Actions.sequence(Actions.fadeOut(seconds), Actions.removeActor()));
+            shown = null;
+        }
+        showing = face;
+        if (face == null) {
+            return;
+        }
+        Image image = new Image(new TextureRegionDrawable(face));
+        image.setSize(SIZE, SIZE);
+        if (fade) {
+            image.getColor().a = 0;
+            image.addAction(Actions.fadeIn(seconds));
+        }
+        addActor(image);
+        shown = image;
+    }
+
+    static FaceKit.Mood moodOf(String moodWordId) {
         if (LineId.MOOD_PLEASED.equals(moodWordId)) {
-            return FaceArt.Mood.PLEASED;
+            return FaceKit.Mood.PLEASED;
         }
         if (LineId.MOOD_HOPEFUL.equals(moodWordId)) {
-            return FaceArt.Mood.HOPEFUL;
+            return FaceKit.Mood.HOPEFUL;
         }
         if (LineId.MOOD_FIRM.equals(moodWordId)) {
-            return FaceArt.Mood.FIRM;
+            return FaceKit.Mood.FIRM;
         }
         if (LineId.MOOD_ANNOYED.equals(moodWordId)) {
-            return FaceArt.Mood.ANNOYED;
+            return FaceKit.Mood.ANNOYED;
         }
         if (LineId.MOOD_HURT.equals(moodWordId)) {
-            return FaceArt.Mood.HURT;
+            return FaceKit.Mood.HURT;
         }
         throw new IllegalArgumentException("no face for the mood word " + moodWordId);
     }
