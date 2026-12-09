@@ -1514,6 +1514,20 @@ PROGRESS:
   - The dev menu shows "Frame time: p95 …, the slowest …, over the last N frames drawn" and logs it. `DevContext` gives the ring. TRD §0's row now says how it's measured.
   - Tests: `FrameTimesTest` (4): nothing before a frame; the nearest rank; only the last 300 count; 16 slow frames of 300 set the p95 and 15 don't.
   - On `Medium_Phone_API_36.1`, after three offers: "p95 18.5 ms, the slowest 798.4 ms, over the last 201 frames drawn" (`shots/p11-frame-time-medium.png`). The slowest is the first frame after launch. F20 AC3 is read on `LowEnd_A9` in the proof.
+- **Item 8 done (2026-12-10): the G1 build, played 10 minutes.**
+  - **The G1 build** is the release: `./gradlew :android:assembleRelease :android:bundleRelease` → "Release: signed with the upload key …", versionCode 1 and versionName 0.0.1 as before. Its checks:
+    - `apksigner`: the upload key's digest, `3a44b429…`
+    - `aapt2 dump permissions`: only the app-private receiver permission
+    - `zipalign -c -P 16`: `Verification succesful`
+    - no replays and no devtools inside; the debug APK carries the replays
+  - **Ten minutes of mixed haggles on the release build**, by a script that mixes the quick chips, "Last price?", the slider's offers and walk-aways customer by customer, and always ends the haggle and continues.
+    - 55 customers in 606 s, buyers and sellers, cash carried over (₹2,500 → 1,270 → 195 → 60 → 470), each customer with their own face. The app stayed up and the crash buffer stayed empty. A screenshot every 2 minutes: `shots/p11-g1-every-2-minutes.png`, and `p11-g1-00min.png` to `p11-g1-10min.png`.
+  - **No dead end, even nearly broke.** The script's habit of taking first prices had spent the cash by minute 6, and most sellers then asked more than it had.
+    - Holding the most the cash allows until patience ran out, the third seller took ₹430 (`shots/p11-g1-recovery-deal-at-470.png`).
+    - With that lamp in stock, buyers came, offering ₹435 and ₹460 (`shots/p11-g1-buyers-come-for-the-lamp.png`).
+    - So a broke player climbs back by buying low and selling. K10's case, no stock and less than any seller would take, needs even less cash.
+  - The release build was uninstalled afterwards: it's the Play package (CLAUDE.md).
+  - **Left for the proof:** how the G1 build reaches the owner's phone (DONE WHEN 6), which is the owner's call.
 
 ## Phase 12 — G1: is the haggle fun?
 
