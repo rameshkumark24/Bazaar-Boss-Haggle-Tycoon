@@ -925,7 +925,7 @@ PROGRESS:
 
 ## Phase 7 — The legal pages and the first Play upload
 
-STATUS: IN PROGRESS
+STATUS: DONE (2026-12-10). The owner moved its three Play checks to Phase 30 (PROGRESS)
 
 GOAL: The privacy policy and short terms are live at public URLs and linked inside the game, and the vertical slice is installed on the owner's phone from Play's internal testing track.
 
@@ -1031,7 +1031,17 @@ PROGRESS:
 - **DONE WHEN so far:** 1 PASS (signed); 2 PASS; 3 PASS (upload-signed APK); 4 the four rows, the hand-off and the no-browser card PASS, "opens the live page" waits for the owner's phone (the emulator's Chrome wants its own terms accepted first); 5 PASS; 6 and 7 wait for item 6.
 - **Item 6, the owner's part (2026-12-10):** the dashboard's App content list is all ticked: privacy policy, sign-in details (App access "No", nothing restricted), ads, content rating, target audience, Data safety, and the Government apps, Financial features and Health declarations. The store contact details are saved. The bundle is uploaded to internal testing, and "Send changes for review" is enabled, so the release waits for Google's review. "Set up your Store Listing" is still open, and the internal track doesn't need it.
 - **Scope change, the owner's call (2026-12-10):** "Send app for review" stays disabled until the store listing is complete, even for the internal track, so an interim listing is added to Phase 7: the short and full descriptions, a 512 px icon, a 1024 × 500 feature graphic and two release-build screenshots. All of them come from `docs/design/store_interim.py`, and the text is in `shots/store-interim/listing.txt` (not in git). Phase 30 replaces all of it.
-- **Left:** the owner fills in the store listing and sends the app for review; DONE WHEN 6's five screenshots (the privacy URL, Data safety, the ad ID, the content rating with its result, and target audience); after Google's review, the install from Play and the live privacy page on the owner's phone (DONE WHEN 7 and the rest of 4); then item 7, the proof.
+- **Sent for review (2026-12-10):** the owner filled in the interim store listing and sent the app for review. Before that, a closed-testing draft release, started by mistake, was discarded. Play didn't show the review's result. The branch merged into `main` as PR #12.
+- **Decided by the owner (2026-12-10):** "all playstore work can be done after build the entire app; that will be correct way". So the checks that need Play, or the build installed from Play, move to Phase 30's DONE WHEN 8. The rest of Phase 7 is proven, and the phase is DONE.
+- **DONE WHEN, at the close:**
+  1. PASS: the signed `check :android:assembleRelease :android:bundleRelease` (item 5).
+  2. PASS: `aapt2 dump permissions` lists only AndroidX's own, on the unsigned APK and on the signed one (item 5).
+  3. PASS: the upload-signed APK was killed mid-haggle and resumed (`shots/p07-signed-before-kill.png`, `p07-signed-after-kill.png`).
+  4. PASS for Settings' rows, both versions, the hand-off to the browser and the no-browser card (item 4). **MOVED to Phase 30:** "opens the live page", on the phone.
+  5. PASS: the four pages live, byte-identical, with 360-px screenshots.
+  6. **MOVED to Phase 30:** a screenshot of each form. The owner submitted them all, and the dashboard's App content list is all ticked (the owner's screenshot, 2026-12-10).
+  7. **MOVED to Phase 30:** the build installed on the owner's phone from Play.
+- **Left:** nothing. Item 7's proof is the list above.
 
 ## Phase 8 — The words: the content pipeline and three voices
 
@@ -2140,6 +2150,7 @@ DONE WHEN:
 5. PRODUCT — every v1 criterion, F1–F20, re-checked on the release build → a table in PROGRESS.
 6. PRODUCT — the listing's draft and the release checklist → screenshots of both.
 7. PRODUCT — the closed-track release is submitted → a screenshot of Play Console's status.
+8. PRODUCT — *Moved here from Phase 7 by the owner (2026-12-10):* Play Console shows the privacy URL, Data safety "No data collected or shared", the ad ID set to "No", the content rating (with the questionnaire answered again now the auction exists, Q16) and target audience 18+, a screenshot of each. A build installed from Play on the owner's phone, and its Settings → Privacy policy opening the live page there, screenshots from the phone.
 
 ASK FIRST IF: The rating questionnaire, Data safety or target audience don't fit (Q16); Play rejects anything; a check from earlier phases fails on the release build.
 
@@ -2570,7 +2581,15 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-06: Phase 10, the faces spike, is DONE on branch `phase-10-faces-spike` and waits for its review and merge. No agent phase is open after it: Phase 11 needs Phase 7, and Phase 7 needs Phase 2's upload key, Play Console entry and the game's email.**
+**Updated 2026-12-10: Phase 7 is DONE and in `main` (PR #12), with its three Play checks moved to Phase 30 by the owner. Phase 11, faces and the haggle lab, is IN PROGRESS on branch `phase-11-faces-and-lab`.**
+
+- **Phase 7, the legal pages and the first Play upload:**
+  - Settings from Pause, with the privacy policy and the terms, live on GitHub Pages
+  - the router: `ScreenRouter`, `ModalQueue` and `BackDispatcher`
+  - the release build, with R8, signed with the owner's upload key
+  - Play Console's forms, an interim store listing, and the first bundle sent for review
+  - **Decided by the owner (2026-12-10):** the rest of the Play Store work waits until the app is built, in Phase 30
+- **The doc check is due.** Phases 8a, 9, 10 and 7 are DONE since doc check 2, so the owner can run `/doc-check`.
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2628,8 +2647,9 @@ PROGRESS:
 - **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8a is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #9).
 - **Phase 9 is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #10).
-- **Phase 10 is DONE** on branch `phase-10-faces-spike` (2026-12-06): its DONE WHEN passes. It waits for its review and merge. Its throwaway code is on `spike/faces`, local.
-- **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
+- **Phase 10 is DONE** (2026-12-06): its DONE WHEN passes. In `main` (PR #11). Its throwaway code is on `spike/faces`, local, to be deleted.
+- **Phase 7 is DONE** (2026-12-10). In `main` (PR #12). DONE WHEN 1, 2, 3 and 5 pass, and so does most of 4. The owner moved 4's live page on the phone, 6 and 7 to Phase 30's DONE WHEN 8.
+- **Phase 11 is IN PROGRESS** (2026-12-10), on branch `phase-11-faces-and-lab`.
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
@@ -2638,9 +2658,8 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **The owner:** review `phase-10-faces-spike` and merge it into `main`. **Recommended:** add K15 (every drawn texture redraws itself after a lost GL context) to Phase 11's BUILD list, with a test that forces the loss as Phase 10 did.
-- **The owner, to unblock the agent:** Phase 2's upload key, Play Console entry and the game's email. Then Phase 7 (the legal pages and the first Play upload), then Phase 11 (faces and the haggle lab, the G1 build).
-- **Agent:** nothing open until Phase 2's items arrive. Phase 7 is next after them, then Phase 11.
+- **Agent:** Phase 11, faces and the haggle lab. K15 (every drawn texture redraws itself after a lost GL context) is part of it, through LC-5.
+- **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
 - **On the phone, for Phase 9:** buy a lamp, then sell it to the next buyer (the first sale of the day says "Bohni, boss!"); tap "Last price?" buying and selling, and see it grey out; walk away until someone calls you back, then walk away again; lowball the antique collector (drag the slider to ₹1) and read the Lesson's reputation line; sell with +25% and +10%; try XL text with "Display size" at its largest (K14).
@@ -2676,7 +2695,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 14: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, and 1 for Phase 10 | Phases 3, 4, 5, 6, 8, 8a, 9 and 10 done; Phase 7 after Phase 2, then 11 and 12 |
+| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | About 17: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, and about 3 for Phase 7 | Phases 3–10 and 8a done; Phase 11 in progress, then G1 (Phase 12). Already past the 16 estimate, with Phase 11 left: under half over, so no re-plan yet |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2687,7 +2706,7 @@ PROGRESS:
 - Q7 (Phase 19)
 - Q9's numbers (Phases 20 and 29)
 - Q2, the reader (Phases 2, 26, 27)
-- Q16 (Phases 7 and 30)
+- Q16 (Phase 30): half answered in Phase 7
 - Q3 (Phase 31)
 - Q18 (Phase 36)
 - Q17 (Phase 41)
