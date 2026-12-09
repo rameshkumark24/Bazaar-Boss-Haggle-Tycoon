@@ -52,6 +52,7 @@ public class AndroidLauncher extends AndroidApplication {
         DevToolsHook.install(game);
         initialize(game, config);
         platform.attach(graphics.getView());
+        DevToolsHook.afterInitialize(getIntent(), graphics.getView());
         // libGDX's initialize() always sets FLAG_FULLSCREEN, which hides the status bar.
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
     }

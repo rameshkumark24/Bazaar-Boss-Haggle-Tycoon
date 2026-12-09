@@ -1452,6 +1452,11 @@ PROGRESS:
   8. **The G1 build:** a mixed chain of buying and selling with cash carried over (Phase 9's chain), played 10 minutes on the emulator; how it reaches the owner's phone, asked.
   9. **The proof:** every DONE WHEN, on `Medium_Phone_API_36.1` and `LowEnd_A9`.
 - **Item 1 done (2026-12-10): the docs.** TRD §4.10 (how a drawn texture redraws itself: a managed `CanvasTextureData` with its recipe); LLD §5 (the replays, habits, lab, faces and drawn textures, each with its home) and §2.3 (the guard row for `HaggleLab`); DESIGN §2.7 component 5 (the kit's parts and colours, the look from the visit, the crossfade with animations off). **The data table is unchanged:** a face is drawn from the visit's id and the customer type's gender, which the game already has, and nothing leaves the phone.
+- **Item 2 done (2026-12-10): drawn textures that survive a lost context.**
+  - `core.art.CanvasTextureData`: managed, holding its recipe; made by drawing once, or with a Pixmap drawn on a worker; a reload draws again and must come back the same size.
+  - `Drawables` makes every texture through it: the fills, shadows, thumb, marks, the tag's paper and shadow, and the face. It was the only place making textures from Pixmaps.
+  - A debug-only launch extra, `--ez dropGlContext true`, makes the GL view drop its context on pause (`DevToolsHook.afterInitialize`; the release twin does nothing). The emulator proof runs with item 3's faces.
+  - `core`'s tests get libGDX's desktop natives (`gdx-platform:natives-desktop`, already in the Gradle cache for `lwjgl3`), so they can make Pixmaps. `CanvasTextureDataTest` (6): managed; drawn once when made; a reload draws again at the same size and pixels; a worker's Pixmap is used first; a size change or a double prepare is a bug. `./gradlew check`: `BUILD SUCCESSFUL`.
 
 ## Phase 12 — G1: is the haggle fun?
 
