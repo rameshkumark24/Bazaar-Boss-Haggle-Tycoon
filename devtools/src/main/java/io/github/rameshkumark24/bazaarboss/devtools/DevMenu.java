@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.devtools;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.app.DevContext;
@@ -17,7 +18,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in (F13; the
  * player's voice picker comes in Phase 22); open the text test, the haggle lab or the face sheet; and play the
- * golden replays, printing their hashes. Debug builds and the desktop window only,
+ * golden replays, printing their hashes. It says the frame time, F20 AC3's p95, and logs it. Debug builds and the desktop window only,
  * so its words are written here rather than in strings.csv, which holds what players see.
  */
 public final class DevMenu implements DevTools {
@@ -44,8 +45,11 @@ public final class DevMenu implements DevTools {
         GameButton replays = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Play the golden replays")
                 .onTap(() -> game.show(new ReplayScreen(game), true));
         voices.add(replays).growX();
+        String frames = DevText.frameTime(game.frameTimes());
+        Gdx.app.log("BazaarBoss", "dev menu: " + frames);
         ModalCard card = new ModalCard(styles, "Dev menu")
                 .line("Characters speak " + DevText.name(game.voice()) + ".", Type.BODY, Palette.TEXT_MUTED)
+                .line(frames, Type.BODY, Palette.TEXT_MUTED)
                 .content(voices)
                 .action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, "Close").onTap(game::close))
                 .onBack(game::close)

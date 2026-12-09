@@ -8,7 +8,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 
 /**
  * What the dev menu may do to the running game (LLD §1): show itself, switch the voice (F13), and read the
- * content pack, which the haggle lab plays with.
+ * content pack, which the haggle lab plays with, and the frame time.
  */
 public interface DevContext {
 
@@ -16,6 +16,9 @@ public interface DevContext {
 
     /** The content the game is playing. */
     ContentPack pack();
+
+    /** The render's own time over the last frames drawn (F20 AC3). */
+    FrameTimes frameTimes();
 
     /** The bars and cutout, in screen pixels, to keep clear of (DV-3). */
     Insets safeInsets();

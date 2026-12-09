@@ -1509,6 +1509,11 @@ PROGRESS:
   - `devtools` carries the golden replays as resources: its `copyReplays` task copies `logic/src/test/resources/replays` with an index, so only debug builds and the desktop window have them. The dev menu's "Play the golden replays" plays each in memory and shows every hash beside the file's, and logs each one.
   - Tests: `ReplayTest.playedInMemory_asOnThePhone_eachHashIsTheFiles` plays the phone's way and prints the hashes. `ReplayTest` (4) and `ReplayThroughTheWriterTest` (1) pass.
   - **DONE WHEN 2's evidence, on `Medium_Phone_API_36.1`:** the phone printed 30 hashes, 15 a replay, and `diff shots/p11-replay-hashes-jvm.txt shots/p11-replay-hashes-phone.txt` is empty: the same 30 as the JVM's, line for line. The screen says "All 30 hashes are the files'" (`shots/p11-replay-hashes-phone.png`).
+- **Item 7 done (2026-12-10): frame time in the dev menu.**
+  - `core.app.FrameTimes` is a fixed ring of the last 300 frames' render time, act and draw, measured in `BazaarBossGame.render`. Recording allocates nothing; reading sorts a copy. The p95 is by nearest rank.
+  - The dev menu shows "Frame time: p95 …, the slowest …, over the last N frames drawn" and logs it. `DevContext` gives the ring. TRD §0's row now says how it's measured.
+  - Tests: `FrameTimesTest` (4): nothing before a frame; the nearest rank; only the last 300 count; 16 slow frames of 300 set the p95 and 15 don't.
+  - On `Medium_Phone_API_36.1`, after three offers: "p95 18.5 ms, the slowest 798.4 ms, over the last 201 frames drawn" (`shots/p11-frame-time-medium.png`). The slowest is the first frame after launch. F20 AC3 is read on `LowEnd_A9` in the proof.
 
 ## Phase 12 — G1: is the haggle fun?
 

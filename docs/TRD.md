@@ -75,7 +75,7 @@ Every later choice cites these. The user numbers come from the Business verdict 
 | What | Target | Traces to | How it's met and measured |
 |---|---|---|---|
 | Tap → the customer starts to react | **p95 ≤ 100 ms** | §3 core loop; F2 | The logic step takes < 1 ms [A]. The save commit took p95 8–20 ms on the emulators (Phase 5, LLD U6; a cheap phone's storage is measured in Phase 29) and runs while a 300 ms reaction animation plays. The encode before it took p95 12–22 ms warm, and 30 ms on the first tap after a cold start (U5), so the codec is warmed while loading. Measured with the dev overlay on the 2–3 GB test phone (Q13) |
-| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). Measured on the dev overlay |
+| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). Measured in the dev menu: *since Phase 11,* the p95 of the render's own time (act and draw) over the last 300 frames drawn (`core.app.FrameTimes`), shown and logged when the menu opens |
 | Cold start → first screen | **p95 ≤ 4 s** [A] | F1 AC3 (first offer within 30 s) | A stopwatch on the test phone |
 | Loading the save at launch | **≤ 100 ms** | F15 | ≤ 50 KB to parse: p95 16 ms on `LowEnd_A9` (Phase 5) |
 | Commit of a deal, bid, scrap, loan or upgrade | Finishes **before** its result is shown | F15 AC2; §7.10 of the PRD | §3.2 |
