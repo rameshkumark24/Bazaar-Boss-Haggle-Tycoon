@@ -1451,6 +1451,7 @@ PROGRESS:
   7. **Frame time in the dev menu**, as decided above.
   8. **The G1 build:** a mixed chain of buying and selling with cash carried over (Phase 9's chain), played 10 minutes on the emulator; how it reaches the owner's phone, asked.
   9. **The proof:** every DONE WHEN, on `Medium_Phone_API_36.1` and `LowEnd_A9`.
+- **Item 1 done (2026-12-10): the docs.** TRD §4.10 (how a drawn texture redraws itself: a managed `CanvasTextureData` with its recipe); LLD §5 (the replays, habits, lab, faces and drawn textures, each with its home) and §2.3 (the guard row for `HaggleLab`); DESIGN §2.7 component 5 (the kit's parts and colours, the look from the visit, the crossfade with animations off). **The data table is unchanged:** a face is drawn from the visit's id and the customer type's gender, which the game already has, and nothing leaves the phone.
 
 ## Phase 12 — G1: is the haggle fun?
 
