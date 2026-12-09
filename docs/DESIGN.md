@@ -349,6 +349,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
 | Voices | None | — | — |
 | Store screenshots and video | The **release build**, captured with `adb` | Owner's own | — |
+| Interim store icon and feature graphic (internal track only, 2026-12-10) | Shapes in code: `docs/design/store_interim.py`, with the palette's colours and Rozha One and Roboto. The same script crops two release-build screenshots to 1080 × 2160. Phase 30 replaces all of them | Owner's own; the fonts are SIL OFL 1.1 | — |
 | Website share image (`og.png`) | Rendered from `site/og-card.html`, made by the owner | Owner's own | — |
 | Website fonts | The phone's own UI font (no external loads, to keep the page's "loads nothing from other sites" promise) | — | — |
 | Website favicon | A brass coin (`scene-brass`) drawn as an inline SVG in `site/bazaar-boss/index.html`. Fixed in the source on 2026-11-26 (it was marigold, against §2.3 rule 1); the live page changes at its next publish (KNOWN ISSUES K4) | Owner's own | — |
