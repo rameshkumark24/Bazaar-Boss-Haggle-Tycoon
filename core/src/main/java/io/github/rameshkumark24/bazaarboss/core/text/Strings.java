@@ -45,6 +45,8 @@ public final class Strings {
     public static final String YOU_OFFERED = "ui_you_offered";
     /** Selling: "You asked {price}". */
     public static final String YOU_ASKED = "ui_you_asked";
+    /** The offer history's text button over its last two rounds (DV-2). */
+    public static final String EARLIER_OFFERS = "ui_earlier_offers";
     public static final String LAST_PRICE = "ui_last_price";
     public static final String YOUR_OFFER = "ui_your_offer";
     public static final String LOWER_OFFER = "ui_lower_offer";

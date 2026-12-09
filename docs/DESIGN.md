@@ -285,6 +285,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 
 - **Tap targets:** at least 48 × 48 dp, and at least 8 dp apart.
 - **Text scales with Android's font setting without clipping** (§2.2). Every v1 screen is screenshotted at **XL text on a 320 dp-wide screen** (EDGE-CASES has the commands). Clipping is a bug.
+- **The offer history, when space runs short:** once the haggle's middle can't hold every round (XL text on a 316 dp phone, or a long haggle), it keeps the last two rounds under an "Earlier offers" text button, its words in line with the rows. A round is one of your offers and the answer to it; the opening price is a round of its own, and a call-back or a last price stays in the round it answers. A tap shows every round for the rest of that haggle. The next customer's history starts whole, and the middle starts back at the top, with their face. If even that doesn't fit, the middle scrolls, as it always may (EDGE-CASES DV-2; *Phase 11*).
 - **Contrast** is measured by `palette.py`: 4.5:1 for text, 3:1 for large text and controls. Nothing is judged by eye.
 - **Colour is never the only signal:** mood is a face plus a word, money comes with "profit" or "loss", patience is marks plus "3 left".
 - **Reduce motion:** with "Remove animations" on, the fades stay and the movement goes (§4).
