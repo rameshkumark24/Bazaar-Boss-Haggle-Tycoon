@@ -170,7 +170,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Report a problem / Report this line | none | Modal: Settings; long-press a line | Er: no email app → the address is shown (F19 AC5). The crash-note option appears only when a note exists | — | 15 |
 | — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
 | — | Save recovered · Couldn't read any save · **Newer save (block)** · **Restored from backup** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
-| — | Dev: text and content test · Dev: haggle lab · Dev: face sheet (Phase 11) | development builds only | Dev menu | — | — | 1–3 · 6 |
+| — | Dev: text and content test · Dev: haggle lab · Dev: face sheet · Dev: golden replays (Phase 11) | development builds only | Dev menu | — | — | 1–3 · 6 |
 | 11 | Workshop | none | Push: stall; a notification | E: no slots in use · Er: — · O: n/a | Restoration item gone → stall, with a note (§1.6) | after G3 |
 | 12 | Assistants | none | Push: stall | E: none hired | — | after G3 |
 | 13 | Welcome back (what finished while away) | none | Launch, after time away | E: nothing finished → skipped | — | after G3 |

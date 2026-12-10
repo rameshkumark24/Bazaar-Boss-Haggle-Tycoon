@@ -174,7 +174,7 @@ Each feature lists four things:
 2. Given any round, then I see:
    - the face, the mood word and patience
    - the item and the price on the table
-   - the offers so far, each with its reason
+   - the offers so far, each with its reason. When the screen can't hold them all (XL text on a small phone, or a long haggle), the last two rounds show and the rest are one tap away, under "Earlier offers" (EDGE-CASES DV-2; *Phase 11*)
 
    I never see the walk-away price, and mood is never shown by colour alone.
 3. Given I'm buying, when I move the slider, then it can't go above my cash.
@@ -801,7 +801,7 @@ The next launch is a first launch.
 | Restored from backup | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
 | Leave the game? / Leave the auction? | Back-button confirmations |
 
-Development builds also carry three dev screens (a text-and-content test, the haggle lab and the face sheet). Release builds don't.
+Development builds also carry four dev screens (a text-and-content test, the haggle lab, the face sheet and the golden replays). Release builds don't.
 
 **Screens that arrive later**
 
@@ -1509,3 +1509,4 @@ How each part is measured:
 | 2026-12-07 | Decided by the owner for Phase 7: the policy and the terms name the developer as **Rameshkumar Kannan** (CR15). The terms keep every version at `…/terms/vN/`, as the policy does (TRD §5.4, §6.1). The data table is unchanged: v1's Settings shows the app and save versions and opens two pages in the browser, and collects nothing |
 | 2026-12-10 | Phase 7's Play Console forms submitted. **Q16, half answered:** crash reports from Android vitals aren't collection by the app (§8.5), so Data safety says "No data collected or shared". The rating questionnaire's gambling question was answered No for the haggle-only build, and is answered again at Phase 30, after the auction. **Decided by the owner:** the rest of the Play Store work waits until the app is built (BUILD-PLAN Phase 30) |
 | 2026-12-10 | Phase 11: development builds gain a third dev screen, the **face sheet** (each customer type's face in three moods), beside the haggle lab. Release builds still carry none (§6). The lab found that a week doesn't always bring all five personalities (F3 AC3 [A]; BUILD-PLAN K16): women and men come every week, the rushed buyer is missing from about 12% of weeks. No product change yet: Phase 14's stall queue decides who comes |
+| 2026-12-10 | Doc check 3: F2 AC2 now says what Phase 11 built for DV-2: when the screen can't hold every round, the last two show and the rest are under "Earlier offers". §6 counts four dev screens, the golden replays among them. The data table is unchanged: Phase 11 stores nothing new (a face comes from the visit's id) and adds no SDK |
