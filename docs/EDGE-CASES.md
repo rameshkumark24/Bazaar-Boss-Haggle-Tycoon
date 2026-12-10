@@ -491,7 +491,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the haggle screen fits at 300 dp with XL text in every round. The history shows the last two rounds plus "Earlier offers". Below 300 dp, the whole layout scales down evenly.
 - **Fix in:** `core`. DESIGN §10's screenshots include this size.
 - **Reproduce:** `"$ADB" shell wm density 546` (verified; reset with `wm density reset`), Settings → Text size → XL, then six rounds.
-- **Phase 11 (2026-12-10), the history's half:** once the middle can't hold every round, the history keeps the last two under "Earlier offers", and a tap shows them all for the rest of the haggle (DESIGN §6). A new customer's haggle starts at the top of the middle: it had kept the last one's scroll, hiding the new face. Verified at `font_scale 1.3` and `wm density 546` (`shots/p11-xl-316dp-*.png`). The rest, the panel's height at that size, is Phase 12's (BUILD-PLAN K14).
+- **Phase 11 (2026-12-10), the history's half:** once the middle can't hold every round, the history keeps the last two under "Earlier offers", and a tap shows them all for the rest of the haggle (DESIGN §6). A new customer's haggle starts at the top of the middle: it had kept the last one's scroll, hiding the new face. Verified at `font_scale 1.3` and `wm density 546` (`shots/p11-xl-316dp-*.png`). The rest, the panel's height at that size and scaling down below 300 dp, is Phase 23's (BUILD-PLAN K14; it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3).
 
 #### DV-3 · Buttons under the system bars — 12 · v1 · 1, 12
 - **Trigger:** the game draws behind the status and navigation bars (TD-25). Edge-to-edge is forced on Android 15 and later but not on 7–14, the bars differ between 3-button and gesture navigation, and some phones have a camera cutout.
@@ -536,6 +536,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the reply shows at the later of two moments: the animation's end, and "committed".
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell settings put global animator_duration_scale 0` (verified; reset with `1`), with the dev switch "slow commit 500 ms".
+- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
 
 DV-9 (TalkBack) is in §4.
 
