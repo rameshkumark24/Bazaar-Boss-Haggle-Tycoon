@@ -5,10 +5,12 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.game.Habit;
+import io.github.rameshkumark24.bazaarboss.logic.game.HabitMatch;
+import io.github.rameshkumark24.bazaarboss.logic.game.Habits;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import java.io.File;
@@ -22,7 +24,8 @@ import java.util.List;
  * DR11's tournament (F3 AC1; HE-3): every bot against every customer type, each way the type trades, over the
  * same seeded customers, through the real rules. Each seed makes one customer, and every bot meets an
  * identical copy of them, with the same randomness for the call-back, so the bots differ only in habit. At
- * the middle of the reputation meter, before bohni. {@code ./gradlew sim:run} writes the report;
+ * the middle of the reputation meter, before bohni. The bots are {@code logic.game}'s habits, which the haggle
+ * lab plays too (Phase 11). {@code ./gradlew sim:run} writes the report;
  * {@code Dr11NoHabitWinsTest} runs the gate in {@code check}.
  *
  * <p>At TRD §0's numbers it's 7 bots × 7 type-directions × 2,000 seeds × at most ~10 moves ≈ 1 million rule
@@ -42,7 +45,7 @@ public final class BotTournament {
         for (CustomerTypeDef type : pack.customerTypes()) {
             personalities.add(type.personalityId());
         }
-        TournamentResult result = new TournamentResult(Bots.ALL, personalities);
+        TournamentResult result = new TournamentResult(Habits.ALL, personalities);
         Tuning.Reputation reputation = pack.tuning().reputation();
         for (CustomerTypeDef type : pack.customerTypes()) {
             PersonalityDef personality = pack.personality(type.personalityId());
@@ -50,13 +53,12 @@ public final class BotTournament {
                 for (long seed = 1; seed <= seeds; seed++) {
                     ItemDef item = pack.items().get((int) ((seed - 1) % pack.items().size()));
                     boolean loved = type.loves(item.categoryId());
-                    int condition = condition(item, seed);
-                    long worth = VisitFactory.worth(item, condition, pack.tuning());
-                    for (Bot bot : Bots.ALL) {
-                        Visit visit = visit(pack, type, personality, item, condition, direction, seed);
-                        Match.Result played = Match.play(bot, visit, personality, loved, pack.steps(),
-                                Rng.seeded(seed * 7_919 + 17));
-                        int change = played.badFaith ? reputation.badFaith()
+                    long worth = VisitFactory.worth(item, HabitMatch.condition(item, seed), pack.tuning());
+                    for (Habit bot : Habits.ALL) {
+                        Visit visit = HabitMatch.customer(pack, type, direction, item, seed);
+                        HabitMatch.Result played = HabitMatch.play(bot, visit, personality, loved, pack.steps(),
+                                HabitMatch.callBack(seed));
+                        int change = played.badFaith() ? reputation.badFaith()
                                 : played.deal() ? reputation.fairDeal() : 0;
                         result.add(bot.id(), personality.id(), direction, worth, played, change);
                     }
@@ -79,7 +81,7 @@ public final class BotTournament {
         long ms = (System.nanoTime() - started) / 1_000_000;
         File report = new File(args[1]);
         Files.write(report.toPath(), result.csv().getBytes(StandardCharsets.UTF_8));
-        System.out.println("BotTournament: " + Bots.ALL.size() + " bots, " + SEEDS
+        System.out.println("BotTournament: " + Habits.ALL.size() + " bots, " + SEEDS
                 + " customers per type and direction, content " + pack.contentVersion() + ", in " + ms + " ms");
         System.out.print(result.table());
         System.out.println("* = loses here: another bot makes at least " + TournamentResult.LOSS_MARGIN_BP
@@ -102,25 +104,6 @@ public final class BotTournament {
             ways.add(Direction.BUYS);
         }
         return ways;
-    }
-
-    /** The item's condition for this seed: a seller's, as VisitFactory draws it, or a buyer's item's. */
-    private static int condition(ItemDef item, long seed) {
-        return item.conditionMin() + Rng.seeded(seed).nextInt(item.conditionMax() - item.conditionMin() + 1);
-    }
-
-    private static Visit visit(ContentPack pack, CustomerTypeDef type, PersonalityDef personality, ItemDef item,
-            int condition, Direction direction, long seed) {
-        if (direction == Direction.SELLS) {
-            Visit seller = VisitFactory.walkInSeller(1, type, personality, item, pack.tuning(), pack.steps(),
-                    Rng.seeded(seed), Tuning.REPUTATION_MIDDLE);
-            if (seller.brings().condition() != condition) {
-                throw new IllegalStateException("the seller's condition is drawn as VisitFactory draws it");
-            }
-            return seller;
-        }
-        return VisitFactory.buyer(1, type, personality, item, condition, 1, pack.tuning(), pack.steps(),
-                Tuning.REPUTATION_MIDDLE, false);
     }
 
     private static String read(File folder, String name) throws IOException {

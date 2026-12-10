@@ -801,7 +801,7 @@ The next launch is a first launch.
 | Restored from backup | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
 | Leave the game? / Leave the auction? | Back-button confirmations |
 
-Development builds also carry two dev screens (a text-and-content test and the haggle lab). Release builds don't.
+Development builds also carry three dev screens (a text-and-content test, the haggle lab and the face sheet). Release builds don't.
 
 **Screens that arrive later**
 
@@ -1247,7 +1247,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
 | Report or support email: the sender's address, the message, and anything they chose to include (versions, crash note) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
 | Closed testers' email addresses | Run the closed test | Play Console's tester list | Google | Removed after the production launch | They agreed to test | — |
-| Crash and freeze reports | Fix crashes | Play Console (Android vitals) | Google, which collects them through Android from players who allow usage & diagnostics | Google's retention | Google's own collection | No [A — confirm against Play's Data safety guidance at submission, Q16] |
+| Crash and freeze reports | Fix crashes | Play Console (Android vitals) | Google, which collects them through Android from players who allow usage & diagnostics | Google's retention | Google's own collection | No. *Confirmed 2026-12-10 (Q16):* Google's guidance defines collecting as transmitting data off the device from the app, and the game has no internet permission, so it transmits nothing. The form was submitted as "No data collected or shared" |
 | **Ads (Milestone 4)** | | | | | | |
 | Adult/minor and the date asked — never the birth year | Keep ads away from under-18s | The phone; never backed up | Nobody | Until Start over or uninstall | The game needs it to obey the law | No — on the device |
 | Ad consent: choice, date, notice version | Ads only with consent; proof on the phone | The phone; never backed up | Nobody | Replaced at each change; until Start over or uninstall | Same | No — on the device |
@@ -1391,7 +1391,7 @@ None of these is settled anywhere. Each carries a **recommendation** — my sugg
 
 | # | Check | When | Recommended |
 |---|---|---|---|
-| Q16 | That Play's content-rating questionnaire treats bidding as not gambling, and how Data safety treats Android-vitals crash reports | The first Play submission | Do both at the first internal-testing upload, before the closed test. Read the questionnaire's gambling definitions before answering. Follow Google's Data safety guidance on vitals data, and record the answer in §8.5 |
+| Q16 | That Play's content-rating questionnaire treats bidding as not gambling, and how Data safety treats Android-vitals crash reports | The first Play submission | Do both at the first internal-testing upload, before the closed test. Read the questionnaire's gambling definitions before answering. Follow Google's Data safety guidance on vitals data, and record the answer in §8.5. **Half answered 2026-12-10 (Phase 7):** Data safety is "No data collected or shared" (§8.5). The questionnaire asks "Does the game contain gambling, simulations of casino gambling/bingo or gambling themes?" For the haggle-only build the answer was No. **Open until Phase 30:** answer it again once the auction exists (Phase 17), by CR2's reading that bidding is not wagering |
 | Q17 | Whether AdMob's console can block "Gambling & betting" and loan ads, and offers frequency capping on rewarded units; and that Play labels the listing "Contains ads" | Milestone 4 | Do it the day the AdMob account is created (Milestone 4, slice 1): set the blocks and the "T" rating, try frequency capping on the rewarded unit, and save screenshots to the release checklist |
 | Q18 | What Play's Data safety requires for purchase order data | Purchases | Check Play's Data safety guidance for Play Billing in the purchases slice, and update §8.5 before the form |
 
@@ -1507,3 +1507,5 @@ How each part is measured:
 | 2026-12-06 | Decided by the owner from Phase 9's bot tournament: **what "loses" means in DR11** (another bot makes at least 5% of the item's worth more per customer against that personality; scored against worth, no deal 0). The tough bargainer not punishing the creeper in money is logged for the haggle lab (BUILD-PLAN K13) |
 | 2026-12-06 | Decided while building Phase 9, for the owner's review: **bad faith is the lowball only** (DR22): asking a collector too much isn't. **Reputation changes when a haggle ends,** and customers read it only as they arrive (DR23; LLD's DR23 row) |
 | 2026-12-07 | Decided by the owner for Phase 7: the policy and the terms name the developer as **Rameshkumar Kannan** (CR15). The terms keep every version at `…/terms/vN/`, as the policy does (TRD §5.4, §6.1). The data table is unchanged: v1's Settings shows the app and save versions and opens two pages in the browser, and collects nothing |
+| 2026-12-10 | Phase 7's Play Console forms submitted. **Q16, half answered:** crash reports from Android vitals aren't collection by the app (§8.5), so Data safety says "No data collected or shared". The rating questionnaire's gambling question was answered No for the haggle-only build, and is answered again at Phase 30, after the auction. **Decided by the owner:** the rest of the Play Store work waits until the app is built (BUILD-PLAN Phase 30) |
+| 2026-12-10 | Phase 11: development builds gain a third dev screen, the **face sheet** (each customer type's face in three moods), beside the haggle lab. Release builds still carry none (§6). The lab found that a week doesn't always bring all five personalities (F3 AC3 [A]; BUILD-PLAN K16): women and men come every week, the rushed buyer is missing from about 12% of weeks. No product change yet: Phase 14's stall queue decides who comes |

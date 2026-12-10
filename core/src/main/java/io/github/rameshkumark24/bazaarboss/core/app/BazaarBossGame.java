@@ -71,6 +71,8 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Debug builds and the desktop window only; null in a release build. */
     private DevTools devTools;
     private Actor devOverlay;
+    /** The render's own time, for the dev menu's frame time (F20 AC3). */
+    private final FrameTimes frameTimes = new FrameTimes();
 
     public BazaarBossGame(PlatformServices platform) {
         this.platform = platform;
@@ -221,6 +223,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
     @Override
     public void render() {
+        long started = System.nanoTime();
         Insets insets = platform.safeInsets();
         router.top().setInsets(insets);
         float d = styles.density;
@@ -228,6 +231,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         ScreenUtils.clear(Palette.SURFACE);
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
+        frameTimes.add(System.nanoTime() - started);
     }
 
     /** Going to the background: what's queued reaches the disk, for at most 2 s (TD-38). */
@@ -256,6 +260,16 @@ public class BazaarBossGame extends ApplicationAdapter {
         @Override
         public Styles styles() {
             return styles;
+        }
+
+        @Override
+        public ContentPack pack() {
+            return pack;
+        }
+
+        @Override
+        public FrameTimes frameTimes() {
+            return frameTimes;
         }
 
         @Override

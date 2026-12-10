@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.ui.style;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -11,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.art.Canvas;
-import io.github.rameshkumark24.bazaarboss.core.art.FaceArt;
+import io.github.rameshkumark24.bazaarboss.core.art.CanvasTextureData;
 import io.github.rameshkumark24.bazaarboss.core.art.Shape;
 import io.github.rameshkumark24.bazaarboss.core.art.Shapes;
 import io.github.rameshkumark24.bazaarboss.core.art.TagArt;
@@ -21,7 +20,8 @@ import java.util.Map;
 /**
  * The UI's shapes, drawn in code at this screen's density, one texture pixel per screen pixel (DESIGN §2.4;
  * TRD TD-19): the rounded fills of each radius, the one shadow, the slider's thumb and the patience marks.
- * Each texture is white, tinted to its role when drawn. Made again when the density changes (LC-2).
+ * Each texture is white, tinted to its role when drawn. Made again when the density changes (LC-2), and each
+ * draws itself again after a lost GL context (K15, LC-5).
  */
 public final class Drawables implements Disposable {
 
@@ -37,7 +37,6 @@ public final class Drawables implements Disposable {
     private final float density;
     private final Array<Texture> textures = new Array<>();
     private final Map<String, Drawable> tinted = new HashMap<>();
-    private final Map<String, TextureRegion> regions = new HashMap<>();
     private final Map<String, TagTextures> tags = new HashMap<>();
     private final NinePatch round4;
     private final NinePatch round8;
@@ -67,12 +66,12 @@ public final class Drawables implements Disposable {
         thumbDragging = circle(THUMB_DRAGGING);
         float markPixels = Math.round(MARK * density);
         float r = Radius.R4 * density;
-        markFilled = region(new Canvas((int) markPixels, (int) markPixels)
+        markFilled = region(() -> new Canvas((int) markPixels, (int) markPixels)
                 .fillWhite(Shapes.roundRect(0, 0, markPixels, markPixels, r), 1));
         float inset = MARK_OUTLINE * density;
         Shape outline = Shapes.minus(Shapes.roundRect(0, 0, markPixels, markPixels, r),
                 Shapes.roundRect(inset, inset, markPixels - inset, markPixels - inset, r - inset));
-        markEmpty = region(new Canvas((int) markPixels, (int) markPixels).fillWhite(outline, 1));
+        markEmpty = region(() -> new Canvas((int) markPixels, (int) markPixels).fillWhite(outline, 1));
     }
 
     /** A fill with this corner radius, in this colour. */
@@ -118,17 +117,6 @@ public final class Drawables implements Disposable {
         return density;
     }
 
-    /** The placeholder face for this mood, {@code size} dp square (Phase 11 brings the face kit). */
-    public TextureRegion face(FaceArt.Mood mood, float size) {
-        String key = "face/" + mood + "/" + size;
-        TextureRegion face = regions.get(key);
-        if (face == null) {
-            face = region(FaceArt.draw(Math.round(size * density), mood));
-            regions.put(key, face);
-        }
-        return face;
-    }
-
     /** A price tag's two textures: its paper at the screen's density, and its shadow at the shadows'. */
     public static final class TagTextures {
         public final TextureRegion paper;
@@ -145,8 +133,8 @@ public final class Drawables implements Disposable {
         String key = width + "x" + height;
         TagTextures tag = tags.get(key);
         if (tag == null) {
-            tag = new TagTextures(region(TagArt.paper(width, height, density)),
-                    region(TagArt.shadow(width, height, SHADOW_PIXELS_PER_DP, sigma())));
+            tag = new TagTextures(region(() -> TagArt.paper(width, height, density)),
+                    region(() -> TagArt.shadow(width, height, SHADOW_PIXELS_PER_DP, sigma())));
             tags.put(key, tag);
         }
         return tag;
@@ -159,7 +147,6 @@ public final class Drawables implements Disposable {
         }
         textures.clear();
         tinted.clear();
-        regions.clear();
         tags.clear();
     }
 
@@ -187,8 +174,8 @@ public final class Drawables implements Disposable {
         int size = 2 * corner + 1;
         float r = radius * density;
         float bottom = bottomRounded ? r : 0;
-        Canvas canvas = new Canvas(size, size).fillWhite(Shapes.roundRect(0, 0, size, size, r, r, bottom, bottom), 1);
-        return patch(region(canvas), corner);
+        return patch(region(() -> new Canvas(size, size)
+                .fillWhite(Shapes.roundRect(0, 0, size, size, r, r, bottom, bottom), 1)), corner);
     }
 
     /**
@@ -206,10 +193,10 @@ public final class Drawables implements Disposable {
         int size = 2 * margin + box;
         float r = radius * scale;
         float bottom = bottomRounded ? r : 0;
-        Canvas canvas = new Canvas(size, size)
+        TextureRegion blurred = region(() -> new Canvas(size, size)
                 .fillWhite(Shapes.roundRect(margin, margin, margin + box, margin + box, r, r, bottom, bottom), 1)
-                .blurAlpha(s, Color.WHITE);
-        NinePatch patch = new NinePatch(region(canvas), margin + inner, margin + inner, margin + inner, margin + inner);
+                .blurAlpha(s, Color.WHITE));
+        NinePatch patch = new NinePatch(blurred, margin + inner, margin + inner, margin + inner, margin + inner);
         patch.scale(1 / scale, 1 / scale);
         return patch;
     }
@@ -217,13 +204,13 @@ public final class Drawables implements Disposable {
     private TextureRegion circle(float diameter) {
         int size = (int) Math.ceil(diameter * density) + 2;
         float centre = size / 2f;
-        return region(new Canvas(size, size).fillWhite(Shapes.circle(centre, centre, diameter * density / 2), 1));
+        float radius = diameter * density / 2;
+        return region(() -> new Canvas(size, size).fillWhite(Shapes.circle(centre, centre, radius), 1));
     }
 
     /** A 3 × 3 white texture whose middle pixel is used, so filtering never reaches an edge. */
     private TextureRegion solidPixel() {
-        Canvas canvas = new Canvas(3, 3).fillWhite(Shapes.roundRect(0, 0, 3, 3, 0), 1);
-        TextureRegion all = region(canvas);
+        TextureRegion all = region(() -> new Canvas(3, 3).fillWhite(Shapes.roundRect(0, 0, 3, 3, 0), 1));
         return new TextureRegion(all.getTexture(), 1, 1, 1, 1);
     }
 
@@ -233,10 +220,12 @@ public final class Drawables implements Disposable {
         return patch;
     }
 
-    private TextureRegion region(Canvas canvas) {
-        Pixmap pixmap = canvas.toPixmap();
-        Texture texture = new Texture(pixmap);
-        pixmap.dispose();
+    /**
+     * A texture drawn from this recipe, which libGDX draws again after a lost GL context (K15, LC-5): the recipe
+     * must hold its own inputs, as these lambdas do, and never a canvas.
+     */
+    private TextureRegion region(CanvasTextureData.Recipe recipe) {
+        Texture texture = new Texture(CanvasTextureData.of(recipe));
         texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         textures.add(texture);
         return new TextureRegion(texture);

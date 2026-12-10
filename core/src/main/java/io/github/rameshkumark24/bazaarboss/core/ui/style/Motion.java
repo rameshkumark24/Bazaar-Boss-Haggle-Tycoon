@@ -22,6 +22,8 @@ public final class Motion {
 
     /** The face's expression changes as a crossfade. */
     public static final float FACE_CROSSFADE = 0.15f;
+    /** Every fade, with "Remove animations" on: shortened, never gone (DESIGN §4; DV-8). */
+    public static final float FADE_REDUCED = 0.1f;
 
     /** An info banner leaves on its own after this; an error banner stays until the problem is fixed. */
     public static final float INFO_BANNER = 4f;
@@ -30,5 +32,10 @@ public final class Motion {
     public static final Interpolation OUT = Interpolation.smooth;
 
     private Motion() {
+    }
+
+    /** The face's crossfade at this animator duration scale: 0 is "Remove animations". */
+    public static float faceCrossfade(float animatorScale) {
+        return animatorScale <= 0 ? FADE_REDUCED : FACE_CROSSFADE;
     }
 }

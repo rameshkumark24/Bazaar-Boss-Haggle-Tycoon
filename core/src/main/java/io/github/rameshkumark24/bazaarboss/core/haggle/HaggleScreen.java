@@ -98,6 +98,8 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private HaggleView view;
     /** Whether a haggle has been drawn: a result shown first, after a restart, has none behind it. */
     private boolean haggleDrawn;
+    /** The visit whose haggle is drawn: a new customer's starts at the top of the middle, with their face. */
+    private long visitDrawn = Long.MIN_VALUE;
     private Insets insets = Insets.NONE;
     private final Rectangle excluded = new Rectangle();
 
@@ -120,7 +122,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         top.add().expandX();
         top.add(purse).right();
 
-        face = new MoodFace(styles);
+        face = new MoodFace(styles, platform);
         who = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         mood = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
         reason = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
@@ -324,12 +326,22 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         banners.validate();
         scroll.validate();
         panel.validate();
+        // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under
+        // "Earlier offers". Collapsing asks for this layout again, which the root runs in the same frame.
+        if (!needsLayout() && history.canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
+            history.collapse();
+        }
         excludeSliderFromBackGesture();
     }
 
     private void showHaggle(HaggleView haggle, long chosenOffer) {
         haggleDrawn = true;
-        face.setMood(haggle.moodWordId());
+        if (haggle.visitId() != visitDrawn) {
+            visitDrawn = haggle.visitId();
+            scroll.setScrollY(0);
+            scroll.updateVisualScroll();
+        }
+        face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
         who.setText(Strings.text(haggle.customerLineId()));
         mood.setText(Strings.text(haggle.aboutCustomer(haggle.moodWordId())));
         HaggleView.Line said = null;

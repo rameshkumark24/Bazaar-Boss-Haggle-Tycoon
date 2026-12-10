@@ -173,6 +173,19 @@ public final class HaggleView {
         return customerGender.variant(lineId);
     }
 
+    /**
+     * The seed the customer's face is drawn from: their visit's, so they keep their face through the haggle and
+     * a restart. Never the personality's: no look can tie one to a community (F3 AC4; DESIGN §2.7).
+     */
+    public long lookSeed() {
+        return visitId;
+    }
+
+    /** Whether the face kit draws a woman. Lines about the customer still come through {@link #aboutCustomer}. */
+    public boolean customerIsWoman() {
+        return customerGender == Gender.FEMALE;
+    }
+
     /** Whether the player is buying from a seller; otherwise they're selling to a buyer. */
     public boolean buying() {
         return side == Side.BUYING;

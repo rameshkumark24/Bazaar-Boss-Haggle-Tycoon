@@ -101,6 +101,7 @@ ui_offers.f,She offers,,,24,"Price tag caption, selling: the buyer’s price"
 ui_offered.m,He offered {price},,,28,"Offer history row, selling: the buyer’s price"
 ui_offered.f,She offered {price},,,28,"Offer history row, selling: the buyer’s price"
 ui_you_asked,You asked {price},,,28,"Offer history row, selling: the player’s price"
+ui_earlier_offers,Earlier offers,,,24,"Offer history: a text button over the last two rounds, when the haggle’s middle can’t hold them all; a tap shows every round (DV-2)"
 ui_last_price,Last price?,,,16,"Quick chip: ask for a firm price, once a haggle (F2 AC6)"
 ui_you_sold,{item}: you sold it for {price}.,,,48,Deal card line after a sale
 ui_profit,+{price} profit,,,24,"Deal card line after a sale, in the profit colour, always with the word (DESIGN §2.3)"

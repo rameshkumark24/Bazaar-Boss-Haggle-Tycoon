@@ -75,7 +75,7 @@ Every later choice cites these. The user numbers come from the Business verdict 
 | What | Target | Traces to | How it's met and measured |
 |---|---|---|---|
 | Tap → the customer starts to react | **p95 ≤ 100 ms** | §3 core loop; F2 | The logic step takes < 1 ms [A]. The save commit took p95 8–20 ms on the emulators (Phase 5, LLD U6; a cheap phone's storage is measured in Phase 29) and runs while a 300 ms reaction animation plays. The encode before it took p95 12–22 ms warm, and 30 ms on the first tap after a cold start (U5), so the codec is warmed while loading. Measured with the dev overlay on the 2–3 GB test phone (Q13) |
-| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). Measured on the dev overlay |
+| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). Measured in the dev menu: *since Phase 11,* the p95 of the render's own time (act and draw) over the last 300 frames drawn (`core.app.FrameTimes`), shown and logged when the menu opens |
 | Cold start → first screen | **p95 ≤ 4 s** [A] | F1 AC3 (first offer within 30 s) | A stopwatch on the test phone |
 | Loading the save at launch | **≤ 100 ms** | F15 | ≤ 50 KB to parse: p95 16 ms on `LowEnd_A9` (Phase 5) |
 | Commit of a deal, bid, scrap, loan or upgrade | Finishes **before** its result is shown | F15 AC2; §7.10 of the PRD | §3.2 |
@@ -221,7 +221,7 @@ Hardening's rule of thumb (H4) applies. If getting around a rule only changes th
 | `core` | The libGDX game: screens, scene2d UI, shape kits, sound, `BackDispatcher` (from Phase 7), `SaveWriter`, and the `PlatformServices` interface | `logic`, libGDX | Yes |
 | `android` | `AndroidLauncher`, the `PlatformServices` implementation (share, email, browser, cache folder, versions), FileProvider, the manifest, the backup rules, the crash handler. *Later:* the ads and billing adapters | `core`, AndroidX Core | Yes |
 | `lwjgl3` | The desktop launcher, with a stub `PlatformServices` that logs instead of sharing | `core`, `devtools` | No — development only |
-| `devtools` | The dev menu, the haggle lab, the text test and the screen-fixture loader | `core` | No — plugged in only by `android/src/debug` and `lwjgl3`, so release builds can't contain it (PRD §6; LLD L-1) |
+| `devtools` | The dev menu, the haggle lab, the face sheet, the text test and the screen-fixture loader | `core` | No — plugged in only by `android/src/debug` and `lwjgl3`, so release builds can't contain it (PRD §6; LLD L-1) |
 | `sim` | The simulator and haggle-lab batch runs; writes CSV reports | `logic` | No |
 | `tools` | The content validator and builder, the font baker (FreeType runs here, at build time only), and the repo's guards | `logic`, libGDX, gdx-freetype (desktop) | No |
 
@@ -599,8 +599,8 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 
 **Performance rules** (F20 AC3):
 - No allocation per frame in the hot screens.
-- **A customer's faces are drawn when the customer arrives, every mood, and never mid-haggle** (Phase 10, LLD U12). A face costs 8–33 ms on `LowEnd_A9` compiled, and more as first installed, so one drawn when a mood changes costs a frame or four. Their canvases are drawn on a worker thread (the canvas is plain Java, with no GL) and uploaded on the render thread, 1–2 ms each. They're disposed when the customer leaves: 144 KiB a face at density 2.
-- **Every texture drawn in code can redraw itself from its inputs** (the kit, the mood, the size, the density) after a lost GL context. libGDX reloads only the textures it loaded from files, and Phase 10 found every drawn texture black after a lost context (EDGE-CASES LC-5; BUILD-PLAN K15). For Phase 11, with the face kit.
+- **A customer's faces are drawn when the customer arrives, every mood, and never mid-haggle** (Phase 10, LLD U12). A face costs 8–33 ms on `LowEnd_A9` compiled, and more as first installed, so one drawn when a mood changes costs a frame or four. Their canvases are drawn on a worker thread (the canvas is plain Java, with no GL) and uploaded on the render thread, 1–2 ms each. They're disposed when the customer after next arrives, so the last customer's face can fade out: at most two customers' faces at once, 144 KiB a face at density 2 (`core.ui.style.FaceTextures`, Phase 11).
+- **Every texture drawn in code can redraw itself from its inputs** (the kit, the mood, the size, the density) after a lost GL context. libGDX reloads only the textures it loaded from files, and Phase 10 found every drawn texture black after a lost context (EDGE-CASES LC-5; BUILD-PLAN K15). **How (Phase 11):** each is a `Texture` over `core.art.CanvasTextureData`, a `TextureData` that says it's managed and keeps the recipe of its canvas, not the canvas. libGDX lists managed textures and, when the context is new, reloads each one, which draws its canvas again on the render thread. A face first drawn on the worker hands its finished Pixmap in, so it isn't drawn twice. A lost context costs a redraw of everything at once: about the launch's cost (the styles, the tag, a customer's five faces).
 - Textures are disposed on screen exit.
 
 ### 4.11 The guards that hold the data rules

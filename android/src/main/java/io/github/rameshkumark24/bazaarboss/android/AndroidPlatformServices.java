@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
@@ -87,6 +88,11 @@ final class AndroidPlatformServices implements PlatformServices {
     @Override
     public float density() {
         return app.getResources().getDisplayMetrics().density;
+    }
+
+    @Override
+    public float animatorScale() {
+        return Settings.Global.getFloat(app.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
     }
 
     @Override

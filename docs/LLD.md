@@ -45,7 +45,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | `core` | Yes | The libGDX game: the app shell, the DESIGN components, art, text, sound, screens per feature, the save writer, and the platform ports | `logic`, libGDX |
 | `android` | Yes | `AndroidLauncher`, the port implementations, FileProvider, the crash handler, the manifest and backup rules | `core`, AndroidX Core |
 | `lwjgl3` | No | The desktop window, with stub ports that log | `core`, `devtools` |
-| `devtools` → TRD | No | The dev menu, the haggle lab, the text test, the fixture loader. **New:** a module, so release builds can't contain them (PRD §6) | `core` |
+| `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the text test, the fixture loader. **New:** a module, so release builds can't contain them (PRD §6) | `core` |
 | `sim` | No | The simulator and the bots (DR11, F11 AC4, Check 3) | `logic` |
 | `tools` | No | The content validator and builder, the font baker, and the repo-wide guard tests (§7) | `logic` (to parse content exactly as the game will), gdx-freetype |
 
@@ -183,6 +183,7 @@ flowchart TB
 | A domain feature → another | Only features to its left (§2.2); never `game`, `persist`, `shop` or `ads`. `game` and `persist` may use anything in `logic` | `DependencyRulesTest`, from the matrix in `tools`' `DependencyRules`. A package missing from the matrix fails until it's added here and there |
 | `shop`, `ads` → anything | `kernel`, `content` | Same (DR5, DR36) |
 | `core` → `logic`, and so `android`, `lwjgl3` and `devtools` | `game.*`; all of `kernel` (§1.1), which carries `Outcome`, `Rejected`, `Clock` and the formats; classes named `*View`, `*Result` or `*Step`; from `content`, `LineId`, `Voice`, `ContentPack` and `LongestFills` (the text test's fills, the validator's too; Phase 8a); from `persist`, the ports `LoadOutcome`, `SaveFiles`, `SaveLoader` and `ContentPackReader` (§3.1). Each class named: no wildcard imports | Same. **Never** an entity (`Visit`, `OwnedItem`, `GameState`) or a `*Rules` or `*Factory` class |
+| Who may use `game.HaggleLab` | `devtools`, `sim` and tests. It shows the walk-away price, which no screen a player sees may know (DR7) | Same: `core` and `android` naming it fails *(Phase 11)* |
 | Who uses the clock | `day`, `records` and `ads` take a `Clock`, and `game` hands it to them. `haggle` and `auction` never do: patience counts rounds (DR12), and the auction counts elapsed time it's given | Same |
 | `logic` → the JDK | Never the wall clock (`System.currentTimeMillis`, `nanoTime`, `Date`, `Calendar`, `TimeZone`), threads or timers, or files (§2.1; DR25's "no timers in `logic`") | Same |
 
@@ -477,7 +478,12 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replay` (reads and plays `replays/*.txt`; its hash is the save's header CRC, Phase 9) | — | Every test level |
+| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`) | — | Every test level |
+| Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6). The files stay `logic`'s test fixtures; `devtools` carries a copy as resources (its `copyReplays` task), so only debug builds and the desktop window have them |
+| Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
+| The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look |
+| Faces | `core.art.FaceKit` (Phase 11): a `Look` from a visit's seed and the customer's gender, and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10) | — | `MoodFace`; the lab's face sheet |
+| Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces |
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.

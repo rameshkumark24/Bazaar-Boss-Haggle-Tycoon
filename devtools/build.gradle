@@ -7,3 +7,32 @@ plugins {
 dependencies {
     implementation project(':core')
 }
+
+// The golden replays, logic's test fixtures, ride along as resources, so the dev menu can play them on the phone
+// and print their hashes (LLD §7.5, slice 6). Only what carries devtools carries them: never a release build.
+def replaySources = rootProject.file('logic/src/test/resources/replays')
+def copyReplays = tasks.register('copyReplays') {
+    def out = layout.buildDirectory.dir('generated/replays')
+    inputs.dir(replaySources).withPropertyName('replays').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(out).withPropertyName('resources')
+    doLast {
+        def folder = out.get().dir('replays').asFile
+        folder.deleteDir()
+        folder.mkdirs()
+        def names = []
+        replaySources.listFiles().findAll { it.name.endsWith('.txt') }.sort { it.name }.each { file ->
+            new File(folder, file.name).bytes = file.bytes
+            names << file.name
+        }
+        // Resources on the classpath can't be listed, so the dev menu reads this index.
+        new File(folder, 'index.txt').setText(names.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir(copyReplays)
+        }
+    }
+}

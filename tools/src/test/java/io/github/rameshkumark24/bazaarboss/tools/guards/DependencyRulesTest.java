@@ -138,6 +138,20 @@ class DependencyRulesTest {
                 "logic.player.Wallet");
     }
 
+    /** The lab shows the walk-away price (DR7): devtools may use it, and no screen a player sees. */
+    @Test
+    void onlyDevtoolsMayUseTheHaggleLab() {
+        String lab = "import " + ROOT + "logic.game.HaggleLab;";
+        assertNone(check(file("devtools", ROOT + "devtools", lab)));
+        assertNone(check(file("sim", ROOT + "sim", lab)));
+        assertProblem(check(core("app", lab)), "the haggle lab");
+        assertProblem(check(file("android", ROOT + "android", lab)), "the haggle lab");
+        assertProblem(check(file("lwjgl3", ROOT + "lwjgl3", lab)), "the haggle lab");
+        assertProblem(check(core("app", "final class F { Object f() { return " + ROOT
+                + "logic.game.HaggleLab.WEEK; } }")), "the haggle lab");
+        assertNone(check(core("app", "import " + ROOT + "logic.game.Game;")));
+    }
+
     @Test
     void toolsAndTheSimulatorMayUseAnything() {
         assertNone(check(file("tools", ROOT + "tools", "import " + ROOT + "logic.haggle.HaggleRules;")));

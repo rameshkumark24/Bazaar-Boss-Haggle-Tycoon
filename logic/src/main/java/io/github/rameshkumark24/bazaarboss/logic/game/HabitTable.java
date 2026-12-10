@@ -1,4 +1,4 @@
-package io.github.rameshkumark24.bazaarboss.sim;
+package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.QuickButtons;
@@ -8,10 +8,10 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
 /**
- * What a bot sees of a haggle: what a player sees on the screen, and nothing more. The walk-away price isn't
- * here (DR7), so a bot plays by habit, as a player does.
+ * What a habit sees of a haggle: what a player sees on the screen, and nothing more. The walk-away price isn't
+ * here (DR7), so a habit plays as a player does.
  */
-final class Table {
+public final class HabitTable {
 
     final Side side;
     final BazaarSteps steps;
@@ -22,7 +22,7 @@ final class Table {
     final boolean lastPriceAvailable;
     final boolean calledBack;
 
-    Table(Visit visit, Haggle haggle, BazaarSteps steps) {
+    HabitTable(Visit visit, Haggle haggle, BazaarSteps steps) {
         this.side = Side.of(visit.direction());
         this.steps = steps;
         this.price = haggle.tablePrice();
@@ -52,7 +52,7 @@ final class Table {
     }
 
     /**
-     * The price a bot means to offer, made one the rules take: on the grid, never back past its own last price
+     * The price a habit means to offer, made one the rules take: on the grid, never back past its own last price
      * (offers only move toward the deal, PRD F2), and better for the player than the table; −1 when nothing
      * is, and Accept is the only way forward.
      */

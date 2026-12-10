@@ -925,7 +925,7 @@ PROGRESS:
 
 ## Phase 7 — The legal pages and the first Play upload
 
-STATUS: IN PROGRESS
+STATUS: DONE (2026-12-10). The owner moved its three Play checks to Phase 30 (PROGRESS)
 
 GOAL: The privacy policy and short terms are live at public URLs and linked inside the game, and the vertical slice is installed on the owner's phone from Play's internal testing track.
 
@@ -1031,7 +1031,17 @@ PROGRESS:
 - **DONE WHEN so far:** 1 PASS (signed); 2 PASS; 3 PASS (upload-signed APK); 4 the four rows, the hand-off and the no-browser card PASS, "opens the live page" waits for the owner's phone (the emulator's Chrome wants its own terms accepted first); 5 PASS; 6 and 7 wait for item 6.
 - **Item 6, the owner's part (2026-12-10):** the dashboard's App content list is all ticked: privacy policy, sign-in details (App access "No", nothing restricted), ads, content rating, target audience, Data safety, and the Government apps, Financial features and Health declarations. The store contact details are saved. The bundle is uploaded to internal testing, and "Send changes for review" is enabled, so the release waits for Google's review. "Set up your Store Listing" is still open, and the internal track doesn't need it.
 - **Scope change, the owner's call (2026-12-10):** "Send app for review" stays disabled until the store listing is complete, even for the internal track, so an interim listing is added to Phase 7: the short and full descriptions, a 512 px icon, a 1024 × 500 feature graphic and two release-build screenshots. All of them come from `docs/design/store_interim.py`, and the text is in `shots/store-interim/listing.txt` (not in git). Phase 30 replaces all of it.
-- **Left:** the owner fills in the store listing and sends the app for review; DONE WHEN 6's five screenshots (the privacy URL, Data safety, the ad ID, the content rating with its result, and target audience); after Google's review, the install from Play and the live privacy page on the owner's phone (DONE WHEN 7 and the rest of 4); then item 7, the proof.
+- **Sent for review (2026-12-10):** the owner filled in the interim store listing and sent the app for review. Before that, a closed-testing draft release, started by mistake, was discarded. Play didn't show the review's result. The branch merged into `main` as PR #12.
+- **Decided by the owner (2026-12-10):** "all playstore work can be done after build the entire app; that will be correct way". So the checks that need Play, or the build installed from Play, move to Phase 30's DONE WHEN 8. The rest of Phase 7 is proven, and the phase is DONE.
+- **DONE WHEN, at the close:**
+  1. PASS: the signed `check :android:assembleRelease :android:bundleRelease` (item 5).
+  2. PASS: `aapt2 dump permissions` lists only AndroidX's own, on the unsigned APK and on the signed one (item 5).
+  3. PASS: the upload-signed APK was killed mid-haggle and resumed (`shots/p07-signed-before-kill.png`, `p07-signed-after-kill.png`).
+  4. PASS for Settings' rows, both versions, the hand-off to the browser and the no-browser card (item 4). **MOVED to Phase 30:** "opens the live page", on the phone.
+  5. PASS: the four pages live, byte-identical, with 360-px screenshots.
+  6. **MOVED to Phase 30:** a screenshot of each form. The owner submitted them all, and the dashboard's App content list is all ticked (the owner's screenshot, 2026-12-10).
+  7. **MOVED to Phase 30:** the build installed on the owner's phone from Play.
+- **Left:** nothing. Item 7's proof is the list above.
 
 ## Phase 8 — The words: the content pipeline and three voices
 
@@ -1377,7 +1387,7 @@ PROGRESS:
 
 ## Phase 11 — Faces and the haggle lab: the G1 build
 
-STATUS: NOT STARTED
+STATUS: DONE (2026-12-10). DONE WHEN 1–5 pass; the owner moved 6 to Phases 12 and 30 (PROGRESS)
 
 GOAL: Customers have drawn faces that show their mood beside the mood word, a stranger can play mixed haggles for more than 10 minutes, and debug builds have the haggle lab.
 
@@ -1416,6 +1426,149 @@ DEPENDS ON: Phases 9 and 10; Phase 7 (the internal track).
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-10** on branch `phase-11-faces-and-lab`, cut from `main` at `0549df6` (Phase 7 merged, PR #12). Its first commit closes Phase 7 by the owner's decision (Phase 7's PROGRESS).
+- **Found while reading:**
+  - Every customer shows Phase 6's one placeholder man with glasses and a moustache, even a woman ("She offers"). Customer types have a fixed gender (`customers.json`), and `HaggleView` hides it behind `aboutCustomer`, so the face can't tell yet.
+  - The simulator's habits (`sim.Bot`, `Bots`, `Table`, `Match`) are package-private in `sim`, which the phone can't use (it reads files with `java.nio.file`, past the Android 7 API guard). The lab needs the same habits on the phone.
+  - The golden replays' runner (`logic.testing.Replay`) is test code, and core's `ReplayThroughTheWriterTest` keeps its own copy of the lines that apply a command. The phone needs a third.
+  - There's no dev overlay for frame time yet; DONE WHEN 5 reads F20 AC3 from one.
+  - DV-8 already holds by construction: `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation. What's left is the face's 100 ms crossfade with animations off; the cards' scale goes in Phase 23, whose edge cases include DV-8.
+  - DONE WHEN 6 puts the G1 build on the internal track. The owner has just decided that the Play Store work waits until the app is built (Phase 7), so how the G1 build reaches the owner's phone is the owner's call, asked at the proof.
+- **Decided while planning, for the owner's review** (each written into its doc in item 1):
+  1. **A face belongs to a visit, not a personality.** The kit picks a look from the visit's id and the customer's gender: face shape, skin, hair, and a moustache, glasses, a cap, a bindi, earrings or a saree border. Nothing about the look comes from the personality, so no look can tie one to a community (F3 AC4). Regulars get a lasting look in Phase 20.
+  2. **The simulator's habits move into `logic.game`**, shared by the simulator and the lab: one copy. The tournament's committed report must come out unchanged, which proves the move changed nothing.
+  3. **The lab is a use case, `logic.game.HaggleLab`.** It shows the walk-away price, so a guard row lets only `devtools`, `sim` and tests use it (DR7).
+  4. **"Earlier offers" collapses the history only when the haggle's middle can't hold it all** (DV-2); a tap shows every round again.
+  5. **Every texture drawn in code is managed:** it keeps its recipe and redraws itself when libGDX reloads textures after a lost context (K15, LC-5). A debug-only launch extra stops libGDX keeping the context on pause, so the emulator can prove it.
+  6. **The dev menu shows frame time:** the p95 of the render's own time over the last 300 frames drawn, for F20 AC3 on `LowEnd_A9`.
+- **The plan, one commit per item:**
+  1. **Docs first:** TRD §4.10 and TD-40 (managed drawn textures; faces drawn on a worker as a customer arrives); LLD (`core.art.FaceKit`, the habits and `HaggleLab` in `game`, `game.Replay`, the guard row); DESIGN §2.7 component 5 (the kit's parts and colours) and "Earlier offers"; the data table checked unchanged (a look is drawn from the visit's id; nothing is collected).
+  2. **Textures that survive a lost context:** `core.art.CanvasTextureData`, a managed `TextureData` that redraws its canvas from its recipe; `Drawables` and the tag make every texture through it. Tests: the data is managed, and preparing it again draws again.
+  3. **The face kit:** `core.art.FaceKit` (a `Look` from a seed and gender; the face for a look and a mood) replaces `FaceArt`. `HaggleView` gives the look's seed and whether the customer is a woman. A customer's five moods are drawn on a worker as they arrive and uploaded on the render thread; `MoodFace` crossfades in 150 ms, or 100 ms with animations off (`PlatformServices.animatorScale()`). Tests: looks are deterministic, women never get a moustache or men a bindi, every colour is the palette's, and every mood draws a different face.
+  4. **The offer history at XL on 316 dp:** the last two rounds plus "Earlier offers" when the middle can't hold them all (DV-2). The line in `strings.csv`. Tests: which rounds show, collapsed and expanded.
+  5. **The habits shared, and the haggle lab:** `sim`'s habits move to `logic.game` (the tournament's report unchanged); `logic.game.HaggleLab` plays a habit against a customer type, an item, a direction and a seed, round by round, with the walk-away price, and counts a week of customers by personality and gender (F3 AC3); the guard row. In `devtools`, the lab screen: pick the type, the way, the habit and the seed, play, and read each round with its face; a sheet of every personality's face in three moods. Tests: the lab's rounds match `Match`'s; the guard bites.
+  6. **The replay hash on the phone:** `logic.game.Replay` (the parser and the commands, from the test code) shared by the tests and `devtools`; the dev menu plays the golden replays in memory, on the replays' own day and version, and prints each hash.
+  7. **Frame time in the dev menu**, as decided above.
+  8. **The G1 build:** a mixed chain of buying and selling with cash carried over (Phase 9's chain), played 10 minutes on the emulator; how it reaches the owner's phone, asked.
+  9. **The proof:** every DONE WHEN, on `Medium_Phone_API_36.1` and `LowEnd_A9`.
+- **Item 1 done (2026-12-10): the docs.** TRD §4.10 (how a drawn texture redraws itself: a managed `CanvasTextureData` with its recipe); LLD §5 (the replays, habits, lab, faces and drawn textures, each with its home) and §2.3 (the guard row for `HaggleLab`); DESIGN §2.7 component 5 (the kit's parts and colours, the look from the visit, the crossfade with animations off). **The data table is unchanged:** a face is drawn from the visit's id and the customer type's gender, which the game already has, and nothing leaves the phone.
+- **Item 2 done (2026-12-10): drawn textures that survive a lost context.**
+  - `core.art.CanvasTextureData`: managed, holding its recipe; made by drawing once, or with a Pixmap drawn on a worker; a reload draws again and must come back the same size.
+  - `Drawables` makes every texture through it: the fills, shadows, thumb, marks, the tag's paper and shadow, and the face. It was the only place making textures from Pixmaps.
+  - A debug-only launch extra, `--ez dropGlContext true`, makes the GL view drop its context on pause (`DevToolsHook.afterInitialize`; the release twin does nothing). The emulator proof runs with item 3's faces.
+  - `core`'s tests get libGDX's desktop natives (`gdx-platform:natives-desktop`, already in the Gradle cache for `lwjgl3`), so they can make Pixmaps. `CanvasTextureDataTest` (6): managed; drawn once when made; a reload draws again at the same size and pixels; a worker's Pixmap is used first; a size change or a double prepare is a bug. `./gradlew check`: `BUILD SUCCESSFUL`.
+- **Item 3 done (2026-12-10): the face kit.**
+  - `core.art.FaceKit` replaces Phase 6's placeholder `FaceArt`. A `Look` comes from the visit's id and the customer's gender: face shape, skin-1 to skin-5, hair, clothes and glasses; a man may have a moustache or a cap, a woman a bindi, earrings or a saree border. `HaggleView` gives `lookSeed()` (the visit's id) and `customerIsWoman()`.
+  - `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five faces on a daemon worker as they arrive and uploads them on the render thread through `PlatformServices.post`. Each is a managed `CanvasTextureData`, so it redraws after a lost context. The last customer's faces are kept until the next customer's arrive, so theirs can fade out (TRD §4.10 and LLD §5 updated to say so).
+  - `MoodFace`: the last customer's face fades out at once and the new one fades in once drawn; a mood change crossfades in 150 ms, or 100 ms with "Remove animations" (`PlatformServices.animatorScale()`, `Motion.faceCrossfade`).
+  - Tests:
+    - `FaceKitTest` (6): the same seed gives the same look and face; women never get a moustache or a cap, men never a bindi, earrings or a saree; every part turns up over 2,000 visits; the cheek is the look's skin role; every solid pixel is a palette colour; each mood is its own face.
+    - `FaceTexturesTest` (4): drawn once, off the render thread; faces for a customer who has gone, or after the styles went, are dropped.
+    - `MotionTest` (1): the crossfade's two lengths.
+    - `CustomerChainTest`: each look comes from its visit and the type's gender (F3 AC4).
+    - `./gradlew check`: `BUILD SUCCESSFUL`.
+  - **On `Medium_Phone_API_36.1` (`/verify`), which is also item 2's emulator proof:**
+    - Launched with `--ez dropGlContext true`, then Home and back. libGDX logged `Managed textures/app: { 22 }`, a new context, and the face, tag, panel, buttons, patience marks and the Pause card all came back drawn (`shots/p11-face-after-context-loss.png`). Phase 10 found every one of them black.
+    - Customers in turn, each with their own face (`shots/p11-faces-women-and-men.png`): walk-in sellers, a smooth talker in a cap, a busy shopper, shrewd traders and an antique collector as women, with "She offers" beside them.
+    - With "Remove animations" on, a change to Annoyed showed cleanly (`shots/p11-face-annoyed-animations-off.png`); the setting was put back.
+    - The zoom test: one-pixel edges, the same after the lost context. The crash buffer stayed empty.
+  - **A slip, owned:** item 2 was committed before its emulator proof, against the rule that `/verify` runs before a code commit. This item is that proof.
+- **Item 4 done (2026-12-10): the offer history at XL on 316 dp (DV-2).**
+  - `OfferHistory` collapses when the haggle's middle can't hold every round. `HaggleScreen.layout()` decides once the wrapped lines have settled. The last two rounds stay, under an "Earlier offers" text button whose words line up with the rows.
+    - A round is one of your offers and the answer to it. The opening price is a round of its own, and a call-back stays in the round it answers.
+    - A tap shows every round for the rest of that haggle. A new customer's history starts whole.
+    - The line is `ui_earlier_offers` in `strings.csv`: `Content: 118 lines, 0 errors, 0 warnings`.
+  - **Found while proving it, and fixed:** a new customer arrived with the middle still scrolled where the last haggle left it, so at XL their face and name were hidden. The middle now starts at the top for each new customer.
+  - Docs: DESIGN §6 says how the history collapses; EDGE-CASES DV-2 and K14 say what's done and what's left for Phase 12 (the panel's height at that size).
+  - Tests: `OfferHistoryTest` (4), through a real game: every line shows when whole; two rounds or fewer hide nothing; collapsed keeps your last two offers and their answers; a call-back stays in its round. `./gradlew check`: `BUILD SUCCESSFUL`.
+  - **On `Medium_Phone_API_36.1`, at `font_scale 1.3` and `wm density 546` (`/verify`):**
+    - After three rounds the history showed "Earlier offers" and the last two rounds (`shots/p11-xl-316dp-earlier-offers.png`).
+    - A tap showed the opening again (`…-expanded.png`), and it stayed that way after another round (`…-still-expanded.png`).
+    - The next customer started at the top, with their face (`…-new-customer-at-top.png`). Offer stayed on screen throughout. The settings were put back.
+  - **The emulator's storage:** `Medium_Phone_API_36.1` has 209 MB free of 5.8 GB, under Android's 5% install threshold, so `adb install` failed with "not enough space". For each install here, `sys_storage_threshold_percentage` was set to 1 and deleted straight after. The space is used by the image and other projects' apps, which were left alone.
+- **Item 5 done (2026-12-10): the habits shared, and the haggle lab.**
+  - **Moved, not copied:** `sim`'s `Bot`, `Bots`, `Table` and `Match` are now `logic.game`'s `Habit`, `Habits`, `HabitTable` and `HabitMatch` (`git mv`, so their history follows). `HabitMatch` also builds the tournament's seeded customer (`customer`, `condition`, `callBack`), so the lab and the tournament make the same one. `BotsTest` became `logic`'s `HabitsTest` (8).
+    - **The tournament's report came out unchanged:** `./gradlew sim:run` → `DR11 holds`, and `git diff sim/reports/bot-tournament.csv` shows 0 lines. `Dr11NoHabitWinsTest` (4) passes, `theCommittedReportIsTodays` among them.
+  - **`logic.game.HaggleLab`:** one habit against the seed's customer of a type, a way and an item, round by round through `HabitMatch`. Each round has the move, the answer, and a `HaggleView` of the haggle as the answer left it. The run carries the walk-away price and the item's worth. `week(pack, seed)`: 56 customers (8 a day [A], the kanakku's most, for 7 days) through the real `Game`, the player taking each price the cash covers, counted by personality and gender (F3 AC3).
+  - **The guard row (LLD §2.3):** `DependencyRules` lets only `devtools` name `HaggleLab` of the modules it holds. `DependencyRulesTest.onlyDevtoolsMayUseTheHaggleLab` proves it bites for `core`, `android` and `lwjgl3`, by import or by full name.
+  - **devtools:** the dev menu opens the lab and the face sheet.
+    - The lab picks the customer type, the way, the item, the habit and the seed, then plays and shows each round with the customer's face, mood and patience. "Count a week" shows who came.
+    - The face sheet shows each type's face in Pleased, Firm and Annoyed, with the mood words, and "Other faces" draws the next visits.
+    - Both draw their own faces (`DevFaces`, freed when the screen leaves), never the styles' `FaceTextures`, which hold the haggle screen's customer. `DevScreen` is the shared frame, extracted at its third use (the text test now uses it). `DevContext` gives the pack.
+  - Tests: `HaggleLabTest` (4): the lab's rounds equal `HabitMatch`'s for every type, way and habit over 25 seeds; each round shows the haggle as its answer left it, and no deal passes the walk-away line (DR8); every week of 100 meets women and men; a week without the rushed buyer names them.
+  - **Found while proving it, and fixed:** a walk-away's Lesson line reached the lab as the bare ID, which has only `.m` and `.f` rows, and crashed the lab on the phone. The lab now hands out the customer's variant, as `Game` does, and the test checks it. The dev screens' "·" separator isn't in the baked font and drew as a gap; they use commas.
+  - **Found by the lab: F3 AC3 doesn't always hold** (BUILD-PLAN K16, PRD change log). Over 1,000 seeded weeks, women and men came every week, but the rushed buyer was missing from 119 (12%). The busy shopper is the only rushed buyer and only buys, and buyers come only with stock. Phase 14's stall queue decides who comes.
+  - **On `Medium_Phone_API_36.1`:**
+    - The walk-in seller against the lowballer (seed 1): opens ₹695, Hopeful; ₹275 costs him two patience (Firm); ₹305 runs him out, "he ran out of patience" (Hurt). Walk-away ₹365 shown (`shots/p11-lab-emotional-seller-vs-lowballer.png`). F2 AC9's "reacts visibly", for the emotional seller.
+    - "Count a week", seed 1: 13, 14, 3, 16, 10 by personality, 30 women and 26 men, the JVM's numbers exactly (`shots/p11-lab-week-seed-1.png`).
+    - The face sheet: all five types, three moods each (`shots/p11-face-sheet-m.png`, `…-scrolled.png`). The crash buffer stayed empty after the fix.
+  - Docs: PRD §6 (three dev screens) and its change log, TRD §2, APP-FLOW, LLD §1 and §5.
+- **Item 6 done (2026-12-10): the replay hash on the phone.**
+  - `logic.game.Replay`, moved from the test code (`git mv`): it parses a replay, plays it against a `Game` and checks each hash line (`Check`), and `playInMemory` plays a whole one with a sink of its own. Its game runs on the replays' own day and version (`SLICE_DAY`, `VERSION_CODE`), which the lab's week now shares. It uses nothing past Android 7 and no files.
+  - The tests' `testing.Replays` lists the files and fails on a differing hash. `ReplayTest` and core's `ReplayThroughTheWriterTest` both play through `game.Replay`; core's copy of the parser and the commands is gone.
+  - `devtools` carries the golden replays as resources: its `copyReplays` task copies `logic/src/test/resources/replays` with an index, so only debug builds and the desktop window have them. The dev menu's "Play the golden replays" plays each in memory and shows every hash beside the file's, and logs each one.
+  - Tests: `ReplayTest.playedInMemory_asOnThePhone_eachHashIsTheFiles` plays the phone's way and prints the hashes. `ReplayTest` (4) and `ReplayThroughTheWriterTest` (1) pass.
+  - **DONE WHEN 2's evidence, on `Medium_Phone_API_36.1`:** the phone printed 30 hashes, 15 a replay, and `diff shots/p11-replay-hashes-jvm.txt shots/p11-replay-hashes-phone.txt` is empty: the same 30 as the JVM's, line for line. The screen says "All 30 hashes are the files'" (`shots/p11-replay-hashes-phone.png`).
+- **Item 7 done (2026-12-10): frame time in the dev menu.**
+  - `core.app.FrameTimes` is a fixed ring of the last 300 frames' render time, act and draw, measured in `BazaarBossGame.render`. Recording allocates nothing; reading sorts a copy. The p95 is by nearest rank.
+  - The dev menu shows "Frame time: p95 …, the slowest …, over the last N frames drawn" and logs it. `DevContext` gives the ring. TRD §0's row now says how it's measured.
+  - Tests: `FrameTimesTest` (4): nothing before a frame; the nearest rank; only the last 300 count; 16 slow frames of 300 set the p95 and 15 don't.
+  - On `Medium_Phone_API_36.1`, after three offers: "p95 18.5 ms, the slowest 798.4 ms, over the last 201 frames drawn" (`shots/p11-frame-time-medium.png`). The slowest is the first frame after launch. F20 AC3 is read on `LowEnd_A9` in the proof.
+- **Item 8 done (2026-12-10): the G1 build, played 10 minutes.**
+  - **The G1 build** is the release: `./gradlew :android:assembleRelease :android:bundleRelease` → "Release: signed with the upload key …", versionCode 1 and versionName 0.0.1 as before. Its checks:
+    - `apksigner`: the upload key's digest, `3a44b429…`
+    - `aapt2 dump permissions`: only the app-private receiver permission
+    - `zipalign -c -P 16`: `Verification succesful`
+    - no replays and no devtools inside; the debug APK carries the replays
+  - **Ten minutes of mixed haggles on the release build**, by a script that mixes the quick chips, "Last price?", the slider's offers and walk-aways customer by customer, and always ends the haggle and continues.
+    - 55 customers in 606 s, buyers and sellers, cash carried over (₹2,500 → 1,270 → 195 → 60 → 470), each customer with their own face. The app stayed up and the crash buffer stayed empty. A screenshot every 2 minutes: `shots/p11-g1-every-2-minutes.png`, and `p11-g1-00min.png` to `p11-g1-10min.png`.
+  - **No dead end, even nearly broke.** The script's habit of taking first prices had spent the cash by minute 6, and most sellers then asked more than it had.
+    - Holding the most the cash allows until patience ran out, the third seller took ₹430 (`shots/p11-g1-recovery-deal-at-470.png`).
+    - With that lamp in stock, buyers came, offering ₹435 and ₹460 (`shots/p11-g1-buyers-come-for-the-lamp.png`).
+    - So a broke player climbs back by buying low and selling. K10's case, no stock and less than any seller would take, needs even less cash.
+  - The release build was uninstalled afterwards: it's the Play package (CLAUDE.md).
+  - **Left for the proof:** how the G1 build reaches the owner's phone (DONE WHEN 6), which is the owner's call.
+- **Item 9, the proof (2026-12-10), on `Medium_Phone_API_36.1` and `LowEnd_A9`:**
+  - **Found while proving it, and fixed:**
+    - At XL text on 316 dp the dev menu card was taller than the screen: its title sat under the status bar and Close under the navigation bar. The choices now scroll inside the card (`shots/p11-devmenu-xl-316dp*.png`). A first try scrolled the frame-time line too, and the clip took its first letters; that line stays a card line now.
+    - The face sheet centred its mood words, where DESIGN §10 (4) wants text left-aligned. They're left-aligned now.
+  - **DONE WHEN, one by one:**
+    1. **PASS:** `./gradlew check` → `BUILD SUCCESSFUL`.
+    2. **PASS:** the phone's 30 replay hashes are the JVM's, and `diff` is empty (item 6).
+    3. **PASS:**
+       - The face sheet, every type in Pleased, Firm and Annoyed, at M and at XL on 316 dp, in three-button and gesture navigation: `shots/p11-sheet-{m,xl316}-{3button,gesture}-*.png`, plus `p11-sheet-lowend-m-*.png` on Android 9.
+       - The haggle screen at XL on 316 dp in both modes, with "Earlier offers": Offer always on screen (`p11-xl-316dp-*.png`, `p11-haggle-xl316-gesture*.png`, `p11-haggle-m-gesture.png`).
+       - DESIGN §10's 16 answers are below, all yes after the two fixes.
+    4. **PASS:** ten minutes of mixed haggles on the release build, with no crash and no dead end, even nearly broke (item 8). The play was scripted; G1's five people are the human version.
+    5. **PASS, noted:**
+       - **F2 AC2:** every round shows the face, the mood word and its reason, and patience as marks and "N left"; the walk-away price never shows. Mood is never colour alone: a face and a word, the face's colours fixed per customer.
+       - **F3 AC3 as this check words it,** women and men over a week: every one of 100 seeded weeks in the test, and of 1,000 in the lab. **AC3's five personalities don't always hold:** the rushed buyer was missing from 12% of weeks (K16, for Phase 14).
+       - **F20 AC3:** on `LowEnd_A9`, after 2.5 minutes of haggles in the debug build, p95 11.0 ms and the slowest 23.4 ms over the last 300 frames drawn, against a p95 of 33 ms (`shots/p11-lowend-frame-time.png`).
+    6. **NOT VERIFIED:** the G1 build on the internal track and installed on the owner's phone. It conflicts with the owner's decision of 2026-12-10 that the Play Store work waits until the app is built, and it needs the owner's phone. Asked in the report.
+  - **K15 is resolved** (LC-5, verified on both emulators: `Managed textures/app: { 22 }`, everything drawn after Home and back).
+  - **DESIGN §10, for the haggle screen with faces and "Earlier offers" (M and XL on 316 dp, both navigation modes) and the dev screens (the menu, the lab, the face sheet, the replays):**
+    1. Yes: gaps come from `Space`. "Earlier offers" cancels its own 12 dp padding to line its words up with the rows.
+    2. Yes: `Type` roles only.
+    3. Yes: one marigold each: Offer, or the dev menu's Close, or the lab's Play.
+    4. Yes, after the face sheet's fix.
+    5. Yes: a face plus a word on the haggle screen and in each of the lab's rounds. No new profit or loss figures.
+    6. Yes: ₹ with Indian grouping (`IndianNumberFormat`), and Roboto's digits are tabular.
+    7. Yes: Rozha One only for speech. The dev titles are Roboto.
+    8. Yes, after the dev menu's fix.
+    9. Yes: every new target is a 48 dp button with at least 8 dp between.
+    10. Yes: no new corners. The face's disc is art.
+    11. Yes: no new shadows.
+    12. Yes, after the two fixes.
+    13. Yes: the only "!" are customers' lines.
+    14. Yes.
+    15. Yes on the haggle screen (the tag and the face). The dev screens aren't game screens.
+    16. Yes: zooms of the face and of the history's text show one-pixel edges, the same after a lost context.
+- **Closed 2026-12-10, on the owner's word:** "close phase 11 if work done; open PR; … from next phase i connect mobile".
+  - **DONE WHEN at close:** 1 to 5 PASS (item 9). 6 MOVED, by the owner:
+    - the G1 build installed on the owner's phone goes to Phase 12, when the owner connects the phone (its DONE WHEN 2)
+    - the internal track goes to Phase 30, with the rest of the Play work, by the owner's decision of the same day (Phase 7); Phase 30's DONE WHEN 8 already asks for a build installed from Play
+  - **The G1 build to install:** `android/build/outputs/apk/release/android-release.apk`. It's versionCode 1, signed with the upload key, built from `589cd4b`; nothing after that changes the release build, only devtools and docs. A build in `build/` isn't kept, so Phase 12 rebuilds it with CLAUDE.md's release command. A Play upload later needs versionCode 2 or more, since 1 is already uploaded.
+  - **Left:** nothing in this phase. The PR is for the owner to open and merge; `gh` isn't on this PC.
 
 ## Phase 12 — G1: is the haggle fun?
 
@@ -1438,6 +1591,7 @@ READS: PRD §12.3 (G1), §3; IDEA → Business verdict §8.
 
 DONE WHEN:
 1. PRODUCT — five rows (minutes, asked to continue, a quote) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
+2. PRODUCT — *Moved here from Phase 11 by the owner (2026-12-10):* the G1 build is installed on the owner's phone, connected to the PC for the first time, and plays → a screenshot from the phone.
 
 ASK FIRST IF: Fewer than 5 people can play within two weeks of Phase 11.
 
@@ -2140,6 +2294,7 @@ DONE WHEN:
 5. PRODUCT — every v1 criterion, F1–F20, re-checked on the release build → a table in PROGRESS.
 6. PRODUCT — the listing's draft and the release checklist → screenshots of both.
 7. PRODUCT — the closed-track release is submitted → a screenshot of Play Console's status.
+8. PRODUCT — *Moved here from Phase 7 by the owner (2026-12-10):* Play Console shows the privacy URL, Data safety "No data collected or shared", the ad ID set to "No", the content rating (with the questionnaire answered again now the auction exists, Q16) and target audience 18+, a screenshot of each. A build installed from Play on the owner's phone, and its Settings → Privacy policy opening the live page there, screenshots from the phone.
 
 ASK FIRST IF: The rating questionnaire, Data safety or target audience don't fit (Q16); Play rejects anything; a check from earlier phases fails on the release build.
 
@@ -2570,7 +2725,17 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-06: Phase 10, the faces spike, is DONE on branch `phase-10-faces-spike` and waits for its review and merge. No agent phase is open after it: Phase 11 needs Phase 7, and Phase 7 needs Phase 2's upload key, Play Console entry and the game's email.**
+**Updated 2026-12-10: Phase 11, faces and the haggle lab, is DONE on branch `phase-11-faces-and-lab`, waiting for its PR and the owner's merge. DONE WHEN 1–5 pass; the owner moved 6 (the G1 build on the phone, and on the internal track) to Phases 12 and 30.**
+
+- **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
+  - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
+  - every texture drawn in code redraws itself after a lost GL context (K15 resolved, LC-5)
+  - the offer history keeps the last two rounds under "Earlier offers" when the haggle's middle is full (DV-2's history part)
+  - the simulator's habits moved into `logic.game`; the haggle lab, the face sheet, the golden replays' hashes on the phone and the frame time in the dev menu
+  - DONE WHEN 1–5 pass: the phone's replay hashes are the JVM's; ten minutes of mixed haggles on the release build with no dead end; F20 AC3 is a p95 of 11.0 ms on `LowEnd_A9`
+  - **found:** a week of customers misses the rushed buyer 12% of the time (K16, for Phase 14)
+- **Phase 7 is DONE and in `main`** (PR #12). Its three Play checks moved to Phase 30, by the owner's decision.
+- **The doc check is due.** Phases 8a, 9, 10 and 7 are DONE since doc check 2, so the owner can run `/doc-check`.
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2608,7 +2773,13 @@ PROGRESS:
   - the godown, the customer chain (a buyer half the time when there's stock), bohni on the day's first sale, reputation (+1 a fair deal, −3 lowballing a collector), read only as a customer arrives
   - the screen both ways: "She offers", +10% and +25%, the cards' profit or loss and reputation lines; K8 resolved
   - `sim`: the bot tournament, 7 bots, DR11 holds (the owner's rule: a bot loses where another makes 5% of worth more); golden replays, through real files too; properties over 1,000 seeds
-- **Phase 10's answers** (LLD U12, U18):
+- **Phase 11, faces and the haggle lab** (branch `phase-11-faces-and-lab`, cut from `main` at `0549df6`):
+  - `core.art.FaceKit`: a look from the visit's id and gender, five moods; `FaceTextures` draws a customer's faces on a worker and uploads them; `MoodFace` fades and crossfades (100 ms with animations off)
+  - `core.art.CanvasTextureData`: every drawn texture is managed and redraws itself after a lost context
+  - "Earlier offers" when the haggle's middle is full; a new customer starts at the top of the middle
+  - `logic.game`'s `Habit`, `Habits`, `HabitTable`, `HabitMatch` (moved from `sim`, the tournament's report unchanged), `HaggleLab` (only `devtools` may use it, by the guard) and `Replay`
+  - `devtools`: the haggle lab, the face sheet, the golden replays' hashes, and the frame time, in a dev menu that scrolls at XL
+- - **Phase 10's answers** (LLD U12, U18):
   - faces drawn in code are cheap enough on `LowEnd_A9` (8–33 ms each compiled; 1.13 MB for 8), if each customer's faces are drawn when they arrive, on a worker, never mid-haggle
   - the cold start, in a build that isn't debuggable, is 1.0–1.55 s there, inside the 4 s budget
   - **a lost GL context blanks every texture drawn in code** (K15): Phase 11 makes them redraw themselves
@@ -2628,8 +2799,9 @@ PROGRESS:
 - **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8a is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #9).
 - **Phase 9 is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #10).
-- **Phase 10 is DONE** on branch `phase-10-faces-spike` (2026-12-06): its DONE WHEN passes. It waits for its review and merge. Its throwaway code is on `spike/faces`, local.
-- **Phase 7 waits on Phase 2** (the upload key, the Play Console entry, the game's email).
+- **Phase 10 is DONE** (2026-12-06): its DONE WHEN passes. In `main` (PR #11). Its throwaway code is on `spike/faces`, local, to be deleted.
+- **Phase 7 is DONE** (2026-12-10). In `main` (PR #12). DONE WHEN 1, 2, 3 and 5 pass, and so does most of 4. The owner moved 4's live page on the phone, 6 and 7 to Phase 30's DONE WHEN 8.
+- **Phase 11 is DONE** (2026-12-10), on branch `phase-11-faces-and-lab`, not yet in `main`. DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
@@ -2638,9 +2810,10 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **The owner:** review `phase-10-faces-spike` and merge it into `main`. **Recommended:** add K15 (every drawn texture redraws itself after a lost GL context) to Phase 11's BUILD list, with a test that forces the loss as Phase 10 did.
-- **The owner, to unblock the agent:** Phase 2's upload key, Play Console entry and the game's email. Then Phase 7 (the legal pages and the first Play upload), then Phase 11 (faces and the haggle lab, the G1 build).
-- **Agent:** nothing open until Phase 2's items arrive. Phase 7 is next after them, then Phase 11.
+- **Owner:** open Phase 11's PR (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11-faces-and-lab) and merge it at your word.
+- **Owner:** the doc check is due (`/doc-check`).
+- **Phase 12, G1:** connect your phone; the agent installs the G1 build on it (Phase 12's DONE WHEN 2) and makes the G1 sheet; then the five playtests are yours.
+- **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
 - **On the phone, for Phase 9:** buy a lamp, then sell it to the next buyer (the first sale of the day says "Bohni, boss!"); tap "Last price?" buying and selling, and see it grey out; walk away until someone calls you back, then walk away again; lowball the antique collector (drag the slider to ₹1) and read the Lesson's reputation line; sell with +25% and +10%; try XL text with "Display size" at its largest (K14).
@@ -2676,7 +2849,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | 14: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, and 1 for Phase 10 | Phases 3, 4, 5, 6, 8, 8a, 9 and 10 done; Phase 7 after Phase 2, then 11 and 12 |
+| M1 (Phases 3–12, with 8a) | 16, re-estimated 2026-12-02 (was 9) | About 17: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, and about 3 for Phase 7 | Phases 3–10 and 8a done; Phase 11 in progress, then G1 (Phase 12). Already past the 16 estimate, with Phase 11 left: under half over, so no re-plan yet |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2687,7 +2860,7 @@ PROGRESS:
 - Q7 (Phase 19)
 - Q9's numbers (Phases 20 and 29)
 - Q2, the reader (Phases 2, 26, 27)
-- Q16 (Phases 7 and 30)
+- Q16 (Phase 30): half answered in Phase 7
 - Q3 (Phase 31)
 - Q18 (Phase 36)
 - Q17 (Phase 41)
@@ -2713,8 +2886,9 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K11 | Buyers ask for items in the godown, since the stall's display doesn't exist yet | Low, by design until Phase 14 | Phase 9, item 4 (2026-12-06) | `displaySlot` is always null, and the reader refuses anything else | Phase 14's stall: buyers want what's on display (PRD F4), and `VisitFactory.buyer`'s callers pick from the display |
 | K12 | Bohni and today's deals reset only at a day's end, and there's no day loop yet, so bohni comes once a game and `day.deals` grows with the session (about 230 bytes a deal in the save) | Low | Phase 9, item 4 (2026-12-06) | About 200 deals in one session would pass TRD §0's 50 KB ceiling for the save; at ~30 s a haggle that's hours of play, longer than any test session so far | Phase 14's day loop clears both at the day's end, after the kanakku |
 | K13 | The tough bargainer doesn't punish creeping in money, though F3 pairs them. A creeper opens at −25%, already above his walk-away price, then creeps a step a round; when that uses up his patience, DR8 makes him accept the creeper's price, so the creeper does second-best against him in the tournament (−760 bp of worth, against the median −1,611). He still reacts visibly to it (mood and patience: F2 AC9 holds) | Medium, design | Phase 9's bot tournament (2026-12-06) | DR11 still holds: the creeper loses to the con artist by 9,077 bp. The owner chose to leave DR8 as it is for now (2026-12-06) | The haggle lab and G1 (Phases 11–12), where the haggle's feel is tuned with players: for example a lower opening share for him, so −25% is below his line, or creeping costing him more mood than patience. A change to DR8 is a PRD decision |
-| K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in Phase 12: for example the chips in one row of smaller targets at that width, "Earlier offers" for the history, or the panel's caption dropped when space is short |
-| K15 | **A lost GL context blanks every texture drawn in code** (EDGE-CASES LC-5): the face, the patience marks, the panels and cards, the buttons' fills, the tag and the slider come back black or empty and stay so; only the text survives. libGDX reloads only textures it loaded from files, and the art's (TRD TD-40) come from Pixmaps | High when it happens | Phase 10's spike (2026-12-06), forcing the loss on `LowEnd_A9` | It needs a phone that drops the context while the game is paused; the emulators keep it unless told not to. No crash, and the save is untouched: a restart draws everything again | Phase 11, with the face kit (TRD §4.10's performance rules): each drawn texture keeps its inputs (the kit, the mood, the size, the density) and redraws itself when libGDX reloads textures, for example as a managed `TextureData` that redraws its canvas. Tested by forcing the loss as Phase 10 did |
+| K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in Phase 12: for example the chips in one row of smaller targets at that width, or the panel's caption dropped when space is short. *Phase 11 did the history's part: "Earlier offers", and a new customer starts at the top of the middle* |
+| K15 | ~~**A lost GL context blanks every texture drawn in code**~~ **Resolved in Phase 11 (2026-12-10):** every drawn texture is a managed `CanvasTextureData` that redraws itself from its recipe when libGDX reloads textures (TRD §4.10). Proven with `--ez dropGlContext true`, Home and back, on `Medium_Phone_API_36.1` and `LowEnd_A9`: libGDX logged `Managed textures/app: { 22 }`, and the face, marks, panels, cards, buttons, tag and slider all came back drawn (`shots/p11-face-after-context-loss.png`, `p11-lowend-after-context-loss*.png`). *As found* (EDGE-CASES LC-5): the face, the patience marks, the panels and cards, the buttons' fills, the tag and the slider come back black or empty and stay so; only the text survives. libGDX reloads only textures it loaded from files, and the art's (TRD TD-40) come from Pixmaps | High when it happens | Phase 10's spike (2026-12-06), forcing the loss on `LowEnd_A9` | It needs a phone that drops the context while the game is paused; the emulators keep it unless told not to. No crash, and the save is untouched: a restart draws everything again | Phase 11, with the face kit (TRD §4.10's performance rules): each drawn texture keeps its inputs (the kit, the mood, the size, the density) and redraws itself when libGDX reloads textures, for example as a managed `TextureData` that redraws its canvas. Tested by forcing the loss as Phase 10 did |
+| K16 | **A week doesn't always bring all five personalities** (PRD F3 AC3 [A]). Over 1,000 seeded weeks in the haggle lab (56 customers each, the player taking each price the cash covers), the rushed buyer was missing from 119 (12%). Women and men came in every week, about half each. The busy shopper is the only rushed buyer and only buys, and a buyer comes only when there's stock, half the time, as one of three buyer types | Medium | Phase 11's haggle lab (2026-12-10) | The customer chain is Phase 9's stand-in for the stall's queue; F3 AC3 is an assumption to check, and the lab now checks it | Phase 14's stall queue, which decides who comes: for example a day that brings each personality at least once a week, or a buyer that sells too. Check it again in the lab (`HaggleLab.week`) |
 
 ---
 
