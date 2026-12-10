@@ -1387,7 +1387,7 @@ PROGRESS:
 
 ## Phase 11 — Faces and the haggle lab: the G1 build
 
-STATUS: IN PROGRESS
+STATUS: DONE (2026-12-10). DONE WHEN 1–5 pass; the owner moved 6 to Phases 12 and 30 (PROGRESS)
 
 GOAL: Customers have drawn faces that show their mood beside the mood word, a stranger can play mixed haggles for more than 10 minutes, and debug builds have the haggle lab.
 
@@ -1563,6 +1563,12 @@ PROGRESS:
     14. Yes.
     15. Yes on the haggle screen (the tag and the face). The dev screens aren't game screens.
     16. Yes: zooms of the face and of the history's text show one-pixel edges, the same after a lost context.
+- **Closed 2026-12-10, on the owner's word:** "close phase 11 if work done; open PR; … from next phase i connect mobile".
+  - **DONE WHEN at close:** 1 to 5 PASS (item 9). 6 MOVED, by the owner:
+    - the G1 build installed on the owner's phone goes to Phase 12, when the owner connects the phone (its DONE WHEN 2)
+    - the internal track goes to Phase 30, with the rest of the Play work, by the owner's decision of the same day (Phase 7); Phase 30's DONE WHEN 8 already asks for a build installed from Play
+  - **The G1 build to install:** `android/build/outputs/apk/release/android-release.apk`. It's versionCode 1, signed with the upload key, built from `589cd4b`; nothing after that changes the release build, only devtools and docs. A build in `build/` isn't kept, so Phase 12 rebuilds it with CLAUDE.md's release command. A Play upload later needs versionCode 2 or more, since 1 is already uploaded.
+  - **Left:** nothing in this phase. The PR is for the owner to open and merge; `gh` isn't on this PC.
 
 ## Phase 12 — G1: is the haggle fun?
 
@@ -1585,6 +1591,7 @@ READS: PRD §12.3 (G1), §3; IDEA → Business verdict §8.
 
 DONE WHEN:
 1. PRODUCT — five rows (minutes, asked to continue, a quote) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
+2. PRODUCT — *Moved here from Phase 11 by the owner (2026-12-10):* the G1 build is installed on the owner's phone, connected to the PC for the first time, and plays → a screenshot from the phone.
 
 ASK FIRST IF: Fewer than 5 people can play within two weeks of Phase 11.
 
@@ -2718,7 +2725,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-10: Phase 11, faces and the haggle lab, has every item built and proven on branch `phase-11-faces-and-lab`, but isn't DONE: DONE WHEN 6 (the G1 build on Play's internal track, installed on the owner's phone) waits for the owner's decision, since it conflicts with the owner's call that Play work waits until the app is built.**
+**Updated 2026-12-10: Phase 11, faces and the haggle lab, is DONE on branch `phase-11-faces-and-lab`, waiting for its PR and the owner's merge. DONE WHEN 1–5 pass; the owner moved 6 (the G1 build on the phone, and on the internal track) to Phases 12 and 30.**
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
@@ -2794,7 +2801,7 @@ PROGRESS:
 - **Phase 9 is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #10).
 - **Phase 10 is DONE** (2026-12-06): its DONE WHEN passes. In `main` (PR #11). Its throwaway code is on `spike/faces`, local, to be deleted.
 - **Phase 7 is DONE** (2026-12-10). In `main` (PR #12). DONE WHEN 1, 2, 3 and 5 pass, and so does most of 4. The owner moved 4's live page on the phone, 6 and 7 to Phase 30's DONE WHEN 8.
-- **Phase 11 is IN PROGRESS** (2026-12-10), on branch `phase-11-faces-and-lab`: items 1–9 done, DONE WHEN 1–5 pass, and DONE WHEN 6 waits for the owner (how the G1 build reaches the phone).
+- **Phase 11 is DONE** (2026-12-10), on branch `phase-11-faces-and-lab`, not yet in `main`. DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
@@ -2803,9 +2810,9 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Owner:** decide how the G1 build reaches your phone (Phase 11's DONE WHEN 6; the report recommends one). Then Phase 11 can close, and its PR be opened.
-- **Owner:** the doc check is due (`/doc-check`), and G1's test with five people needs this build on their phones.
-- **Agent, after that:** Phase 12.
+- **Owner:** open Phase 11's PR (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11-faces-and-lab) and merge it at your word.
+- **Owner:** the doc check is due (`/doc-check`).
+- **Phase 12, G1:** connect your phone; the agent installs the G1 build on it (Phase 12's DONE WHEN 2) and makes the G1 sheet; then the five playtests are yours.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
