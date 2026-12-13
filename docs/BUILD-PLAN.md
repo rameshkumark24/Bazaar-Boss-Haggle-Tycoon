@@ -1615,6 +1615,7 @@ PROGRESS:
   2. **The guard:** LLD §2.3's row first: `HabitMatch`, `HabitTable` and `Habits` may be named only by `sim` and tests, and `HaggleLab` by `devtools` too; `Habit`, the move kinds, stays open. Then `DependencyRules` and fixtures that bite: `core` or `devtools` naming `HabitMatch`, by import or full name, fails; `sim` naming it passes.
   3. **The proof:** every DONE WHEN with its output.
 - **Item 1 done (2026-12-13): one fixed clock.** `core.testing.Clocks.SLICE_DAY` replaces `TestDisks.CLOCK` and the copies in `HaggleFlowTest` and `OfferHistoryTest`; `GameThroughTheWriterTest` and `SaveWriterKillPointTest` use it too. The two haggle tests moved from `1_795_000_000_000` to the slice day, and nothing in them depended on the day. LLD §5's test-helpers row names it. `./gradlew :core:test`: `BUILD SUCCESSFUL`.
+- **Item 2 done (2026-12-13): the guard covers the habit classes.** LLD §2.3's row first: `HabitMatch`, `HabitTable` and `Habits` only in `sim` and tests, `HaggleLab` in `devtools` too, and `Habit` open. Then `DependencyRules.HABIT_CLASSES`. `DependencyRulesTest.theHabitClassesStayInSimAndTests` failed first, then passed: `devtools` or `core` naming one, by import or full name, fails; `devtools` naming `Habit` and `HaggleLab`, or `sim` naming `HabitMatch`, passes. `theRepositoryFollowsTheMatrix` still passes.
 
 ---
 

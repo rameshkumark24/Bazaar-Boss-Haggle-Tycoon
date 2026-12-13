@@ -37,6 +37,8 @@ final class DependencyRules {
     /** The haggle lab shows the walk-away price (DR7): of the modules held here, only devtools may use it. */
     static final String LAB = "HaggleLab";
     static final String LAB_USER = "devtools";
+    /** HabitMatch hands out a Visit, walk-away price and all: no module held here may name these (Phase 11a). */
+    static final List<String> HABIT_CLASSES = Arrays.asList("HabitMatch", "HabitTable", "Habits");
     /** What modules outside logic may use from content and persist, by class (LLD §2.3, §3.1). */
     static final Map<String, List<String>> PORTS = new HashMap<>();
 
@@ -157,6 +159,10 @@ final class DependencyRules {
             if (why == null && ref.feature.equals("game") && ref.type.equals(LAB) && !file.module.equals(LAB_USER)) {
                 why = "uses the haggle lab, which shows the walk-away price: only devtools, the simulator and tests"
                         + " may (DR7; LLD §2.3)";
+            }
+            if (why == null && ref.feature.equals("game") && HABIT_CLASSES.contains(ref.type)) {
+                why = "uses " + ref.type + ", whose match hands out a customer's walk-away price: only the simulator"
+                        + " and tests may; devtools goes through HaggleLab (DR7; LLD §2.3)";
             }
             if (why != null) {
                 problems.add(file.at(ref.offset, why));
