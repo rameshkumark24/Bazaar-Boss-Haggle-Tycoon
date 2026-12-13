@@ -51,6 +51,28 @@ class RenderOnDemandTest {
         assertFalse(RenderOnDemand.needsAnotherFrame(app), "and stops asking once it's settled");
     }
 
+    /**
+     * A dev overlay sits on the stage's root, a plain Group, and lays out its content inside its own layout, as
+     * DevScreen and the dev menu do. A line that wraps there is retried by libGDX within the same frame, so the
+     * overlay needs no extra frame (code review 2026-12-13, finding 3: checked, not a bug).
+     */
+    @Test
+    void anOverlayOnTheRoot_settlesWithinItsOwnFrame() {
+        Group root = new Group();
+        Wrapping content = new Wrapping();
+        WidgetGroup overlay = new WidgetGroup() {
+            @Override
+            public void layout() {
+                content.validate();
+            }
+        };
+        root.addActor(overlay);
+        overlay.addActor(content);
+        overlay.validate();
+        assertTrue(content.settled, "the root isn't a WidgetGroup, so the overlay retried at once");
+        assertFalse(RenderOnDemand.needsAnotherFrame(overlay));
+    }
+
     /** One frame's layout, in draw order: each group validates before drawing its children. */
     private static void frame(WidgetGroup... drawOrder) {
         for (WidgetGroup group : drawOrder) {

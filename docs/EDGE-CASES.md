@@ -504,6 +504,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Trigger:** **verified:** the empty project's first cold start took 3,986 ms on the emulator, and 2,673 ms after a force-stop. TRD §0.4's target is 4 s at p95 on a cheap phone, and the content, fonts and save aren't loaded yet. Separately, older phone GPUs can't load font atlases larger than 2,048 px (from memory).
 - **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29 the release build on the phone.
 - **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`,** from the launch intent to the first frame, 5 runs each: 1.4–3.1 s in the debug build; 1.0–1.55 s in a build that isn't debuggable, as first installed; 0.96–1.10 s once compiled. The fonts are now the biggest part (98–223 ms), then the screen with its face. The emulator runs on the PC's CPU, so Phase 29's phone is the real test (LLD U12).
+- **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release build's first cold launch took 1.03 s (`am start -W`, `TotalTime: 1028`). That isn't the cheap phone: Phase 29 still measures it there.
 - **Unhandled:** the first offer misses F1 AC3's 30 seconds, and text goes blank on some older phones.
 - **Should:** measure start-up at every slice, load only the chosen voice (the three font atlases serve every text-size step, TRD TD-36), and keep atlases at 2,048 px or less.
 - **Fix in:** `core`, `tools` (the font baker).
@@ -515,7 +516,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** draw only while something moves or after input (`setContinuousRendering(false)` plus `requestRendering()`). Animations run on time, not on frame counts.
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell cmd battery unplug`, play for ten minutes, then `"$ADB" shell dumpsys batterystats $PKG` (from memory). Battery saver as in §7 (verified).
-- **As built:** the game draws on demand (TRD TD-35). *Phase 11's code review* added one exception: a frame that leaves the layout unsettled asks for one more, until it settles (`RenderOnDemand.needsAnotherFrame`). Idle stayed idle: 0.0% CPU, and the process's CPU time didn't grow over 6 s on `Medium_Phone_API_36.1` (`top`, 2026-12-10).
+- **As built:** the game draws on demand (LLD U4, and §5's Behaviours row). *Phase 11's code review* added one exception: a frame that leaves a game screen's layout unsettled (anything under the stage's `app` group) asks for one more, until it settles (`RenderOnDemand.needsAnotherFrame`). The dev overlays sit on the stage root, a plain `Group`, so libGDX settles them within their own frame (`RenderOnDemandTest`). Idle stayed idle on `Medium_Phone_API_36.1`: `top -b -n 1 -p <pid>` three times, 2 s apart, showed 0.0% CPU each time, and the process's CPU time went 0:45.47 → 0:45.49 → 0:45.49.
 
 #### DV-6 · Split screen and foldables — 6 · v1 · 12
 - **Trigger:** split screen gives the game half the height, and unfolding a foldable changes the width mid-haggle. The portrait lock doesn't hold in split screen.

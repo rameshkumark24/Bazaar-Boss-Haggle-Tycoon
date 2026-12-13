@@ -1572,7 +1572,7 @@ PROGRESS:
   - **Left:** nothing in this phase. The PR is for the owner to open and merge; `gh` isn't on this PC.
 - **Code review and its fixes (2026-12-10), after the merge,** on branch `phase-11-review-fixes`. Nine findings, each answered:
   1. **Fixed (important):** a replay that left the file's path played on against the wrong state, and a refused command threw, which would crash the dev menu on the phone in the very case it's for. `Replay.play` now stops at the first check that fails, and a refused command is a failed check with its reason. Core's replay test, which ignored what `play` returned, now fails on a refusal. Tests: `ReplayDivergenceTest` (3), failing first with `IllegalStateException`.
-  2. **Fixed (important):** a wrapped line that found a new line mid-frame left the layout unsettled. libGDX leaves the retry to a parent group that has already laid out, and drawing on demand no frame followed, so "Earlier offers" could wait for a touch. Any frame that leaves the layout unsettled now asks for another (`RenderOnDemand.needsAnotherFrame`), for every screen. Test: `RenderOnDemandTest`, failing first. Idle CPU stayed 0.0% on the emulator.
+  2. **Fixed (important):** a wrapped line that found a new line mid-frame left the layout unsettled. libGDX leaves the retry to a parent group that has already laid out, and drawing on demand no frame followed, so "Earlier offers" could wait for a touch. Any frame that leaves the layout unsettled now asks for another (`RenderOnDemand.needsAnotherFrame`), for every screen. Test: `RenderOnDemandTest`, failing first. Idle stayed idle on `Medium_Phone_API_36.1`: `top -b -n 1 -p <pid>` three times, 2 s apart, showed 0.0% CPU each time, and the process's CPU time went 0:45.47 → 0:45.49 → 0:45.49.
   3. **Fixed:** "Earlier offers", once opened, folded up again when a font or display-size change rebuilt the screen. The flow keeps it for the visit. Reproduced by hand at XL on 316 dp, `font_scale` 1.3 to 1.4, then the same steps on the fix (`shots/p11fix-f3-*.png`). Test: `HaggleFlowTest`.
   4. **Not changed (K19):** the last customer's faces are kept until the next arrive, on purpose, so the face can fade out.
   5. **Fixed in the words (K18):** the dev menu said "frame time", but it's the CPU's render time, without the GPU and the swap. It now says so, and so do TRD §0 and §10 and CLAUDE.md. DONE WHEN 5's 11.0 ms is a lower bound for F20 AC3.
@@ -1632,7 +1632,7 @@ STATUS: IN PROGRESS
 GOAL: Know whether to go on. G1 passes when at least 3 of 5 people keep playing past 10 minutes without being asked, or ask to keep playing (PRD §12.3; LLD U10).
 
 BUILD:
-- **Owner:** hand the phone with the G1 build to each of the 5 playtesters, one at a time. Use a stopwatch, and don't coach. Note the minutes played, whether they asked to continue, and one quote each.
+- **Owner:** hand the phone with the G1 build to each of the 5 playtesters, one at a time. Use a stopwatch, and don't coach. Note the minutes played, whether they asked to continue, and one quote each, or *declined* if the player prefers.
 - **Agent:** a G1 sheet to fill in; afterwards, the result goes into PRD §12.3 and LLD U10.
 - **If it fails:** rework the haggle (Phases 9 and 11, at most 2 rounds), then G1 again. After two failed reworks, stop.
 
@@ -1645,7 +1645,7 @@ TESTS: None.
 READS: PRD §12.3 (G1), §3; IDEA → Business verdict §8.
 
 DONE WHEN:
-1. PRODUCT — five rows (minutes, asked to continue, a quote) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
+1. PRODUCT — five rows (minutes, asked to continue, a quote, or *declined* if the player prefers) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
 2. PRODUCT — *Moved here from Phase 11 by the owner (2026-12-10):* the G1 build is installed on the owner's phone, connected to the PC for the first time, and plays → a screenshot from the phone.
 
 ASK FIRST IF: Fewer than 5 people can play within two weeks of Phase 11.
@@ -2804,7 +2804,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-13: everything built is in `main`: Phase 11, doc check 3, Phase 11's review fixes, Phase 11a and Phase 12's first two items (PRs #13–#18). Phase 12, G1, is IN PROGRESS and waits on the owner's five sessions, by 24 Dec. Doc check 4 is done.**
+**Updated 2026-12-13: everything built is in `main`: Phase 11, doc check 3, Phase 11's review fixes, Phase 11a, Phase 12's first two items and doc check 4 (PRs #13–#19). Phase 12, G1, is IN PROGRESS and waits on the owner's five sessions, by 24 Dec. Doc check 4's code review is fixed on `phase-12-g1`, waiting for its merge.**
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
@@ -2816,7 +2816,7 @@ PROGRESS:
 - **Phase 11a, the refactor:** one fixed clock for `core`'s tests (`core.testing.Clocks.SLICE_DAY`), and the guard keeps `HabitMatch`, `HabitTable` and `Habits` in `sim` and tests (DR7). Nothing the player sees changed, so the G1 build stands.
 - **Phase 11's code review is fixed and in `main`** (PR #15): replays stop at their first difference instead of crashing the dev menu; a frame that leaves the layout unsettled asks for another; "Earlier offers" survives a rebuilt screen; the dev menu says it shows CPU render time. K18–K20 hold what we live with.
 - **Phase 7 is DONE and in `main`** (PR #12). Its three Play checks moved to Phase 30, by the owner's decision.
-- **Doc check 3 is done and in `main`** (PR #14). The owner accepted its three proposals (2026-12-13): PRD F2 AC2's wording for "Earlier offers", DV-2's rest in Phase 23, and K16 in Phase 14. The next doc check is due after three more DONE phases (Phase 11a is the first).
+- **Doc check 3 is done and in `main`** (PR #14). The owner accepted its three proposals (2026-12-13): PRD F2 AC2's wording for "Earlier offers", DV-2's rest in Phase 23, and K16 in Phase 14.
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2860,7 +2860,7 @@ PROGRESS:
   - "Earlier offers" when the haggle's middle is full; a new customer starts at the top of the middle
   - `logic.game`'s `Habit`, `Habits`, `HabitTable`, `HabitMatch` (moved from `sim`, the tournament's report unchanged), `HaggleLab` (only `devtools` may use it, by the guard) and `Replay`
   - `devtools`: the haggle lab, the face sheet, the golden replays' hashes, and the frame time, in a dev menu that scrolls at XL
-- - **Phase 10's answers** (LLD U12, U18):
+- **Phase 10's answers** (LLD U12, U18):
   - faces drawn in code are cheap enough on `LowEnd_A9` (8–33 ms each compiled; 1.13 MB for 8), if each customer's faces are drawn when they arrive, on a worker, never mid-haggle
   - the cold start, in a build that isn't debuggable, is 1.0–1.55 s there, inside the 4 s budget
   - **a lost GL context blanks every texture drawn in code** (K15): Phase 11 makes them redraw themselves
@@ -2883,8 +2883,9 @@ PROGRESS:
 - **Phase 10 is DONE** (2026-12-06): its DONE WHEN passes. In `main` (PR #11). Its throwaway code is on `spike/faces`, local, to be deleted.
 - **Phase 7 is DONE** (2026-12-10). In `main` (PR #12). DONE WHEN 1, 2, 3 and 5 pass, and so does most of 4. The owner moved 4's live page on the phone, 6 and 7 to Phase 30's DONE WHEN 8.
 - **Phase 11 is DONE** (2026-12-10) and in `main` (PR #13), with its review fixes (PR #15). DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
-- **Phase 11a is DONE** (2026-12-13) and in `main` (PRs #16 and #17; #16 took only its first commit). Every DONE WHEN passes.
-- **Doc check 4 is done** (2026-12-13, at the owner's request, after Phase 11a), on branch `doc-check-4`.
+- **Phase 11a is DONE** (2026-12-13) and in `main` (PRs #16 and #18: #16 took only its first commit, and Phase 12's #18 carried the other four). Every DONE WHEN passes.
+- **Doc check 4 is done** (2026-12-13, at the owner's request, after Phase 11a) and in `main` (PR #19). The next doc check is due after three more DONE phases, counting from Phase 12.
+  - **Its code review is fixed (2026-12-13), on `phase-12-g1`:** thirteen findings. Twelve were stale or missing lines in the docs, now corrected: CURRENT STATE's merge status, the doc-check count, the session count, where the phone's start-up time sits (K6, DV-4, LLD U12), DV-5's idle measurement and its source, and the G1 sheet telling players what's noted and letting them decline. Finding 3 isn't a bug: a dev overlay sits on the stage root, a plain `Group`, where libGDX settles it within its own frame; `RenderOnDemandTest` now proves it. DONE WHEN 1 now reads "a quote, or *declined* if the player prefers", reworded by the owner (2026-12-13).
 - **Doc check 3 is done** (2026-12-10) and in `main` (PR #14).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
@@ -2894,8 +2895,6 @@ PROGRESS:
 - **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Owner:** open Phase 11's PR (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11-faces-and-lab) and merge it at your word.
-- **Owner:** merge `doc-check-4` (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/doc-check-4).
 - **Phase 12, G1, is IN PROGRESS** (2026-12-13). Its first two items are in `main` (PR #18): the G1 sheet (`docs/G1-SHEET.md`), and the G1 build on the owner's phone, which plays (DONE WHEN 2: PASS). Left: the owner's five sessions by 24 Dec, then the rows and the decision in PRD §12.3 and LLD U10 (DONE WHEN 1). Building waits for G1, by the owner's choice (2026-12-13): Phase 13 and everything after start only once it passes.
 - **Owner, for Phase 12:** run the five sessions with `docs/G1-SHEET.md` by 24 Dec, resetting the game before each, and send the five rows without names. The agent then writes them and the decision into PRD §12.3 and LLD U10.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
@@ -2934,7 +2933,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 20: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, and 1 for Phase 11a | Phases 3–11, 8a and 11a done; G1 (Phase 12, the owner's) left. About 20 against 16, 25% over: M2 is re-planned after G1, as decided, with this rate in mind |
+| M1 (Phases 3–12, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 21: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and 1 for Phase 12 so far | Phases 3–11, 8a and 11a done; G1 (Phase 12, the owner's) left. About 21 against 16, about 30% over: M2 is re-planned after G1, as decided, with this rate in mind |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2963,7 +2962,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K3 | libGDX 1.14.2's own back callback (Android 13+) asks for no frame, so back stalls when drawing on demand | Medium, worked around | Phase 4 (2026-11-25) | The launcher's own callback routes back instead (TD-35) | A libGDX release asks for a frame in its callback; then the workaround can go |
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
-| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone. **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`:** 1.0–1.55 s in a build that isn't debuggable, as first installed, and 0.96–1.10 s once compiled, against 1.4–3.1 s for the debug build; the art is now 0.1–0.25 s of it, and the fonts the biggest part (LLD U12) | Low | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted. On `LowEnd_A9` a build that isn't debuggable is well inside the budget, but the emulator runs on the PC's CPU | *Phase 12 (2026-12-13), on the owner's phone* (a vivo V2307, Android 15, 8 GB): the signed release's first launch took 1.03 s (`TotalTime: 1028`). That isn't the cheap phone. Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
+| K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone. **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`:** 1.0–1.55 s in a build that isn't debuggable, as first installed, and 0.96–1.10 s once compiled, against 1.4–3.1 s for the debug build; the art is now 0.1–0.25 s of it, and the fonts the biggest part (LLD U12). **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release's first launch took 1.03 s (`TotalTime: 1028`); that isn't the cheap phone | Low | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted. On `LowEnd_A9` a build that isn't debuggable is well inside the budget, but the emulator runs on the PC's CPU | Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
 | K7 | A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 13 adds `Repairs` beside `Invariants` (repair before reject, SV-3) and the backups to fall back on |
 | K8 | ~~An offer off the bazaar grid crashes `HaggleRules.respond`, and `HaggleFlow.startingOffer` can produce one~~ **Resolved in Phase 9 (2026-12-06):** item 2 made `refuseOffer` refuse an off-grid price (`Rejected.OFF_GRID`); item 5 floored `HaggleView`'s buying range to the grid at its source, so the slider and its starting price are always on it (`HaggleFlowTest.theSliderAlwaysStartsOnTheGrid`, DR2's off-grid cash) | — | The code review's finding 5 (2026-12-05) | — | — |
 | K9 | A release build still writes two lines to Android’s log, "creating OpenGL ES 2.0 context" and "Returning a GLES 2 context", from libGDX’s `GL2JNIView`, which calls Android’s log directly, past libGDX’s log level. TRD §10 says release builds log nothing | Low | Phase 8a’s proof (2026-12-06), on a build that isn’t debuggable | They carry no data, personal or otherwise, and everything else of libGDX’s and ours is silent | The release build (Phase 30): if code shrinking is turned on, R8 can strip Android’s log calls from release builds (`-assumenosideeffects class android.util.Log`) |
