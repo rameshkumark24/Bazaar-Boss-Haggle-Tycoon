@@ -515,6 +515,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** draw only while something moves or after input (`setContinuousRendering(false)` plus `requestRendering()`). Animations run on time, not on frame counts.
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell cmd battery unplug`, play for ten minutes, then `"$ADB" shell dumpsys batterystats $PKG` (from memory). Battery saver as in §7 (verified).
+- **As built:** the game draws on demand (TRD TD-35). *Phase 11's code review* added one exception: a frame that leaves the layout unsettled asks for one more, until it settles (`RenderOnDemand.needsAnotherFrame`). Idle stayed idle: 0.0% CPU, and the process's CPU time didn't grow over 6 s on `Medium_Phone_API_36.1` (`top`, 2026-12-10).
 
 #### DV-6 · Split screen and foldables — 6 · v1 · 12
 - **Trigger:** split screen gives the game half the height, and unfolding a foldable changes the width mid-haggle. The portrait lock doesn't hold in split screen.
