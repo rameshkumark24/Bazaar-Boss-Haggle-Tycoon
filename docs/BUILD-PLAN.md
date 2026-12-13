@@ -1632,7 +1632,7 @@ STATUS: IN PROGRESS
 GOAL: Know whether to go on. G1 passes when at least 3 of 5 people keep playing past 10 minutes without being asked, or ask to keep playing (PRD §12.3; LLD U10).
 
 BUILD:
-- **Owner:** hand the phone with the G1 build to each of the 5 playtesters, one at a time. Use a stopwatch, and don't coach. Note the minutes played, whether they asked to continue, and one quote each.
+- **Owner:** hand the phone with the G1 build to each of the 5 playtesters, one at a time. Use a stopwatch, and don't coach. Note the minutes played, whether they asked to continue, and one quote each, or *declined* if the player prefers.
 - **Agent:** a G1 sheet to fill in; afterwards, the result goes into PRD §12.3 and LLD U10.
 - **If it fails:** rework the haggle (Phases 9 and 11, at most 2 rounds), then G1 again. After two failed reworks, stop.
 
@@ -1645,7 +1645,7 @@ TESTS: None.
 READS: PRD §12.3 (G1), §3; IDEA → Business verdict §8.
 
 DONE WHEN:
-1. PRODUCT — five rows (minutes, asked to continue, a quote) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
+1. PRODUCT — five rows (minutes, asked to continue, a quote, or *declined* if the player prefers) and the decision (go, rework, or stop) are in PRD §12.3 and LLD U10 → the doc change.
 2. PRODUCT — *Moved here from Phase 11 by the owner (2026-12-10):* the G1 build is installed on the owner's phone, connected to the PC for the first time, and plays → a screenshot from the phone.
 
 ASK FIRST IF: Fewer than 5 people can play within two weeks of Phase 11.
@@ -2885,7 +2885,7 @@ PROGRESS:
 - **Phase 11 is DONE** (2026-12-10) and in `main` (PR #13), with its review fixes (PR #15). DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
 - **Phase 11a is DONE** (2026-12-13) and in `main` (PRs #16 and #18: #16 took only its first commit, and Phase 12's #18 carried the other four). Every DONE WHEN passes.
 - **Doc check 4 is done** (2026-12-13, at the owner's request, after Phase 11a) and in `main` (PR #19). The next doc check is due after three more DONE phases, counting from Phase 12.
-  - **Its code review is fixed (2026-12-13), on `phase-12-g1`:** thirteen findings. Twelve were stale or missing lines in the docs, now corrected: CURRENT STATE's merge status, the doc-check count, the session count, where the phone's start-up time sits (K6, DV-4, LLD U12), DV-5's idle measurement and its source, and the G1 sheet telling players what's noted and letting them decline. Finding 3 isn't a bug: a dev overlay sits on the stage root, a plain `Group`, where libGDX settles it within its own frame; `RenderOnDemandTest` now proves it. Whether DONE WHEN 1's "a quote" allows *declined* is the owner's to word.
+  - **Its code review is fixed (2026-12-13), on `phase-12-g1`:** thirteen findings. Twelve were stale or missing lines in the docs, now corrected: CURRENT STATE's merge status, the doc-check count, the session count, where the phone's start-up time sits (K6, DV-4, LLD U12), DV-5's idle measurement and its source, and the G1 sheet telling players what's noted and letting them decline. Finding 3 isn't a bug: a dev overlay sits on the stage root, a plain `Group`, where libGDX settles it within its own frame; `RenderOnDemandTest` now proves it. DONE WHEN 1 now reads "a quote, or *declined* if the player prefers", reworded by the owner (2026-12-13).
 - **Doc check 3 is done** (2026-12-10) and in `main` (PR #14).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
