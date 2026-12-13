@@ -34,9 +34,13 @@ public final class Replays {
         return replays;
     }
 
-    /** Plays lines {@code from} to {@code to}; fails on the first hash that differs. */
+    /** Plays lines {@code from} to {@code to}; fails on the first check that fails, which is where play stopped. */
     public static void play(Replay replay, Game game, Supplier<byte[]> lastSave, int from, int to) {
         for (Replay.Check check : replay.play(game, lastSave, from, to)) {
+            if (check.refused != null) {
+                throw new AssertionError(check.where + ": " + check.expected + " was refused: " + check.refused
+                        + ". The replay is wrong, or a rule changed what's allowed here.");
+            }
             if (!check.matches()) {
                 throw new AssertionError(check.where + ": the state's hash is " + check.actual + ", not "
                         + check.expected + ". If a rule or a number changed on purpose, record the replay again.");

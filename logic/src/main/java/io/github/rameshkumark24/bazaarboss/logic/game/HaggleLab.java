@@ -11,11 +11,14 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The haggle lab (PRD F2 AC9, F3 AC3; LLD §5). One habit against one seeded customer, round by round, through the
@@ -120,8 +123,13 @@ public final class HaggleLab {
             byPersonality.put(personality.id(), 0);
         }
         int women = 0;
+        Set<Long> visits = new HashSet<>();
         for (int i = 0; i < WEEK; i++) {
             Haggle haggle = game.state().day().haggle();
+            // Each pass must meet a new customer: a refused step would count the same one again, unseen.
+            if (haggle == null || !visits.add(haggle.visitId())) {
+                throw new IllegalStateException("customer " + (i + 1) + " of the week isn't a new one");
+            }
             CustomerTypeDef type = pack.customerType(game.state().day().visit(haggle.visitId()).customerTypeId());
             byPersonality.put(type.personalityId(), byPersonality.get(type.personalityId()) + 1);
             if (type.gender() == Gender.FEMALE) {
@@ -129,16 +137,23 @@ public final class HaggleLab {
             }
             HaggleView view = game.haggle().current().haggle();
             if (view.acceptAvailable()) {
-                game.haggle().accept(game.turn());
+                taken(game.haggle().accept(game.turn()), "accept");
             } else {
-                game.haggle().walkAway(game.turn());
+                taken(game.haggle().walkAway(game.turn()), "walk away");
                 if (game.haggle().current().haggle() != null) {
-                    game.haggle().walkAway(game.turn());
+                    taken(game.haggle().walkAway(game.turn()), "walk away from the call-back");
                 }
             }
-            game.haggle().continueToNext(game.turn());
+            taken(game.haggle().continueToNext(game.turn()), "continue");
         }
         return new Week(byPersonality, women, WEEK - women);
+    }
+
+    /** A step the week's player takes must be taken: a refusal would skew the counts without a sound. */
+    private static void taken(Outcome<HaggleStep> outcome, String step) {
+        if (!outcome.isOk()) {
+            throw new IllegalStateException("the week's " + step + " was refused: " + outcome.reason());
+        }
     }
 
     private static Round round(Habit.Move move, Response response, Visit visit, Haggle haggle, CustomerTypeDef type,

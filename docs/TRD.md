@@ -75,7 +75,7 @@ Every later choice cites these. The user numbers come from the Business verdict 
 | What | Target | Traces to | How it's met and measured |
 |---|---|---|---|
 | Tap → the customer starts to react | **p95 ≤ 100 ms** | §3 core loop; F2 | The logic step takes < 1 ms [A]. The save commit took p95 8–20 ms on the emulators (Phase 5, LLD U6; a cheap phone's storage is measured in Phase 29) and runs while a 300 ms reaction animation plays. The encode before it took p95 12–22 ms warm, and 30 ms on the first tap after a cold start (U5), so the codec is warmed while loading. To be measured on the 2–3 GB test phone (Q13) in Phase 29; the dev menu shows only the frame time so far (doc check 3) |
-| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). Measured in the dev menu: *since Phase 11,* the p95 of the render's own time (act and draw) over the last 300 frames drawn (`core.app.FrameTimes`), shown and logged when the menu opens |
+| Frame time in the haggle, auction and reveal | **p95 ≤ 33 ms** (never below 30 fps); aim for 16.7 ms | F20 AC3 | Shapes are cached as textures, and nothing is allocated per frame (§4.10). The dev menu shows, *since Phase 11,* the p95 of the render's own time on the CPU (act and draw) over the last 300 frames drawn (`core.app.FrameTimes`). That's a lower bound: the whole frame adds the GPU and the buffer swap, measured on the phone in Phase 29 (BUILD-PLAN K18) |
 | Cold start → first screen | **p95 ≤ 4 s** [A] | F1 AC3 (first offer within 30 s) | A stopwatch on the test phone |
 | Loading the save at launch | **≤ 100 ms** | F15 | ≤ 50 KB to parse: p95 16 ms on `LowEnd_A9` (Phase 5) |
 | Commit of a deal, bid, scrap, loan or upgrade | Finishes **before** its result is shown | F15 AC2; §7.10 of the PRD | §3.2 |
@@ -822,7 +822,7 @@ There's no API of ours for an old build to break. Its whole world is offline. Bu
 - *M4:* AdMob policy emails, and the ad review center checked weekly (H2-6).
 
 **Development-time measurements:**
-- The dev menu on the phone (debug builds): *since Phase 11,* the frame time's p95 over the last 300 frames drawn (`core.app.FrameTimes`). Commit time and heap aren't shown yet; Phase 29 adds them when it measures the cheap phone (doc check 3).
+- The dev menu on the phone (debug builds): *since Phase 11,* the p95 of the render's time on the CPU, act and draw, over the last 300 frames drawn (`core.app.FrameTimes`). It leaves out the GPU's work and the buffer swap, so it isn't F20 AC3's whole frame: Phase 29 measures that on the phone (BUILD-PLAN K18; code review 2026-12-10). Commit time and heap aren't shown yet; Phase 29 adds them when it measures the cheap phone (doc check 3).
 - The simulator report: bot results by personality (DR11), dead-end count (F11), predicted time to the shop (Check 3).
 
 **Shipping safely** — a bad release can't be rolled back (§0.5):

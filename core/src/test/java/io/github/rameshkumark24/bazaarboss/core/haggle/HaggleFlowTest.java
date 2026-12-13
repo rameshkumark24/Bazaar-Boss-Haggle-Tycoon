@@ -322,4 +322,19 @@ class HaggleFlowTest {
             this.health = health;
         }
     }
+
+    /**
+     * "Earlier offers", once opened, stays open for the rest of that haggle, through a screen built again on a
+     * font or display-size change (DV-2; DESIGN §6; code review 2026-12-10, finding 3). The next customer's starts
+     * collapsed.
+     */
+    @Test
+    void earlierOffersOpened_staysOpenForThatHaggle_whateverScreenShowsIt() {
+        long visit = display.rendered.haggle().visitId();
+        assertFalse(flow.historyOpened(visit));
+        flow.openHistory(visit);
+        flow.attach(new FakeDisplay());
+        assertTrue(flow.historyOpened(visit), "a rebuilt screen asks the flow");
+        assertFalse(flow.historyOpened(visit + 1), "another customer's history starts collapsed");
+    }
 }

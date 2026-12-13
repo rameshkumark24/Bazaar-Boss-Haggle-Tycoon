@@ -71,7 +71,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Debug builds and the desktop window only; null in a release build. */
     private DevTools devTools;
     private Actor devOverlay;
-    /** The render's own time, for the dev menu's frame time (F20 AC3). */
+    /** The render's own time on the CPU, for the dev menu. */
     private final FrameTimes frameTimes = new FrameTimes();
 
     public BazaarBossGame(PlatformServices platform) {
@@ -231,6 +231,9 @@ public class BazaarBossGame extends ApplicationAdapter {
         ScreenUtils.clear(Palette.SURFACE);
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
+        if (RenderOnDemand.needsAnotherFrame(app)) {
+            Gdx.graphics.requestRendering();
+        }
         frameTimes.add(System.nanoTime() - started);
     }
 

@@ -25,6 +25,8 @@ public final class HaggleFlow implements TapGuard.Display {
     private HaggleStep lastHaggle;
     private long chosen;
     private boolean paused;
+    /** The visit whose "Earlier offers" the player opened (DV-2): kept here, since the screen is built again. */
+    private long historyOpened = Long.MIN_VALUE;
 
     public HaggleFlow(Game game) {
         this.game = game;
@@ -49,6 +51,16 @@ public final class HaggleFlow implements TapGuard.Display {
 
     public HaggleStep shown() {
         return shown;
+    }
+
+    /** Whether the player opened this visit's earlier offers. */
+    boolean historyOpened(long visitId) {
+        return historyOpened == visitId;
+    }
+
+    /** The player opened this visit's earlier offers: they stay open for the rest of its haggle. */
+    void openHistory(long visitId) {
+        historyOpened = visitId;
     }
 
     public boolean isPaused() {

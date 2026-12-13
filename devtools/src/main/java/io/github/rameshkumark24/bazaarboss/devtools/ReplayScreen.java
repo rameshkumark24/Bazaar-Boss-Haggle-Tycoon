@@ -32,32 +32,38 @@ final class ReplayScreen extends DevScreen {
                 replays.add(Replay.parse(name.trim(), Gdx.files.classpath(FOLDER + name.trim()).readString("UTF-8")));
             }
         }
+        // A replay stops at its first failed check, so a phone that computes differently shows where, not a crash.
         List<List<Replay.Check>> played = new ArrayList<>();
         int hashes = 0;
-        int differ = 0;
+        int matched = 0;
         for (Replay replay : replays) {
             List<Replay.Check> checks = replay.playInMemory(game.pack());
             played.add(checks);
+            hashes += replay.hashLines();
             for (Replay.Check check : checks) {
-                hashes++;
-                differ += check.matches() ? 0 : 1;
-                Gdx.app.log("BazaarBoss", "replay " + check.where + ": " + check.actual
-                        + (check.matches() ? "" : ", but the file says " + check.expected));
+                matched += check.matches() ? 1 : 0;
+                Gdx.app.log("BazaarBoss", "replay " + check.where + ": " + describe(check));
             }
         }
-        body.add(wrapped(differ == 0
+        body.add(wrapped(matched == hashes
                 ? "All " + hashes + " hashes are the files', which the JVM's ReplayTest checks."
-                : differ + " of " + hashes + " hashes differ from the files'.", Type.LABEL, Palette.TEXT))
-                .growX().left().row();
+                : matched + " of " + hashes + " hashes are the files'. A replay stops where the phone's state left"
+                        + " the file's.", Type.LABEL, Palette.TEXT)).growX().left().row();
         for (int r = 0; r < replays.size(); r++) {
             body.add(wrapped(replays.get(r).name + ", seed " + replays.get(r).seed, Type.LABEL, Palette.TEXT))
                     .growX().left().padTop(Space.S16).row();
             for (Replay.Check check : played.get(r)) {
-                String line = check.where.substring(check.where.indexOf("line")) + ": " + check.actual
-                        + (check.matches() ? "" : ", but the file says " + check.expected);
-                body.add(wrapped(line, Type.BODY, check.matches() ? Palette.TEXT_MUTED : Palette.TEXT)).growX()
-                        .left().padTop(Space.S4).row();
+                body.add(wrapped("line " + check.line + ": " + describe(check), Type.BODY,
+                        check.matches() ? Palette.TEXT_MUTED : Palette.TEXT)).growX().left().padTop(Space.S4).row();
             }
         }
+    }
+
+    /** A hash, as the JVM's; one that differs, with the file's; or a refused command, with why. */
+    private static String describe(Replay.Check check) {
+        if (check.refused != null) {
+            return check.expected + " was refused (" + check.refused + ")";
+        }
+        return check.actual + (check.matches() ? "" : ", but the file says " + check.expected);
     }
 }

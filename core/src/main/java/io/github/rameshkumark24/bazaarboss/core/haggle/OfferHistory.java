@@ -25,13 +25,16 @@ final class OfferHistory extends Table {
     static final int KEPT_ROUNDS = 2;
 
     private final Styles styles;
+    /** Remembers an opened history through a screen built again (a font or display-size change). */
+    private final HaggleFlow flow;
     private final GameButton earlier;
     private HaggleView haggle;
     private boolean collapsed;
     private boolean expanded;
 
-    OfferHistory(Styles styles) {
+    OfferHistory(Styles styles, HaggleFlow flow) {
         this.styles = styles;
+        this.flow = flow;
         top().left();
         earlier = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.EARLIER_OFFERS))
                 .onTap(this::expand);
@@ -39,9 +42,9 @@ final class OfferHistory extends Table {
 
     void show(HaggleView next) {
         if (haggle == null || haggle.visitId() != next.visitId()) {
-            // A new customer's history starts whole.
+            // A new customer's history starts whole; one opened before this screen was built stays open.
             collapsed = false;
-            expanded = false;
+            expanded = flow.historyOpened(next.visitId());
         }
         haggle = next;
         rebuild();
@@ -63,6 +66,7 @@ final class OfferHistory extends Table {
     }
 
     private void expand() {
+        flow.openHistory(haggle.visitId());
         expanded = true;
         collapsed = false;
         rebuild();

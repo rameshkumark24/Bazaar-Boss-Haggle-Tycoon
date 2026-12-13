@@ -117,7 +117,8 @@ public final class DfLabel extends Widget {
         useOwnScale();
         cache.setText(layout, 0, 0);
         // As libGDX's Label does: once the label knows its width, a wrapped height that changed asks the
-        // layout again. The root-most widget group retries within the same frame.
+        // layout again. Under the game's screens a parent group has already laid out this frame, so the game
+        // draws another (RenderOnDemand.needsAnotherFrame).
         if (wrap && lines() != linesBefore) {
             invalidateHierarchy();
         }

@@ -3,8 +3,9 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 import java.util.Arrays;
 
 /**
- * The render's own time, act and draw, over the last frames drawn: F20 AC3's p95 (TRD §0: at most 33 ms on
- * {@code LowEnd_A9}), read from the dev menu. A fixed ring, so recording a frame allocates nothing (TRD §4.10);
+ * The render's own time on the CPU, act and draw, over the last frames drawn, read from the dev menu. It isn't
+ * F20 AC3's whole frame (TRD §0: p95 at most 33 ms), which adds the GPU's work and the buffer swap: Phase 29
+ * measures that on the phone (BUILD-PLAN K18). A fixed ring, so recording a frame allocates nothing (TRD §4.10);
  * only reading it sorts a copy. Drawing on demand, an idle screen adds no frames.
  */
 public final class FrameTimes {
