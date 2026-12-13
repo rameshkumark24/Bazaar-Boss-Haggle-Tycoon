@@ -221,7 +221,8 @@ PROGRESS:
   - **Item 3:** the upload key exists outside git, at `C:\Users\Asus\keys\bazaarboss-upload.jks` (PKCS12, alias `upload`, RSA 4096, 10,000 days). Its password is in a password manager, and the file is backed up twice (the owner confirmed). `git status` shows no `.jks` or `.keystore`. In Git Bash `keytool` isn't on the PATH, and a pasted command picked up invisible characters, so the key was made by double-clicking `make-upload-key.bat` in that folder: it runs the JDK's `keytool` in a Windows console, where the password stays hidden.
   - **Item 4:** the Play Console app entry exists: "Bazaar Boss: Haggle Tycoon", a free game, package `io.github.rameshkumark24.bazaarboss` (a screenshot of its dashboard, 2026-12-07). Play Console shows a "Declare your trader status" banner (the EU's Digital Services Act); it doesn't block the internal track.
   - Phase 7's needs from this phase are met: the upload key, the Play Console entry, and the game's email (the owner's own, PRD CR12).
-- **Left:** item 2 (the requests log), item 5 (each tester's Android version), item 6 (the borrowed phone) and the rest of item 7 (gdx-tools, the API 24 image, the sounds).
+- **Item 5, the G1 part (the owner, 2026-12-13):** the 5 G1 playtesters are picked from the 20, and each can play by 24 Dec. **Decided by the owner the same day:** Phase 12 starts on that; the rest of this phase carries on alongside, since only Phases 16, 23, 28, 29 and 30 need it.
+- **Left:** item 2 (the requests log), item 5 (each closed tester's Android version), item 6 (the borrowed phone) and the rest of item 7 (gdx-tools, the API 24 image, the sounds).
 
 ---
 
@@ -1582,7 +1583,7 @@ PROGRESS:
 
 ## Phase 11a — Refactor: doc check 3's code-health findings
 
-STATUS: IN PROGRESS
+STATUS: DONE (2026-12-13)
 
 GOAL: Fix the two code-health problems doc check 3 found (2026-12-10). Nothing a player sees changes, and the release build behaves as the G1 build does.
 
@@ -1614,12 +1615,19 @@ PROGRESS:
   1. **One fixed clock:** `core.testing.Clocks.SLICE_DAY`, the only anonymous `Clock` left in `core`'s tests. `TestDisks.CLOCK` and the two haggle tests' copies go. LLD §5's test-helpers row names it.
   2. **The guard:** LLD §2.3's row first: `HabitMatch`, `HabitTable` and `Habits` may be named only by `sim` and tests, and `HaggleLab` by `devtools` too; `Habit`, the move kinds, stays open. Then `DependencyRules` and fixtures that bite: `core` or `devtools` naming `HabitMatch`, by import or full name, fails; `sim` naming it passes.
   3. **The proof:** every DONE WHEN with its output.
-
+- **Item 1 done (2026-12-13): one fixed clock.** `core.testing.Clocks.SLICE_DAY` replaces `TestDisks.CLOCK` and the copies in `HaggleFlowTest` and `OfferHistoryTest`; `GameThroughTheWriterTest` and `SaveWriterKillPointTest` use it too. The two haggle tests moved from `1_795_000_000_000` to the slice day, and nothing in them depended on the day. LLD §5's test-helpers row names it. `./gradlew :core:test`: `BUILD SUCCESSFUL`.
+- **Item 2 done (2026-12-13): the guard covers the habit classes.** LLD §2.3's row first: `HabitMatch`, `HabitTable` and `Habits` only in `sim` and tests, `HaggleLab` in `devtools` too, and `Habit` open. Then `DependencyRules.HABIT_CLASSES`. `DependencyRulesTest.theHabitClassesStayInSimAndTests` failed first, then passed: `devtools` or `core` naming one, by import or full name, fails; `devtools` naming `Habit` and `HaggleLab`, or `sim` naming `HabitMatch`, passes. `theRepositoryFollowsTheMatrix` still passes.
+- **The proof (2026-12-13):**
+  1. **PASS:** `./gradlew check` → `BUILD SUCCESSFUL`. With a `HabitMatch` import added to `core`'s `RenderOnDemand` for the test, the guard failed the build: `core/…/core/app/RenderOnDemand.java:4: uses HabitMatch, whose match hands out a customer's walk-away price: only the simulator and tests may; devtools goes through HaggleLab (DR7; LLD §2.3)`. The import was taken out again. The fixture also asserts `core` naming `HabitMatch`.
+  2. **PASS:** `grep -rn "new Clock()" core/src/test` → only `core/testing/Clocks.java:12:    public static final Clock SLICE_DAY = new Clock() {`.
+  3. **PASS:** `ReplayTest` 4/4, `ReplayDivergenceTest` 3/3, `ReplayThroughTheWriterTest` 1/1. `git diff origin/main -- logic/src/test/resources/replays sim/reports` is empty: the hashes and the tournament's report are as they were.
+- **Nothing on screen changed,** so there are no screenshots and no DESIGN §10 answers.
+- **Left:** nothing.
 ---
 
 ## Phase 12 — G1: is the haggle fun?
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Know whether to go on. G1 passes when at least 3 of 5 people keep playing past 10 minutes without being asked, or ask to keep playing (PRD §12.3; LLD U10).
 
@@ -1647,6 +1655,27 @@ DEPENDS ON: Phase 11; Phase 2 (the playtesters).
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-13** on branch `phase-12-g1`, cut from `phase-11a-refactor` at `c46a88c`: PR #16 merged only Phase 11a's first commit, and the owner chose to build on 11a's branch, so this phase's PR carries 11a's last four commits too (the branch rule, as Phase 4 did). Phase 2's playtesters are picked, and the owner decided Phase 12 starts on that (Phase 2's PROGRESS). The 5 can each play by 24 Dec, inside ASK FIRST IF's two weeks.
+- **The plan:**
+  1. **The G1 sheet** (`docs/G1-SHEET.md`): how to reset the game before each player, what to say, when to stop the stopwatch, what to write down, and the pass rule. Players are P1–P5; no names in git.
+  2. **The G1 build on the owner's phone** (DONE WHEN 2): the release build from this branch, signed with the upload key, installed over USB once the owner connects the phone, then launched and played, with screenshots from the phone. It's the first real-phone install, so CLAUDE.md gets the commands once they've run.
+  3. **The owner's five playtests**, by 24 Dec, with the build unchanged throughout.
+  4. **The result:** the five rows and the decision (go, rework or stop) in PRD §12.3 and LLD U10 (DONE WHEN 1); then CURRENT STATE, and M2's re-plan, as decided after doc check 2.
+- **Item 1 done (2026-12-13): the G1 sheet**, `docs/G1-SHEET.md`. It covers:
+  - setting up the phone once
+  - resetting the game before each player (Settings → Apps → Bazaar Boss → Storage → Clear storage), so each starts as a new player at the walk-in seller
+  - the one sentence to say, and when the stopwatch starts and stops
+  - one question afterwards for the quote
+  - the five rows (P1–P5, no names), and the pass rule from PRD §12.3
+- **Item 2 done (2026-12-13): the G1 build is on the owner's phone, and plays.** DONE WHEN 2: **PASS**.
+  - **The phone:** a vivo V2307 on Android 15 (API 35), 1080 × 2400 at 440 dpi, 8 GB RAM. It's connected to the PC for the first time, with USB debugging allowed.
+  - **The build:** the release from this branch, signed with the upload key (`apksigner`: `3a44b429…`), versionCode 1.
+  - **Install and launch:** `adb install` → `Success`; the first launch: `Status: ok`, `LaunchState: COLD`, `TotalTime: 1028` (1.03 s against TRD §0.4's 4 s; the cheap phone is still Phase 29's).
+  - **It plays** (`shots/p12-phone-g1-launch.png`): mid-haggle with a shrewd trader, the face, the mood word, patience, the history and the tag all drawn.
+  - **A deal** (`shots/p12-phone-g1-deal.png`): "you sold it for ₹380", "−₹140 loss" in the loss colour with its word, "+1 reputation: a fair deal", the verdict line and "Game money. No real money." The crash log holds nothing from the game.
+  - **The zoom test:** the smallest caption and the speech line have one-pixel edges, with no blur or bleeding.
+  - **One capture caught another app** the owner was using when the game had been sent to the back. It was deleted at once, unkept. Since then every capture from the phone first checks that the game is in focus (`dumpsys window`'s `mCurrentFocus`) and skips otherwise; the next one did.
+  - CLAUDE.md now has the real-phone commands, run as recorded here.
 
 If Phase 1 landed in the middle band (370–1,599), building stops here, and the Business verdict is re-run with G1's result.
 
@@ -1707,7 +1736,7 @@ GOAL: The stall is home. A day brings 5–8 customers (sellers and buyers asking
 BUILD:
 - **`day.DayState`** with its phases: morning, trading, evening.
 - **`DayPlanner`:** 5–8 visits; buyers want displayed items; walk-in sellers bring items.
-  - **Who comes over a week** (K16; *added by doc check 3, for the owner's review*): every personality at least once, women as well as men (PRD F3 AC3 [A]). Today's chain misses the rushed buyer in 12% of weeks, because the busy shopper only buys. Check it with `game.HaggleLab.week`, moved onto the day planner.
+  - **Who comes over a week** (K16; *added by doc check 3, accepted by the owner 2026-12-13*): every personality at least once, women as well as men (PRD F3 AC3 [A]). Today's chain misses the rushed buyer in 12% of weeks, because the busy shopper only buys. Check it with `game.HaggleLab.week`, moved onto the day planner.
 - **`stock.Display`:** slots, auto-display (F6 AC8), and taking items off display.
 - **The stall screen:**
   - cash in Indian grouping, with the coin icon; reputation; the day number; display slots ("Empty"); waiting customers; mute
@@ -2069,7 +2098,7 @@ BUILD:
 - **TalkBack** gets one spoken announcement (DV-9).
 - **Split screen:** below the minimum size, a "Make the window bigger to play" card (DV-6).
 - **Animations off:** fades only (DESIGN §4).
-- **The haggle screen at XL text on 316 dp** (DV-2's rest, K14; *added by doc check 3, for the owner's review*): the panel leaves the middle room for the face and the speech line, and below 300 dp the whole layout scales down evenly. Phase 11 did the history's part.
+- **The haggle screen at XL text on 316 dp** (DV-2's rest, K14; *added by doc check 3, accepted by the owner 2026-12-13*): the panel leaves the middle room for the face and the speech line, and below 300 dp the whole layout scales down evenly. Phase 11 did the history's part.
 
 OUT OF SCOPE: Music (not in v1); notifications (after G3).
 
@@ -2775,7 +2804,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-10: Phase 11, faces and the haggle lab, is DONE on branch `phase-11-faces-and-lab`, waiting for its PR and the owner's merge. DONE WHEN 1–5 pass; the owner moved 6 (the G1 build on the phone, and on the internal track) to Phases 12 and 30.**
+**Updated 2026-12-13: Phase 11a, the refactor from doc check 3, is DONE on branch `phase-11a-refactor`, waiting for its PR and the owner's merge. Phase 11, doc check 3 and Phase 11's review fixes are in `main` (PRs #13, #14 and #15). Next is Phase 12, G1: the owner's playtests, with the phone connected.**
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
@@ -2784,8 +2813,10 @@ PROGRESS:
   - the simulator's habits moved into `logic.game`; the haggle lab, the face sheet, the golden replays' hashes on the phone and the frame time in the dev menu
   - DONE WHEN 1–5 pass: the phone's replay hashes are the JVM's; ten minutes of mixed haggles on the release build with no dead end; F20 AC3 is a p95 of 11.0 ms on `LowEnd_A9`
   - **found:** a week of customers misses the rushed buyer 12% of the time (K16, for Phase 14)
+- **Phase 11a, the refactor:** one fixed clock for `core`'s tests (`core.testing.Clocks.SLICE_DAY`), and the guard keeps `HabitMatch`, `HabitTable` and `Habits` in `sim` and tests (DR7). Nothing the player sees changed, so the G1 build stands.
+- **Phase 11's code review is fixed and in `main`** (PR #15): replays stop at their first difference instead of crashing the dev menu; a frame that leaves the layout unsettled asks for another; "Earlier offers" survives a rebuilt screen; the dev menu says it shows CPU render time. K18–K20 hold what we live with.
 - **Phase 7 is DONE and in `main`** (PR #12). Its three Play checks moved to Phase 30, by the owner's decision.
-- **Doc check 3 is done** (2026-12-10), on branch `doc-check-3`, cut from Phase 11's branch, so it merges after Phase 11. It fixed the docs where the code had moved on, and added Phase 11a (two code-health fixes), K17, and, for the owner's review, DV-2's rest in Phase 23 and K16 in Phase 14. The next doc check is due after three more DONE phases.
+- **Doc check 3 is done and in `main`** (PR #14). The owner accepted its three proposals (2026-12-13): PRD F2 AC2's wording for "Earlier offers", DV-2's rest in Phase 23, and K16 in Phase 14. The next doc check is due after three more DONE phases (Phase 11a is the first).
 
 **Built so far:**
 - **The planning docs:** PRD, TRD, APP-FLOW, DESIGN, EDGE-CASES, MONETISATION, LLD, and this plan.
@@ -2851,8 +2882,9 @@ PROGRESS:
 - **Phase 9 is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #10).
 - **Phase 10 is DONE** (2026-12-06): its DONE WHEN passes. In `main` (PR #11). Its throwaway code is on `spike/faces`, local, to be deleted.
 - **Phase 7 is DONE** (2026-12-10). In `main` (PR #12). DONE WHEN 1, 2, 3 and 5 pass, and so does most of 4. The owner moved 4's live page on the phone, 6 and 7 to Phase 30's DONE WHEN 8.
-- **Phase 11 is DONE** (2026-12-10), on branch `phase-11-faces-and-lab`, not yet in `main`. DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
-- **Doc check 3 is done** (2026-12-10), on branch `doc-check-3`, waiting to merge after Phase 11.
+- **Phase 11 is DONE** (2026-12-10) and in `main` (PR #13), with its review fixes (PR #15). DONE WHEN 1–5 pass; the owner moved 6 to Phase 12 (the build on the phone) and Phase 30 (the internal track).
+- **Phase 11a is DONE** (2026-12-13), on branch `phase-11a-refactor`, not yet in `main`. Every DONE WHEN passes.
+- **Doc check 3 is done** (2026-12-10) and in `main` (PR #14).
 - **Doc check 2 is done,** and in `main` with Phases 6 and 8 (PRs #7 and #8).
   - **Its code review is fixed there (2026-12-06):** ten findings. Eight are fixed, each with a test that failed first. Finding 7 was resolved by rewording DESIGN §2.7, on the owner's word (2026-12-05). Finding 5 isn't a bug today and is K8. A save whose links don't hold is now rejected instead of crashing every launch (K7 until Phase 13's repairs). The validator now asks the haggle rules about each personality, and refuses a pack where nobody sells. Proven on the emulator: the storage-full banner leaving no gap, the pause card's unsaved line (also at XL), "Offer" with nothing in reach, and an unreadable save.
 - Every other phase is NOT STARTED.
@@ -2862,9 +2894,9 @@ PROGRESS:
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Owner:** open Phase 11's PR (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11-faces-and-lab) and merge it at your word.
-- **Owner:** merge `doc-check-3` after Phase 11 (its own PR: https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/doc-check-3), and say yes or no to its proposals: DV-2's rest in Phase 23, K16 in Phase 14, and PRD F2 AC2's wording for "Earlier offers".
-- **Agent:** Phase 11a, the refactor (about 1 session). Nothing the player sees changes, so the G1 build stays valid.
-- **Phase 12, G1:** connect your phone; the agent installs the G1 build on it (Phase 12's DONE WHEN 2) and makes the G1 sheet; then the five playtests are yours. It doesn't wait for 11a.
+- **Owner:** merge Phase 11a's follow-up PR. PR #16 took only its first commit; items 1 and 2, the DONE commit and the decisions of 2026-12-13 follow from the same branch: https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11a-refactor
+- **Phase 12, G1, is IN PROGRESS** (2026-12-13), on branch `phase-12-g1`, cut from `phase-11a-refactor`: its PR carries 11a's last four commits too. The G1 sheet is written (`docs/G1-SHEET.md`) and the G1 build is on the owner's phone and plays (DONE WHEN 2: PASS). Left: the owner's five sessions by 24 Dec, then the rows and the decision in PRD §12.3 and LLD U10 (DONE WHEN 1). Phase 13 and everything after wait for G1's result.
+- **Owner, for Phase 12:** run the five sessions with `docs/G1-SHEET.md` by 24 Dec, resetting the game before each, and send the five rows without names. The agent then writes them and the decision into PRD §12.3 and LLD U10.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
@@ -2901,7 +2933,7 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 19: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, and about 2 for Phase 11 | Phases 3–11 and 8a done; Phase 11a (about 1) and G1 (Phase 12, the owner's) left. About 20 against 16, 25% over: M2 is re-planned after G1, as decided, with this rate in mind |
+| M1 (Phases 3–12, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 20: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, and 1 for Phase 11a | Phases 3–11, 8a and 11a done; G1 (Phase 12, the owner's) left. About 20 against 16, 25% over: M2 is re-planned after G1, as decided, with this rate in mind |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
@@ -2938,7 +2970,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K11 | Buyers ask for items in the godown, since the stall's display doesn't exist yet | Low, by design until Phase 14 | Phase 9, item 4 (2026-12-06) | `displaySlot` is always null, and the reader refuses anything else | Phase 14's stall: buyers want what's on display (PRD F4), and `VisitFactory.buyer`'s callers pick from the display |
 | K12 | Bohni and today's deals reset only at a day's end, and there's no day loop yet, so bohni comes once a game and `day.deals` grows with the session (about 230 bytes a deal in the save) | Low | Phase 9, item 4 (2026-12-06) | About 200 deals in one session would pass TRD §0's 50 KB ceiling for the save; at ~30 s a haggle that's hours of play, longer than any test session so far | Phase 14's day loop clears both at the day's end, after the kanakku |
 | K13 | The tough bargainer doesn't punish creeping in money, though F3 pairs them. A creeper opens at −25%, already above his walk-away price, then creeps a step a round; when that uses up his patience, DR8 makes him accept the creeper's price, so the creeper does second-best against him in the tournament (−760 bp of worth, against the median −1,611). He still reacts visibly to it (mood and patience: F2 AC9 holds) | Medium, design | Phase 9's bot tournament (2026-12-06) | DR11 still holds: the creeper loses to the con artist by 9,077 bp. The owner chose to leave DR8 as it is for now (2026-12-06) | The haggle lab and G1 (Phases 11–12), where the haggle's feel is tuned with players: for example a lower opening share for him, so −25% is below his line, or creeping costing him more mood than patience. A change to DR8 is a PRD decision |
-| K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in **Phase 23** (it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3, for the owner's review). For example the chips in one row of smaller targets at that width, or the panel's caption dropped when space is short. *Phase 11 did the history's part: "Earlier offers", and a new customer starts at the top of the middle* |
+| K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in **Phase 23** (it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3, accepted by the owner 2026-12-13). For example the chips in one row of smaller targets at that width, or the panel's caption dropped when space is short. *Phase 11 did the history's part: "Earlier offers", and a new customer starts at the top of the middle* |
 | K15 | ~~**A lost GL context blanks every texture drawn in code**~~ **Resolved in Phase 11 (2026-12-10):** every drawn texture is a managed `CanvasTextureData` that redraws itself from its recipe when libGDX reloads textures (TRD §4.10). Proven with `--ez dropGlContext true`, Home and back, on `Medium_Phone_API_36.1` and `LowEnd_A9`: libGDX logged `Managed textures/app: { 22 }`, and the face, marks, panels, cards, buttons, tag and slider all came back drawn (`shots/p11-face-after-context-loss.png`, `p11-lowend-after-context-loss*.png`). *As found* (EDGE-CASES LC-5): the face, the patience marks, the panels and cards, the buttons' fills, the tag and the slider come back black or empty and stay so; only the text survives. libGDX reloads only textures it loaded from files, and the art's (TRD TD-40) come from Pixmaps | High when it happens | Phase 10's spike (2026-12-06), forcing the loss on `LowEnd_A9` | It needs a phone that drops the context while the game is paused; the emulators keep it unless told not to. No crash, and the save is untouched: a restart draws everything again | Phase 11, with the face kit (TRD §4.10's performance rules): each drawn texture keeps its inputs (the kit, the mood, the size, the density) and redraws itself when libGDX reloads textures, for example as a managed `TextureData` that redraws its canvas. Tested by forcing the loss as Phase 10 did |
 | K16 | **A week doesn't always bring all five personalities** (PRD F3 AC3 [A]). Over 1,000 seeded weeks in the haggle lab (56 customers each, the player taking each price the cash covers), the rushed buyer was missing from 119 (12%). Women and men came in every week, about half each. The busy shopper is the only rushed buyer and only buys, and a buyer comes only when there's stock, half the time, as one of three buyer types | Medium | Phase 11's haggle lab (2026-12-10) | The customer chain is Phase 9's stand-in for the stall's queue; F3 AC3 is an assumption to check, and the lab now checks it | Phase 14's stall queue, which decides who comes: for example a day that brings each personality at least once a week, or a buyer that sells too. Check it again in the lab (`HaggleLab.week`) |
 | K17 | `HaggleScreen` is 449 lines against the size guard's 500 (LLD §4.11). Phase 14 (the stall) and Phase 15 (Inspect) add to the haggle screen | Low | Doc check 3 (2026-12-10) | The guard fails the build before it grows past the cap, and splitting it now would change the G1 build mid-playtest | The phase that first needs the room: move the panel (chips, slider, actions) into its own class |

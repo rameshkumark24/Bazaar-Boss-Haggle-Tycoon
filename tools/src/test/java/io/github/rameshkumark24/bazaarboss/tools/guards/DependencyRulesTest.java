@@ -152,6 +152,20 @@ class DependencyRulesTest {
         assertNone(check(core("app", "import " + ROOT + "logic.game.Game;")));
     }
 
+    /** HabitMatch hands out a Visit, walk-away price and all (DR7): only sim and tests name the habit classes. */
+    @Test
+    void theHabitClassesStayInSimAndTests() {
+        assertProblem(check(file("devtools", ROOT + "devtools", "import " + ROOT + "logic.game.HabitMatch;")),
+                "walk-away price");
+        assertProblem(check(core("app", "import " + ROOT + "logic.game.HabitMatch;")), "walk-away price");
+        assertProblem(check(core("app", "import " + ROOT + "logic.game.Habits;")), "walk-away price");
+        assertProblem(check(core("app", "final class F { Object f() { return " + ROOT
+                + "logic.game.HabitTable.class; } }")), "walk-away price");
+        assertNone(check(file("devtools", ROOT + "devtools", "import " + ROOT + "logic.game.Habit;",
+                "import " + ROOT + "logic.game.HaggleLab;")));
+        assertNone(check(file("sim", ROOT + "sim", "import " + ROOT + "logic.game.HabitMatch;")));
+    }
+
     @Test
     void toolsAndTheSimulatorMayUseAnything() {
         assertNone(check(file("tools", ROOT + "tools", "import " + ROOT + "logic.haggle.HaggleRules;")));

@@ -14,7 +14,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,22 +27,6 @@ import org.junit.jupiter.api.Test;
  */
 class HaggleFlowTest {
 
-    private static final Clock CLOCK = new Clock() {
-        @Override
-        public long nowUtcMs() {
-            return 1_795_000_000_000L;
-        }
-
-        @Override
-        public long monotonicMs() {
-            return 0;
-        }
-
-        @Override
-        public int zoneOffsetMs(long utcMs) {
-            return 19_800_000;
-        }
-    };
 
     private final List<Long> commits = new ArrayList<>();
     private final FakeDisplay display = new FakeDisplay();
@@ -50,7 +34,7 @@ class HaggleFlowTest {
 
     @BeforeEach
     void startANewGame() {
-        Game game = Game.newGame(Content.pack(), CLOCK, (seq, document) -> commits.add(seq), 42L, 1);
+        Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> commits.add(seq), 42L, 1);
         flow = new HaggleFlow(game);
         flow.attach(display);
         flow.committed(lastCommit());

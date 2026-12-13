@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.DyingDisk;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.Heard;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.QueuePoster;
@@ -41,7 +42,7 @@ class SaveWriterKillPointTest {
         SaveWriter writer = SaveWriter.open(folder.key(), disk, renderThread);
         SaveSink toWriter = writer.sinkFor(heard);
         List<byte[]> sent = new ArrayList<>();
-        Game game = Game.newGame(Content.pack(), TestDisks.CLOCK, (seq, document) -> {
+        Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> {
             sent.add(document);
             toWriter.commit(seq, document);
         }, 42, 1);
