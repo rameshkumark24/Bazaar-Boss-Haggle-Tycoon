@@ -71,6 +71,9 @@ PKG=io.github.rameshkumark24.bazaarboss.dev   # debug builds since Phase 6 (BR-5
 | Check 16 KB page alignment (ST-4) | `"$SDK/build-tools/35.0.0/zipalign.exe" -c -P 16 -v 4 android/build/outputs/apk/release/android-release.apk` | `lib/…/libgdx.so (OK)` for each of the four ABIs, then `Verification succesful` (sic). Verified 2026-12-09 |
 | Install and launch the release build | `"$ADB" install android/build/outputs/apk/release/android-release.apk`, then `"$ADB" shell am start -W -n io.github.rameshkumark24.bazaarboss/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher` | `Success`, then `Status: ok`. No `.dev`: it's the Play package, so uninstall it afterwards (a Play install, signed by Google, can't replace it). Verified 2026-12-09 |
 | Stop the emulator | `"$ADB" emu kill` | `OK: killing emulator, bye bye` |
+| **The owner's phone:** see it | USB debugging on, the phone plugged in and "Allow" tapped, then `"$ADB" devices -l` | `<serial>  device … model:V2307`. With an emulator running too, give every command `-s <serial>` (the serial isn't written here). Verified 2026-12-13 (Phase 12): a vivo V2307, Android 15 |
+| The owner's phone: install the G1 build | `"$ADB" -s <serial> install android/build/outputs/apk/release/android-release.apk`, then the release build's launch command above with `-s <serial>` | `Success`, then `Status: ok` (a first launch: `LaunchState: COLD`, `TotalTime` about 1,030 ms). Verified 2026-12-13 |
+| The owner's phone: a screenshot, **only of the game** | `"$ADB" -s <serial> shell dumpsys window \| grep -m1 mCurrentFocus` must show `io.github.rameshkumark24.bazaarboss/`; only then `"$ADB" -s <serial> exec-out screencap -p > shots/<name>.png` | A 1080 × 2400 PNG of the game. The phone is the owner's own: if another app has focus, don't capture. A capture without the check caught a private screen once (2026-12-13) and was deleted at once |
 
 **The zoom test** (Phase 3; TD-36 and LLD U20 rely on it). It enlarges one region of a screenshot 4× with no smoothing, so blur, notched edges and bleeding show. It runs in **PowerShell**, using .NET's built-in System.Drawing; nothing to install. Verified 2026-11-25: a PNG 4× the region's size. Keep the region inside the image: past an edge it fills with transparent pixels, with no error.
 
@@ -93,7 +96,6 @@ for i in $(seq 1 120); do s=$("$ADB" shell getprop sys.boot_completed 2>/dev/nul
 ```
 
 **Not verified yet** — run one successfully before adding it to the table:
-- installing on a real phone
 - the API 24 emulator (no system image on this PC yet; TRD TD-23)
 - Maestro (deferred until there are screens to tap through)
 

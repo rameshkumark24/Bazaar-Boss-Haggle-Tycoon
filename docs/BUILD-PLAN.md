@@ -1667,6 +1667,15 @@ PROGRESS:
   - the one sentence to say, and when the stopwatch starts and stops
   - one question afterwards for the quote
   - the five rows (P1–P5, no names), and the pass rule from PRD §12.3
+- **Item 2 done (2026-12-13): the G1 build is on the owner's phone, and plays.** DONE WHEN 2: **PASS**.
+  - **The phone:** a vivo V2307 on Android 15 (API 35), 1080 × 2400 at 440 dpi, 8 GB RAM. It's connected to the PC for the first time, with USB debugging allowed.
+  - **The build:** the release from this branch, signed with the upload key (`apksigner`: `3a44b429…`), versionCode 1.
+  - **Install and launch:** `adb install` → `Success`; the first launch: `Status: ok`, `LaunchState: COLD`, `TotalTime: 1028` (1.03 s against TRD §0.4's 4 s; the cheap phone is still Phase 29's).
+  - **It plays** (`shots/p12-phone-g1-launch.png`): mid-haggle with a shrewd trader, the face, the mood word, patience, the history and the tag all drawn.
+  - **A deal** (`shots/p12-phone-g1-deal.png`): "you sold it for ₹380", "−₹140 loss" in the loss colour with its word, "+1 reputation: a fair deal", the verdict line and "Game money. No real money." The crash log holds nothing from the game.
+  - **The zoom test:** the smallest caption and the speech line have one-pixel edges, with no blur or bleeding.
+  - **One capture caught another app** the owner was using when the game had been sent to the back. It was deleted at once, unkept. Since then every capture from the phone first checks that the game is in focus (`dumpsys window`'s `mCurrentFocus`) and skips otherwise; the next one did.
+  - CLAUDE.md now has the real-phone commands, run as recorded here.
 
 If Phase 1 landed in the middle band (370–1,599), building stops here, and the Business verdict is re-run with G1's result.
 
@@ -2886,8 +2895,8 @@ PROGRESS:
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Owner:** open Phase 11's PR (https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11-faces-and-lab) and merge it at your word.
 - **Owner:** merge Phase 11a's follow-up PR. PR #16 took only its first commit; items 1 and 2, the DONE commit and the decisions of 2026-12-13 follow from the same branch: https://github.com/rameshkumark24/Bazaar-Boss-Haggle-Tycoon/pull/new/phase-11a-refactor
-- **Phase 12, G1, is next, and can start** (the owner, 2026-12-13): the 5 playtesters are picked and can each play by 24 Dec, and Phase 12 starts on that, Phase 2's other items carrying on. Phase 13 and everything after wait for G1's result.
-- **For Phase 12:** the owner will connect the phone (USB debugging on, then allow the PC). The agent installs the G1 build (Phase 12's DONE WHEN 2) and makes the G1 sheet; the five playtests are yours.
+- **Phase 12, G1, is IN PROGRESS** (2026-12-13), on branch `phase-12-g1`, cut from `phase-11a-refactor`: its PR carries 11a's last four commits too. The G1 sheet is written (`docs/G1-SHEET.md`) and the G1 build is on the owner's phone and plays (DONE WHEN 2: PASS). Left: the owner's five sessions by 24 Dec, then the rows and the decision in PRD §12.3 and LLD U10 (DONE WHEN 1). Phase 13 and everything after wait for G1's result.
+- **Owner, for Phase 12:** run the five sessions with `docs/G1-SHEET.md` by 24 Dec, resetting the game before each, and send the five rows without names. The agent then writes them and the decision into PRD §12.3 and LLD U10.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
