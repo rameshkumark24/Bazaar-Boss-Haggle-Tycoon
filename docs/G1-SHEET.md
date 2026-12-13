@@ -31,7 +31,7 @@ G1 asks one question: **is the haggle fun enough that people keep playing?** It 
 
 ## Right after
 
-- Ask one question: *"What was that like?"* Write down their first sentence, word for word. That's the quote.
+- Ask one question: *"What was that like?"* Write down their first sentence, word for word. That's the quote. Tell them it's written down without their name, and leave it out if they'd rather.
 - **Asked to keep playing** is yes if they asked to play more, to keep the game, or when it comes out.
 
 ## The five rows
