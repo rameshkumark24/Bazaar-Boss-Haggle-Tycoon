@@ -1661,6 +1661,12 @@ PROGRESS:
   2. **The G1 build on the owner's phone** (DONE WHEN 2): the release build from this branch, signed with the upload key, installed over USB once the owner connects the phone, then launched and played, with screenshots from the phone. It's the first real-phone install, so CLAUDE.md gets the commands once they've run.
   3. **The owner's five playtests**, by 24 Dec, with the build unchanged throughout.
   4. **The result:** the five rows and the decision (go, rework or stop) in PRD §12.3 and LLD U10 (DONE WHEN 1); then CURRENT STATE, and M2's re-plan, as decided after doc check 2.
+- **Item 1 done (2026-12-13): the G1 sheet**, `docs/G1-SHEET.md`. It covers:
+  - setting up the phone once
+  - resetting the game before each player (Settings → Apps → Bazaar Boss → Storage → Clear storage), so each starts as a new player at the walk-in seller
+  - the one sentence to say, and when the stopwatch starts and stops
+  - one question afterwards for the quote
+  - the five rows (P1–P5, no names), and the pass rule from PRD §12.3
 
 If Phase 1 landed in the middle band (370–1,599), building stops here, and the Business verdict is re-run with G1's result.
 
