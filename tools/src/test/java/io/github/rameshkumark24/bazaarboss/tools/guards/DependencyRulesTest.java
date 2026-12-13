@@ -157,6 +157,7 @@ class DependencyRulesTest {
     void theHabitClassesStayInSimAndTests() {
         assertProblem(check(file("devtools", ROOT + "devtools", "import " + ROOT + "logic.game.HabitMatch;")),
                 "walk-away price");
+        assertProblem(check(core("app", "import " + ROOT + "logic.game.HabitMatch;")), "walk-away price");
         assertProblem(check(core("app", "import " + ROOT + "logic.game.Habits;")), "walk-away price");
         assertProblem(check(core("app", "final class F { Object f() { return " + ROOT
                 + "logic.game.HabitTable.class; } }")), "walk-away price");
