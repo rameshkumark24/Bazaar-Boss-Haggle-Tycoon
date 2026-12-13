@@ -1627,7 +1627,7 @@ PROGRESS:
 
 ## Phase 12 — G1: is the haggle fun?
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Know whether to go on. G1 passes when at least 3 of 5 people keep playing past 10 minutes without being asked, or ask to keep playing (PRD §12.3; LLD U10).
 
@@ -1655,6 +1655,12 @@ DEPENDS ON: Phase 11; Phase 2 (the playtesters).
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-13** on branch `phase-12-g1`, cut from `phase-11a-refactor` at `c46a88c`: PR #16 merged only Phase 11a's first commit, and the owner chose to build on 11a's branch, so this phase's PR carries 11a's last four commits too (the branch rule, as Phase 4 did). Phase 2's playtesters are picked, and the owner decided Phase 12 starts on that (Phase 2's PROGRESS). The 5 can each play by 24 Dec, inside ASK FIRST IF's two weeks.
+- **The plan:**
+  1. **The G1 sheet** (`docs/G1-SHEET.md`): how to reset the game before each player, what to say, when to stop the stopwatch, what to write down, and the pass rule. Players are P1–P5; no names in git.
+  2. **The G1 build on the owner's phone** (DONE WHEN 2): the release build from this branch, signed with the upload key, installed over USB once the owner connects the phone, then launched and played, with screenshots from the phone. It's the first real-phone install, so CLAUDE.md gets the commands once they've run.
+  3. **The owner's five playtests**, by 24 Dec, with the build unchanged throughout.
+  4. **The result:** the five rows and the decision (go, rework or stop) in PRD §12.3 and LLD U10 (DONE WHEN 1); then CURRENT STATE, and M2's re-plan, as decided after doc check 2.
 
 If Phase 1 landed in the middle band (370–1,599), building stops here, and the Business verdict is re-run with G1's result.
 
