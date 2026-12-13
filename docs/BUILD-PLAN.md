@@ -1582,7 +1582,7 @@ PROGRESS:
 
 ## Phase 11a — Refactor: doc check 3's code-health findings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Fix the two code-health problems doc check 3 found (2026-12-10). Nothing a player sees changes, and the release build behaves as the G1 build does.
 
@@ -1608,6 +1608,12 @@ DEPENDS ON: Phase 11.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-13** on branch `phase-11a-refactor`, cut from `main` at `e2672c4` (Phase 11, doc check 3 and the review fixes merged, PRs #13–#15).
+- **Found while reading:** `TestDisks.CLOCK` is already the slice day (`1_795_667_400_000`). `HaggleFlowTest` and `OfferHistoryTest` use `1_795_000_000_000`, a day nothing in them depends on. `devtools` names `game.Habit`, for the lab's move kinds, and `game.HaggleLab`; nothing outside `logic` names `HabitMatch`, `HabitTable` or `Habits`.
+- **The plan, one commit per item:**
+  1. **One fixed clock:** `core.testing.Clocks.SLICE_DAY`, the only anonymous `Clock` left in `core`'s tests. `TestDisks.CLOCK` and the two haggle tests' copies go. LLD §5's test-helpers row names it.
+  2. **The guard:** LLD §2.3's row first: `HabitMatch`, `HabitTable` and `Habits` may be named only by `sim` and tests, and `HaggleLab` by `devtools` too; `Habit`, the move kinds, stays open. Then `DependencyRules` and fixtures that bite: `core` or `devtools` naming `HabitMatch`, by import or full name, fails; `sim` naming it passes.
+  3. **The proof:** every DONE WHEN with its output.
 
 ---
 
