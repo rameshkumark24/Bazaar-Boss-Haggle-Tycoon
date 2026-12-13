@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -21,22 +21,6 @@ import org.junit.jupiter.api.Test;
  */
 class OfferHistoryTest {
 
-    private static final Clock CLOCK = new Clock() {
-        @Override
-        public long nowUtcMs() {
-            return 1_795_000_000_000L;
-        }
-
-        @Override
-        public long monotonicMs() {
-            return 0;
-        }
-
-        @Override
-        public int zoneOffsetMs(long utcMs) {
-            return 19_800_000;
-        }
-    };
 
     @Test
     void whole_everyLineShows() {
@@ -100,7 +84,7 @@ class OfferHistoryTest {
     }
 
     private static Game newGame(long seed) {
-        return Game.newGame(Content.pack(), CLOCK, (seq, document) -> { }, seed, 1);
+        return Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> { }, seed, 1);
     }
 
     private static HaggleView view(Game game) {

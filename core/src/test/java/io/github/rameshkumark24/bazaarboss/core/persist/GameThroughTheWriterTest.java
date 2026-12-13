@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.persist;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.QueuePoster;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
@@ -36,7 +37,7 @@ class GameThroughTheWriterTest {
         SaveWriter writer = SaveWriter.open(folder.key(), counting(new FileSaveDisk(folder, TestDisks.REPLACE), writes),
                 renderThread);
         ToGame listener = new ToGame();
-        Game game = Game.newGame(pack, TestDisks.CLOCK, writer.sinkFor(listener), 42, 1);
+        Game game = Game.newGame(pack, Clocks.SLICE_DAY, writer.sinkFor(listener), 42, 1);
         listener.game = game;
         TurnRef seen = game.turn();
         assertTrue(game.haggle().accept(seen).isOk());
@@ -56,7 +57,7 @@ class GameThroughTheWriterTest {
         SaveFolder folder = new SaveFolder(dir);
         SaveWriter writer = SaveWriter.open(folder.key(), new FileSaveDisk(folder, TestDisks.REPLACE), renderThread);
         ToGame listener = new ToGame();
-        Game game = Game.newGame(pack, TestDisks.CLOCK, writer.sinkFor(listener), 7, 1);
+        Game game = Game.newGame(pack, Clocks.SLICE_DAY, writer.sinkFor(listener), 7, 1);
         listener.game = game;
         game.haggle().quick(game.turn(), game.haggle().current().haggle().quick().get(1));
         HaggleView view = game.haggle().current().haggle();
@@ -101,7 +102,7 @@ class GameThroughTheWriterTest {
         };
         SaveWriter writer = SaveWriter.open(folder.key(), full, renderThread);
         ToGame listener = new ToGame();
-        Game game = Game.newGame(pack, TestDisks.CLOCK, writer.sinkFor(listener), 42, 1);
+        Game game = Game.newGame(pack, Clocks.SLICE_DAY, writer.sinkFor(listener), 42, 1);
         listener.game = game;
         assertTrue(writer.awaitIdle(5_000));
         renderThread.runAll();

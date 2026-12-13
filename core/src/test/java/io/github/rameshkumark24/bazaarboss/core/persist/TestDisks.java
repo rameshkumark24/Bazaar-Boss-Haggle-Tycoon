@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.persist;
 
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -28,23 +27,6 @@ final class TestDisks {
         return true;
     };
 
-    /** 26 Nov 2026, 10:00 in India. */
-    static final Clock CLOCK = new Clock() {
-        @Override
-        public long nowUtcMs() {
-            return 1_795_667_400_000L;
-        }
-
-        @Override
-        public long monotonicMs() {
-            return 0;
-        }
-
-        @Override
-        public int zoneOffsetMs(long utcMs) {
-            return 19_800_000;
-        }
-    };
 
     private TestDisks() {
     }
