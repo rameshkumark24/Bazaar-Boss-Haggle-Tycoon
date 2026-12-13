@@ -19,7 +19,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in (F13; the
  * player's voice picker comes in Phase 22); open the text test, the haggle lab or the face sheet; and play the
- * golden replays, printing their hashes. It says the frame time, F20 AC3's p95, and logs it. Debug builds and
+ * golden replays, printing their hashes. It says the render time on the CPU, and logs it. Debug builds and
  * the desktop window only, so its words are written here rather than in strings.csv, which holds what players see.
  */
 public final class DevMenu implements DevTools {

@@ -144,7 +144,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         Table goods = new Table();
         goods.add(item).left().expandX();
         goods.add(tag).right().padRight(Space.S8);
-        history = new OfferHistory(styles);
+        history = new OfferHistory(styles, flow);
 
         content.top().left();
         content.add(customer).growX().row();
@@ -327,7 +327,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         scroll.validate();
         panel.validate();
         // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under
-        // "Earlier offers". Collapsing asks for this layout again, which the root runs in the same frame.
+        // "Earlier offers". Until they have, the game draws another frame (RenderOnDemand.needsAnotherFrame).
         if (!needsLayout() && history.canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
             history.collapse();
         }

@@ -22,12 +22,15 @@ final class DevText {
         }
     }
 
-    /** "Frame time: p95 12.3 ms, the slowest 20.1 ms, over the last 300 frames drawn (F20 AC3: p95 at most 33 ms)." */
+    /**
+     * "Render time on the CPU: p95 12.3 ms, the slowest 20.1 ms, over the last 300 frames drawn." Only act and draw:
+     * F20 AC3's whole frame adds the GPU and the buffer swap, which Phase 29 measures on the phone (K18).
+     */
     static String frameTime(FrameTimes times) {
         if (times.count() == 0) {
-            return "Frame time: no frames drawn yet.";
+            return "Render time: no frames drawn yet.";
         }
-        return String.format(Locale.ROOT, "Frame time: p95 %.1f ms, the slowest %.1f ms, over the last %d frames"
-                + " drawn (F20 AC3: p95 at most 33 ms).", times.p95Ms(), times.maxMs(), times.count());
+        return String.format(Locale.ROOT, "Render time on the CPU: p95 %.1f ms, the slowest %.1f ms, over the last"
+                + " %d frames drawn. The GPU and the swap aren't in it.", times.p95Ms(), times.maxMs(), times.count());
     }
 }

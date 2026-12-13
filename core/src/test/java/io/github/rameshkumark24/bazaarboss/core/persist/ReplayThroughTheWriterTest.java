@@ -63,8 +63,9 @@ class ReplayThroughTheWriterTest {
             for (int i = 0; i < replay.size(); i++) {
                 String where = replay.where(i);
                 if (!replay.isHash(i)) {
-                    // A command line alone: the replay refuses nothing, or it throws.
-                    replay.play(game, () -> null, i, i + 1);
+                    // A command line alone: it plays, or the rules refused it, which fails here.
+                    List<Replay.Check> refused = replay.play(game, () -> null, i, i + 1);
+                    assertTrue(refused.isEmpty(), where + ": " + (refused.isEmpty() ? "" : refused.get(0).refused));
                     continue;
                 }
                 assertTrue(writer.awaitIdle(5_000), where + ": the writer is still busy");

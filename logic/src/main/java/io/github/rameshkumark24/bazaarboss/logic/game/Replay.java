@@ -32,7 +32,7 @@ public final class Replay {
 
     /** The build a replay's game says wrote it: the hashes depend on it, as on the day. */
     public static final int VERSION_CODE = 1;
-    /** The replays' day, 2026-11-25 at 10:00 in India: the slice day, which logic's FakeClock also gives. */
+    /** The replays' day, 26 Nov 2026 at 10:00 in India (epoch day 20,783): the slice day, as logic's FakeClock gives it. */
     static final Clock SLICE_DAY = new Clock() {
         @Override
         public long nowUtcMs() {
@@ -99,6 +99,15 @@ public final class Replay {
         return lines.size();
     }
 
+    /** How many hash lines it has: every one is checked when the replay plays to its end. */
+    public int hashLines() {
+        int hashes = 0;
+        for (int i = 0; i < size(); i++) {
+            hashes += isHash(i) ? 1 : 0;
+        }
+        return hashes;
+    }
+
     /** Whether line {@code index} (0-based, after the seed) checks a hash. */
     public boolean isHash(int index) {
         return lines.get(index)[1].equals("hash");
@@ -111,24 +120,36 @@ public final class Replay {
 
     /** "replay.txt line 12": where a check or a failure points. */
     public String where(int index) {
-        return name + " line " + lines.get(index)[0];
+        return name + " line " + lineNumber(index);
+    }
+
+    /** The file's own line number of line {@code index}. */
+    public int lineNumber(int index) {
+        return Integer.parseInt(lines.get(index)[0]);
     }
 
     /**
      * Plays lines {@code from} (inclusive) to {@code to} (exclusive), and checks each hash line against
-     * {@code lastSave}'s hash. A refused command is a broken replay: an IllegalStateException.
+     * {@code lastSave}'s hash. It stops at the first check that fails, a hash that differs or a command the rules
+     * refuse: past that point the state isn't the file's, and every later line would only fail for that reason.
      */
     public List<Check> play(Game game, Supplier<byte[]> lastSave, int from, int to) {
         List<Check> checks = new ArrayList<>();
         for (int i = from; i < to; i++) {
             String[] line = lines.get(i);
+            Check check;
             if (line[1].equals("hash")) {
-                checks.add(new Check(where(i), line[2], hashOf(lastSave.get())));
-                continue;
+                check = new Check(where(i), lineNumber(i), line[2], hashOf(lastSave.get()), null);
+            } else {
+                String refused = apply(game, line);
+                if (refused == null) {
+                    continue;
+                }
+                check = new Check(where(i), lineNumber(i), command(line), null, refused);
             }
-            Outcome<HaggleStep> outcome = apply(game, line);
-            if (!outcome.isOk()) {
-                throw new IllegalStateException(where(i) + ": " + command(line) + " was refused: " + outcome.reason());
+            checks.add(check);
+            if (!check.matches()) {
+                return checks;
             }
         }
         return checks;
@@ -150,20 +171,31 @@ public final class Replay {
         return text.substring(0, text.indexOf('\n')).split(" ")[1].toLowerCase(Locale.ROOT);
     }
 
-    /** One hash line: where it is, the hash the file holds, and the state's. */
+    /**
+     * One line checked: a hash line, with the hash the file holds and the state's; or a command the rules refused,
+     * with the command and why.
+     */
     public static final class Check {
         public final String where;
+        /** The file's line number. */
+        public final int line;
+        /** The file's hash, or the refused command. */
         public final String expected;
+        /** The state's hash; null for a refused command. */
         public final String actual;
+        /** Why the rules refused the command; null for a hash line. */
+        public final String refused;
 
-        Check(String where, String expected, String actual) {
+        Check(String where, int line, String expected, String actual, String refused) {
             this.where = where;
+            this.line = line;
             this.expected = expected;
             this.actual = actual;
+            this.refused = refused;
         }
 
         public boolean matches() {
-            return expected.equals(actual);
+            return refused == null && expected.equals(actual);
         }
     }
 
@@ -175,12 +207,25 @@ public final class Replay {
         return words.toString();
     }
 
-    private static Outcome<HaggleStep> apply(Game game, String[] line) {
+    /** Applies a command; null when the rules took it, otherwise why not. */
+    private static String apply(Game game, String[] line) {
+        Outcome<HaggleStep> outcome;
+        if (line[1].equals("quick")) {
+            HaggleView.Quick chip = chip(game, Integer.parseInt(line[2]));
+            if (chip == null) {
+                return "no " + line[2] + "% chip on the screen";
+            }
+            outcome = game.haggle().quick(game.turn(), chip);
+        } else {
+            outcome = command(game, line);
+        }
+        return outcome.isOk() ? null : String.valueOf(outcome.reason());
+    }
+
+    private static Outcome<HaggleStep> command(Game game, String[] line) {
         switch (line[1]) {
             case "offer":
                 return game.haggle().offer(game.turn(), Long.parseLong(line[2]));
-            case "quick":
-                return game.haggle().quick(game.turn(), chip(game, Integer.parseInt(line[2])));
             case "last-price":
                 return game.haggle().askLastPrice(game.turn());
             case "accept":
@@ -194,6 +239,7 @@ public final class Replay {
         }
     }
 
+    /** The chip with this percent on the screen now, or null if there's none. */
     private static HaggleView.Quick chip(Game game, int percent) {
         HaggleView view = game.haggle().current().haggle();
         if (view != null) {
@@ -203,6 +249,6 @@ public final class Replay {
                 }
             }
         }
-        throw new IllegalStateException("no " + percent + "% chip on the screen now");
+        return null;
     }
 }
