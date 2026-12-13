@@ -15,13 +15,14 @@ G1 asks one question: **is the haggle fun enough that people keep playing?** It 
 
 1. **Reset the game** so each person starts as a new player: Settings → Apps → Bazaar Boss → Storage → **Clear storage** (on some phones, "Clear data"), then OK.
 2. Open the game and wait until the first customer, the walk-in seller, is on screen.
-3. Hand over the phone and say only this: *"This is a haggling game I'm making. Play as long as you like, and stop whenever you want. I can't help while you play."*
-4. **Start the stopwatch** at their first tap.
+3. Before you hand it over, tell them: *"I'll time how long you play and write down a few things you say, without your name, for the game's design notes. I write those up with an AI assistant. Tell me if you'd rather I didn't note what you say."* If they'd rather not, note only the times and the yes/no answers.
+4. Hand over the phone and say only this about the game: *"This is a haggling game I'm making. Play as long as you like, and stop whenever you want. I can't help while you play."*
+5. **Start the stopwatch** at their first tap.
 
 ## While they play
 
 - Don't help, explain or react. If they ask how something works, say: *"Do what you think."*
-- Write down anything they say out loud: surprise, laughter, annoyance.
+- Write down anything they say out loud: surprise, laughter, annoyance. Skip this if they asked you not to.
 - Note where they get stuck, confused or bored: a screen, a button, a word.
 
 ## When to stop the stopwatch
@@ -31,7 +32,7 @@ G1 asks one question: **is the haggle fun enough that people keep playing?** It 
 
 ## Right after
 
-- Ask one question: *"What was that like?"* Write down their first sentence, word for word. That's the quote. Tell them it's written down without their name, and leave it out if they'd rather.
+- Ask one question: *"What was that like?"* Write down their first sentence, word for word. That's the quote, kept without their name. If they'd rather it wasn't written down, or asked at the start not to be noted, write *declined* in the quote cell.
 - **Asked to keep playing** is yes if they asked to play more, to keep the game, or when it comes out.
 
 ## The five rows
