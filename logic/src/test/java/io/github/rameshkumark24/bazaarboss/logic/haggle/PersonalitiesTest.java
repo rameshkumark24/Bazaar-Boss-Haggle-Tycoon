@@ -222,4 +222,31 @@ class PersonalitiesTest {
         assertEquals(Response.Kind.WALK, second.kind());
         assertEquals(LineId.LESSON_OUT_OF_PATIENCE, second.lessonLineId());
     }
+
+    /**
+     * A busy shopper takes one counter (Phase 12a): asked past his limit, he's gone, and the Lesson says to start
+     * nearer his price, not to make bigger moves (F2 AC8). Within it, he takes the price.
+     */
+    @Test
+    void aBusyShopperAskedPastHisLimitOnHisOneCounter_leaves_andTheLessonSaysStartNearer() {
+        Visit pushed = buyer("busy_shopper", 900, 830, 1, 10);
+        Response walk = Haggles.respond(pushed, opened(pushed), 950);
+        assertEquals(Response.Kind.WALK, walk.kind());
+        assertEquals(LineId.LESSON_ASKED_TOO_MUCH, walk.lessonLineId());
+        Visit nudged = buyer("busy_shopper", 900, 830, 1, 10);
+        Response deal = Haggles.respond(nudged, opened(nudged), 880);
+        assertEquals(Response.Kind.DEAL, deal.kind());
+        assertEquals(880, deal.price());
+    }
+
+    /** Patience run out by creeping, short of the line: "bigger moves close a deal sooner" is the Lesson. */
+    @Test
+    void creepingOutOfPatience_saysBiggerMoves() {
+        Visit visit = Haggles.seller(400, 600, 2, 0);
+        Haggle haggle = opened(visit);
+        Haggles.respond(visit, haggle, 350);
+        Response last = Haggles.respond(visit, haggle, 355);
+        assertEquals(Response.Kind.WALK, last.kind());
+        assertEquals(LineId.LESSON_OUT_OF_PATIENCE, last.lessonLineId());
+    }
 }

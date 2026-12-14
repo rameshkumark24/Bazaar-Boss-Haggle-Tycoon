@@ -1,10 +1,14 @@
 # A golden replay (LLD §7.1; TRD §4.3): seed 12's first 14 customers, both ways, with "Last price?",
-# the quick chips, offers, walk-aways (call-backs among them), bohni, a lowballed collector, and "Got
-# it" on each first-time hint. A hash follows each result. Recorded 2026-12-06 in Phase 9, item 7;
-# recorded again 2026-12-14 in Phase 12a, item 2, keeping each customer's moves and moving an offer
-# the new prices refuse to the nearest one allowed: each walk-away price now takes a draw (DR6's
-# spread), the next customer is drawn as a haggle ends, and each deal records its market price. If a
-# rule or a number changes on purpose, the hashes change: record it again, and say why in the commit.
+# the quick chips, offers, walk-aways (call-backs among them), bohni, a lowballed collector, and
+# "Got it" on each first-time hint. A hash follows each result. Recorded 2026-12-06 in Phase 9, item
+# 7; recorded again 2026-12-14 in Phase 12a, item 2, keeping each customer's moves and moving an
+# offer the new prices refuse to the nearest one allowed: each walk-away price now takes a draw
+# (DR6's spread), the next customer is drawn as a haggle ends, and each deal records its market
+# price. Recorded again in item 3: the rushed buyer opens near his limit with one patience, so each
+# busy shopper gets one offer within his price; and the tough bargainer asks less, so an offer his
+# price now refuses moved to the nearest one allowed, or was dropped where it now closed the deal
+# before the walk-away. Every customer, and every deal or walk-away, is as before. If a rule or a
+# number changes on purpose, the hashes change: record it again, and say why in the commit.
 seed 12
 # customer 1: walk_in_seller sells brass_lamp
 got-it
@@ -12,76 +16,74 @@ got-it
 last-price
 accept
 got-it
-hash 400ea769
+hash 97d2b1d0
 continue
 # customer 2: busy_shopper buys brass_lamp
 got-it
-offer 565
-accept
-hash bb6b6136
+offer 655
+hash 3438e841
 continue
 # customer 3: smooth_talker sells brass_lamp
 walk
 accept
-hash 70763c0e
+hash 33fb8dc2
 continue
 # customer 4: busy_shopper buys brass_lamp
-offer 565
 offer 490
-hash 44bb9c56
+hash a9e008a5
 continue
 # customer 5: shrewd_trader sells brass_lamp
 last-price
 accept
-hash bc30831d
+hash 4420d063
 continue
 # customer 6: smooth_talker sells brass_lamp
 quick -25
 offer 915
 accept
-hash f29afcd8
+hash 0da52309
 continue
 # customer 7: busy_shopper buys brass_lamp
-offer 420
-hash 0d69e66b
+offer 520
+hash 95e950ce
 continue
 # customer 8: antique_collector sells brass_lamp
 offer 340
 offer 450
-hash 68e4e55a
+hash 964dc05f
 continue
 # customer 9: shrewd_trader sells brass_lamp
 last-price
 walk
-hash 4f5be192
+hash 54d359c4
 continue
 # customer 10: smooth_talker sells brass_lamp
 offer 660
 walk
 walk
-hash 31841fb5
+hash cc6443ea
 continue
 # customer 11: walk_in_seller sells brass_lamp
 walk
 accept
-hash dc5ad11f
+hash 2c4a463e
 continue
 # customer 12: shrewd_trader buys brass_lamp
 offer 585
 offer 585
 offer 585
 accept
-hash d217e242
+hash 8acfa5b8
 continue
 # customer 13: shrewd_trader buys brass_lamp
 last-price
 walk
-hash a09adfa7
+hash 51d423ac
 continue
 # customer 14: shrewd_trader buys brass_lamp
 quick 25
 offer 395
 accept
-hash 61dd0be2
+hash 980304e0
 continue
-hash 24c04e1d
+hash 9a4271e9

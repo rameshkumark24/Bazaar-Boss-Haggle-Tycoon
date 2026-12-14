@@ -34,7 +34,7 @@
       "patienceStart": 5,
       "params": {
         "walkAwayBp": 7500,
-        "markupBp": 6000,
+        "markupBp": 2500,
         "buyWalkAwayBp": 10500,
         "buyOpenBelowBp": 4000,
         "moodStart": 0,
@@ -62,10 +62,10 @@
     },
     {
       "id": "rushed_buyer",
-      "patienceStart": 2,
+      "patienceStart": 1,
       "params": {
         "buyWalkAwayBp": 11500,
-        "buyOpenBelowBp": 2500,
+        "buyOpenBelowBp": 800,
         "moodStart": 10,
         "insultGapBp": 5000,
         "insultMood": -20,

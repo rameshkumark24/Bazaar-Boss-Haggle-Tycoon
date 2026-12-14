@@ -132,6 +132,25 @@ final class TournamentResult {
         return unpunished().isEmpty() && bestEverywhere().isEmpty();
     }
 
+    /**
+     * The bots that close every deal with every personality. DR11a wants only the two that take the customer's
+     * own price, {@code honest} and {@code last-price-first}: any other habit can lose a customer (PRD F2 AC12).
+     */
+    List<String> alwaysCloses() {
+        List<String> found = new ArrayList<>();
+        for (String bot : bots) {
+            boolean always = true;
+            for (String personality : personalities) {
+                Cell cell = cell(bot, personality);
+                always &= cell.deals == cell.haggles;
+            }
+            if (always) {
+                found.add(bot);
+            }
+        }
+        return found;
+    }
+
     /** The report: one row per bot and personality. */
     String csv() {
         StringBuilder out = new StringBuilder("bot,personality,directions,haggles,deals,deal_rate_pct,"
