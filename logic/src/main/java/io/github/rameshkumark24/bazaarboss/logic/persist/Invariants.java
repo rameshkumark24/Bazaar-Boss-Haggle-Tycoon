@@ -16,7 +16,7 @@ import java.util.Set;
 /**
  * The links a loaded save must hold before the game draws from it (TRD §4.10, step 1: "references resolve").
  * The first frame follows them (Game.step), so a save that breaks one is unreadable, never a crash on every
- * launch. Phase 13 adds the repairs, for what can be fixed rather than refused (TD-27).
+ * launch. What can be fixed is fixed first, by {@link Repairs} (SV-3; TD-27).
  */
 final class Invariants {
 

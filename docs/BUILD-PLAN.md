@@ -1859,7 +1859,10 @@ PROGRESS:
     5. **Launch routing and the cards, in `core`:** routing from the load's outcome alone (SV-9); Restored your backup from <date>; Couldn't read your save or its backups; the newer save with Update on Play and Write to us; Welcome back after a restore. Dates in one fixed English format (CL-3).
     6. **The proof:** `check`; the storage fill on the emulator (DONE WHEN 3); the cards and the banner at M and XL on 316 dp (DONE WHEN 4); F15 AC2, AC3, AC4 and AC7 (DONE WHEN 5).
 - **Item 1, the docs** (2026-12-14): TRD §4.10 (the two markers; step 0's marker names the file being loaded; step 2's time format and the replaced save kept in `broken/`; a newer backup blocks too; step 5, a restore; the rotation never deletes to make room) and §5.3 (Write to us); APP-FLOW §1.3; LLD §4.1's rows; PRD §6's card, the data table's launch-markers row and the change log; Phase 14 gains the day-end rotation, Phase 25 the card's Report button and a crash note while loading.
-- **Left:** items 2–6.
+- **Item 2, repair before reject** (2026-12-14): `persist.Repairs` runs after the decode and before `Invariants`, and a load it changed is `REPAIRED`, its notes kept for a report (the player sees nothing, LLD §4.1). It releases a reservation held by anyone but a buyer haggling or waiting for that item; gives a buyer haggling or waiting their item when it's free; and raises an id counter behind the ids in use. `Game.resume` takes any outcome with a game in it (`LoadOutcome.hasGame`). Tests: `RepairsTest`, 7, each repair from a v1-fixture variant, a repaired save playing on, and ₹0 cash with reputation 0 loading untouched; `SaveCodecTest` already compares the v1 fixture value by value.
+  - **Changed in the old tests, by the plan's rule:** three cases `SaveLoaderTest` held unreadable (a reservation left behind, a waiting buyer holding nothing, an id counter of 1) are repaired now, and moved to `RepairsTest`, which checks the repaired values. What can't be repaired stays refused there: a buyer wanting an item that's gone, an item on a display that doesn't exist yet, an id used twice, broken owed results.
+  - **Not repairable yet:** the plan's "fully repaid loan" repair has nothing to fix until the loan exists, so it moved to Phase 20; a display slot past the count arrives with the display, Phase 14.
+- **Left:** items 3–6.
 
 ## Phase 14 — The stall and the market day
 
@@ -2110,6 +2113,7 @@ BUILD:
 - **`WelcomeBack`** after a gap of 3 or more calendar days (DR28). `NewGame` sets its dates (TC-2). The checks also run on resume (LC-7).
 - **Regulars' memory** (F3 AC2).
 - **The simulator:** no dead end, including broke with a loan open (F11 AC4).
+- **A fully repaid loan in a save is repaired to null** (SV-3; `persist.Repairs`), not refused (*moved here by Phase 13, 2026-12-14: the save has no loan before this phase*).
 
 OUT OF SCOPE: Notifications (after G3); restoration (after G3).
 

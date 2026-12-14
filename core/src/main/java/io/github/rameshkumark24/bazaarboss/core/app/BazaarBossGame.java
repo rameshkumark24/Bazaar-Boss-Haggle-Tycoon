@@ -130,6 +130,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         Game game;
         switch (loaded.kind()) {
             case LOADED:
+            case REPAIRED:
                 game = Game.resume(loaded, pack, sink, version);
                 break;
             case UNREADABLE:

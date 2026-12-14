@@ -36,6 +36,11 @@ public final class LoadOutcome {
         return new LoadOutcome(Kind.LOADED, state, null);
     }
 
+    /** Loaded after a repair (SV-3): the notes say what was fixed, for a report; the player sees nothing. */
+    static LoadOutcome repaired(GameState state, String notes) {
+        return new LoadOutcome(Kind.REPAIRED, state, notes);
+    }
+
     static LoadOutcome unreadable(String problem) {
         return new LoadOutcome(Kind.UNREADABLE, null, problem);
     }
@@ -46,6 +51,11 @@ public final class LoadOutcome {
 
     public Kind kind() {
         return kind;
+    }
+
+    /** Whether there's a game to resume: loaded, repaired or restored from a backup. */
+    public boolean hasGame() {
+        return state != null;
     }
 
     /** The loaded game, for Game.resume. */

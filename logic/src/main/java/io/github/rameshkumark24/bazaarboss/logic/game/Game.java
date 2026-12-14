@@ -70,7 +70,7 @@ public final class Game {
 
     /** A saved game, exactly where it was left (F15 AC1). Nothing has changed, so nothing is written yet. */
     public static Game resume(LoadOutcome loaded, ContentPack pack, SaveSink sink, int versionCode) {
-        Check.arg(loaded.kind() == LoadOutcome.Kind.LOADED, "only a loaded save resumes, not " + loaded.kind());
+        Check.arg(loaded.hasGame(), "only a save with a game in it resumes, not " + loaded.kind());
         GameState state = loaded.state();
         state.stampWrittenBy(versionCode);
         state.stampContentVersion(pack.contentVersion());

@@ -8,8 +8,8 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 
 /**
- * The launch's load (TRD §4.10), in the slice's part: the game file and the first launch. Backups, repairs and
- * the loading marker arrive in Phase 13. A newer save is never touched; an unreadable one becomes an outcome,
+ * The launch's load (TRD §4.10): the game file and the first launch. What can be fixed is repaired before the
+ * invariants are checked (SV-3); the backups and the loading marker come with the rest of Phase 13. A newer save is never touched; an unreadable one becomes an outcome,
  * never a crash. A bug in the reader isn't caught here: it would otherwise pass for a damaged save, and a
  * player's game would be thrown away for it (LLD §4.2).
  */
@@ -39,8 +39,10 @@ public final class SaveLoader {
             if (unknown != null) {
                 return LoadOutcome.newerSave(unknown);
             }
-            Invariants.check(state);
-            return LoadOutcome.loaded(state);
+            Repairs repairs = Repairs.of(state);
+            Invariants.check(repairs.state());
+            return repairs.any() ? LoadOutcome.repaired(repairs.state(), repairs.notes())
+                    : LoadOutcome.loaded(repairs.state());
         } catch (SaveFormatException e) {
             return LoadOutcome.unreadable(e.getMessage());
         }
