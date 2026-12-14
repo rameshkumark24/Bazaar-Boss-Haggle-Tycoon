@@ -47,13 +47,15 @@ Stall  (hub — morning, trading or evening state)
 │                                       └─ lost / skipped / left ─► Stall (walk-in sellers come instead)
 ├─ Today's special card ─► a special visitor (─► Haggle) or a special lot (─► Auction)
 ├─ A waiting customer ─► Haggle
+├─ A display slot (*Phase 14, until the godown screen*) ─► "Empty": choose an item (card) · an item: "Take off display" (card)
+├─ Trading: "Close for the day" ─► anyone waiting leaves quietly ─► Day end (DR40)
 │     ├─ Inspect (an item, close up) ─► back to Haggle
 │     ├─ deal ─► Deal result (modal) ─► [Share ─► Android share sheet] ─► Stall
 │     ├─ walk away ─► call-back (back into the Haggle) or Lesson line ─► Stall
 │     └─ back ─► Pause (modal: Resume · Settings)
 ├─ Godown ─► Inspect · put on display · Scrap (confirmation)
 ├─ While broke: "Periyappa can help" ─► Low cash (modal: loan · scrap · cheap-seller day)
-├─ The last customer leaves ─► Day end (kanakku) ─► [Upgrade ─► Tier-up (modal)] ─► Stall (evening) ─► "Start Day N+1" ─► Stall (morning)
+├─ The last customer leaves ─► Day end (kanakku; *a "Day N done" card until Phase 19*) ─► [Upgrade ─► Tier-up (modal)] ─► Stall (evening) ─► "Start Day N+1" ─► Stall (morning)
 ├─ Gear ─► Settings
 │     ├─ Voice · Sound · Vibration · Text size
 │     ├─ Privacy policy ─► browser (hand-off)

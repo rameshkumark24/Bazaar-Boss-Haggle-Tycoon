@@ -1934,7 +1934,7 @@ PROGRESS:
 
 ## Phase 14 — The stall and the market day
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: The stall is home. A day brings 5–8 customers (sellers and buyers asking for what's on display), you choose whom to serve, the day ends to "Day N done", and "Start Day N+1" begins the next.
 
@@ -1969,7 +1969,7 @@ DONE WHEN:
 2. INTEGRATION — a replayed day leaves exactly its deals in the save, read through `run-as` → the test report.
 3. USER — the stall in morning, trading and evening, with empty slots and the "Leave the game?" card → screenshots; all 16 answers yes.
 4. USER — journey 2 without the auction: start the day, serve the customers, the day ends, start the next. Each sale takes 3 taps → a screenshot per step, and the tap counts.
-5. PRODUCT — F6 AC1, AC2, AC3, AC5, AC7, AC8; F15 AC6 (at the stall) → each checked.
+5. PRODUCT — F6 AC1 without Today's special and mute (Phases 20 and 23), AC2, AC3, AC5, AC7 with a placeholder "Day N done" card until Phase 19's kanakku, AC8; F15 AC6 (at the stall) → each checked. *Reworded by the owner, 2026-12-14: it named AC1 and AC7 whole, but Today's special, the sound and the kanakku are later phases'.*
 
 ASK FIRST IF: The day loop needs a rule PRD §7 doesn't have.
 
@@ -1978,6 +1978,22 @@ DEPENDS ON: Phases 13a and 9 (*doc check 5:* it said Phase 12, but G1's rework, 
 PLAN MODE: No.
 
 PROGRESS:
+- **Branch:** `phase-14-stall-day`, cut from `main` at `ea6a60e` (Phase 13a merged, PR #26). Started 2026-12-14.
+- **The owner's answers** (2026-12-14), each written into its doc:
+  - DONE WHEN 5 reworded (above).
+  - **F6 AC2 from the stall** until Phase 18's godown: tap an "Empty" slot to choose an item, tap a displayed item to take it off (PRD F6 AC2; APP-FLOW §1.2).
+  - **DR40, the day's customers:** 5–8 planned a day [A], up to 3 waiting at once [A], the next arriving as one is served; the day ends when the last has gone, or on "Close for the day", when anyone waiting leaves quietly with no reputation change. **4 display slots** at the stall [A] (PRD §7.5, F6).
+  - **The gear icon:** download Material Symbols Outlined once more (the same file as Phase 6, 10.7 MB, Apache-2.0), add `settings` to the subset, pin it, delete the download. Mute's icons wait for Phase 23 (DESIGN §2.5).
+- **Decided while planning** (written into DESIGN as each is built): the morning shows only "Open the stall" until the auction (Phase 17); the result card's last line, "Next: Busy shopper, buying" since 12a, names who's waiting at the stall now that the player chooses; the stall's layout, which DESIGN doesn't have yet.
+- **The plan** (PLAN MODE No):
+  1. **Docs first:** the answers above. *Done with this commit.*
+  2. **The gear icon:** the subset re-cut with `settings`, `SHA256SUMS`, `core.ui.Icons.SETTINGS`, the baker's glyph list.
+  3. **`stock.Display`** (logic): 4 slots from `tuning.displaySlots`, auto-display (F6 AC8), put on and take off; `OwnedItem.displaySlot` read and written for real; `Invariants` (a slot under the count, one item a slot); `Repairs` (a slot past the count goes back to the godown, SV-3). Tests: auto-display, the repair fixture.
+  4. **The day** (logic): `day.DayPlanner` (5–8 visits, every personality and both genders over a week, K16, checked with `HaggleLab.week` moved onto it; buyers want displayed items); `DayState` with its phases, the waiting line of 3 and the day's remaining arrivals; `StallCommands` (open the stall, serve a visit, put on and take off display, close for the day, start the next day) and a `StallView`; Continue after a result goes back to the stall; `ServeVisit` checks the item again (HE-7); the day end feeds `bestDealEver`, clears the day, counts `gameDaysFinished`, and bohni resets each morning; `Invariants` accept the stall between customers (K7); owed results hold across the day's change (LC-3). Tests: `DayPlanner`, HE-7, a whole day replayed through `Game` and real files (DONE WHEN 2).
+  5. **The stall screen** (core): the top bar (cash with the coin, reputation, the day, the gear), the goal bar, the error banner in `BannerColumn`, the scene (awning and counter), the slots, the waiting customers, the three states, "Close for the day", the "Day N done" card, "Leave the game?" on back; the router puts the stall under the haggle; the launch lands where the save says.
+  6. **The proof:** DONE WHEN 1–5 on `Medium_Phone_API_36.1`, at M and at XL on 316 dp.
+- **Done:** item 1.
+- **Left:** items 2–6.
 
 ## Phase 15 — Items, clues and Inspect
 
@@ -3016,7 +3032,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE on `phase-13a-launch`, waiting for its merge. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is in progress. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -3113,9 +3129,9 @@ PROGRESS:
 - **Phase 12 is DONE** (2026-12-14), and in `main` (PR #21). G1, round 1: P1–P5 each stopped before 10 minutes and none asked to continue (0 of 5; it needs 3). They found the haggle random, too easy and unclear on first play. The owner's decision: one rework (Phase 12a), then M2 without a re-test. DONE WHEN 2 passed; DONE WHEN 1 is met short of its detail (no exact minutes or quotes), closed by the owner.
 - **Phase 12a is DONE** (2026-12-14) and in `main` (PR #23). **Phase 13 is DONE** (2026-12-14) and in `main` (PR #24); every DONE WHEN passes, on the emulator.
 - **Doc check 5 is done** (2026-12-14, after Phases 12, 12a and 13), in `main` (PR #25). The owner accepted all its proposals the same day: Phase 13a (lift the launch out of `BazaarBossGame`); Phase 14 depends on 13a, shows the goal bar and the save's error banner on the stall, accepts the stall between customers as a legal save (K7) and repairs a display slot past the count; K23 keeps `BannerColumn` and the info banner. The next doc check is due after three more DONE phases, counting from Phase 13a (1 of 3 so far: 13a).
-- **Phase 13a is DONE** (2026-12-14) on `phase-13a-launch`: the launch lives in `core.app.Launch`, and `BazaarBossGame` is 265 lines. Nothing on screen changed.
-- **Owner:** merge Phase 13a's PR.
-- **Next:** Phase 14 (PLAN MODE No), once 13a is merged: the stall and the day, which also runs the backups' rotation at each day end (its build list).
+- **Phase 13a is DONE** (2026-12-14) and in `main` (PR #26): the launch lives in `core.app.Launch`, and `BazaarBossGame` is 265 lines. Nothing on screen changed.
+- **Now:** Phase 14, the stall and the day, IN PROGRESS on `phase-14-stall-day`; its PROGRESS says what's done and left. The owner answered its four questions on 2026-12-14 (DR40, display from the stall, DONE WHEN 5 reworded, the gear icon).
+- **Next:** Phase 15, items, clues and Inspect, once Phase 14 is DONE and merged.
 - **M2's re-plan, accepted by the owner (2026-12-14):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
