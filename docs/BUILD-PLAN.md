@@ -1891,7 +1891,7 @@ PROGRESS:
 
 ## Phase 13a — Refactor: doc check 5's code-health finding
 
-STATUS: NOT STARTED
+STATUS: DONE
 
 GOAL: Lift the launch out of `BazaarBossGame` before Phase 14 adds the stall to it. Nothing a player sees changes (*added by doc check 5, 2026-12-14; accepted by the owner the same day*).
 
@@ -1916,7 +1916,21 @@ DEPENDS ON: Phase 13.
 PLAN MODE: No.
 
 PROGRESS:
-- Nothing yet.
+- **Branch:** `phase-13a-launch`, cut from `main` at `96a33e1` (doc check 5 merged, PR #25). Started 2026-12-14.
+- **The plan** (PLAN MODE No):
+  1. **`core.app.Launch`** (package-private, final): constructed with the platform services and the process's writer. `load()` holds today's `BazaarBossGame.load()` after the writer is made: the wait, the pack, `SaveLoader`, the newer-save block, `SeenSaveMarker`, the cards from `LaunchRouter`, the sink, the game by outcome, the rotation and its log (`RotationLog` moves with it), the restored time and the welcome date, `notePlayed`, the marker, `warmUp`, the flow. It answers `pack()`, `flow()` (null while a newer save blocks) and `newerSaveFound()`; `showCards(styles, modals, after)` shows the cards not yet dismissed, each removing itself when done; `firstFrameDrawn()` clears the loading marker once (SV-6).
+  2. **`BazaarBossGame`** keeps the lifecycle, the writer (for `pause()`'s drain and `DRAIN_MS`), the stage, the router, the back table and the dev hook; `create()` makes the writer, then the launch, and reads the pack and flow from it.
+  3. **Docs:** LLD's package tree lists `Launch`, and its "wired by hand in one place" line names both.
+  4. **Proof:** DONE WHEN 1–3; 3 on `Medium_Phone_API_36.1` with a debug build, using Phase 13's `stage.sh` way of putting a damaged save and a good `bak1` in place.
+- **Done:**
+  - **Items 1–3** (2026-12-14): `core.app.Launch` (172 lines) holds the load, the cards, the rotation's log and the loading marker, as planned. `BazaarBossGame` is 265 lines (was 390): `create()` makes the writer, then `new Launch(platform, writer).load()`, and reads `pack()` and `flow()`; `rebuild()` calls `launch.showCards(styles, modals, …)`; `render()` calls `launch.firstFrameDrawn()`, a boolean check after the first frame. LLD's package tree and its "wired by hand" line name `Launch`. `./gradlew check` passes, with `LaunchRouterTest`, `LoadFromDiskTest`, `BackupRotationTest` and `SeenSaveMarkerTest` unchanged.
+  - **Item 4, the proof** (2026-12-14), on `Medium_Phone_API_36.1` with a debug build; no real phone:
+    1. **PASS.** `./gradlew --offline check --rerun-tasks`: `BUILD SUCCESSFUL in 1m 33s`. The save tests all PASSED: `LoadOrderTest` 13, `BackupRotationTest` 8, `RepairsTest` 7, `LoadFromDiskTest` 6, `LaunchRouterTest` 5, `SeenSaveMarkerTest` 2. The pre-push checks passed on every push.
+    2. **PASS.** `wc -l` gives `265 …/core/app/BazaarBossGame.java`; `grep -rln "SaveLoader\|SeenSaveMarker" core/src/main/java/…/core/app` lists only `Launch.java`.
+    3. **PASS.** Phase 13's damaged `game.json` (its last bytes changed) and a good `bak1.json` owing a deal card, staged with the seen-save marker kept: `shots/p13a-backup-restored.png` shows "Backup restored … from 14 Dec 2026, 9:23 pm."; Continue, then `shots/p13a-backups-own-card.png` shows the backup's own "Deal done" card (Brass lamp, ₹570, "₹80 above market", "Next: Shrewd trader, buying"). The damaged copy went to `broken/`. Continue, then a cold relaunch (`LaunchState: COLD`): `shots/p13a-relaunch-no-card.png` shows the haggle with the shrewd trader and no card. The log says `backups rotated` (the rotation's log, moved into `Launch`); `files/save` has no loading marker after either launch; the crash buffer has nothing from the game.
+  - **DESIGN §10:** no screen changed; the three screenshots match Phase 13's for the same states, so its 16 answers stand.
+  - **The emulator:** the storage threshold was lowered to 1% for the install only and deleted after (`null`); font scale 1.0 and density 420 untouched; the two fixtures pushed are removed. Phase 13 left `mid.json` and `newer.json` in `/data/local/tmp`: harmless, removed the next time the emulator runs. A "System UI isn't responding" dialog right after boot was the emulator's own; Wait cleared it.
+- **Left:** nothing.
 
 ## Phase 14 — The stall and the market day
 
@@ -3002,7 +3016,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done and accepted by the owner, on `doc-check-5`, its PR waiting for the owner's merge: it adds Phase 13a, a small refactor, before Phase 14. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE on `phase-13a-launch`, waiting for its merge. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -3098,9 +3112,10 @@ PROGRESS:
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Phase 12 is DONE** (2026-12-14), and in `main` (PR #21). G1, round 1: P1–P5 each stopped before 10 minutes and none asked to continue (0 of 5; it needs 3). They found the haggle random, too easy and unclear on first play. The owner's decision: one rework (Phase 12a), then M2 without a re-test. DONE WHEN 2 passed; DONE WHEN 1 is met short of its detail (no exact minutes or quotes), closed by the owner.
 - **Phase 12a is DONE** (2026-12-14) and in `main` (PR #23). **Phase 13 is DONE** (2026-12-14) and in `main` (PR #24); every DONE WHEN passes, on the emulator.
-- **Doc check 5 is done** (2026-12-14, after Phases 12, 12a and 13), on `doc-check-5`. The owner accepted all its proposals the same day: Phase 13a (lift the launch out of `BazaarBossGame`); Phase 14 depends on 13a, shows the goal bar and the save's error banner on the stall, accepts the stall between customers as a legal save (K7) and repairs a display slot past the count; K23 keeps `BannerColumn` and the info banner. The next doc check is due after three more DONE phases, counting from Phase 13a.
-- **Owner:** merge the PR for `doc-check-5` (docs only; `./gradlew check` passes).
-- **Next:** Phase 13a, the refactor, once doc check 5 is merged (`/phase` cuts its branch from `main`; PLAN MODE No, so it starts at once); then Phase 14, the stall and the day, which also runs the backups' rotation at each day end (its build list).
+- **Doc check 5 is done** (2026-12-14, after Phases 12, 12a and 13), in `main` (PR #25). The owner accepted all its proposals the same day: Phase 13a (lift the launch out of `BazaarBossGame`); Phase 14 depends on 13a, shows the goal bar and the save's error banner on the stall, accepts the stall between customers as a legal save (K7) and repairs a display slot past the count; K23 keeps `BannerColumn` and the info banner. The next doc check is due after three more DONE phases, counting from Phase 13a (1 of 3 so far: 13a).
+- **Phase 13a is DONE** (2026-12-14) on `phase-13a-launch`: the launch lives in `core.app.Launch`, and `BazaarBossGame` is 265 lines. Nothing on screen changed.
+- **Owner:** merge Phase 13a's PR.
+- **Next:** Phase 14 (PLAN MODE No), once 13a is merged: the stall and the day, which also runs the backups' rotation at each day end (its build list).
 - **M2's re-plan, accepted by the owner (2026-12-14):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
@@ -3138,7 +3153,7 @@ PROGRESS:
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
 | M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
-| M2 (Phases 13–29, with 13a) | About 24, re-estimated 2026-12-14 (was 17) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses) | — |
+| M2 (Phases 13–29, with 13a) | About 24, re-estimated 2026-12-14 (was 17) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses); Phase 13a: under half a session | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
