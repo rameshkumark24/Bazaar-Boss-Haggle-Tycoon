@@ -22,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
 /**
@@ -202,7 +203,9 @@ public final class HaggleCommands {
         int day = state.player().dayNumber();
         long market = VisitFactory.worth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
                 game.pack().tuning());
-        state.godown().add(OwnedItem.bought(state.takeId(), visit.brings(), price, day));
+        OwnedItem item = OwnedItem.bought(state.takeId(), visit.brings(), price, day);
+        state.godown().add(item);
+        new Display(state.godown(), game.pack().tuning().stall().displaySlots()).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
                 change, reason, visit.walkAway(), market, day);
     }

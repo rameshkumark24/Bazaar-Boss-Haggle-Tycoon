@@ -31,7 +31,8 @@ final class Fixtures {
     static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
             + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"walkAwaySpreadBp\": 1000, \"reputation\":"
             + " {\"start\": 50, \"fairDeal\": 1, \"badFaith\": -3, \"patienceStep\": 25, \"markupSwingBp\": 3000},"
-            + " \"goal\": {\"shopTarget\": 25000, \"giftHeadStartBp\": 2000}}}";
+            + " \"goal\": {\"shopTarget\": 25000, \"giftHeadStartBp\": 2000}, \"stall\": {\"displaySlots\": 4,"
+            + " \"customersMin\": 5, \"customersMax\": 8, \"waitingAtOnce\": 3}}}";
     static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";
     static final String NOT_IN_MENUS = "win cash\nhurry\noops\n";
     static final String ALLOWED = "Game money. No real money.\n";

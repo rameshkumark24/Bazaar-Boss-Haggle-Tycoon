@@ -15,6 +15,12 @@
     "goal": {
       "shopTarget": 25000,
       "giftHeadStartBp": 2000
+    },
+    "stall": {
+      "displaySlots": 4,
+      "customersMin": 5,
+      "customersMax": 8,
+      "waitingAtOnce": 3
     }
   }
 }

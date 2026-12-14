@@ -79,8 +79,8 @@ class SaveLoaderTest {
                 "\"itemDefId\":\"gold_crown\",\"condition\"");
         assertEquals(LoadOutcome.Kind.NEWER_SAVE, load(Saves.withJson(unknownItem), 1).kind(),
                 "an item this content doesn't have is newer content's, so the save is left untouched");
-        assertUnreadable(json.replace("\"displaySlot\":null", "\"displaySlot\":1"),
-                "an item on the stall's display, which arrives in Phase 14");
+        assertUnreadable(json.replace("\"displaySlot\":null", "\"displaySlot\":-1"),
+                "a display slot below 0, which no stall has");
         assertUnreadable(json.replace("\"id\":58,\"itemDefId\"", "\"id\":3,\"itemDefId\"")
                 .replace("\"wantsItemId\":58", "\"wantsItemId\":3"), "an item id a deal already uses");
     }

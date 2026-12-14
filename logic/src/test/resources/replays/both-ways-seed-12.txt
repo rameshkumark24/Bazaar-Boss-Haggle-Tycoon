@@ -10,7 +10,10 @@
 # before the walk-away. Recorded again in item 5: customers bring six items now, not only the lamp,
 # so each offer keeps its share of the price on the table. Customer 6 can no longer be paid for,
 # so the player walks away (a call-back, then a second walk); the customers after follow from
-# there. Both chips went with it, so customer 14 takes a -25% chip instead. It still has "Last
+# there. Both chips went with it, so customer 14 takes a -25% chip instead. Recorded again
+# 2026-12-14 in Phase 14, item 3: what the player buys goes on the stall's display by itself, the
+# save keeps its slot, and buyers ask only for what's on display; every move still plays, and only
+# hashes changed. It still has "Last
 # price?", a chip, offers, walk-aways, call-backs, bohni, a lowballed collector (customer 8) and
 # each hint's "Got it". If a rule or a number changes on purpose, the hashes change: record it
 # again, and say why in the commit.
@@ -21,7 +24,7 @@ got-it
 last-price
 accept
 got-it
-hash b05a33ce
+hash 8851f3fe
 continue
 # customer 2: busy_shopper buys table_radio
 got-it
@@ -31,7 +34,7 @@ continue
 # customer 3: smooth_talker sells wall_clock
 walk
 accept
-hash ecef20bc
+hash 7151a98f
 continue
 # customer 4: busy_shopper buys wall_clock
 offer 1100
@@ -40,12 +43,12 @@ continue
 # customer 5: shrewd_trader sells table_radio
 last-price
 accept
-hash 450ba416
+hash f167c622
 continue
 # customer 6: smooth_talker sells copper_pot
 walk
 walk
-hash b47445f4
+hash 25d108c7
 continue
 # customer 7: busy_shopper buys table_radio
 offer 805
@@ -70,7 +73,7 @@ continue
 # customer 11: antique_collector sells wall_clock
 walk
 accept
-hash 6df51bec
+hash 12699fa0
 continue
 # customer 12: shrewd_trader buys wall_clock
 offer 1040
@@ -87,6 +90,6 @@ continue
 # customer 14: smooth_talker sells steel_tiffin
 quick -25
 accept
-hash 0e2dbeed
+hash edfda5f1
 continue
-hash f1dcfdfa
+hash 97048b27

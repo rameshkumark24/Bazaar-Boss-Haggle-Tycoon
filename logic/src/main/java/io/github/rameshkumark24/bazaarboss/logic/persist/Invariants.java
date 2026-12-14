@@ -23,7 +23,8 @@ final class Invariants {
     private Invariants() {
     }
 
-    static void check(GameState state) throws SaveFormatException {
+    /** @param displaySlots how many display slots the stall has (the tuning file's) */
+    static void check(GameState state, int displaySlots) throws SaveFormatException {
         DayState day = state.day();
         Set<Long> ids = new HashSet<>();
         long highest = 0;
@@ -37,6 +38,7 @@ final class Invariants {
             highest = Math.max(highest, claim(ids, item.id(), "godown item"));
         }
         reservations(state);
+        display(state, displaySlots);
         if (state.nextId() <= highest) {
             throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
         }
@@ -107,6 +109,18 @@ final class Invariants {
         if (count == 0 && !state.owed().isEmpty()) {
             throw new SaveFormatException("a result shows with nobody waiting after it: the next customer is drawn"
                     + " as a haggle ends");
+        }
+    }
+
+    /** Each item on display sits in one of the stall's slots, and no slot holds two (F6; repaired first, SV-3). */
+    private static void display(GameState state, int displaySlots) throws SaveFormatException {
+        Set<Integer> taken = new HashSet<>();
+        for (OwnedItem item : state.godown().items()) {
+            Integer slot = item.displaySlot();
+            if (slot != null && (slot < 0 || slot >= displaySlots || !taken.add(slot))) {
+                throw new SaveFormatException("item " + item.id() + " is in display slot " + slot
+                        + ", which the stall's " + displaySlots + " slots don't have free");
+            }
         }
     }
 

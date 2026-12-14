@@ -10,7 +10,10 @@
 # walk-away. Recorded again in item 5: customers bring six items now, not only the lamp, so each
 # offer keeps its share of the price on the table. Customer 5 can no longer be paid for, so the
 # player walks away (a call-back, then a second walk), and customer 6's offer now closes the deal;
-# the customers after them follow from there. It still has "Last price?", the chips, offers,
+# the customers after them follow from there. Recorded again 2026-12-14 in Phase 14, item 3: what
+# the player buys goes on the stall's display by itself, the save keeps its slot, and buyers ask
+# only for what's on display; every move still plays, and only hashes changed. It still has "Last
+# price?", the chips, offers,
 # walk-aways, call-backs, bohni and each hint's "Got it". If a rule or a number changes on
 # purpose, the hashes change: record it again, and say why in the commit.
 seed 11
@@ -20,44 +23,44 @@ got-it
 last-price
 accept
 got-it
-hash f286bb3d
+hash f03e1f23
 continue
 # customer 2: walk_in_seller sells table_radio
 quick -25
 offer 1170
-hash b4859791
+hash ce89a65b
 continue
 # customer 3: shrewd_trader buys copper_pot
 got-it
 walk
-hash 682e4e7f
+hash f5040982
 continue
 # customer 4: shrewd_trader buys table_radio
 offer 605
-hash 3e24f985
+hash bdf77438
 continue
 # customer 5: smooth_talker sells copper_pot
 last-price
 walk
 walk
-hash 43ed6a67
+hash 38dff918
 continue
 # customer 6: shrewd_trader sells steel_tiffin
 offer 325
-hash 38b38893
+hash c75f328c
 continue
 # customer 7: antique_collector sells copper_pot
 walk
-hash 38fb7aad
+hash 5348f72b
 continue
 # customer 8: busy_shopper buys steel_tiffin
 offer 345
-hash d5985069
+hash 1e235adf
 continue
 # customer 9: antique_collector buys copper_pot
 last-price
 walk
-hash 06329b30
+hash c0af2690
 continue
 # customer 10: antique_collector buys copper_pot
 quick 25
@@ -74,7 +77,7 @@ offer 515
 offer 780
 walk
 accept
-hash 9dc04e70
+hash 87c0b698
 continue
 # customer 13: shrewd_trader buys table_radio
 last-price
@@ -84,6 +87,6 @@ continue
 # customer 14: antique_collector sells wall_clock
 offer 950
 accept
-hash 6b25c393
+hash 40a3544d
 continue
-hash 770b50a0
+hash 32ae21d6

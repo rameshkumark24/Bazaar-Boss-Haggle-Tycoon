@@ -89,8 +89,9 @@ public final class SaveLoader {
             if (unknown != null) {
                 return LoadOutcome.newerSave(name(slot) + ": " + unknown);
             }
-            Repairs repairs = Repairs.of(state);
-            Invariants.check(repairs.state());
+            int displaySlots = pack.tuning().stall().displaySlots();
+            Repairs repairs = Repairs.of(state, displaySlots);
+            Invariants.check(repairs.state(), displaySlots);
             return repairs.any() ? LoadOutcome.repaired(repairs.state(), repairs.notes())
                     : LoadOutcome.loaded(repairs.state());
         } catch (SaveFormatException e) {

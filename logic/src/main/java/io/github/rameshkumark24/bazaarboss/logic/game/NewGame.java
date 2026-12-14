@@ -17,6 +17,7 @@ import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.Collections;
@@ -55,11 +56,11 @@ final class NewGame {
 
     /**
      * As a haggle ends, the next customer arrives and waits, drawn from the game's own randomness (TRD §4.3).
-     * With stock no buyer is haggling for, it's a buyer half the time, for one of those items, reserved for them
-     * from now; otherwise a seller. They read reputation now, as it stands after the haggle that ended (DR23).
+     * With stock on display that no buyer is haggling for, it's a buyer half the time, for one of those items,
+     * reserved for them from now (buyers ask only for what's on display, F6 AC2); otherwise a seller. They read reputation now, as it stands after the haggle that ended (DR23).
      */
     static void queueNext(GameState state, ContentPack pack) {
-        List<OwnedItem> stock = state.godown().unreserved();
+        List<OwnedItem> stock = new Display(state.godown(), pack.tuning().stall().displaySlots()).forBuyers();
         Visit next;
         if (!stock.isEmpty() && state.rng().nextInt(2) == 0) {
             List<CustomerTypeDef> buyers = pack.buyers();

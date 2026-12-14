@@ -110,12 +110,23 @@ final class StateReader {
         for (JsonValue value = list.child(); value != null; value = value.next()) {
             JsonFields f = JsonFields.of(value, "a godown item", "id", "itemDefId", "condition", "fake", "cluesSeen",
                     "paid", "acquiredDay", "displaySlot", "reservedByVisit");
-            f.requireNull("displaySlot", "the stall's display arrives in Phase 14");
             items.add(new OwnedItem(f.longValue("id"), f.string("itemDefId"), f.intValue("condition"), f.bool("fake"),
-                    strings(f.array("cluesSeen"), "cluesSeen"), f.longValue("paid"), f.intValue("acquiredDay"), null,
-                    f.nullableLong("reservedByVisit")));
+                    strings(f.array("cluesSeen"), "cluesSeen"), f.longValue("paid"), f.intValue("acquiredDay"),
+                    displaySlot(f), f.nullableLong("reservedByVisit")));
         }
         return new Godown(items);
+    }
+
+    /** The item's display slot, or null; whether the stall has that slot is the repairs' to check (SV-3). */
+    private static Integer displaySlot(JsonFields f) throws SaveFormatException {
+        Long slot = f.nullableLong("displaySlot");
+        if (slot == null) {
+            return null;
+        }
+        if (slot < 0 || slot > Integer.MAX_VALUE) {
+            throw new SaveFormatException("a godown item's displaySlot is " + slot + ": slots count from 0");
+        }
+        return (int) (long) slot;
     }
 
     private static Haggle haggle(JsonValue value) throws SaveFormatException {

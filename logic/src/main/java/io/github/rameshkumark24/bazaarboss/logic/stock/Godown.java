@@ -79,4 +79,9 @@ public final class Godown {
     public void release(long id) {
         item(id).release();
     }
+
+    /** Back into the godown only: the load's repair for a slot the stall doesn't have, or one taken twice (SV-3). */
+    public void takeOffDisplay(long id) {
+        item(id).place(null);
+    }
 }

@@ -73,7 +73,7 @@ class SaveCodecTest {
     void theV1FixtureStillReads_valueByValue() throws Exception {
         byte[] fixture = v1Fixture();
         GameState state = codec.decode(fixture);
-        Invariants.check(state);
+        Invariants.check(state, 4);
         assertEquals(1, state.writtenBy());
         assertEquals(1, state.contentVersion());
         assertEquals(1_795_667_400_000L, state.createdAtUtcMs());
