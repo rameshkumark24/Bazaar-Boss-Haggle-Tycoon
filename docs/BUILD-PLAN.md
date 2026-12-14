@@ -1992,8 +1992,10 @@ PROGRESS:
   4. **The day** (logic): `day.DayPlanner` (5–8 visits, every personality and both genders over a week, K16, checked with `HaggleLab.week` moved onto it; buyers want displayed items); `DayState` with its phases, the waiting line of 3 and the day's remaining arrivals; `StallCommands` (open the stall, serve a visit, put on and take off display, close for the day, start the next day) and a `StallView`; Continue after a result goes back to the stall; `ServeVisit` checks the item again (HE-7); the day end feeds `bestDealEver`, clears the day, counts `gameDaysFinished`, and bohni resets each morning; `Invariants` accept the stall between customers (K7); owed results hold across the day's change (LC-3). Tests: `DayPlanner`, HE-7, a whole day replayed through `Game` and real files (DONE WHEN 2).
   5. **The stall screen** (core): the top bar (cash with the coin, reputation, the day, the gear), the goal bar, the error banner in `BannerColumn`, the scene (awning and counter), the slots, the waiting customers, the three states, "Close for the day", the "Day N done" card, "Leave the game?" on back; the router puts the stall under the haggle; the launch lands where the save says.
   6. **The proof:** DONE WHEN 1–5 on `Medium_Phone_API_36.1`, at M and at XL on 316 dp.
-- **Done:** item 1.
-- **Left:** items 2–6.
+- **Done:**
+  - **Item 1, the docs** (2026-12-14).
+  - **Item 2, the gear icon** (2026-12-14). Not the 10.7 MB file the question named: the same source as Phases 6 and 7, Google Fonts' own API, which serves only the icons named (`…css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,currency_rupee_circle,error,info,pause,remove,settings`, then the `fonts.gstatic.com` file it names): 4,540 bytes, version 2.989 (was 2.987). The nine code points already used have outlines identical to the old subset's (checked with fontTools); `settings` is U+E8B8. Pinned in `SHA256SUMS` as `4a2f42b6…`; `core.ui.Icons.SETTINGS`; `bakeFonts` bakes 8 icons. The download's folder is deleted. `./gradlew check` passes.
+- **Left:** items 3–6.
 
 ## Phase 15 — Items, clues and Inspect
 

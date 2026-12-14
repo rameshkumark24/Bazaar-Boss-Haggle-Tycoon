@@ -18,6 +18,8 @@ public final class Icons {
     public static final char ERROR = '\uF8B6';
     /** {@code arrow_back}: Settings' way back, top left (the owner's yes, 2026-12-07). */
     public static final char BACK = '\uE5C4';
+    /** {@code settings}: the stall's gear, to Settings (the owner's yes, 2026-12-14). */
+    public static final char SETTINGS = '\uE8B8';
 
     private Icons() {
     }
