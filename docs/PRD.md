@@ -1489,6 +1489,8 @@ The Business verdict, word for word:
 
 **Decided by the owner (2026-12-14):** rework the haggle once (BUILD-PLAN Phase 12a), then go straight to M2, without a second G1; the owner judges the rework on the phone. The gate's own rule would run G1 again after each rework, up to two, then stop; the re-test is skipped by this decision, so the closed test (G2) is the next measure of whether people keep playing.
 
+**The rework, judged by the owner (2026-12-14):** played fresh on the phone, the Phase 12a build "feels clear now, not random" (BUILD-PLAN Phase 12a, DONE WHEN 4). They didn't say whether it's still too easy; the bot tournament's DR11a is the evidence there until G2.
+
 ### 12.4 The stop rule — word for word from the Business verdict
 
 > **If the test says go — DO IT, with this stop rule:**

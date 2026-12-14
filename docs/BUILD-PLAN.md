@@ -1693,7 +1693,7 @@ PROGRESS:
 
 ## Phase 12a — The haggle rework: clear, with something at stake
 
-STATUS: IN PROGRESS
+STATUS: DONE
 
 GOAL: G1's players found the haggle random, too easy, and unclear on first play (PRD §12.3). After this phase, a first-time player knows what's happening and what a good price is, careless play visibly costs the deal or money, and good play visibly earns more. The owner judges it on the phone, in place of a second G1 (the owner's decision, 2026-12-14).
 
@@ -1795,9 +1795,9 @@ PROGRESS:
      - **XL text on 316 dp:** a seller's haggle (`p12a-xl316-seller.png`, `…-seller-goods.png`); the first hint, scrolled to its "Got it" (`p12a-xl316-hint-scrolled.png`), and the second (`p12a-xl316-hint2.png`); a buyer's haggle with the selling hint (`p12a-xl316-buyer-hint.png`, `…-buyer-hint-scrolled.png`) and its goods, "Like new, market price ₹900", "She offers ₹585" (`p12a-xl316-buyer-goods.png`); the deal card with the goal hint (`p12a-xl316-deal-card.png`) and a sale card (`p12a-xl316-sale-card.png`). Settings put back afterwards.
      - **DESIGN §10, every answer yes:** (1) gaps from the scale: the goal bar's S8, the hint's BETWEEN; (2) sizes from the scale: the goal and the who line in caption, the hint in body; (3) one marigold element: Offer on the haggle, Continue on a card, with the panel under the scrim; (4) all text left-aligned, the who line wrapping left at XL; (5) the face with its word, and every figure with its word ("₹70 above market", "−₹85 loss"); (6) ₹, Indian grouping, tabular figures; (7) Rozha One only for the speech line; (8) nothing under the bars; (9) "Got it" is a text button, 48 dp; (10) the goal bar R4, the banner and cards as before; (11) no new shadow or border: the goal bar is a fill on a track; (12) nothing clipped at XL on 316 dp, now that a hint scrolls with the middle; (13) no em dash, "Oops", "Please" or "Successfully", and the only exclamation mark is dialogue ("Bohni, boss!"); (14) none of §1's patterns; (15) the price tag on every haggle; (16) the zoom test: the goal caption, the bar's ends and the offer price are sharp at 4×.
      - **The release build** (R8, signed with the upload key, `3a44b429…`; only the app-private permission): installed on the emulator, played fresh to a deal with the goal hint and who's next (`p12a-release-deal-card.png`), an empty crash buffer, then uninstalled.
-  4. **USER: NOT VERIFIED yet.** It needs the owner: the release build on the phone, storage cleared, played fresh, and the owner's word on whether it's still random, too easy or unclear. The phone wasn't connected (2026-12-14). The release APK is built at `android/build/outputs/apk/release/android-release.apk`. A G1 save doesn't load in this build (item 2), so the phone's storage is cleared first either way.
+  4. **USER: PASS** (2026-12-14). The phone wasn't seen over USB, so the owner installed the release APK (`android/build/outputs/apk/release/android-release.apk`) on it themselves, with the old G1 install removed first, and played it fresh. Their word in chat: *"played it, feels clear now, not random; proceed next phase"*. They didn't say whether it's still too easy; the tournament's DR11a (DONE WHEN 2) is the evidence there, and G2 is the next measure.
   - **Seen while proving it,** for the owner's play: taking the first seller's price costs a lot now. In one release run the first seller asked ₹1,520 for an old table radio worth ₹1,080, and the deal card said "₹440 above market", leaving ₹980. That's DR11a working, and the market price on screen is the warning. At XL on 316 dp the middle is about a sixth of the screen, so the goods and a hint need scrolling; DV-2's rest is Phase 23's.
-- **Left:** DONE WHEN 4, the owner's play on the phone.
+- **Left:** nothing. Phase 12a is DONE (2026-12-14).
 
 ---
 
@@ -2924,9 +2924,9 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE and in `main` (PR #21). Phase 12a is IN PROGRESS on `phase-12a-haggle-rework`, which also carries its plan's commit (PR #22 isn't merged): items 1–5 are done, and item 6's proof on the emulator; DONE WHEN 4 waits for the owner to play the release build fresh on the phone. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE and in `main` (PR #21). Phase 12a is DONE on `phase-12a-haggle-rework`, waiting for its review and merge; the branch also carries its plan's commit (PR #22). The owner played the rework fresh on the phone: "feels clear now, not random". M2 is next: Phase 13, saves that survive anything (plan mode). The waitlist test is skipped, by the owner's decision.**
 
-- **Phase 12a so far** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
+- **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
