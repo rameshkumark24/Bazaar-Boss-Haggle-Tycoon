@@ -214,6 +214,10 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR14 one call-back | `haggle.HaggleRules.playerWalksAway`: once a visit (`Visit.calledBack`), its chance from `callBackChanceBp` (HE-3), drawn from the game's `Rng` | — |
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
 | F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling, the mirror: a price above your last one is `TOO_HIGH`, and `offerMax` starts there. A price off the bazaar grid is `OFF_GRID` either way (K8) | Decided 2026-12-01 (buying) and 2026-12-02 (selling); selling built in Phase 9 |
+| F2's "what it's worth" and the deal against it (*Phase 12a*) | `haggle.VisitFactory.worth`, the one formula for an item's worth in its condition: the haggle view's `marketPrice`, and each `DealRecord.marketPrice` as the deal is made; `DealResult.marketGain` says which side of it the price fell | Never the walk-away price (DR7) |
+| F2's who's next (*Phase 12a*) | `game.NewGame.queueNext` draws the next customer as a haggle ends (in `game.HaggleCommands.settle`), so `HaggleStep.next` can name them; Continue serves exactly them (`serveNext`) | `persist.Invariants`: exactly one customer waits while a result shows |
+| F7's goal bar, until the stall (*Phase 12a*) | `player.Goal`: Periyappa's head start once, at a new game; only a sale's profit fills it (`addSaleProfit`, from `settle`); `GoalView` caps it at the target | — |
+| F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen | The words are content's: `LineId.HINT_*`, voiced |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
@@ -237,7 +241,7 @@ The rest of PRD §7 is placed the same way:
 - **§7.6, the maximums:** fixed rules in `kernel.Limits`, each citing its DR; tunable numbers in content (`MarketDef`, `tuning.json`).
 - **§7.7, conflicts:** back goes to `core.app.BackDispatcher`'s one policy table (APP-FLOW §1.7), from Phase 7; until then, `core.haggle.HaggleFlow.back()` holds the slice's rows. The rest go to the rules above.
 - **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `LaunchRouter` arrives with Phase 22's first launch; until then `BazaarBossGame` chooses the first screen.
-- **§7.10, never twice:** `game` (one commit per command, the turn check, owed results), plus the named rule for each item: the special in `Specials`, the found counter in `Records.discover`, hints in `Records.hints`.
+- **§7.10, never twice:** `game` (one commit per command, the turn check, owed results), plus the named rule for each item: the special in `Specials`, the found counter in `Records.discover`, hints in `records.Hints`, saved as seen by `RecordsCommands.dismissHint` (*Phase 12a*).
 
 ---
 

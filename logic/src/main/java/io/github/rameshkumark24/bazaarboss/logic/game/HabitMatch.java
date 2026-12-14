@@ -97,7 +97,8 @@ public final class HabitMatch {
 
     /**
      * The customer for this seed: a seller as the game draws one, or a buyer for an item in the seed's
-     * condition. At the middle of the reputation meter, before bohni, so only the habit differs.
+     * condition, their walk-away price drawn from the same seed (DR6). At the middle of the reputation meter,
+     * before bohni, so only the habit differs.
      */
     public static Visit customer(ContentPack pack, CustomerTypeDef type, Direction direction, ItemDef item,
             long seed) {
@@ -110,7 +111,9 @@ public final class HabitMatch {
             }
             return seller;
         }
-        return VisitFactory.buyer(1, type, personality, item, condition(item, seed), 1, pack.tuning(), pack.steps(),
+        Rng rng = Rng.seeded(seed);
+        int condition = item.conditionMin() + rng.nextInt(item.conditionMax() - item.conditionMin() + 1);
+        return VisitFactory.buyer(1, type, personality, item, condition, 1, pack.tuning(), pack.steps(), rng,
                 Tuning.REPUTATION_MIDDLE, false);
     }
 

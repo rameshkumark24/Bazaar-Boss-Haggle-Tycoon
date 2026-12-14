@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Haggles;
@@ -90,8 +91,9 @@ class BohniOnTheFirstSaleTest {
 
     private static Visit buyer(CustomerTypeDef type, PersonalityDef personality, ItemDef item, int condition,
             boolean bohni) {
+        // The same draw with bohni and without, so only bohni differs (DR6's spread).
         return VisitFactory.buyer(1, type, personality, item, condition, Haggles.WANTED_ITEM, Haggles.PACK.tuning(),
-                Haggles.STEPS, Haggles.MIDDLE, bohni);
+                Haggles.STEPS, Rng.seeded(condition), Haggles.MIDDLE, bohni);
     }
 
     private static String openingReason(GameState state) {

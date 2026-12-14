@@ -98,9 +98,13 @@ public final class HaggleLab {
         PersonalityDef personality = pack.personality(type.personalityId());
         ItemDef item = pack.item(itemId);
         int condition = HabitMatch.condition(item, seed);
-        Visit visit = HabitMatch.customer(pack, type, theySell ? Direction.SELLS : Direction.BUYS, item, seed);
-        HaggleView opening = HaggleView.of(visit, VisitFactory.openHaggle(visit), type, personality, item, condition,
-                pack.steps(), CASH);
+        Direction direction = theySell ? Direction.SELLS : Direction.BUYS;
+        Visit visit = HabitMatch.customer(pack, type, direction, item, seed);
+        // The same customer again, for the opening as the screen shows it: a visit opens its haggle only once.
+        Visit preview = HabitMatch.customer(pack, type, direction, item, seed);
+        long market = VisitFactory.worth(item, condition, pack.tuning());
+        HaggleView opening = HaggleView.of(preview, VisitFactory.openHaggle(preview), type, personality, item,
+                condition, market, pack.steps(), CASH);
         long walkAway = visit.walkAway();
         List<Round> rounds = new ArrayList<>();
         HabitMatch.Result result = HabitMatch.play(Habits.byId(habitId), visit, personality,
@@ -158,7 +162,8 @@ public final class HaggleLab {
 
     private static Round round(Habit.Move move, Response response, Visit visit, Haggle haggle, CustomerTypeDef type,
             PersonalityDef personality, ItemDef item, int condition, ContentPack pack) {
-        HaggleView after = HaggleView.of(visit, haggle, type, personality, item, condition, pack.steps(), CASH);
+        HaggleView after = HaggleView.of(visit, haggle, type, personality, item, condition,
+                VisitFactory.worth(item, condition, pack.tuning()), pack.steps(), CASH);
         switch (response.kind()) {
             case DEAL:
                 return new Round(move, Answer.DEAL, response.price(), null, after);

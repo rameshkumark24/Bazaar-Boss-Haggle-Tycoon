@@ -126,4 +126,12 @@ public final class GameState {
     void dismissOwed() {
         owed.clear();
     }
+
+    /** A first-time hint is dismissed, for good: kept sorted, once (§7.10, never twice). */
+    void noteHintSeen(String hintId) {
+        int at = Collections.binarySearch(hintsSeen, hintId);
+        if (at < 0) {
+            hintsSeen.add(-at - 1, hintId);
+        }
+    }
 }

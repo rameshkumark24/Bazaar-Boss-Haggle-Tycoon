@@ -15,10 +15,12 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.QuickButtons;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Side;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
@@ -114,7 +116,7 @@ public final class HaggleCommands {
     }
 
     /**
-     * Continue, after a deal result or a Lesson: it's dismissed, and the next customer arrives, a buyer or a
+     * Continue, after a deal result or a Lesson: it's dismissed, and the customer waiting is served, a buyer or a
      * seller (decision E; the stall's real queue is Phase 14).
      */
     public Outcome<HaggleStep> continueToNext(TurnRef turn) {
@@ -125,7 +127,7 @@ public final class HaggleCommands {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         game.state().dismissOwed();
-        NewGame.serveNext(game.state(), game.pack());
+        NewGame.serveNext(game.state());
         game.commit();
         return Outcome.ok(game.step());
     }
@@ -151,7 +153,8 @@ public final class HaggleCommands {
      * Settles the round's effects across features, then makes the command's one commit. A counter changes
      * nothing more. When the haggle ends, reputation moves first (bad faith, or a fair deal: F8), and only the
      * next customer reads it (DR23). A deal moves the cash and the item: bought into the godown, or sold out of
-     * it, the day's first sale being its bohni. A walk-away frees the item a buyer wanted.
+     * it, the day's first sale being its bohni, and a sale's profit fills the goal bar (F7). A walk-away frees
+     * the item a buyer wanted. Then the next customer arrives and waits, so the result can say who it is.
      */
     private Outcome<HaggleStep> settle(Visit visit, Response response) {
         if (response.kind() != Response.Kind.COUNTER) {
@@ -177,29 +180,41 @@ public final class HaggleCommands {
                 }
                 state.owe(OwedResult.lesson(response.lessonLineId(), change, reason));
             }
+            NewGame.queueNext(state, game.pack());
         }
         game.commit();
         return Outcome.ok(game.step());
     }
 
-    /** The player bought what a seller brought: paid for, and into the godown at what it cost. */
+    /**
+     * The player bought what a seller brought: paid for, and into the godown at what it cost. The deal keeps the
+     * item's market price, for its result (F2 AC5).
+     */
     private DealRecord bought(Visit visit, long price, int change, String reason) {
         GameState state = game.state();
         boolean paid = game.wallet().payForPurchase(price).isOk();
         Check.state(paid, "the price was checked against cash before the round (DR2)");
         int day = state.player().dayNumber();
+        long market = VisitFactory.worth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
+                game.pack().tuning());
         state.godown().add(OwnedItem.bought(state.takeId(), visit.brings(), price, day));
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
-                change, reason, visit.walkAway(), day);
+                change, reason, visit.walkAway(), market, day);
     }
 
-    /** The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. */
+    /**
+     * The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. A profit
+     * fills the goal bar (F7). The deal keeps the item's market price, which leaves with the item otherwise.
+     */
     private DealRecord sold(Visit visit, long price, int change, String reason) {
         GameState state = game.state();
         game.wallet().receiveForSale(price);
         OwnedItem item = state.godown().removeSold(visit.wantsItemId(), visit.id());
         state.day().noteSale();
+        long profit = Money.subtract(price, item.paid());
+        Goal.addSaleProfit(state.player(), profit);
+        long market = VisitFactory.worth(game.pack().item(item.itemDefId()), item.condition(), game.pack().tuning());
         return new DealRecord(state.takeId(), visit.id(), item.itemDefId(), Direction.BUYS, price, item.paid(),
-                Money.subtract(price, item.paid()), change, reason, visit.walkAway(), state.player().dayNumber());
+                profit, change, reason, visit.walkAway(), market, state.player().dayNumber());
     }
 }

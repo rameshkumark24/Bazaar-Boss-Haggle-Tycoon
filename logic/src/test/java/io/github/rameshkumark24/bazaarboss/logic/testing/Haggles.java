@@ -45,20 +45,20 @@ public final class Haggles {
     public static Visit seller(long walkAway, long opening, int patience, int mood) {
         OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
         return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
-                patience, mood, VisitStatus.HAGGLING, false);
+                patience, mood, VisitStatus.WAITING, false);
     }
 
     /** The same seller partway through: {@code patience} left of the {@code patienceMax} they arrived with. */
     public static Visit seller(long walkAway, long opening, int patience, int patienceMax, int mood) {
         OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
         return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
-                patienceMax, mood, VisitStatus.HAGGLING, false);
+                patienceMax, mood, VisitStatus.WAITING, false);
     }
 
     /** A buyer offering {@code opening}, who'd walk away above {@code walkAway}. */
     public static Visit buyer(String customerTypeId, long walkAway, long opening, int patience, int mood) {
         return new Visit(1, customerTypeId, null, Direction.BUYS, WANTED_ITEM, null, walkAway, opening, patience,
-                patience, mood, VisitStatus.HAGGLING, false);
+                patience, mood, VisitStatus.WAITING, false);
     }
 
     /** A seller as the game would make one, from this seed. */
@@ -76,8 +76,8 @@ public final class Haggles {
             return VisitFactory.walkInSeller(1, type, personality, lamp, PACK.tuning(), STEPS, rng, MIDDLE);
         }
         int condition = lamp.conditionMin() + rng.nextInt(lamp.conditionMax() - lamp.conditionMin() + 1);
-        return VisitFactory.buyer(1, type, personality, lamp, condition, WANTED_ITEM, PACK.tuning(), STEPS, MIDDLE,
-                false);
+        return VisitFactory.buyer(1, type, personality, lamp, condition, WANTED_ITEM, PACK.tuning(), STEPS, rng,
+                MIDDLE, false);
     }
 
     /** Every customer type in the pack, with each way it trades: the pairs a rule must hold for. */

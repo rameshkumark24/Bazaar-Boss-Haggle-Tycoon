@@ -54,6 +54,17 @@ public final class LineId {
     /** Selling, the player walked away: they keep the item. */
     public static final String LESSON_YOU_WALKED_SELLING = "lesson_you_walked_selling";
 
+    // The first-time hints (PRD F1, F2; Phase 12a): about the player, so one row each, in every voice. records'
+    // Hints decides which one shows, and when.
+    /** The first haggle, buying: what a profit is. It ends "All ₹ here is game money." (F1). */
+    public static final String HINT_BUYING = "hint_buying";
+    /** How patience runs out: what ends a haggle badly. */
+    public static final String HINT_PATIENCE = "hint_patience";
+    /** The first haggle, selling: ask above the market price. */
+    public static final String HINT_SELLING = "hint_selling";
+    /** The first deal result: what the goal bar is for (F7). */
+    public static final String HINT_GOAL = "hint_goal";
+
     // The slice's people and things.
     public static final String CUSTOMER_WALK_IN_SELLER = "customer_walk_in_seller";
     public static final String ITEM_BRASS_LAMP = "item_brass_lamp";

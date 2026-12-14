@@ -17,10 +17,12 @@ import java.util.Collections;
 
 /**
  * Makes visits (DR6, DR9). A walk-away price is fixed here, once, from the item, its condition and the
- * personality, never from anything the player did or paid. A seller's is never below the item's scrap value
- * plus a margin, so buying only to scrap never pays (HE-2). Whether the customer loves the item's category
- * (F3) is read from content, never stored. The player's reputation is read here too, as the customer arrives,
- * and never again (DR23): it sets how patient they start and how far past their line they open (F8).
+ * personality, never from anything the player did or paid. Each customer's is drawn a little either side of
+ * their personality's usual share, so the market price on screen never gives it away (DR6, Phase 12a). A
+ * seller's is never below the item's scrap value plus a margin, so buying only to scrap never pays (HE-2).
+ * Whether the customer loves the item's category (F3) is read from content, never stored. The player's
+ * reputation is read here too, as the customer arrives, and never again (DR23): it sets how patient they start
+ * and how far past their line they open (F8). A visit starts out waiting; its haggle opens when they're served.
  */
 public final class VisitFactory {
 
@@ -33,43 +35,51 @@ public final class VisitFactory {
         Personality personality = Personalities.of(personalityDef);
         int condition = item.conditionMin() + rng.nextInt(item.conditionMax() - item.conditionMin() + 1);
         boolean loved = type.loves(item.categoryId());
-        long walkAway = sellerWalkAway(item, condition, personality.walkAwayBp(Direction.SELLS, loved), tuning, steps);
+        int share = personality.walkAwayBp(Direction.SELLS, loved) + spreadBp(rng, tuning);
+        long walkAway = sellerWalkAway(item, condition, share, tuning, steps);
         int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.SELLS), reputation, tuning.reputation());
         long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + gap));
         OfferedItem brings = new OfferedItem(item.id(), condition, false, Collections.<String>emptyList());
         int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
         return new Visit(id, type.id(), null, Direction.SELLS, null, brings, walkAway, opening, patience, patience,
-                personality.moodStart(), VisitStatus.HAGGLING, false);
+                personality.moodStart(), VisitStatus.WAITING, false);
     }
 
     /**
      * A customer who wants to buy one of the player's items. Their walk-away price is the most they'd pay: from
-     * the item, its condition and their personality, and {@code bohniBp} lower before the stall's first sale
-     * of the day, "for luck" (PRD F2, bohni). They open below it.
+     * the item, its condition and their personality, drawn a little either side of its usual share (DR6), and
+     * {@code bohniBp} lower before the stall's first sale of the day, "for luck" (PRD F2, bohni). They open
+     * below it.
      *
      * @param bohni whether the stall's first sale of the day is still to come
      */
     public static Visit buyer(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
-            int condition, long ownedItemId, Tuning tuning, BazaarSteps steps, int reputation, boolean bohni) {
+            int condition, long ownedItemId, Tuning tuning, BazaarSteps steps, Rng rng, int reputation,
+            boolean bohni) {
         Check.arg(type.buys(), type.id() + " doesn't buy");
         Personality personality = Personalities.of(personalityDef);
         boolean loved = type.loves(item.categoryId());
-        long walkAway = buyerWalkAway(item, condition, personality.walkAwayBp(Direction.BUYS, loved), tuning, steps,
-                bohni);
+        int share = personality.walkAwayBp(Direction.BUYS, loved) + spreadBp(rng, tuning);
+        long walkAway = buyerWalkAway(item, condition, share, tuning, steps, bohni);
         int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.BUYS), reputation, tuning.reputation());
         long opening = Math.max(steps.next(0), steps.floor(Money.applyBp(walkAway, Bp.WHOLE - gap)));
         int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
         return new Visit(id, type.id(), null, Direction.BUYS, ownedItemId, null, walkAway, opening, patience,
-                patience, personality.moodStart(), VisitStatus.HAGGLING, false);
+                patience, personality.moodStart(), VisitStatus.WAITING, false);
     }
 
-    /** The haggle a visit opens with: the customer names their price first. */
+    /** The haggle a waiting visit opens with: the customer names their price first. */
     public static Haggle openHaggle(Visit visit) {
         return openHaggle(visit, false);
     }
 
-    /** The haggle a visit opens with; a buyer before the day's first sale says it's bohni, "for luck". */
+    /**
+     * The haggle a waiting visit opens with, and it's haggling from now. A buyer before the day's first sale says
+     * it's bohni, "for luck".
+     */
     public static Haggle openHaggle(Visit visit, boolean bohni) {
+        Check.state(visit.status == VisitStatus.WAITING, "only a waiting visit opens a haggle, not " + visit.status);
+        visit.status = VisitStatus.HAGGLING;
         String reason = visit.direction() == Direction.SELLS ? LineId.REASON_OPENING
                 : bohni ? LineId.REASON_BOHNI : LineId.REASON_BUYER_OPENING;
         Offer opening = new Offer(Party.CUSTOMER, visit.openingPrice(), visit.mood(), reason);
@@ -96,7 +106,17 @@ public final class VisitFactory {
         return Math.max(steps.next(0), steps.floor(most));
     }
 
-    /** What an item is worth in this condition. */
+    /**
+     * How far from their personality's usual share this customer's walk-away price is drawn: uniform, up to
+     * {@code walkAwaySpreadBp} of the item's worth either side (DR6). It always takes one draw, even at 0, so a
+     * tuning change never shifts the draws that follow.
+     */
+    static int spreadBp(Rng rng, Tuning tuning) {
+        int spread = tuning.walkAwaySpreadBp();
+        return rng.nextInt(2 * spread + 1) - spread;
+    }
+
+    /** What an item is worth in this condition: its market price (PRD F2, Phase 12a). */
     public static long worth(ItemDef item, int condition, Tuning tuning) {
         return Money.applyBp(item.baseValue(), tuning.conditionBp(condition));
     }

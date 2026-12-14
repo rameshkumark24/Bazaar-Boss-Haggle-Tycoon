@@ -12,18 +12,29 @@ public final class Tuning {
     /** The reputation meter runs 0–100 (TRD §4.5). Its middle, 50, is where it neither helps nor hurts. */
     public static final int REPUTATION_MIDDLE = 50;
 
+    /**
+     * The widest walk-away spread, either side: 30% of the item's worth. Wider, and a customer's line would say
+     * nothing about their personality.
+     */
+    public static final int MAX_SPREAD_BP = 3_000;
+
     private final long startingCash;
     private final int[] conditionBp;
     private final int scrapMarginBp;
     private final int bohniBp;
+    private final int walkAwaySpreadBp;
     private final Reputation reputation;
+    private final Goal goal;
 
     /**
      * @param conditionBp what condition 1 to 5 leaves of an item's value, in basis points
      * @param scrapMarginBp how far above scrap a seller's walk-away price stays, at least ₹1 (DR9, HE-2)
      * @param bohniBp how much lower a buyer's walk-away price is, before the day's first sale (PRD F2)
+     * @param walkAwaySpreadBp how far either side of their personality's usual share of the item's worth each
+     *     customer's walk-away price is drawn, as a share of that worth (DR6; Phase 12a)
      */
-    public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, Reputation reputation) {
+    public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
+            Reputation reputation, Goal goal) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -31,12 +42,17 @@ public final class Tuning {
         }
         Check.arg(scrapMarginBp >= 0, "the scrap margin is never negative");
         Check.arg(bohniBp >= 0 && bohniBp < 10_000, "bohni takes 0–9,999 bp off a buyer's walk-away price");
+        Check.arg(walkAwaySpreadBp >= 0 && walkAwaySpreadBp <= MAX_SPREAD_BP,
+                "the walk-away spread is 0–" + MAX_SPREAD_BP + " bp of the item's worth");
         Check.arg(reputation != null, "tuning has its reputation numbers");
+        Check.arg(goal != null, "tuning has its goal numbers");
         this.startingCash = startingCash;
         this.conditionBp = conditionBp.clone();
         this.scrapMarginBp = scrapMarginBp;
         this.bohniBp = bohniBp;
+        this.walkAwaySpreadBp = walkAwaySpreadBp;
         this.reputation = reputation;
+        this.goal = goal;
     }
 
     public long startingCash() {
@@ -56,14 +72,59 @@ public final class Tuning {
         return bohniBp;
     }
 
+    /** How far either side of the usual share a customer's walk-away price is drawn, in bp of the worth (DR6). */
+    public int walkAwaySpreadBp() {
+        return walkAwaySpreadBp;
+    }
+
     public Reputation reputation() {
         return reputation;
+    }
+
+    public Goal goal() {
+        return goal;
     }
 
     @Override
     public String toString() {
         return "Tuning{cash " + startingCash + ", condition " + Arrays.toString(conditionBp) + ", scrap margin "
-                + scrapMarginBp + ", bohni " + bohniBp + ", " + reputation + "}";
+                + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", " + reputation + ", "
+                + goal + "}";
+    }
+
+    /**
+     * The next-goal bar's numbers (PRD F7). Until the tiers arrive with their own targets (Phase 19), the one
+     * goal is the shop.
+     */
+    public static final class Goal {
+
+        private final long shopTarget;
+        private final int giftHeadStartBp;
+
+        /**
+         * @param shopTarget the profit since the last tier that fills the bar to the shop, ₹
+         * @param giftHeadStartBp Periyappa's gift: how full the first bar starts (F7)
+         */
+        public Goal(long shopTarget, int giftHeadStartBp) {
+            Check.arg(shopTarget >= 1, "the shop's target is at least ₹1");
+            Check.arg(giftHeadStartBp >= 0 && giftHeadStartBp < 10_000,
+                    "Periyappa's gift fills 0–9,999 bp of the first bar: never all of it");
+            this.shopTarget = shopTarget;
+            this.giftHeadStartBp = giftHeadStartBp;
+        }
+
+        public long shopTarget() {
+            return shopTarget;
+        }
+
+        public int giftHeadStartBp() {
+            return giftHeadStartBp;
+        }
+
+        @Override
+        public String toString() {
+            return "goal{shop " + shopTarget + ", gift " + giftHeadStartBp + "}";
+        }
     }
 
     /** The reputation meter's numbers (PRD F8; DR22, DR23), all tuned in the haggle lab. */

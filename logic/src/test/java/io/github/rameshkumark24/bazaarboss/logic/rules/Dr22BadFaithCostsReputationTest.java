@@ -44,9 +44,10 @@ class Dr22BadFaithCostsReputationTest {
         Haggles.respond(collector, lowballed, LOWBALL);
         assertEquals(LineId.REASON_INSULT_LOVED, lowballed.offers().get(1).reasonId());
         assertTrue(BadFaith.in(collector, lowballed));
-        Haggle fair = Haggles.opened(collector);
-        Haggles.respond(collector, fair, Haggles.STEPS.previous(fair.tablePrice()));
-        assertFalse(BadFaith.in(collector, fair));
+        Visit again = Haggles.fromSeed(COLLECTOR, Direction.SELLS, 1);
+        Haggle fair = Haggles.opened(again);
+        Haggles.respond(again, fair, Haggles.STEPS.previous(fair.tablePrice()));
+        assertFalse(BadFaith.in(again, fair));
     }
 
     @Test

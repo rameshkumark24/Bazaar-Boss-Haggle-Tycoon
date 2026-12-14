@@ -1,80 +1,82 @@
 # A golden replay (LLD §7.1; TRD §4.3): seed 11's first 14 customers, both ways, with "Last price?",
-# the quick chips, offers, walk-aways (a call-back among them), bohni and a lowballed collector. A hash
-# follows each result. Recorded 2026-12-06 in Phase 9, item 7. If a rule or a number changes on purpose,
-# the hashes change: record it again, and say why in the commit.
+# the quick chips, offers, walk-aways (a call-back among them), bohni, and "Got it" on each first-time
+# hint. A hash follows each result. Recorded 2026-12-06 in Phase 9, item 7; recorded again 2026-12-14
+# in Phase 12a, item 2, keeping each customer's moves and moving an offer the new prices refuse to the
+# nearest one allowed: each walk-away price now takes a draw (DR6's spread), the next customer is
+# drawn as a haggle ends, and each deal records its market price. If a rule or a number changes on
+# purpose, the hashes change: record it again, and say why in the commit.
 seed 11
 # customer 1: walk_in_seller sells brass_lamp
+got-it
+got-it
 last-price
 accept
-hash 6ea0dd4b
+got-it
+hash 4d49eec5
 continue
-# customer 2: smooth_talker sells brass_lamp
+# customer 2: walk_in_seller sells brass_lamp
 quick -25
-offer 1150
-accept
-hash 6afde462
+offer 765
+hash b09c1009
 continue
-# customer 3: shrewd_trader sells brass_lamp
+# customer 3: shrewd_trader buys brass_lamp
+got-it
 walk
-hash 68083df5
+hash b6475c1a
 continue
-# customer 4: antique_collector sells brass_lamp
-offer 1
-walk
-hash b046fb9d
+# customer 4: shrewd_trader buys brass_lamp
+offer 395
+hash ecbc097a
 continue
-# customer 5: antique_collector buys brass_lamp
+# customer 5: smooth_talker sells brass_lamp
 last-price
 accept
-hash 609350fd
+hash aab20224
 continue
 # customer 6: smooth_talker sells brass_lamp
-quick -25
-offer 1300
-accept
-hash 0073a90e
-continue
-# customer 7: shrewd_trader sells brass_lamp
+offer 525
 walk
-hash 10b53bc5
+hash 92d9af54
 continue
-# customer 8: antique_collector sells brass_lamp
-offer 15
-offer 22
-hash bda46bb4
+# customer 7: antique_collector sells brass_lamp
+walk
+hash ac5f47bf
 continue
-# customer 9: smooth_talker sells brass_lamp
+# customer 8: busy_shopper buys brass_lamp
+offer 595
+hash 9b0b896b
+continue
+# customer 9: antique_collector buys brass_lamp
 last-price
 walk
-walk
-hash 3059aa98
+hash 6bc73983
 continue
-# customer 10: busy_shopper buys brass_lamp
+# customer 10: antique_collector buys brass_lamp
 quick 25
 offer 650
-hash 1bd1cf75
+accept
+hash 763a6bb9
 continue
-# customer 11: shrewd_trader buys brass_lamp
+# customer 11: antique_collector sells brass_lamp
 walk
-hash 1783523d
+hash 3217684f
 continue
-# customer 12: smooth_talker sells brass_lamp
+# customer 12: shrewd_trader sells brass_lamp
 offer 340
 offer 510
 offer 595
 walk
 accept
-hash aa366bb7
+hash ba25d3e5
 continue
 # customer 13: shrewd_trader buys brass_lamp
 last-price
 accept
-hash 32fcb8b4
+hash 46b5ef7c
 continue
-# customer 14: antique_collector buys brass_lamp
-quick 25
+# customer 14: antique_collector sells brass_lamp
 offer 655
 accept
-hash b393e36a
+hash e5304261
 continue
-hash 1c063297
+hash e2260477

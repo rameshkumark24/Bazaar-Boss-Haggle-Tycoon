@@ -219,11 +219,11 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 | 13 | **Skeleton** | Only where something really loads (the shop's product list later; a launch slower than 300 ms): static `surface-tonal` blocks shaped like the rows they replace. **No shimmer animation** | — |
 
 **The haggle screen after G1** (*Phase 12a, 2026-12-14*; PRD F2). Built from the components above; nothing new:
-- **Who's here:** the `caption` over the mood names the customer and what they want: "Shrewd trader, selling a brass lamp"; "Collector, buying your brass lamp".
+- **Who's here:** the `caption` over the mood names the customer and which way the deal goes: "Shrewd trader, selling to you"; "Antique collector, buying from you". The item's name is the item's own line.
 - **What it's worth:** under the item's name, a `caption` line in `text-muted`, with tabular figures: its condition and market price, "Good condition · market ₹560".
 - **The goal bar** (Meter), under the top bar, full width: "Shop: ₹5,000 of ₹25,000".
 - **Hints** (Banner), under the top bar, one at a time.
-- **The result:** under the profit or cost, a `body` line against the market price, "₹140 below market" when buying and "₹90 above market" when selling; the words carry it, never colour alone. Last, a `caption` line says who comes next.
+- **The result:** under the profit or cost, a `body` line against the market price, "₹140 below market" when buying and "₹90 above market" when selling; the words carry it, never colour alone. Last, a `caption` line says who comes next: "Next: Busy shopper, buying".
 
 ---
 
@@ -323,6 +323,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
   - negative money with a true minus sign (−₹50) **and** the word "loss"
 - **Dialogue is the exception, partly.** What characters say may exclaim ("Okay okay, vaanga!") — that's their voice. It still never uses a word from PRD §9's Never lists.
 - **The game's own words are fixed** in PRD §9 (Vocabulary). Use those exact words.
+- **A line never builds an item's name into a sentence** (*Phase 12a*). English would need "a" or "an" before it, and the names are content's, not the line's. The name stands on its own line, or leads with a colon: "Brass lamp: you paid ₹540." 
 
 **Swept on 2026-11-24** (PRD, APP-FLOW, TRD and the website now use the right column):
 

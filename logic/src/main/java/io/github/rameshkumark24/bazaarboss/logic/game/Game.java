@@ -9,7 +9,9 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomer;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
@@ -17,7 +19,10 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormatException;
+import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
+import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
 
 /**
  * The only door from core into the rules (LLD §3.1). Screens send commands and get views back, never the
@@ -31,6 +36,7 @@ public final class Game {
     private final SaveSink sink;
     private final SaveCodec codec = new SaveCodec();
     private final HaggleCommands haggle;
+    private final RecordsCommands records;
     private long turn;
     private long lastCommitted;
     private long lastFailed;
@@ -41,6 +47,7 @@ public final class Game {
         this.pack = pack;
         this.sink = sink;
         this.haggle = new HaggleCommands(this);
+        this.records = new RecordsCommands(this);
     }
 
     /**
@@ -77,6 +84,10 @@ public final class Game {
 
     public HaggleCommands haggle() {
         return haggle;
+    }
+
+    public RecordsCommands records() {
+        return records;
     }
 
     /**
@@ -133,32 +144,57 @@ public final class Game {
         sink.commit(turn, codec.encode(state));
     }
 
-    /** What the screen shows now: a result still owed comes first (LC-3), then the haggle. */
+    /**
+     * What the screen shows now: a result still owed comes first (LC-3), with who comes next, then the haggle.
+     * Every step has the goal bar, and the first-time hint for where the player is, if one is still to show.
+     */
     HaggleStep step() {
         TurnRef now = turn();
         long cash = state.player().cash();
+        GoalView goal = Goal.view(state.player(), pack.tuning().goal());
         DayState day = state.day();
         if (!state.owed().isEmpty()) {
             OwedResult owed = state.owed().get(0);
+            NextCustomer next = nextCustomer(day);
             if (owed.kind() == OwedResult.Kind.DEAL) {
                 DealRecord deal = day.deal(owed.dealSeq());
-                Visit seller = day.visit(deal.visitId());
-                return HaggleStep.ofDeal(now, cash, DealResult.of(deal, pack.item(deal.itemDefId()),
-                        pack.customerType(seller.customerTypeId())));
+                Visit customer = day.visit(deal.visitId());
+                HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.DEAL));
+                return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()),
+                        pack.customerType(customer.customerTypeId())), next);
             }
-            // Owed until Continue, which brings the next seller: until then the day's last visit is the one that
-            // ended, and its customer's gender picks the lesson's variant (CL-1). The save needs no new field.
-            Visit ended = day.visits().get(day.visits().size() - 1);
+            // Owed until Continue, which serves the customer waiting: until then the visit that ended is the last
+            // that left, and its customer's gender picks the lesson's variant (CL-1). The save needs no new field.
+            Visit ended = day.lastLeft();
+            Check.state(ended != null, "a Lesson's visit is still here");
             Gender gender = pack.customerType(ended.customerTypeId()).gender();
-            return HaggleStep.ofWalkedAway(now, cash, new WalkedAway(gender.variant(owed.lessonLineId()),
-                    owed.reputationDelta(), owed.reputationReasonId()));
+            HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.LESSON));
+            return HaggleStep.ofWalkedAway(shared, new WalkedAway(gender.variant(owed.lessonLineId()),
+                    owed.reputationDelta(), owed.reputationReasonId()), next);
         }
         Haggle open = day.haggle();
         Check.state(open != null, "with no result owed, a haggle is open");
         Visit visit = day.visit(open.visitId());
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
-        return HaggleStep.ofHaggle(now, cash, HaggleView.of(visit, open, type, pack.personality(type.personalityId()),
-                itemOf(visit), conditionOf(visit), pack.steps(), cash));
+        ItemDef item = itemOf(visit);
+        int condition = conditionOf(visit);
+        HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, condition,
+                VisitFactory.worth(item, condition, pack.tuning()), pack.steps(), cash);
+        HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
+                hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
+        return HaggleStep.ofHaggle(shared, view);
+    }
+
+    /** The hint to show at this moment, if one is still to show (F1). */
+    private String hint(Hints.Moment moment) {
+        return Hints.next(state.hintsSeen(), moment);
+    }
+
+    /** The customer waiting, as a result shows them: drawn as the haggle ended (F2 AC13). */
+    private NextCustomer nextCustomer(DayState day) {
+        Visit waiting = day.waiting();
+        Check.state(waiting != null, "a customer waits whenever a result shows");
+        return NextCustomer.of(waiting, pack.customerType(waiting.customerTypeId()));
     }
 
     /** The item a visit is about: what a seller brings, or the godown item a buyer wants. */

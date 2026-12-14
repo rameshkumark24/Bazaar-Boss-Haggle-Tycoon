@@ -1732,10 +1732,28 @@ PROGRESS:
   5. **The items and the lines:** 4–5 plain everyday items with base and scrap values, and every new line in all three voices.
   6. **The proof:** `check`; the tournament's report; the golden replays re-recorded, each change explained; screenshots at M and XL on the emulator; then the release build on the owner's phone, played fresh, for the owner's verdict (DONE WHEN 4).
 - **Started 2026-12-14** on branch `phase-12a-haggle-rework`, cut from `phase-12-g1` at `4155242`: Phase 12 is in `main` (PR #21), and the plan's commit is in PR #22.
-- **Corrected while reading the code:** the save already holds both fields the plan called new. `PlayerState.goalProgress` and `GameState.hintsSeen` have been saved since Phase 6, unused. So the save format doesn't change; the data table now names them.
+- **Corrected while reading the code:** the save already holds both fields the plan called new. `PlayerState.goalProgress` and `GameState.hintsSeen` have been saved since Phase 6, unused; the data table now names them.
+- **Changed while building item 2:** the save gains one field after all, each deal's `marketPrice`: the deal result compares the price with it, and a sold item's condition leaves the godown with it. It joins format 1 in place, as the plan's save-format rule says until Phase 30 (TRD §4.5), and `saves/v1.json` is made again from this build. So a G1 save doesn't load in this build: on the owner's phone it would start a new game, with the "Couldn't read your save" banner, which the rule allows, and DONE WHEN 4 clears storage first anyway. *I first raised it to format 2 with a migration, against that rule; it's undone, and no migration code remains.*
 - **Found while reading the code, and why the haggle felt random:** this build's only item, the brass lamp, comes in conditions 2–5, so it's worth ₹490–₹700 (`tuning.conditionBp`), and nothing on screen said which. The next customer is drawn only when the previous result is dismissed (`NewGame.serveNext`), so showing who's next means drawing them when the haggle ends.
 - **Item 1 done (2026-12-14): the docs first.** PRD: F2 (what it's worth, who's here and who's next, first-time hints; AC2, AC5, AC11–AC13; a "Does not"), DR6's spread, DR11a, F4's early items, F7's bar on the haggle screen, F1's early hints, the data table, and the change log. DESIGN: the goal bar's place, hints as a Banner, and the haggle screen after G1. LLD §2.4: DR6's spread and DR11a.
-- **Left:** items 2–6.
+- **Item 2 done (2026-12-14): the rules** (`logic`).
+  - **DR6's spread:** `VisitFactory` draws each walk-away price up to `walkAwaySpreadBp` (1,000 bp of the worth) either side of the personality's usual share, one draw a visit, always taken; DR9's floor still holds.
+  - **What it's worth:** `HaggleView.marketPrice`, each `DealRecord.marketPrice`, and `DealResult.marketGain`.
+  - **Who's next:** the next customer is drawn as a haggle ends and waits (`NewGame.queueNext`); the result names them (`HaggleStep.next`); Continue serves exactly them. The save's invariants require exactly one waiting customer while a result shows.
+  - **The goal bar:** `player.Goal` and `GoalView`: Periyappa's ₹5,000 head start at a new game; only a sale's profit fills it. `tuning.goal` holds ₹25,000 and 2,000 bp.
+  - **The hints:** `records.Hints` picks one per moment, in order: buying and patience on a haggle, selling on the first sale, the goal on the first deal result, none on a Lesson. `game.records().dismissHint` saves "Got it", and the Replay files say `got-it`. Their lines, `LineId.HINT_*`, are in `strings.csv` in all three voices, a new `hint` family beside `reputation`.
+  - **Proof:** `./gradlew check` passes. New tests: `GoalTest`, `FirstTimeHintsTest`, `DealAgainstTheMarketTest`, the who's-next test in `CustomerChainTest`, the spread's in `Dr06WalkAwayFixedAtStartTest` and `VisitFactoryTest`, `aResultWithNobodyWaiting_isUnreadable` (failing without its rule first), and the tuning's limits in `tools`. The bot tournament: DR11 still holds with the spread.
+  - **The golden replays, recorded again:** each customer's moves are kept, and an offer the new prices refuse moved to the nearest one allowed (5 a file); "Got it" on each hint. Seed 11 no longer meets a lowballed collector; seed 12 still does, so the two together keep every case the header names.
+  - **Seen while proving it:** "Last price?" then Accept loses money on most sales (7 of 8 in one run of seed 7), so careless play already costs money. Item 3 decides how much it costs the deal.
+  - **On the emulator** (`Medium_Phone_API_36.1`, the debug build, a first-ever open; 2026-12-14): it launched (`Status: ok`) into the first seller. Then:
+    - Two sellers ended in deals and one in "No deal" after Walk away, with Continue serving the next customer each time; then a busy shopper's sale.
+    - The save showed one customer waiting while each result showed, and none during a haggle. Each deal saved its market price (₹490 for a condition-2 lamp).
+    - The two condition-2 sellers both drew ₹310: the same ₹10 step by chance, since the condition-5 seller after them drew ₹400.
+    - The sale lost ₹95 against what the lamp cost, and the goal bar stayed at the ₹5,000 head start.
+    - A force-stop at a result brought back the same Lesson with the same customer waiting; one mid-haggle brought back the same offers and patience.
+    - The crash buffer stayed empty.
+  - **For item 4:** after a relaunch at a result, the card shows over an empty stall: the customer and item behind it are gone. `core` is unchanged by item 2, so this is how `main` behaves too. Item 4's result card, with "Next:", is where it gets fixed.
+- **Left:** items 3–6.
 
 ---
 

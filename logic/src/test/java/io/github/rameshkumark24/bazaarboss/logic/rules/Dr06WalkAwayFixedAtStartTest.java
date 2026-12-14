@@ -49,23 +49,34 @@ class Dr06WalkAwayFixedAtStartTest {
         }
     }
 
+    /**
+     * The walk-away price comes from the item, its condition and the personality's share, drawn either side of it
+     * (DR6's spread). ₹700 at 70%, 80%, 90% and 100% for conditions 2–5 is ₹490 to ₹700; the emotional seller's
+     * usual 65% of that is ₹320, ₹365, ₹410 and ₹455 up to a bazaar step, and the draw moves it at most 10% of
+     * the worth either way, plus the step.
+     */
     @Test
     void dr09_theWalkAwayComesFromTheItemAndItsCondition_atThePersonalitysShare() {
-        Map<Integer, Long> byCondition = new TreeMap<>();
+        Map<Integer, Long> usual = new TreeMap<>();
+        usual.put(2, 320L);
+        usual.put(3, 365L);
+        usual.put(4, 410L);
+        usual.put(5, 455L);
+        Map<Integer, Long> lowest = new TreeMap<>();
+        Map<Integer, Long> highest = new TreeMap<>();
         for (long seed = 0; seed < 1_000; seed++) {
             Visit visit = Haggles.sellerFromSeed(seed);
-            Long earlier = byCondition.put(visit.brings().condition(), visit.walkAway());
-            if (earlier != null) {
-                assertEquals(earlier.longValue(), visit.walkAway(), "the same condition, the same walk-away price");
-            }
+            int condition = visit.brings().condition();
+            long worth = VisitFactory.worth(PACK.item(Packs.BRASS_LAMP), condition, PACK.tuning());
+            long drift = Math.abs(visit.walkAway() - usual.get(condition));
+            assertTrue(drift <= worth / 10 + 5, "seed " + seed + ", condition " + condition + ": ₹" + visit.walkAway());
+            lowest.merge(condition, visit.walkAway(), Math::min);
+            highest.merge(condition, visit.walkAway(), Math::max);
         }
-        Map<Integer, Long> expected = new TreeMap<>();
-        // ₹700 at 70%, 80%, 90% and 100% for conditions 2–5, then the emotional seller's 65%, up to a bazaar step.
-        expected.put(2, 320L);
-        expected.put(3, 365L);
-        expected.put(4, 410L);
-        expected.put(5, 455L);
-        assertEquals(expected, byCondition);
+        for (int condition = 2; condition <= 5; condition++) {
+            assertTrue(lowest.get(condition) < usual.get(condition) && highest.get(condition) > usual.get(condition),
+                    "condition " + condition + " draws both sides of the usual share");
+        }
     }
 
     @Test
@@ -100,24 +111,45 @@ class Dr06WalkAwayFixedAtStartTest {
         }
     }
 
-    /** DR9, buying from the player: the most a buyer pays comes from the item, its condition and their personality. */
+    /**
+     * DR9, buying from the player: the most a buyer pays comes from the item, its condition, their personality
+     * and the draw that fixes it as they arrive (DR6), never from who they are to the player or what the player
+     * holds.
+     */
     @Test
     void dr09_aBuyersWalkAwayComesFromTheItemAndItsCondition() {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
         for (CustomerTypeDef type : PACK.buyers()) {
             for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
                 long first = VisitFactory.buyer(1, type, PACK.personality(type.personalityId()), lamp, condition, 1,
-                        PACK.tuning(), STEPS, Haggles.MIDDLE, false).walkAway();
+                        PACK.tuning(), STEPS, Rng.seeded(condition), Haggles.MIDDLE, false).walkAway();
                 long again = VisitFactory.buyer(9, type, PACK.personality(type.personalityId()), lamp, condition, 7,
-                        PACK.tuning(), STEPS, 0, false).walkAway();
+                        PACK.tuning(), STEPS, Rng.seeded(condition), 0, false).walkAway();
                 assertEquals(first, again, type.id() + ", condition " + condition);
                 assertTrue(STEPS.isOnGrid(first));
             }
         }
-        // The busy shopper pays up to 115% of the lamp's worth: ₹700 at 90% for condition 4 is ₹630, and 115% of
-        // that is ₹724.50, which rounds half up to ₹725, a bazaar price.
-        assertEquals(725, VisitFactory.buyer(1, PACK.customerType("busy_shopper"), PACK.personality("rushed_buyer"),
-                lamp, 4, 1, PACK.tuning(), STEPS, Haggles.MIDDLE, false).walkAway());
+    }
+
+    /**
+     * DR6's spread (Phase 12a): each customer's walk-away price is drawn up to 10% of the item's worth either side
+     * of their personality's usual share, so the market price on screen never gives it away. The busy shopper
+     * pays 115% of the lamp's worth as a rule: for condition 4, worth ₹630, that's 105% to 125% of it, ₹661.50 to
+     * ₹787.50, down on the bazaar grid.
+     */
+    @Test
+    void dr06_eachWalkAwayIsDrawnAroundTheUsualShare_andVaries() {
+        ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
+        Map<Long, Integer> seen = new TreeMap<>();
+        for (long seed = 0; seed < 2_000; seed++) {
+            long walkAway = VisitFactory.buyer(1, PACK.customerType("busy_shopper"), PACK.personality("rushed_buyer"),
+                    lamp, 4, 1, PACK.tuning(), STEPS, Rng.seeded(seed), Haggles.MIDDLE, false).walkAway();
+            assertTrue(walkAway >= 660 && walkAway <= 785, "seed " + seed + ": ₹" + walkAway);
+            seen.merge(walkAway, 1, Integer::sum);
+        }
+        assertTrue(seen.size() >= 20, "it varies across the range, not a few prices: " + seen.keySet());
+        assertTrue(seen.containsKey(660L) || seen.containsKey(665L), "the low end is reached: " + seen.keySet());
+        assertTrue(seen.containsKey(785L) || seen.containsKey(780L), "the high end is reached: " + seen.keySet());
     }
 
     /** HE-2: every seller's walk-away price stays above scrap, whoever they are. */

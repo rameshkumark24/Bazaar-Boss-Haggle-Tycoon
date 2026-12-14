@@ -3,8 +3,9 @@ package io.github.rameshkumark24.bazaarboss.logic.player;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 
 /**
- * The player's standing (TRD §4.5). Cash changes only through {@link Wallet} (DR1). The loan is always absent
- * in the slice: Periyappa's loan arrives in Phase 10, and the save writes it as null until then.
+ * The player's standing (TRD §4.5). Cash changes only through {@link Wallet} (DR1), and the next-goal bar only
+ * through {@link Goal} (F7). The loan is always absent in the slice: Periyappa's loan arrives later, and the
+ * save writes it as null until then.
  */
 public final class PlayerState {
 
@@ -12,8 +13,8 @@ public final class PlayerState {
     int reputation;
     private final String tierId;
     private final int dayNumber;
-    private final long goalProgress;
-    private final boolean periyappaGiftGiven;
+    long goalProgress;
+    boolean periyappaGiftGiven;
 
     public PlayerState(long cash, int reputation, String tierId, int dayNumber, long goalProgress,
             boolean periyappaGiftGiven) {
@@ -45,10 +46,12 @@ public final class PlayerState {
         return dayNumber;
     }
 
+    /** The profit earned since the last tier, with Periyappa's gift: what fills the next-goal bar (F7). */
     public long goalProgress() {
         return goalProgress;
     }
 
+    /** Whether Periyappa's gift, the first bar's head start, has been given: once per game (F7 AC1). */
     public boolean periyappaGiftGiven() {
         return periyappaGiftGiven;
     }

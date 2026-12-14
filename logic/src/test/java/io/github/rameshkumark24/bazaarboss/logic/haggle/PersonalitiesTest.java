@@ -147,10 +147,13 @@ class PersonalitiesTest {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
         assertTrue(loving.loves(lamp.categoryId()));
         for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
+            // The same draw for both, so only the love differs (DR6's spread).
             Visit lovedBuy = VisitFactory.buyer(1, loving, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
+                    PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(condition),
+                    Haggles.MIDDLE, false);
             Visit plainBuy = VisitFactory.buyer(1, indifferent, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
+                    PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(condition),
+                    Haggles.MIDDLE, false);
             assertTrue(lovedBuy.walkAway() > plainBuy.walkAway(), "they'd pay more for a lamp they love");
         }
         Visit lovedSell = Haggles.fromSeed(loving, Direction.SELLS, 7);
@@ -170,7 +173,8 @@ class PersonalitiesTest {
         for (long seed = 0; seed < 200; seed++) {
             Visit visit = Haggles.fromSeed(talker, Direction.SELLS, seed);
             long worth = VisitFactory.worth(lamp, visit.brings().condition(), PACK.tuning());
-            assertTrue(visit.walkAway() >= worth, "seed " + seed + ": sells below what it's worth");
+            // About the item's worth (PRD F3): their usual 105%, drawn up to 10% of the worth either side (DR6).
+            assertTrue(visit.walkAway() * 100 >= worth * 95, "seed " + seed + ": sells well below what it's worth");
             assertTrue(visit.openingPrice() >= 2 * worth, "seed " + seed + ": opens high");
         }
         Personality con = Personalities.of(PACK.personality("con_artist"));

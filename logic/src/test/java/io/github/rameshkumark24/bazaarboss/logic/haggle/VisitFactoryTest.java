@@ -52,6 +52,39 @@ class VisitFactoryTest {
         }
     }
 
+    /**
+     * The usual share, before DR6's spread: the busy shopper pays 115% of the lamp's worth. ₹700 at 90% for
+     * condition 4 is ₹630, and 115% of that is ₹724.50, which rounds half up to ₹725, a bazaar price.
+     */
+    @Test
+    void aBuyersUsualShare_isOnTheGrid() {
+        assertEquals(725, VisitFactory.buyerWalkAway(PACK.item(Packs.BRASS_LAMP), 4, 11_500, TUNING, STEPS, false));
+    }
+
+    /** DR6's spread: one draw, uniform, up to the tuning's spread either side, even at a spread of 0. */
+    @Test
+    void theSpreadStaysWithinTheTuning() {
+        Set<Integer> seen = new TreeSet<>();
+        for (long seed = 0; seed < 5_000; seed++) {
+            int spread = VisitFactory.spreadBp(Rng.seeded(seed), TUNING);
+            assertTrue(Math.abs(spread) <= TUNING.walkAwaySpreadBp(), "seed " + seed + ": " + spread + " bp");
+            seen.add(spread);
+        }
+        assertTrue(seen.contains(-TUNING.walkAwaySpreadBp()) || seen.contains(TUNING.walkAwaySpreadBp()) || seen.size()
+                > TUNING.walkAwaySpreadBp(), "the draw reaches across the range");
+    }
+
+    /** A visit waits until it's served; opening its haggle starts it, once. */
+    @Test
+    void aVisitOpensItsHaggleOnce() {
+        Visit visit = Haggles.sellerFromSeed(3);
+        assertEquals(VisitStatus.WAITING, visit.status());
+        VisitFactory.openHaggle(visit);
+        assertEquals(VisitStatus.HAGGLING, visit.status());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> VisitFactory.openHaggle(visit));
+    }
+
     @Test
     void theOpeningPriceSitsAboveTheWalkAway_onTheGrid() {
         for (long seed = 0; seed < 500; seed++) {
