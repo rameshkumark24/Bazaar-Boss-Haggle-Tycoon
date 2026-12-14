@@ -1693,7 +1693,7 @@ PROGRESS:
 
 ## Phase 12a — The haggle rework: clear, with something at stake
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: G1's players found the haggle random, too easy, and unclear on first play (PRD §12.3). After this phase, a first-time player knows what's happening and what a good price is, careless play visibly costs the deal or money, and good play visibly earns more. The owner judges it on the phone, in place of a second G1 (the owner's decision, 2026-12-14).
 
@@ -1731,6 +1731,11 @@ PROGRESS:
   4. **The screen** (`core`): the condition and market price; "a seller with a lamp" or "a buyer for your lamp" on arrival, and who's next on the deal card; the first-time hints, each once; the goal bar; the deal card against the market price ("₹140 below market").
   5. **The items and the lines:** 4–5 plain everyday items with base and scrap values, and every new line in all three voices.
   6. **The proof:** `check`; the tournament's report; the golden replays re-recorded, each change explained; screenshots at M and XL on the emulator; then the release build on the owner's phone, played fresh, for the owner's verdict (DONE WHEN 4).
+- **Started 2026-12-14** on branch `phase-12a-haggle-rework`, cut from `phase-12-g1` at `4155242`: Phase 12 is in `main` (PR #21), and the plan's commit is in PR #22.
+- **Corrected while reading the code:** the save already holds both fields the plan called new. `PlayerState.goalProgress` and `GameState.hintsSeen` have been saved since Phase 6, unused. So the save format doesn't change; the data table now names them.
+- **Found while reading the code, and why the haggle felt random:** this build's only item, the brass lamp, comes in conditions 2–5, so it's worth ₹490–₹700 (`tuning.conditionBp`), and nothing on screen said which. The next customer is drawn only when the previous result is dismissed (`NewGame.serveNext`), so showing who's next means drawing them when the haggle ends.
+- **Item 1 done (2026-12-14): the docs first.** PRD: F2 (what it's worth, who's here and who's next, first-time hints; AC2, AC5, AC11–AC13; a "Does not"), DR6's spread, DR11a, F4's early items, F7's bar on the haggle screen, F1's early hints, the data table, and the change log. DESIGN: the goal bar's place, hints as a Banner, and the haggle screen after G1. LLD §2.4: DR6's spread and DR11a.
+- **Left:** items 2–6.
 
 ---
 
