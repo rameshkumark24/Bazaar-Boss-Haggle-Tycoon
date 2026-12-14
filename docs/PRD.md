@@ -267,7 +267,7 @@ Each feature lists four things:
 
 What inspecting costs, and how sure a clue is, are still open (Q4).
 
-*Phase 12a (2026-12-14), after G1:* the first items arrive early: the brass lamp and 4–5 plain everyday items, with no clues and no fakes. Until Inspect (Phase 15), the haggle shows each item's condition without one (F2). Phase 15 gives these items their clues, and decides whether the condition stays shown before an Inspect.
+*Phase 12a (2026-12-14), after G1:* the first items arrive early: the brass lamp and 4–5 plain everyday items, with no clues and no fakes. *Item 5:* a steel tiffin box (₹400), a wooden spice box (₹500), a copper water pot (₹900), a wind-up wall clock (₹1,100) and an old table radio (₹1,200), in two new categories, kitchen and home; the collector still loves only brass. Each is worth at most ₹1,200, so the first seller's price fits the starting cash (F1), whatever he brings. The seller's opening line no longer says "Pure brass": it's "Good piece, boss." in English, and the same in the other two voices. Until Inspect (Phase 15), the haggle shows each item's condition without one (F2). Phase 15 gives these items their clues, and decides whether the condition stays shown before an Inspect.
 
 ### F5 · The kabadi auction (lite) and the lot reveal
 **Does:**

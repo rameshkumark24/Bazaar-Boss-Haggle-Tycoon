@@ -132,11 +132,16 @@ class Dr22BadFaithCostsReputationTest {
         assertEquals(Reputation.HIGHEST, Play.state(after).player().reputation());
     }
 
-    /** Plays on, leaving every customer, until the collector is selling; false if not within ten. */
+    /**
+     * Plays on, leaving every customer, until the collector is selling something they love; false if not within
+     * ten.
+     */
     private static boolean untilTheCollectorSells(Game game, RecordingSink sink) {
         for (int i = 0; i < 10; i++) {
             Visit visit = Play.haggling(sink);
-            if (visit.customerTypeId().equals(COLLECTOR.id()) && visit.direction() == Direction.SELLS) {
+            // DR22 is about something they love: since Phase 12a, customers bring items from other categories too.
+            if (visit.customerTypeId().equals(COLLECTOR.id()) && visit.direction() == Direction.SELLS
+                    && COLLECTOR.loves(Haggles.PACK.item(visit.itemDefId()).categoryId())) {
                 return true;
             }
             Play.leave(game);

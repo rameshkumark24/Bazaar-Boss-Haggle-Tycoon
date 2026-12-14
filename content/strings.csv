@@ -9,8 +9,8 @@ mood_annoyed.m,Annoyed,Kaduppu,Chidha hua,12,Mood word under the face
 mood_annoyed.f,Annoyed,Kaduppu,Chidhi hui,12,Mood word under the face
 mood_hurt.m,Hurt,Varutham,Dukhi,12,Mood word under the face
 mood_hurt.f,Hurt,Varutham,Dukhi,12,Mood word under the face
-reason_opening.m,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
-reason_opening.f,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
+reason_opening.m,"Good piece, boss. {price} only.","Nalla piece, boss. {price} dhaan.","Badhiya cheez hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
+reason_opening.f,"Good piece, boss. {price} only.","Nalla piece, boss. {price} dhaan.","Badhiya cheez hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
 reason_counter.m,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
 reason_counter.f,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
 reason_holds.m,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karunga!",60,Spoken: the seller won’t come down this round
@@ -59,7 +59,14 @@ customer_busy_shopper,Busy shopper,,,24,Customer type name
 customer_antique_collector,Antique collector,,,24,Customer type name
 customer_smooth_talker,Smooth talker,,,24,Customer type name
 item_brass_lamp,Brass lamp,,,24,Item name
+item_steel_tiffin,Steel tiffin box,,,24,Item name
+item_spice_box,Wooden spice box,,,24,Item name
+item_copper_pot,Copper water pot,,,24,Item name
+item_wall_clock,Wind-up wall clock,,,24,Item name
+item_table_radio,Old table radio,,,24,Item name
 category_brass,Brass,,,24,Category name
+category_kitchen,Kitchen,,,24,Category name
+category_home,Home,,,24,Category name
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price

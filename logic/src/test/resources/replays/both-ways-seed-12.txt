@@ -7,83 +7,86 @@
 # price. Recorded again in item 3: the rushed buyer opens near his limit with one patience, so each
 # busy shopper gets one offer within his price; and the tough bargainer asks less, so an offer his
 # price now refuses moved to the nearest one allowed, or was dropped where it now closed the deal
-# before the walk-away. Every customer, and every deal or walk-away, is as before. If a rule or a
-# number changes on purpose, the hashes change: record it again, and say why in the commit.
+# before the walk-away. Recorded again in item 5: customers bring six items now, not only the lamp,
+# so each offer keeps its share of the price on the table. Customer 6 can no longer be paid for,
+# so the player walks away (a call-back, then a second walk); the customers after follow from
+# there. Both chips went with it, so customer 14 takes a -25% chip instead. It still has "Last
+# price?", a chip, offers, walk-aways, call-backs, bohni, a lowballed collector (customer 8) and
+# each hint's "Got it". If a rule or a number changes on purpose, the hashes change: record it
+# again, and say why in the commit.
 seed 12
-# customer 1: walk_in_seller sells brass_lamp
+# customer 1: walk_in_seller sells table_radio
 got-it
 got-it
 last-price
 accept
 got-it
-hash 97d2b1d0
+hash b05a33ce
 continue
-# customer 2: busy_shopper buys brass_lamp
+# customer 2: busy_shopper buys table_radio
 got-it
-offer 655
-hash 3438e841
+offer 1000
+hash 18211d22
 continue
-# customer 3: smooth_talker sells brass_lamp
+# customer 3: smooth_talker sells wall_clock
 walk
 accept
-hash 33fb8dc2
+hash ecef20bc
 continue
-# customer 4: busy_shopper buys brass_lamp
-offer 490
-hash a9e008a5
+# customer 4: busy_shopper buys wall_clock
+offer 1100
+hash 3e3c8209
 continue
-# customer 5: shrewd_trader sells brass_lamp
+# customer 5: shrewd_trader sells table_radio
 last-price
 accept
-hash 4420d063
+hash 450ba416
 continue
-# customer 6: smooth_talker sells brass_lamp
+# customer 6: smooth_talker sells copper_pot
+walk
+walk
+hash b47445f4
+continue
+# customer 7: busy_shopper buys table_radio
+offer 805
+hash acb4d73c
+continue
+# customer 8: antique_collector sells spice_box
+offer 195
+offer 250
+walk
+hash 1ae0eb3b
+continue
+# customer 9: shrewd_trader sells table_radio
+last-price
+walk
+hash e4368f8b
+continue
+# customer 10: antique_collector sells spice_box
+offer 255
+walk
+hash 4d89a3e4
+continue
+# customer 11: antique_collector sells wall_clock
+walk
+accept
+hash 6df51bec
+continue
+# customer 12: shrewd_trader buys wall_clock
+offer 1040
+offer 1040
+offer 1040
+accept
+hash a5872f73
+continue
+# customer 13: antique_collector sells spice_box
+last-price
+walk
+hash 50be9422
+continue
+# customer 14: smooth_talker sells steel_tiffin
 quick -25
-offer 915
 accept
-hash 0da52309
+hash 0e2dbeed
 continue
-# customer 7: busy_shopper buys brass_lamp
-offer 520
-hash 95e950ce
-continue
-# customer 8: antique_collector sells brass_lamp
-offer 340
-offer 450
-hash 964dc05f
-continue
-# customer 9: shrewd_trader sells brass_lamp
-last-price
-walk
-hash 54d359c4
-continue
-# customer 10: smooth_talker sells brass_lamp
-offer 660
-walk
-walk
-hash cc6443ea
-continue
-# customer 11: walk_in_seller sells brass_lamp
-walk
-accept
-hash 2c4a463e
-continue
-# customer 12: shrewd_trader buys brass_lamp
-offer 585
-offer 585
-offer 585
-accept
-hash 8acfa5b8
-continue
-# customer 13: shrewd_trader buys brass_lamp
-last-price
-walk
-hash 51d423ac
-continue
-# customer 14: shrewd_trader buys brass_lamp
-quick 25
-offer 395
-accept
-hash 980304e0
-continue
-hash 9a4271e9
+hash f1dcfdfa

@@ -102,8 +102,9 @@ class HaggleLabTest {
      */
     @Test
     void aWeekWithoutTheRushedBuyer_namesThem() {
-        // Seed 3's week since Phase 12a's draws (seed 16's before): 22 of the first 200 weeks miss them.
-        HaggleLab.Week week = HaggleLab.week(PACK, 3);
+        // Seed 10's week since Phase 12a's six items (seed 3's with the lamp alone, seed 16's before Phase 12a's
+        // draws): 11 of the first 200 weeks miss them.
+        HaggleLab.Week week = HaggleLab.week(PACK, 10);
         assertEquals(Collections.singletonList("rushed_buyer"), week.missing());
         assertEquals(0, (int) week.byPersonality().get("rushed_buyer"));
         assertTrue(!week.metEveryone());

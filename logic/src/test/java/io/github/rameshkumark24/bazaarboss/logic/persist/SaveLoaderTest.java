@@ -1,9 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.nio.charset.StandardCharsets;
@@ -25,8 +27,9 @@ class SaveLoaderTest {
     void aGoodSaveLoads() {
         LoadOutcome outcome = load(SaveCodecTest.richSave(), 1);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind());
-        // ₹2,500 less the walk-in seller's opening price, which seed 42's draw fixes at ₹525 (DR6).
-        assertEquals(1_975, outcome.state().player().cash());
+        // ₹2,500 less the walk-in seller's opening price: since Phase 12a's six items, seed 42's seller brings a
+        // steel tiffin box in condition 2, and the draw fixes his price at ₹305 (DR6).
+        assertEquals(2_195, outcome.state().player().cash());
     }
 
     @Test
@@ -129,7 +132,12 @@ class SaveLoaderTest {
                 "\"formatVersion\":" + (SaveFormat.CURRENT + 1))), 1);
         assertNewer(SaveCodecTest.richSave(), 0);
         assertNewer(Saves.withJson(json.replace("\"contentVersion\":1", "\"contentVersion\":2")), 1);
-        assertNewer(Saves.withJson(json.replace("\"brass_lamp\"", "\"silver_lamp\"")), 1);
+        String unknownItem = json;
+        for (ItemDef item : Saves.pack().items()) {
+            unknownItem = unknownItem.replace("\"" + item.id() + "\"", "\"silver_lamp\"");
+        }
+        assertNotEquals(json, unknownItem, "the save names an item of the pack");
+        assertNewer(Saves.withJson(unknownItem), 1);
     }
 
     private void assertNewer(byte[] document, int thisVersionCode) {
