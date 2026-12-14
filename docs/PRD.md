@@ -807,11 +807,11 @@ The next launch is a first launch.
 | Hints | One line, the first time each thing appears [A] |
 | Report a problem | Reason, the whole message, the crash-note option (only when a note exists), then the email app |
 | Credits & licences | Inside Settings |
-| Save recovered | "Couldn't read your save; restored your backup from <time>." |
+| Backup restored | "Couldn't read your save; restored your backup from <time>." |
 | Storage full | "Couldn't save. Phone storage is full." |
 | Newer save (blocks play) | "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us** [A] |
-| Couldn't read any save | "Couldn't read your save or its backups, so a new game has started." Report a problem opens prefilled with "lost progress" (the card's button arrives with Report a problem, BUILD-PLAN Phase 25) |
-| Restored from backup | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
+| New game started | "Couldn't read your save or its backups, so a new game has started." Report a problem opens prefilled with "lost progress" (the card's button arrives with Report a problem, BUILD-PLAN Phase 25) |
+| Welcome back | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
 | Leave the game? / Leave the auction? | Back-button confirmations |
 
 Development builds also carry four dev screens (a text-and-content test, the haggle lab, the face sheet and the golden replays). Release builds don't.
@@ -1256,7 +1256,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Visitors' IP address and browser details | Serve the page and the form; security | GitHub's and Google's servers; we never see them | GitHub (hosts the page and logs IPs "for security purposes"); Google (Forms) | Their own retention | Their terms | — |
 | Requests log: who asked (email), what, when, what was done | Keep the promises (7 days; 48 h / 1 month; DPDP 90 days) and show they were kept | A private Google Sheet | Google | 12 months after closing | Legal duty | — |
 | **v1 — the game** | | | | | | |
-| Game progress: cash, stock, reputation, day (each deal with the item's market price as it was made), stats, the goal bar's progress, the hints already dismissed | Play and resume | The phone, plus 2 local backups | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
+| Game progress: cash, stock, reputation, day (each deal with the item's market price as it was made), stats, the goal bar's progress, the hints already dismissed | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the second in a folder Android never backs up | Nobody | Until uninstall | Contract | No: nothing about the player |
 | Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
@@ -1541,3 +1541,4 @@ How each part is measured:
 | 2026-12-14 | Phase 12a, item 2, as built: the next customer is drawn as a haggle ends, so each result can say who comes next (F2 AC13); each deal keeps the item's market price as it was made, which **the data table** now names; who's here names the customer and which way the deal goes, never the item inside the sentence (F2; DESIGN §7). The save stays format 1, changed in place, as BUILD-PLAN's save-format rule allows until Phase 30. |
 | 2026-12-14 | Phase 12a, item 3, the tuning: **DR11a holds.** The rushed buyer opens near his limit and takes one counter-offer (F3); the tough bargainer asks less above his limit, so creeping loses him (BUILD-PLAN K13, resolved). **F2 AC8:** a Lesson after a first offer or an insult that uses the last patience says to start nearer their price, not to make bigger moves |
 | 2026-12-14 | Phase 13's plan, approved by the owner: a save that can be repaired is repaired, not refused (SV-3); a crash while loading starts the next launch from the next backup (SV-6); a save restored by Android is told by a marker Android never backs up, and greeted once (F15 AC5's card). The "Couldn't read any save" card's Report button arrives with Report a problem (Phase 25). **The data table** gains the two launch markers, which hold nothing about the player. "Write to us" hands the game's contact address to the player's email app, as Report a problem will (§8.5's support-email row) |
+| 2026-12-14 | Doc check 5 (after Phases 12, 12a and 13). **The data table:** game progress also sits in `broken/` when a copy can't be read, kept for a report (Phase 13 built it; the row didn't say). **§6:** the launch cards are named by their titles in the game, "Backup restored", "New game started" and "Welcome back" (were "Save recovered", "Couldn't read any save" and "Restored from backup": the last was one word from the first card's title). No product change. Accepted by the owner the same day |

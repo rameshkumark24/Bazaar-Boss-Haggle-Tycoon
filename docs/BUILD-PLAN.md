@@ -48,7 +48,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | Build phases | 20 | About one sitting each. They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
-| Refactor phases | 2 | Phase 8a, from doc check 2 (2026-12-01), and Phase 11a, from doc check 3 (2026-12-10): code health, never fixed in passing inside a feature phase |
+| Refactor phases | 3 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), and Phase 13a, from doc check 5 (2026-12-14): code health, never fixed in passing inside a feature phase |
 
 **What could be cut without breaking the product, in order:**
 1. **The deal card** (half of Phase 21): the PRD names it the first cut (F12).
@@ -65,7 +65,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 |---|---|---|---|---|
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
-| **M2** — every v1 feature | 13–29 | **About 24**, re-estimated 2026-12-14 (was 17) | — | Every v1 screen and feature, on the phone |
+| **M2** — every v1 feature | 13–29, with 13a | **About 24**, re-estimated 2026-12-14 (was 17); Phase 13a adds about half a session | — | Every v1 screen and feature, on the phone |
 | **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
@@ -1889,6 +1889,35 @@ PROGRESS:
   - **Logged:** K22 (a date wraps inside itself at XL), K23 (`BannerColumn` and `Banner.Kind.INFO` unused); K21 now notes the launch cards.
 - **Left:** nothing. Phase 13 is DONE (2026-12-14).
 
+## Phase 13a — Refactor: doc check 5's code-health finding
+
+STATUS: NOT STARTED
+
+GOAL: Lift the launch out of `BazaarBossGame` before Phase 14 adds the stall to it. Nothing a player sees changes (*added by doc check 5, 2026-12-14; accepted by the owner the same day*).
+
+BUILD:
+- **`core.app.Launch`** takes what Phase 13 put in `BazaarBossGame`: the load (waiting for the writer, `SaveLoader`, the two markers), the launch cards still to show with their time and date, the rotation's log, and clearing the loading marker after the first frame. `BazaarBossGame` keeps the lifecycle, the stage, the router and the dev hook. It's 390 lines against the size guard's 500 (LLD §4.11), about 110 of them the launch; Phase 14 adds the stall's routing to it and Phase 22 the first launch, so the split would otherwise land inside a feature phase.
+
+OUT OF SCOPE: anything a player sees; `HaggleScreen`'s size (K17).
+
+EDGE CASES: None: nothing on screen changes. SV-6, SV-8 and SV-9 keep their tests.
+
+TESTS: CODE: `LaunchRouterTest`, `LoadFromDiskTest`, `BackupRotationTest` and `SeenSaveMarkerTest` pass unchanged.
+
+READS: LLD §1, §4.11; TRD §4.10.
+
+DONE WHEN:
+1. CODE — `./gradlew check` passes → the output.
+2. CODE — `BazaarBossGame` is under 300 lines, and in `core.app` only `Launch` names `SaveLoader` and `SeenSaveMarker` → `wc -l` and a grep.
+3. USER — on the emulator, a damaged save with a good `bak1` still shows "Backup restored", then the backup's own card; a relaunch shows none → screenshots.
+
+DEPENDS ON: Phase 13.
+
+PLAN MODE: No.
+
+PROGRESS:
+- Nothing yet.
+
 ## Phase 14 — The stall and the market day
 
 STATUS: NOT STARTED
@@ -1905,11 +1934,15 @@ BUILD:
   - its three states; the morning has no auction yet
 - **The evening:** "Day N done", with "Start Day N+1". A placeholder for the kanakku until Phase 19.
 - **The backups rotate at each day end** (TRD §4.10; SV-8): Phase 13 built the rotation and runs it at load; the day end runs it after the day's last commit (*added by Phase 13's plan, 2026-12-14*).
+- **The goal bar on the stall** (F6 AC1, F7): Phase 12a built it on the haggle screen until the stall existed (*doc check 5; accepted by the owner, 2026-12-14*).
+- **The save's error banner on the stall too** (SV-5; DESIGN row 10), under its top bar, in `core.ui.BannerColumn` (K23; *doc check 5*).
+- **The stall between customers is a legal save:** `persist.Invariants` refuses "nothing is owed, and no haggle is open" today, which at the stall is the normal state (K7; *doc check 5*).
+- **A display slot past the slot count is repaired** (SV-3; `persist.Repairs`): the item goes back to the godown (*moved here by Phase 13, 2026-12-14; written here by doc check 5*).
 - Back at the stall asks "Leave the game?" (F15 AC6).
 - **The customer whose item has gone** asks for another, or leaves quietly (HE-7).
 - The scene: the awning, the counter and the price tag (DESIGN §0).
 
-OUT OF SCOPE: The auction (Phase 17); the kanakku, goal bar and tier-up (Phase 19); low cash and Today's special (Phase 20).
+OUT OF SCOPE: The auction (Phase 17); the kanakku and tier-up (Phase 19; the goal bar itself is built, Phase 12a); low cash and Today's special (Phase 20).
 
 EDGE CASES: HE-7, IN-1 (serving), LC-3 (owed results as the day changes).
 
@@ -1926,7 +1959,7 @@ DONE WHEN:
 
 ASK FIRST IF: The day loop needs a rule PRD §7 doesn't have.
 
-DEPENDS ON: Phases 12 and 9.
+DEPENDS ON: Phases 13a and 9 (*doc check 5:* it said Phase 12, but G1's rework, 12a, and Phase 13 came between; 13a follows 13, which follows 12a, and the day end runs Phase 13's rotation).
 
 PLAN MODE: No.
 
@@ -2969,7 +3002,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE on `phase-13-saves`, waiting for its review and merge. A doc check is due: Phases 12, 12a and 13 are three DONE phases since doc check 4. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done and accepted by the owner, on `doc-check-5`, its PR waiting for the owner's merge: it adds Phase 13a, a small refactor, before Phase 14. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -3064,8 +3097,10 @@ PROGRESS:
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Phase 12 is DONE** (2026-12-14), and in `main` (PR #21). G1, round 1: P1–P5 each stopped before 10 minutes and none asked to continue (0 of 5; it needs 3). They found the haggle random, too easy and unclear on first play. The owner's decision: one rework (Phase 12a), then M2 without a re-test. DONE WHEN 2 passed; DONE WHEN 1 is met short of its detail (no exact minutes or quotes), closed by the owner.
-- **Phase 12a is DONE** (2026-12-14) and in `main` (PR #23). **Phase 13 is DONE** (2026-12-14) on `phase-13-saves`, waiting for its review and merge; every DONE WHEN passes, on the emulator.
-- **Next:** the doc check that's due (`/doc-check`), then Phase 14, the stall and the day, once Phase 13 is merged. Phase 14 also runs the backups' rotation at each day end (its build list).
+- **Phase 12a is DONE** (2026-12-14) and in `main` (PR #23). **Phase 13 is DONE** (2026-12-14) and in `main` (PR #24); every DONE WHEN passes, on the emulator.
+- **Doc check 5 is done** (2026-12-14, after Phases 12, 12a and 13), on `doc-check-5`. The owner accepted all its proposals the same day: Phase 13a (lift the launch out of `BazaarBossGame`); Phase 14 depends on 13a, shows the goal bar and the save's error banner on the stall, accepts the stall between customers as a legal save (K7) and repairs a display slot past the count; K23 keeps `BannerColumn` and the info banner. The next doc check is due after three more DONE phases, counting from Phase 13a.
+- **Owner:** merge the PR for `doc-check-5` (docs only; `./gradlew check` passes).
+- **Next:** Phase 13a, the refactor, once doc check 5 is merged (`/phase` cuts its branch from `main`; PLAN MODE No, so it starts at once); then Phase 14, the stall and the day, which also runs the backups' rotation at each day end (its build list).
 - **M2's re-plan, accepted by the owner (2026-12-14):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
@@ -3103,7 +3138,7 @@ PROGRESS:
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
 | M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
-| M2 (Phases 13–29) | About 24, re-estimated 2026-12-14 (was 17) | 0 | — |
+| M2 (Phases 13–29, with 13a) | About 24, re-estimated 2026-12-14 (was 17) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses) | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
@@ -3131,7 +3166,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |
 | K5 | ~~TRD TD-28 still says the writer is "drained on dispose"~~ **Resolved 2026-11-25:** TRD TD-38 corrects it. Phase 5 found no `dispose()` on a rebuild, and the drain is in `pause()` | — | The code review (2026-11-25) | — | — |
 | K6 | A cold start takes about 4 s from the tap to the first screen in the **debug** build on the emulator (window ~2 s, then fonts ~0.2 s, the save ~0.1 s, the styles ~0.4 s, the screen with the face ~1 s, the first frame ~0.3 s). The art drawn in code is the biggest part. TRD §0.4's budget is p95 ≤ 4 s on the test phone. **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`:** 1.0–1.55 s in a build that isn't debuggable, as first installed, and 0.96–1.10 s once compiled, against 1.4–3.1 s for the debug build; the art is now 0.1–0.25 s of it, and the fonts the biggest part (LLD U12). **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release's first launch took 1.03 s (`TotalTime: 1028`); that isn't the cheap phone | Low | Phase 6's close (2026-12-01): the first launch after install, on a freshly booted emulator, took ~14 s before the fixes in Phase 6's closing note | A debug build runs this code interpreted. On `LowEnd_A9` a build that isn't debuggable is well inside the budget, but the emulator runs on the PC's CPU | Phase 29 measures the release build on the phone. If it's over budget: keep the drawn textures in the cache folder between launches, or draw the face after the first frame |
-| K7 | A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 13 adds `Repairs` beside `Invariants` (repair before reject, SV-3) and the backups to fall back on |
+| K7 | ~~A save whose links don't hold is rejected~~ **Partly resolved in Phase 13 (2026-12-14):** a refused save now falls back to `bak1` and `bak2` before a new game, and `persist.Repairs` raises `nextId` past the highest id. Still refused: a dangling owed result, and a day with nothing owed and no haggle open. Was: A save whose links don't hold is rejected (`persist.Invariants`: ids unique, `nextId` above them, each owed result resolves, a haggle open when nothing is owed), and the slice has no backups yet, so the player gets a new game with "Couldn't read your save". Three of those faults could be repaired instead (SV-3): `nextId` raised past the highest id, a dangling owed result dropped, the next seller served when no haggle is open | Low | The code review's finding 1 (2026-12-05): before the check, such a save crashed at every launch | Only a damaged file with a valid CRC, or a hand-made fixture, gets there. Rejecting it is the safe interim, and it no longer crashes | Phase 14: at the stall, nothing owed and no haggle open is the normal state, so `Invariants` accepts it there. A dangling owed result stays refused, and a backup covers it |
 | K8 | ~~An offer off the bazaar grid crashes `HaggleRules.respond`, and `HaggleFlow.startingOffer` can produce one~~ **Resolved in Phase 9 (2026-12-06):** item 2 made `refuseOffer` refuse an off-grid price (`Rejected.OFF_GRID`); item 5 floored `HaggleView`'s buying range to the grid at its source, so the slider and its starting price are always on it (`HaggleFlowTest.theSliderAlwaysStartsOnTheGrid`, DR2's off-grid cash) | — | The code review's finding 5 (2026-12-05) | — | — |
 | K9 | A release build still writes two lines to Android’s log, "creating OpenGL ES 2.0 context" and "Returning a GLES 2 context", from libGDX’s `GL2JNIView`, which calls Android’s log directly, past libGDX’s log level. TRD §10 says release builds log nothing | Low | Phase 8a’s proof (2026-12-06), on a build that isn’t debuggable | They carry no data, personal or otherwise, and everything else of libGDX’s and ours is silent | The release build (Phase 30): if code shrinking is turned on, R8 can strip Android’s log calls from release builds (`-assumenosideeffects class android.util.Log`) |
 | K10 | With no stock and less cash than any seller would take, no deal is possible: every customer is a seller the player can't pay | Low | Phase 9, item 4 (2026-12-06) | Cash only falls by buying, which adds stock, and stock brings buyers half the time; reaching it takes selling at a loss again and again. Walking away always works, and nothing is lost | Phase 20's low cash (DR4's floor: `player.Floor`, Periyappa's loan, a cheap-seller day). Its simulator check, no dead end, must include this state |
@@ -3141,13 +3176,13 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K14 | At XL text on a 316 dp screen, Phase 9's third chip ("Last price?") wraps onto a second row, and with a four-digit Accept the three buttons stack, so the panel takes about two thirds of the screen and the haggle's middle (face, speech, tag, offers) shows about two lines and scrolls (`shots/p09-xl-316dp-eight-marks.png`) | Medium | Phase 9's proof (2026-12-06) | Nothing is clipped or overlapping, the slider and Offer stay on screen, and the middle scrolls (DESIGN §6). Only that size and text together | EDGE-CASES DV-2's fix, in **Phase 23** (it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3, accepted by the owner 2026-12-13). For example the chips in one row of smaller targets at that width, or the panel's caption dropped when space is short. *Phase 11 did the history's part: "Earlier offers", and a new customer starts at the top of the middle* |
 | K15 | ~~**A lost GL context blanks every texture drawn in code**~~ **Resolved in Phase 11 (2026-12-10):** every drawn texture is a managed `CanvasTextureData` that redraws itself from its recipe when libGDX reloads textures (TRD §4.10). Proven with `--ez dropGlContext true`, Home and back, on `Medium_Phone_API_36.1` and `LowEnd_A9`: libGDX logged `Managed textures/app: { 22 }`, and the face, marks, panels, cards, buttons, tag and slider all came back drawn (`shots/p11-face-after-context-loss.png`, `p11-lowend-after-context-loss*.png`). *As found* (EDGE-CASES LC-5): the face, the patience marks, the panels and cards, the buttons' fills, the tag and the slider come back black or empty and stay so; only the text survives. libGDX reloads only textures it loaded from files, and the art's (TRD TD-40) come from Pixmaps | High when it happens | Phase 10's spike (2026-12-06), forcing the loss on `LowEnd_A9` | It needs a phone that drops the context while the game is paused; the emulators keep it unless told not to. No crash, and the save is untouched: a restart draws everything again | Phase 11, with the face kit (TRD §4.10's performance rules): each drawn texture keeps its inputs (the kit, the mood, the size, the density) and redraws itself when libGDX reloads textures, for example as a managed `TextureData` that redraws its canvas. Tested by forcing the loss as Phase 10 did |
 | K16 | **A week doesn't always bring all five personalities** (PRD F3 AC3 [A]). Over 1,000 seeded weeks in the haggle lab (56 customers each, the player taking each price the cash covers), the rushed buyer was missing from 119 (12%). *Phase 12a, item 5:* with six items, 11 of the first 200 weeks miss them, against 22 of 200 with the lamp alone. Women and men came in every week, about half each. The busy shopper is the only rushed buyer and only buys, and a buyer comes only when there's stock, half the time, as one of three buyer types | Medium | Phase 11's haggle lab (2026-12-10) | The customer chain is Phase 9's stand-in for the stall's queue; F3 AC3 is an assumption to check, and the lab now checks it | Phase 14's stall queue, which decides who comes: for example a day that brings each personality at least once a week, or a buyer that sells too. Check it again in the lab (`HaggleLab.week`) |
-| K17 | `HaggleScreen` is 416 lines (449 until Phase 12a moved the middle into `HaggleMiddle`) against the size guard's 500 (LLD §4.11). Phase 14 (the stall) and Phase 15 (Inspect) add to the haggle screen | Low | Doc check 3 (2026-12-10) | The guard fails the build before it grows past the cap, and splitting it now would change the G1 build mid-playtest | The phase that first needs the room: move the panel (chips, slider, actions) into its own class |
+| K17 | `HaggleScreen` is 402 lines (449 until Phase 12a moved the middle into `HaggleMiddle`; 416 until Phase 13 moved its banner there too) against the size guard's 500 (LLD §4.11). Phase 14 (the stall) and Phase 15 (Inspect) add to the haggle screen | Low | Doc check 3 (2026-12-10) | The guard fails the build before it grows past the cap, and splitting it now would change the G1 build mid-playtest | The phase that first needs the room: move the panel (chips, slider, actions) into its own class |
 | K18 | The dev menu's render time is the CPU's act and draw only. F20 AC3's whole frame adds the GPU's work and the buffer swap, so Phase 11's p95 of 11.0 ms on `LowEnd_A9` is a lower bound, not the check itself | Medium | Phase 11's code review (2026-12-10), finding 5 | The emulator's GPU is the PC's, so a whole-frame number there wouldn't speak for a cheap phone either. The CPU side was what Phase 10's face costs threatened, and it's well inside | Phase 29, on the cheap phone: measure whole frames (Perfetto's frame timeline, or the interval between frames while an animation runs) and check F20 AC3 against that |
 | K19 | The last customer's five faces stay in memory until the next customer's arrive, about 1 MB, and a lost GL context redraws them too: about 75–150 ms more on `LowEnd_A9`'s resume | Low | Phase 11's code review (2026-12-10), finding 4 | Kept on purpose, so the leaving face can fade out (TRD §4.10). A lost context is rare, and resume redraws everything anyway | Phase 29, if resume is too slow on the cheap phone: release them once the fade ends (`MoodFace` tells `FaceTextures`) |
 | K20 | Every new game shows the same faces in the same order: a look comes from the visit's id, and every new game counts visits from the same start. The first customer is the walk-in seller in every game (PRD F1), so the first face matching is by design; later visits differ in type, but visit N's face is the same | Low, design | Phase 11's code review (2026-12-10), finding 6 | Within a game every visit has its own face, which is what F3 AC4 and DESIGN §2.7 ask; seeing the repeat takes starting over | Phase 20, when regulars get lasting looks: mix a per-game salt, kept in the save, into the look seed. A product decision first |
 | K21 | After a relaunch at a result, the deal or Lesson card shows over an empty stall: the customer, the item and the panel behind it are gone | Low | Phase 12a, item 4 (2026-12-14), on the emulator (`shots/p12a-m-relaunch-at-result.png`) | The card now says what was traded, the price against the market and who's next, so nothing the player needs is hidden; only the scene behind the scrim is bare. Drawing the last customer there would need the finished haggle kept in the save. Phase 13's launch cards ("Backup restored", "Welcome back") show over the same bare stall when the save owes a result card; over a save mid-haggle the stall shows behind them (`shots/p13-card-restored-m.png`, `shots/p13-card-welcome-back-m.png`) | Phase 14, when the stall gets its own scene behind the haggle: draw the stall there, with or without a customer |
 | K22 | At XL text a launch card's date can wrap inside itself: "26 / Nov 2026", "6:59 / pm." The baked atlas has no non-breaking space to hold it together | Low | Phase 13, item 6 (2026-12-14), at XL on 316 dp (`shots/p13-card-welcome-back-xl-316.png`, `shots/p13-card-restored-xl-316.png`) | Wrapped, not clipped: every word still shows, so DESIGN §10 Q12 holds. Needs the non-breaking space in FontBaker's set and in `Dates` | Phase 23's XL pass |
-| K23 | `BannerColumn` and `Banner.Kind.INFO` have no user in the game since Phase 13: the haggle's banners moved into its scrolling middle, and the launch cards replaced the info banner | Low | Phase 13, item 6 (2026-12-14) | Both are DESIGN's components, tested, and small; a later screen with a pinned banner or a passing note uses them | The next doc check: keep them if a planned screen uses them, otherwise a refactor phase removes them |
+| K23 | ~~`BannerColumn` and `Banner.Kind.INFO` have no user~~ **Decided by doc check 5 and accepted by the owner (2026-12-14):** keep both. Phase 14's stall shows the save's error banner under its top bar, in `BannerColumn`; the info kind is four lines of DESIGN's Banner (row 10), for the in-game "Restoration done" banner (APP-FLOW §1.6). Was: `BannerColumn` and `Banner.Kind.INFO` have no user in the game since Phase 13: the haggle's banners moved into its scrolling middle, and the launch cards replaced the info banner | Low | Phase 13, item 6 (2026-12-14) | Both are DESIGN's components, tested, and small; a later screen with a pinned banner or a passing note uses them | The next doc check: keep them if a planned screen uses them, otherwise a refactor phase removes them |
 
 ---
 
@@ -3199,7 +3234,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | Hints | 22 |
 | Share my stats preview | 21 |
 | Report a problem · Report this line · Start over | 25 |
-| Save recovered · Couldn't read any save · Newer save · Restored from backup | 13; 25 (the restore check) |
+| Backup restored · New game started · Newer save · Welcome back | 13; 25 (the restore check) |
 | Dev: text test | 8 |
 | Dev: haggle lab | 11 |
 | 24 Shop | 37 |
