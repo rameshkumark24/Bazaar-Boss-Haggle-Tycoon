@@ -6,8 +6,8 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 public final class Stats {
 
     private final long firstPlayedEpochDay;
-    private final long lastPlayedEpochDay;
-    private final int daysPlayed;
+    private long lastPlayedEpochDay;
+    private int daysPlayed;
     private final int gameDaysStarted;
     private final int gameDaysFinished;
     private int haggles;
@@ -34,6 +34,17 @@ public final class Stats {
     /** A new game's stats, first played on the phone's calendar day {@code today}: day 1 has started. */
     public static Stats fresh(long today) {
         return new Stats(today, today, 1, 1, 0, 0, 0, 0, null);
+    }
+
+    /**
+     * A launch on the phone's calendar day {@code today}: a later day than the last becomes the last played, and
+     * one more day played. An earlier one, from a clock set back, changes nothing (DR26; TRD §4.10 step 5).
+     */
+    public void notePlayedOn(long today) {
+        if (today > lastPlayedEpochDay) {
+            lastPlayedEpochDay = today;
+            daysPlayed = Math.addExact(daysPlayed, 1);
+        }
     }
 
     public void noteHaggle() {

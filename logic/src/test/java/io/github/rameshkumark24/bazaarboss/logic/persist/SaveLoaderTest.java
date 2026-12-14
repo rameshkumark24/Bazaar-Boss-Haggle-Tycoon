@@ -11,7 +11,7 @@ import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
-/** A launch's load, in the slice's part (TRD §4.10): the first launch, the game file, and what's never touched. */
+/** A launch's load (TRD §4.10): the first launch, the game file, what's refused, and what's never touched. */
 class SaveLoaderTest {
 
     private final SaveLoader loader = new SaveLoader();
@@ -46,7 +46,8 @@ class SaveLoaderTest {
     /**
      * TRD §4.10 step 1, "references resolve". The game's first frame follows these links (Game.step), so a save
      * whose CRC holds but whose links don't would crash every launch. It's unreadable instead: set aside, and a
-     * new game starts. Phase 13 adds the repairs, for what can be fixed rather than refused (TD-27).
+     * new game starts. What can be fixed is repaired instead (Phase 13, SV-3): an id counter behind the ids in use
+     * is one, in RepairsTest.
      */
     @Test
     void aSaveWhoseLinksDontHold_isUnreadable_neverACrashOnEveryLaunch() {
@@ -60,23 +61,18 @@ class SaveLoaderTest {
                 .replace("\"owed\":[]", "\"owed\":[{\"kind\":\"lesson\",\"lessonLineId\":\"lesson_you_walked\"}]"),
                 "an owed Lesson with no visit");
         assertUnreadable(between(json, "\"haggle\":", ",\"deals\":", "null"), "nothing owed and no haggle open");
-        assertUnreadable(json.replace("\"nextId\":" + digitsAfter(json, "\"nextId\":"), "\"nextId\":1"),
-                "a nextId the visits and deals already use");
     }
 
     /**
      * Only a buyer haggling, or waiting to, holds an item, and they hold the one they want (TRD §4.5). The v1
-     * fixture's buyer, visit 60, waits holding item 58.
+     * fixture's buyer, visit 60, waits holding item 58. A reservation left behind, or a buyer whose item is free,
+     * is repaired since Phase 13 (RepairsTest); what's left here can't be.
      */
     @Test
     void aSaveWhoseReservationsDontHold_isUnreadable() throws Exception {
         String json = Saves.json(SaveCodecTest.v1Fixture());
         assertTrue(json.contains("\"reservedByVisit\":60"), "the fixture's buyer holds item 58");
         assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json), 1).kind());
-        assertUnreadable(json.replace("\"reservedByVisit\":60", "\"reservedByVisit\":null"),
-                "the buyer waiting doesn't hold the item they want");
-        assertUnreadable(json.replace("\"reservedByVisit\":60", "\"reservedByVisit\":4"),
-                "an item held by a visit that isn't haggling or waiting for it");
         assertUnreadable(json.replace("\"wantsItemId\":58", "\"wantsItemId\":99"),
                 "a buyer who wants an item the godown doesn't hold");
         String unknownItem = json.replace("\"itemDefId\":\"brass_lamp\",\"condition\"",

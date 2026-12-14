@@ -20,6 +20,20 @@ public final class Dates {
         return Math.floorDiv(Math.addExact(utcMs, zoneOffsetMs), MS_PER_DAY);
     }
 
+    /**
+     * A moment as "14 Dec 2026, 9:40 pm" on the phone's clock: the restored card's time (TRD §4.10 step 2). The
+     * same fixed English in every voice and every phone language (CL-3), so no locale's month names.
+     */
+    public static String formatTime(long utcMs, int zoneOffsetMs) {
+        long local = Math.addExact(utcMs, zoneOffsetMs);
+        long minuteOfDay = Math.floorMod(local, MS_PER_DAY) / 60_000L;
+        long hour = minuteOfDay / 60;
+        long minute = minuteOfDay % 60;
+        long hour12 = hour % 12 == 0 ? 12 : hour % 12;
+        return format(Math.floorDiv(local, MS_PER_DAY)) + ", " + Long.toString(hour12) + ":"
+                + (minute < 10 ? "0" : "") + Long.toString(minute) + (hour < 12 ? " am" : " pm");
+    }
+
     /** A day as "26 Nov 2026". */
     public static String format(long epochDay) {
         // Howard Hinnant's civil_from_days, in whole numbers: days since 1 Mar 0000 split into 400-year eras.

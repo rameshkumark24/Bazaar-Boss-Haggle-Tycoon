@@ -102,6 +102,11 @@ final class TestDisks {
         public boolean replaceSave() throws IOException {
             return real.replaceSave();
         }
+
+        @Override
+        public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+            return real.rotateBackups(onlyIfChanged);
+        }
     }
 
     /** A disk where the process dies at a chosen step of a commit: nothing after it runs (LLD §7.2). */
@@ -167,6 +172,11 @@ final class TestDisks {
                 throw die();
             }
             return replaced;
+        }
+
+        @Override
+        public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+            return real.rotateBackups(onlyIfChanged);
         }
 
         private ProcessDeath die() {

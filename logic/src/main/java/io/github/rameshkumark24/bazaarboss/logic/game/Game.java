@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
@@ -68,13 +69,35 @@ public final class Game {
         return game;
     }
 
-    /** A saved game, exactly where it was left (F15 AC1). Nothing has changed, so nothing is written yet. */
+    /**
+     * A saved game, exactly where it was left (F15 AC1). Nothing has changed, so nothing is written yet, except
+     * after a restored backup: that is written as the save at once, so the next launch loads it as the save
+     * rather than restoring the backup again and saying so again (TRD §4.10 step 2; Phase 13).
+     */
     public static Game resume(LoadOutcome loaded, ContentPack pack, SaveSink sink, int versionCode) {
-        Check.arg(loaded.kind() == LoadOutcome.Kind.LOADED, "only a loaded save resumes, not " + loaded.kind());
+        Check.arg(loaded.hasGame(), "only a save with a game in it resumes, not " + loaded.kind());
         GameState state = loaded.state();
         state.stampWrittenBy(versionCode);
         state.stampContentVersion(pack.contentVersion());
-        return new Game(state, pack, sink);
+        Game game = new Game(state, pack, sink);
+        if (loaded.kind() == LoadOutcome.Kind.RESTORED_FROM_BACKUP) {
+            game.commit();
+        }
+        return game;
+    }
+
+    /**
+     * This launch's day, read from the phone's clock: the last day played, and F18's days played. Written with
+     * the next commit, not now (TRD §4.10 step 5).
+     */
+    public void notePlayed(Clock clock) {
+        long now = clock.nowUtcMs();
+        state.stats().notePlayedOn(Dates.localEpochDay(now, clock.zoneOffsetMs(now)));
+    }
+
+    /** The last day played, as saved, before this launch notes its own: Welcome back's date. */
+    public long lastPlayedEpochDay() {
+        return state.stats().lastPlayedEpochDay();
     }
 
     /** The turn now. Every view carries the turn it was made at. */

@@ -5,6 +5,8 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -12,8 +14,9 @@ import java.util.Set;
 /**
  * The process's one save writer (TRD §4.10; TD-28, TD-38; LC-1, LC-2). The render thread hands it a commit's
  * bytes; its own thread writes them: the temp file, fsync, close, then a rename that must report success
- * (SV-4). "Committed" is posted back only after all of that. It keeps at most one pending document: a newer
- * commit replaces one that hasn't started, and "committed up to n" covers both (LLD §3.3). It outlives any one
+ * (SV-4). "Committed" is posted back only after all of that. A newer commit replaces one that hasn't started,
+ * and "committed up to n" covers both (LLD §3.3). The backups' rotation runs on the same thread, in the order it
+ * was asked for: after a commit queued before it, before one queued after (TRD §4.10; SV-8). It outlives any one
  * game: a rebuilt game finds it with {@link #shared}, waits for it before loading, and {@code pause()} drains
  * it for at most 2 s (TD-38).
  */
@@ -24,6 +27,15 @@ public final class SaveWriter {
         void committed(long seqUpTo);
 
         void commitFailed(long seq, SaveProblem problem);
+    }
+
+    /** Hears how a rotation of the backups went, on the render thread. */
+    public interface RotationListener {
+        /** It ran: {@code changed} is false when there was nothing to move (no save, or the same as bak1). */
+        void rotated(boolean changed);
+
+        /** A copy failed, a full phone among them: the older backups are as they were. */
+        void rotationFailed(SaveProblem problem);
     }
 
     /**
@@ -41,7 +53,8 @@ public final class SaveWriter {
     private final SaveDisk disk;
     private final Poster poster;
     private final Object lock = new Object();
-    private Job pending;
+    /** What's waiting, in order: commits ({@link Job}) and rotations ({@link Rotation}). */
+    private final Deque<Object> queue = new ArrayDeque<>();
     private boolean writing;
 
     private SaveWriter(SaveDisk disk, Poster poster) {
@@ -78,10 +91,25 @@ public final class SaveWriter {
     public SaveSink sinkFor(Listener listener, Poster poster) {
         return (seq, document) -> {
             synchronized (lock) {
-                pending = new Job(seq, document, listener, poster);
+                if (queue.peekLast() instanceof Job) {
+                    // Not started, and nothing asked for since: the newer commit covers it (LLD §3.3).
+                    queue.pollLast();
+                }
+                queue.addLast(new Job(seq, document, listener, poster));
                 lock.notifyAll();
             }
         };
+    }
+
+    /**
+     * Rotates the backups after whatever is queued now (TRD §4.10). At load, {@code onlyIfChanged}: a save the
+     * same as bak1 leaves the backups alone (SV-8). At a day end (Phase 14), after the day's last commit.
+     */
+    public void rotateBackups(boolean onlyIfChanged, RotationListener listener, Poster poster) {
+        synchronized (lock) {
+            queue.addLast(new Rotation(onlyIfChanged, listener, poster));
+            lock.notifyAll();
+        }
     }
 
     /** A sink whose results go through this writer's own poster: for this package's tests, with one game. */
@@ -96,7 +124,7 @@ public final class SaveWriter {
     public boolean awaitIdle(long timeoutMs) {
         long deadline = System.nanoTime() + timeoutMs * 1_000_000L;
         synchronized (lock) {
-            while (pending != null || writing) {
+            while (!queue.isEmpty() || writing) {
                 long leftMs = (deadline - System.nanoTime()) / 1_000_000L;
                 if (leftMs <= 0) {
                     return false;
@@ -114,9 +142,9 @@ public final class SaveWriter {
 
     private void run() {
         while (true) {
-            Job job;
+            Object next;
             synchronized (lock) {
-                while (pending == null) {
+                while (queue.isEmpty()) {
                     try {
                         lock.wait();
                     } catch (InterruptedException e) {
@@ -124,12 +152,15 @@ public final class SaveWriter {
                         return;
                     }
                 }
-                job = pending;
-                pending = null;
+                next = queue.pollFirst();
                 writing = true;
             }
             try {
-                write(job);
+                if (next instanceof Job) {
+                    write((Job) next);
+                } else {
+                    rotate((Rotation) next);
+                }
             } finally {
                 synchronized (lock) {
                     writing = false;
@@ -164,11 +195,47 @@ public final class SaveWriter {
         });
     }
 
+    /** The rotation, then its result posted to the render thread. A failure leaves the older backups be. */
+    private void rotate(Rotation rotation) {
+        boolean changed = false;
+        SaveProblem problem = null;
+        try {
+            changed = disk.rotateBackups(rotation.onlyIfChanged);
+        } catch (IOException e) {
+            problem = problemOf(e);
+        } catch (RuntimeException e) {
+            // Allowed here alone (LLD §4.4): the writer outlives a surprise, and commits go on.
+            problem = SaveProblem.IO;
+        }
+        boolean rotated = changed;
+        SaveProblem result = problem;
+        rotation.poster.post(() -> {
+            if (result == null) {
+                rotation.listener.rotated(rotated);
+            } else {
+                rotation.listener.rotationFailed(result);
+            }
+        });
+    }
+
     /** ENOSPC is a full phone (F15 AC4); anything else is IO (LLD §4.3). */
     static SaveProblem problemOf(IOException e) {
         String message = String.valueOf(e.getMessage()).toLowerCase(Locale.ROOT);
         boolean full = message.contains("enospc") || message.contains("no space left") || message.contains("not enough space");
         return full ? SaveProblem.STORAGE_FULL : SaveProblem.IO;
+    }
+
+    /** One rotation of the backups waiting for the disk. */
+    private static final class Rotation {
+        final boolean onlyIfChanged;
+        final RotationListener listener;
+        final Poster poster;
+
+        Rotation(boolean onlyIfChanged, RotationListener listener, Poster poster) {
+            this.onlyIfChanged = onlyIfChanged;
+            this.listener = listener;
+            this.poster = poster;
+        }
     }
 
     /** One commit waiting for the disk. */

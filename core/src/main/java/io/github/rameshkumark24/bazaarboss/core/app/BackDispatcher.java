@@ -12,7 +12,8 @@ import java.util.Map;
  *   <li><b>Haggle:</b> Pause, never a walk-away (PRD §7.7, F15 AC6). While a step is saving, back waits, like
  *       any tap.</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
- *   <li><b>The newer-save block:</b> leaves the app; nothing else is possible until an update.</li>
+ *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
+ *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>
  * </ul>
  * The devtools' overlays close first (BazaarBossGame); they aren't screens.
  */
@@ -31,7 +32,7 @@ public final class BackDispatcher {
 
     /**
      * @param pauseHaggle the haggle's row: pause it, unless a step is saving
-     * @param leaveApp the newer-save block's row
+     * @param leaveApp the newer-save block's row: its card's safe choice, which leaves the app from the block
      */
     public BackDispatcher(ScreenRouter router, Cards cards, Runnable pauseHaggle, Runnable leaveApp) {
         this.router = router;

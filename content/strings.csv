@@ -91,10 +91,20 @@ ui_no_deal,No deal,,,24,Lesson card title
 ui_close,Close,,,24,Button: close a card
 ui_storage_full,Couldn’t save. Phone storage is full. Free up some space and the game will save again.,,,120,Banner: the disk is full
 ui_save_failed,Couldn’t save. The game will try again at the next save.,,,120,Banner: a save failed
-ui_unreadable,"Couldn’t read your save or its backups, so a new game has started.",,,120,Banner: every save copy was damaged
+ui_unreadable_title,New game started,,,32,Launch card title: every save copy was damaged (Phase 13)
+ui_unreadable,"Couldn’t read your save or its backups, so a new game has started.",,,120,"Launch card body: every save copy was damaged, kept for a report (TRD §4.10 step 3)"
+ui_restored_title,Backup restored,,,32,Launch card title: the save was damaged and a backup loaded (F15 AC3)
+ui_restored,Couldn’t read your save; restored your backup from {time}.,,,120,"Launch card body: {time} is the backup’s last write, as “14 Dec 2026, 9:40 pm” (F15 AC3)"
+ui_welcome_back_title,Welcome back,,,32,Launch card title: the save arrived through Android’s restore (F15 AC5)
+ui_welcome_back,Your progress from {date} is here.,,,120,"Launch card body: {date} is the last day played, as “14 Dec 2026” (F15 AC5)"
 ui_newer_save_title,Update the game,,,32,Newer-save screen title
 ui_newer_save,This save is from a newer version. Update the game to keep playing.,,,120,Newer-save screen body
-ui_close_game,Close the game,,,24,Newer-save screen button
+ui_update_on_play,Update on Play,,,24,Newer-save screen button: opens the game’s Play listing (F15 AC7)
+ui_write_to_us,Write to us,,,24,Newer-save screen button: opens the email app (F15 AC7)
+ui_no_email_title,No email app,,,24,Card title: no app on the phone could write an email (TRD §5.3)
+ui_no_email,No email app on this phone could open it. Write to us at this address from any phone or computer:,,,120,Card body above the game’s email address (TRD §5.3)
+ui_no_play_title,Can’t open Google Play,,,24,Card title: neither Play nor a browser could open the listing (TRD §5.3)
+ui_no_play,"To update the game, open this address on any phone or computer:",,,120,Card body above the game’s Play address (TRD §5.3)
 ui_asks.m,He asks,,,24,Price tag caption
 ui_asks.f,She asks,,,24,Price tag caption
 ui_asked.m,He asked {price},,,28,Offer history row

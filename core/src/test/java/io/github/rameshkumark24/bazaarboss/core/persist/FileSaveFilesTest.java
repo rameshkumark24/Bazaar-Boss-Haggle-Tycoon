@@ -1,7 +1,9 @@
 package io.github.rameshkumark24.bazaarboss.core.persist;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,7 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Reading the save for logic's loader, and moving an unreadable one aside (TRD §4.10). */
+/** Reading the save for logic's loader, moving an unreadable one aside, and the loading marker (TRD §4.10). */
 class FileSaveFilesTest {
 
     @TempDir
@@ -61,5 +63,36 @@ class FileSaveFilesTest {
                 Files.readAllBytes(new File(folder.broken(), "game.json").toPath()));
         assertArrayEquals("second".getBytes(StandardCharsets.UTF_8),
                 Files.readAllBytes(new File(folder.broken(), "game.json.2").toPath()));
+    }
+
+    /** SV-6: the marker names the file a load began, and the game clears it after its first frame. */
+    @Test
+    void theLoadingMarker_namesTheFileBeingLoaded_untilCleared() throws IOException {
+        assertNull(files.interruptedLoad(), "no marker: the last launch finished loading");
+        files.beginLoad(SaveFiles.Slot.GAME);
+        files.beginLoad(SaveFiles.Slot.BAK1);
+        assertEquals(SaveFiles.Slot.BAK1, new FileSaveFiles(folder).interruptedLoad(), "the next launch reads it");
+        files.endLoad();
+        assertNull(new FileSaveFiles(folder).interruptedLoad());
+        assertFalse(folder.loadingMarker().exists());
+        files.endLoad();
+    }
+
+    /** A marker cut short by the crash it records: the launch died loading something, so the save goes first. */
+    @Test
+    void aMarkerThatCantBeRead_namesTheSave() throws IOException {
+        assertTrue(folder.game().getParentFile().mkdirs());
+        Files.write(folder.loadingMarker().toPath(), "ba".getBytes(StandardCharsets.UTF_8));
+        assertEquals(SaveFiles.Slot.GAME, files.interruptedLoad());
+        Files.write(folder.loadingMarker().toPath(), new byte[0]);
+        assertEquals(SaveFiles.Slot.GAME, files.interruptedLoad());
+    }
+
+    @Test
+    void aFilesLastWrite_isWhatTheCardShows() throws IOException {
+        assertTrue(folder.game().getParentFile().mkdirs());
+        Files.write(folder.slot(SaveFiles.Slot.BAK1).toPath(), "a backup".getBytes(StandardCharsets.UTF_8));
+        assertTrue(folder.slot(SaveFiles.Slot.BAK1).setLastModified(1_797_000_000_000L));
+        assertEquals(1_797_000_000_000L, files.writtenAtMs(SaveFiles.Slot.BAK1));
     }
 }

@@ -78,9 +78,9 @@ Anywhere: long-press a line of dialogue ─► Report this line (modal) ─► e
 | Missing (first launch, or after Start over) | **Voice picker** | F1 |
 | Fine | **Exactly where they left off:** stall, a haggle in progress (same round), a paused auction, the reveal, the Sort list, or the kanakku. A result not yet dismissed (deal, auction, Lesson, tier-up) shows first | F15 AC1, AC8; DR12 |
 | Damaged, but a backup is good | A **"Restored your backup from <time>"** card, then where that backup was | F15 AC3 |
-| Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and Report a problem is prefilled with "lost progress" | TRD §4.10 |
+| Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and Report a problem is prefilled with "lost progress" (its button arrives with Report a problem, BUILD-PLAN Phase 25) | TRD §4.10 |
 | From a **newer** version of the game | A **block** card: "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us**. No play is possible, so the save can't be overwritten | F15 AC7 |
-| Restored onto a new phone by Android's backup | **"Welcome back. Your progress from <last played date> is here."**, once [A], then where it was. *Why:* a backup can be up to a day old; without this card, a missing day looks like a bug | F15 AC5; H5-2 |
+| Restored onto a new phone by Android's backup (told by a marker Android never backs up, TRD §4.10 step 5) | **"Welcome back. Your progress from <last played date> is here."**, once [A], then where it was. *Why:* a backup can be up to a day old; without this card, a missing day looks like a bug | F15 AC5; H5-2 |
 | Fine, but the phone's date went back 1–2 days | Normal; Today's special shows "back tomorrow" | DR26 |
 
 ### 1.4 Auth — and the gates that stand in for it
@@ -136,7 +136,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | Settings, and its sub-pages | One level up, then back to the screen Settings was opened from, still paused | — |
 | *Purchases:* Shop | Back to the stall or Settings. Nothing is bought without Play's own sheet and its confirmation | PRD F21 |
 | Any modal | Its safe choice: Continue (results), Cancel (confirmations), Keep (Sort), Close (previews and reports — nothing sent) | — |
-| Newer-save block | Leaves the app | Nothing else is possible until an update |
+| Newer-save block | Leaves the app; from a card with an address on it (no email app, no Play), back to the block (*Phase 13*) | Nothing else is possible until an update |
 | Pause | Resume | — |
 
 ### 1.8 ⭐ The table — one row per screen

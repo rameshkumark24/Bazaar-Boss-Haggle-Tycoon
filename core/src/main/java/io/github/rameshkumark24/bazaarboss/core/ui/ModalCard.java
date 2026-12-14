@@ -31,8 +31,11 @@ public final class ModalCard extends Panel {
         super(styles, false);
         this.styles = styles;
         pad(Space.MODAL, ACTIONS_INSET, ACTIONS_INSET, ACTIONS_INSET);
-        add(new DfLabel(styles, title, Type.TITLE, Palette.TEXT)).left().padLeft(TEXT_INSET).padRight(TEXT_INSET)
-                .row();
+        // The title wraps like the lines: unwrapped, a long one at XL widened the card past a 316 dp screen
+        // ("Can't open Google Play", Phase 13).
+        DfLabel heading = new DfLabel(styles, title, Type.TITLE, Palette.TEXT);
+        heading.setWrap(true, Align.left);
+        add(heading).growX().left().padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         setTransform(true);
     }
 

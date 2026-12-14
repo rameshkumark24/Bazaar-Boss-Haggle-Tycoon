@@ -101,7 +101,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
-│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter with Phase 22's first launch
+│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch)
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
@@ -309,10 +309,17 @@ public final class SaveCodec {
     public GameState decode(byte[] doc) throws SaveFormatException;
 }
 public interface SaveFiles {                        // core.persist.FileSaveFiles implements it
-    byte[]  read(Slot slot) throws IOException;     // Slot: GAME, BAK1, BAK2
+    byte[]  read(Slot slot) throws IOException;     // Slot: GAME, BAK1, BAK2, in the order a launch tries them
     boolean exists(Slot slot);
+    long    writtenAtMs(Slot slot);                 // the file's last write: the restored card's time (Phase 13)
     void    moveToBroken(Slot slot) throws IOException;
+    Slot    interruptedLoad();                      // the slot the `loading` marker names, GAME if it's unreadable, null with none (SV-6; Phase 13)
+    void    beginLoad(Slot slot) throws IOException;   // writes the marker before a slot is tried; FileSaveFiles.endLoad() clears it after the first frame
 }
+// core.persist: the backups move through the writer's one queue, after the commits before them (Phase 13)
+//   SaveDisk.rotateBackups(boolean onlyIfChanged)  bak2 <- bak1 <- game, each through a temp file and a rename;
+//                                                 onlyIfChanged skips it when game equals bak1 (SV-8); never deletes to make room
+//   SaveWriter.rotateBackups(onlyIfChanged, RotationListener, Poster)   RotationListener: rotated(changed), rotationFailed(problem)
 public final class SaveLoader {
     public LoadOutcome load(SaveFiles files, ContentPack pack, int thisVersionCode);
 }   // LoadOutcome.Kind: FIRST_LAUNCH, LOADED, REPAIRED, RESTORED_FROM_BACKUP, UNREADABLE, NEWER_SAVE
@@ -323,7 +330,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     float   density();                              // screen pixels per dp: the stage's units (TD-37)
     HandOff shareImage(FileHandle png, String text);   // a chooser (TRD §5.3)
     HandOff shareText(String text);
-    HandOff composeEmail(String to, String subject, String body);   // HO-1
+    void    composeEmail(String to, String subject, String body, Runnable noApp);   // HO-1; as built (Phase 13): ACTION_SENDTO, and noApp runs on the render thread when no email app takes it, so the game shows the address
     HandOff openUrl(String https);
     HandOff openStoreListing();
     AppVersions versions();
@@ -334,6 +341,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    onFocusChange(FocusListener listener);  // pause the auction on focus loss (LC-6)
     void    onConfigChange(Runnable onChange);      // font or display size changed with no rebuild (LC-2): libGDX calls no resize(), so core re-reads fontScale() and density()
     File    filesDir();                             // the app's private files: the save lives in save/ (TRD §4.7)
+    File    noBackupDir();                          // Android's no-backup folder, which Auto Backup never copies: the seen-save marker (TRD §4.10 step 5; Phase 13)
     FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
     void    post(Runnable task);                    // runs on this game's render thread through its own activity, never Gdx.app, which a duplicate launcher repoints (LC-1)
     boolean talkBackOn();
@@ -435,9 +443,10 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | A write fails | `SaveProblem` STORAGE_FULL or IO, via `Game.commitFailed` | `core.persist.SaveWriter` | A lasting banner: "Couldn't save. Phone storage is full. Free up some space and the game will save again." | Every screen, until a commit succeeds (SV-5) |
 | The save is damaged, a backup is fine | `LoadOutcome` RESTORED_FROM_BACKUP | `persist.SaveLoader` | "Couldn't read your save; restored your backup from <time>." | Launch |
 | The save was repairable | `LoadOutcome` REPAIRED | `SaveLoader` | Nothing; noted for a report (SV-3) | — |
-| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" | Launch |
+| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" (its button: Phase 25) | Launch |
 | The save is from a newer build | `LoadOutcome` NEWER_SAVE | `SaveLoader` | The block card: Update on Play, or Write to us (SV-7) | Launch |
-| The last launch died while loading | The loading marker (SV-6) | `core.app.LaunchRouter` | The restored-backup card | Launch |
+| The last launch died while loading | The loading marker (SV-6) | `SaveLoader`, given the marker by `core.app.LaunchRouter` | The restored-backup card | Launch |
+| The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
 | No app takes a hand-off | `HandOff.NO_APP` | `PlatformServices` | "Couldn't share", or the address or URL to use instead | The card that asked |
 | A line is missing in a voice (debug builds; release builds can't) | The English line | `core.text.Strings` | The English line | In place |
 | *Purchases:* Play unreachable, cancelled, pending, refunded | `BillingStatus` | `BillingPort` | "Can't reach Google Play" · nothing · "Payment pending" · re-locked at launch | Shop |
@@ -485,7 +494,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), and `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*) | — | Every test level |
+| Test helpers | `logic/src/test`: `FakeClock`, `MemorySaveFiles` (files in memory, with the marker and what was moved), `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*), and `FaultySaveFiles`, real files that fail a marker write or a move on cue: it lives in `core` because it wraps `FileSaveFiles` (*Phase 13*) | — | Every test level |
 | Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9). It stops at the first check that fails, a hash that differs or a command the rules refuse, and reports where, rather than playing on against the wrong state (Phase 11's code review) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6). The files stay `logic`'s test fixtures; `devtools` carries a copy as resources (its `copyReplays` task), so only debug builds and the desktop window have them. A replay's game runs on the replays' own day (the slice day) and versionCode 1, so its hashes don't depend on the build that plays it |
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |

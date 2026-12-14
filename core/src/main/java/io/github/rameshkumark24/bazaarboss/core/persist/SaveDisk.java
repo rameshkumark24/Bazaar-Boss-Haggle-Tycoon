@@ -16,4 +16,11 @@ public interface SaveDisk {
 
     /** Step 3: the temp file replaces the save, atomically. False if the rename failed (SV-4). */
     boolean replaceSave() throws IOException;
+
+    /**
+     * The backups' rotation, between commits (TRD §4.10; SV-8): {@code bak2 ← bak1}, then {@code bak1 ← game},
+     * each through a temp file and a rename. With {@code onlyIfChanged}, as at load, nothing moves when the save
+     * is the same as {@code bak1}. True if it rotated. A backup is never deleted to make room.
+     */
+    boolean rotateBackups(boolean onlyIfChanged) throws IOException;
 }
