@@ -22,7 +22,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 
 | Pattern | Why not here |
 |---|---|
-| A dependency-injection framework | About 20 objects, wired by hand in one place (`BazaarBossGame.create`). Annotation processing slows the build, and reflection breaks under R8 (SV-1) |
+| A dependency-injection framework | About 20 objects, wired by hand in one place (`BazaarBossGame.create`, with the save's in `core.app.Launch` since Phase 13a). Annotation processing slows the build, and reflection breaks under R8 (SV-1) |
 | A repository per entity | There's one document (TD-04). One `SaveFiles` port covers it |
 | An event bus | It hides control flow. The only asynchronous edge is the save writer's callback, posted to the render thread |
 | A presenter or view-model per screen | The views `logic` returns already *are* the view-models. A second layer would copy them |
@@ -100,7 +100,7 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
-│  ├─ app/               BazaarBossGame · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
+│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, router, back, dev hook) · Launch (Phase 13a: the load, the launch cards, the loading marker) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/

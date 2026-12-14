@@ -1922,8 +1922,9 @@ PROGRESS:
   2. **`BazaarBossGame`** keeps the lifecycle, the writer (for `pause()`'s drain and `DRAIN_MS`), the stage, the router, the back table and the dev hook; `create()` makes the writer, then the launch, and reads the pack and flow from it.
   3. **Docs:** LLD's package tree lists `Launch`, and its "wired by hand in one place" line names both.
   4. **Proof:** DONE WHEN 1–3; 3 on `Medium_Phone_API_36.1` with a debug build, using Phase 13's `stage.sh` way of putting a damaged save and a good `bak1` in place.
-- **Done:** nothing yet.
-- **Left:** items 1–4.
+- **Done:**
+  - **Items 1–3** (2026-12-14): `core.app.Launch` (172 lines) holds the load, the cards, the rotation's log and the loading marker, as planned. `BazaarBossGame` is 265 lines (was 390): `create()` makes the writer, then `new Launch(platform, writer).load()`, and reads `pack()` and `flow()`; `rebuild()` calls `launch.showCards(styles, modals, …)`; `render()` calls `launch.firstFrameDrawn()`, a boolean check after the first frame. LLD's package tree and its "wired by hand" line name `Launch`. `./gradlew check` passes, with `LaunchRouterTest`, `LoadFromDiskTest`, `BackupRotationTest` and `SeenSaveMarkerTest` unchanged.
+- **Left:** item 4, the proof: DONE WHEN 1 and 2 with their output, and DONE WHEN 3 on the emulator.
 
 ## Phase 14 — The stall and the market day
 
