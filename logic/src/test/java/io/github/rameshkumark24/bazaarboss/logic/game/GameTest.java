@@ -49,6 +49,30 @@ class GameTest {
         assertEquals(2, new SaveCodec().decode(after.last()).contentVersion());
     }
 
+    /**
+     * A game restored from a backup is written as the save at once: otherwise the next launch finds no good
+     * save, restores the same backup and says so again (TRD §4.10 step 2; Phase 13). A loaded save writes nothing.
+     */
+    @Test
+    void aRestoredBackupIsSavedAtOnce_aLoadedSaveIsNot() throws Exception {
+        Saves.newGame(42, sink);
+        byte[] backup = sink.last();
+        RecordingSink restoredSink = new RecordingSink();
+        LoadOutcome restored = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME,
+                "damaged".getBytes(StandardCharsets.UTF_8)).put(SaveFiles.Slot.BAK1, backup), Saves.pack(),
+                Saves.VERSION_CODE);
+        assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, restored.kind());
+        Game.resume(restored, Saves.pack(), restoredSink, Saves.VERSION_CODE);
+        assertEquals(1, restoredSink.commits());
+        assertEquals(Saves.json(backup), Saves.json(restoredSink.last()));
+
+        RecordingSink loadedSink = new RecordingSink();
+        LoadOutcome loaded = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME, backup),
+                Saves.pack(), Saves.VERSION_CODE);
+        Game.resume(loaded, Saves.pack(), loadedSink, Saves.VERSION_CODE);
+        assertEquals(0, loadedSink.commits());
+    }
+
     @Test
     void aNewGameIsSavedAtOnce_withTheFirstSellerAsking() {
         Game game = Saves.newGame(42, sink);

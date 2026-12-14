@@ -99,6 +99,11 @@ class GameThroughTheWriterTest {
             public boolean replaceSave() throws IOException {
                 return real.replaceSave();
             }
+
+            @Override
+            public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+                return real.rotateBackups(onlyIfChanged);
+            }
         };
         SaveWriter writer = SaveWriter.open(folder.key(), full, renderThread);
         ToGame listener = new ToGame();
@@ -129,6 +134,11 @@ class GameThroughTheWriterTest {
             @Override
             public boolean replaceSave() throws IOException {
                 return real.replaceSave();
+            }
+
+            @Override
+            public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+                return real.rotateBackups(onlyIfChanged);
             }
         };
     }

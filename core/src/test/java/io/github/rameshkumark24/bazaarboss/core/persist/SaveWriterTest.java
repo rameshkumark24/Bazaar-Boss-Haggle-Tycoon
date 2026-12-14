@@ -222,6 +222,11 @@ class SaveWriterTest {
             public boolean replaceSave() throws IOException {
                 return real.replaceSave();
             }
+
+            @Override
+            public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+                return real.rotateBackups(onlyIfChanged);
+            }
         };
     }
 
@@ -245,6 +250,11 @@ class SaveWriterTest {
             @Override
             public boolean replaceSave() throws IOException {
                 return real.replaceSave();
+            }
+
+            @Override
+            public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
+                return real.rotateBackups(onlyIfChanged);
             }
         };
     }

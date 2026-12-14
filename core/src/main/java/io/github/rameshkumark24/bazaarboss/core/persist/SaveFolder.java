@@ -6,7 +6,8 @@ import java.io.IOException;
 
 /**
  * Where the save lives: {@code files/save/} in the app's private storage, which only this app can read (TRD
- * §4.7). The game file, the temp file a commit writes first, the two backups and {@code broken/}.
+ * §4.7). The game file, the temp file a commit writes first, the two backups, the loading marker and
+ * {@code broken/}.
  */
 public final class SaveFolder {
 
@@ -35,6 +36,11 @@ public final class SaveFolder {
             default:
                 return game();
         }
+    }
+
+    /** While a load is under way, it names the file being loaded (SV-6; TRD §4.10 step 0). Never backed up. */
+    public File loadingMarker() {
+        return new File(save, "loading");
     }
 
     /** Where unreadable saves go, so nothing loads them again (TRD §4.10). */

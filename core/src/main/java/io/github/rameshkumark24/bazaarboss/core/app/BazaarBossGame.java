@@ -33,6 +33,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.List;
@@ -55,6 +56,9 @@ public class BazaarBossGame extends ApplicationAdapter {
     private Styles styles;
     private Stage stage;
     private SaveWriter writer;
+    private FileSaveFiles files;
+    /** Whether the first frame has cleared the loading marker (SV-6). */
+    private boolean loadEnded;
     private ContentPack pack;
     /** Null while a newer save blocks the game. */
     private HaggleFlow flow;
@@ -106,7 +110,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     private void load() {
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         writer.awaitIdle(DRAIN_MS);
-        FileSaveFiles files = new FileSaveFiles(new SaveFolder(platform.filesDir()));
+        files = new FileSaveFiles(new SaveFolder(platform.filesDir()));
         // The pack tools:buildContent wrote, read by the parser the validator used (LLD §5).
         pack = ContentPackReader.readBuilt(Gdx.files.internal("content/pack.json").readString("UTF-8"));
         int version = platform.versions().versionCode;
@@ -129,6 +133,10 @@ public class BazaarBossGame extends ApplicationAdapter {
         switch (loaded.kind()) {
             case LOADED:
             case REPAIRED:
+                game = Game.resume(loaded, pack, sink, version);
+                // The backups move on only when the save changed since bak1 (SV-8; TRD §4.10).
+                writer.rotateBackups(true, new RotationLog(), platform::post);
+                break;
             case RESTORED_FROM_BACKUP:
                 game = Game.resume(loaded, pack, sink, version);
                 break;
@@ -221,10 +229,24 @@ public class BazaarBossGame extends ApplicationAdapter {
         ScreenUtils.clear(Palette.SURFACE);
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
+        if (!loadEnded) {
+            loadEnded = true;
+            endLoad();
+        }
         if (RenderOnDemand.needsAnotherFrame(app)) {
             Gdx.graphics.requestRendering();
         }
         frameTimes.add(System.nanoTime() - started);
+    }
+
+    /** The first frame is up, so the load finished: the next launch starts from the save again (SV-6). */
+    private void endLoad() {
+        try {
+            files.endLoad();
+        } catch (IOException e) {
+            // The next launch starts from the file after the one loaded: a backup, never a crash.
+            Gdx.app.error("BazaarBoss", "couldn't clear the loading marker", e);
+        }
     }
 
     /** Going to the background: what's queued reaches the disk, for at most 2 s (TD-38). */
@@ -246,6 +268,19 @@ public class BazaarBossGame extends ApplicationAdapter {
         stage.dispose();
         styles.dispose();
         fonts.dispose();
+    }
+
+    /** A rotation's result: a failure leaves the older backups as they were, and the next one tries again. */
+    private static final class RotationLog implements SaveWriter.RotationListener {
+        @Override
+        public void rotated(boolean changed) {
+            Gdx.app.log("BazaarBoss", changed ? "backups rotated" : "backups unchanged: the save is bak1's");
+        }
+
+        @Override
+        public void rotationFailed(SaveProblem problem) {
+            Gdx.app.error("BazaarBoss", "the backups didn't rotate: " + problem);
+        }
     }
 
     /** The dev menu's hold on the game: its overlay, and the voice (debug builds and the desktop window). */

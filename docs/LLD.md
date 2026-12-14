@@ -309,10 +309,17 @@ public final class SaveCodec {
     public GameState decode(byte[] doc) throws SaveFormatException;
 }
 public interface SaveFiles {                        // core.persist.FileSaveFiles implements it
-    byte[]  read(Slot slot) throws IOException;     // Slot: GAME, BAK1, BAK2
+    byte[]  read(Slot slot) throws IOException;     // Slot: GAME, BAK1, BAK2, in the order a launch tries them
     boolean exists(Slot slot);
+    long    writtenAtMs(Slot slot);                 // the file's last write: the restored card's time (Phase 13)
     void    moveToBroken(Slot slot) throws IOException;
+    Slot    interruptedLoad();                      // the slot the `loading` marker names, GAME if it's unreadable, null with none (SV-6; Phase 13)
+    void    beginLoad(Slot slot) throws IOException;   // writes the marker before a slot is tried; FileSaveFiles.endLoad() clears it after the first frame
 }
+// core.persist: the backups move through the writer's one queue, after the commits before them (Phase 13)
+//   SaveDisk.rotateBackups(boolean onlyIfChanged)  bak2 <- bak1 <- game, each through a temp file and a rename;
+//                                                 onlyIfChanged skips it when game equals bak1 (SV-8); never deletes to make room
+//   SaveWriter.rotateBackups(onlyIfChanged, RotationListener, Poster)   RotationListener: rotated(changed), rotationFailed(problem)
 public final class SaveLoader {
     public LoadOutcome load(SaveFiles files, ContentPack pack, int thisVersionCode);
 }   // LoadOutcome.Kind: FIRST_LAUNCH, LOADED, REPAIRED, RESTORED_FROM_BACKUP, UNREADABLE, NEWER_SAVE
@@ -486,7 +493,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `FaultySaveFiles`, `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), and `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*) | — | Every test level |
+| Test helpers | `logic/src/test`: `FakeClock`, `MemorySaveFiles` (files in memory, with the marker and what was moved), `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*), and `FaultySaveFiles`, real files that fail a marker write or a move on cue: it lives in `core` because it wraps `FileSaveFiles` (*Phase 13*) | — | Every test level |
 | Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9). It stops at the first check that fails, a hash that differs or a command the rules refuse, and reports where, rather than playing on against the wrong state (Phase 11's code review) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6). The files stay `logic`'s test fixtures; `devtools` carries a copy as resources (its `copyReplays` task), so only debug builds and the desktop window have them. A replay's game runs on the replays' own day (the slice day) and versionCode 1, so its hashes don't depend on the build that plays it |
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |
