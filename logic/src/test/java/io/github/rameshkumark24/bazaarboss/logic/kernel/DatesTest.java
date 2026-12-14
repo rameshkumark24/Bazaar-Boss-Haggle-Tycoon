@@ -22,6 +22,20 @@ class DatesTest {
         assertEquals(expected, Dates.format(epochDay));
     }
 
+    /** A backup's last write, on the restored card: the phone's clock, 12-hour, lower-case am and pm (Phase 13). */
+    @ParameterizedTest(name = "{0} ms at offset {1} is {2}")
+    @CsvSource({
+        "0, 0, '1 Jan 1970, 12:00 am'",
+        "43200000, 0, '1 Jan 1970, 12:00 pm'",
+        "1797265200000, 19800000, '14 Dec 2026, 9:50 pm'",
+        "1797265200000, 0, '14 Dec 2026, 4:20 pm'",
+        "-60000, 0, '31 Dec 1969, 11:59 pm'",
+        "3540000, 0, '1 Jan 1970, 12:59 am'",
+    })
+    void aMomentReadsInOneFixedEnglishFormat(long utcMs, int zoneOffsetMs, String expected) {
+        assertEquals(expected, Dates.formatTime(utcMs, zoneOffsetMs));
+    }
+
     @Test
     void theCalendarDayIsThePhonesLocalDay() {
         long lateEveningUtc = 20_782L * Dates.MS_PER_DAY + 20 * 3_600_000L;

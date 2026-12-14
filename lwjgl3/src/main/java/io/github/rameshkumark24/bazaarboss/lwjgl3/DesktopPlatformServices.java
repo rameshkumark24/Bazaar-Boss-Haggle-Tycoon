@@ -91,6 +91,20 @@ final class DesktopPlatformServices implements PlatformServices {
         return new File(System.getProperty("user.home"), ".bazaar-boss-dev");
     }
 
+    /** The desktop has no Auto Backup: a folder beside the save stands in for Android's no-backup folder. */
+    @Override
+    public File noBackupDir() {
+        return new File(filesDir(), "no-backup");
+    }
+
+    /** The desktop window is for development: the mail program gets the address only. */
+    @Override
+    public void composeEmail(String to, String subject, String body, Runnable noApp) {
+        if (!Gdx.net.openURI("mailto:" + to)) {
+            noApp.run();
+        }
+    }
+
     @Override
     public FileSaveDisk.Replace replace() {
         // Windows can't rename over a file, so a replacing move, atomic where the disk allows (SV-4).

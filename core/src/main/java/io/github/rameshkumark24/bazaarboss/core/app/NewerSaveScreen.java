@@ -3,7 +3,9 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
@@ -14,26 +16,71 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
  * The save is from a newer version of the game: it's left untouched, and nothing else can happen until an
- * update (F15 AC7; APP-FLOW §1.7). Back, and the one button, leave the game. Its card is the screen itself, not
- * one of the app's queued cards, so back takes this screen's row of the table (BackDispatcher).
+ * update (F15 AC7; APP-FLOW §1.3). Update on Play opens the listing; Write to us, the email app (TRD §5.3). With
+ * no app for either, a card gives the address, and Close comes back here. Back leaves the game. Its card is the
+ * screen itself, not one of the app's queued cards, so back takes this screen's row of the table (BackDispatcher).
  */
 final class NewerSaveScreen extends WidgetGroup implements ScreenRouter.Screen {
 
+    /** What goes to us, in English for the developer: the versions, and what the loader found. No IDs. */
+    static final String SUBJECT = "Bazaar Boss: newer save";
+
     private final Styles styles;
+    private final PlatformServices platform;
+    private final String found;
     private final ModalLayer layer;
     private Insets insets = Insets.NONE;
 
-    NewerSaveScreen(Styles styles) {
+    /** @param found what the loader found, as "game: format 1, written by 7, content 1" */
+    NewerSaveScreen(Styles styles, PlatformServices platform, String found) {
         this.styles = styles;
+        this.platform = platform;
+        this.found = found;
         setFillParent(true);
         layer = new ModalLayer(styles);
+        addActor(layer);
+        showBlock();
+    }
+
+    static String body(AppVersions versions, String found) {
+        return "My save is from a newer version.\nApp " + versions.versionName + " (" + versions.versionCode + ")\n"
+                + "Save: " + found + "\n";
+    }
+
+    private void showBlock() {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.NEWER_SAVE_TITLE))
                 .line(Strings.text(Strings.NEWER_SAVE), Type.BODY, Palette.TEXT);
-        Runnable leave = () -> Gdx.app.exit();
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CLOSE_GAME)).onTap(leave))
-                .onBack(leave).done();
-        addActor(layer);
-        layer.show(card);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.WRITE_TO_US))
+                .onTap(this::writeToUs));
+        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.UPDATE_ON_PLAY))
+                .onTap(this::updateOnPlay));
+        layer.show(card.onBack(() -> Gdx.app.exit()).done());
+    }
+
+    private void updateOnPlay() {
+        platform.openUrl(Contact.PLAY_APP, () -> platform.openUrl(Contact.PLAY_WEB,
+                () -> showAddress(Strings.NO_PLAY_TITLE, Strings.NO_PLAY, Contact.PLAY_WEB)));
+    }
+
+    private void writeToUs() {
+        platform.composeEmail(Contact.EMAIL, SUBJECT, body(platform.versions(), found),
+                () -> showAddress(Strings.NO_EMAIL_TITLE, Strings.NO_EMAIL, Contact.EMAIL));
+    }
+
+    /** No app took it: the address, to use on another device. Close, and back, come back to the block. */
+    private void showAddress(String titleId, String bodyId, String address) {
+        Runnable close = this::showBlock;
+        ModalCard card = new ModalCard(styles, Strings.text(titleId))
+                .line(Strings.text(bodyId), Type.BODY, Palette.TEXT)
+                .line(address, Type.LABEL, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CLOSE)).onTap(close));
+        layer.show(card.onBack(close).done());
+        Gdx.graphics.requestRendering();
+    }
+
+    /** Back: the card's own safe choice. The block's leaves the game; an address card's comes back to it. */
+    void back() {
+        layer.back();
     }
 
     @Override

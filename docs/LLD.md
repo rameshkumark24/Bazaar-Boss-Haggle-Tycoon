@@ -101,7 +101,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
-│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter with Phase 22's first launch
+│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch)
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
@@ -330,7 +330,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     float   density();                              // screen pixels per dp: the stage's units (TD-37)
     HandOff shareImage(FileHandle png, String text);   // a chooser (TRD §5.3)
     HandOff shareText(String text);
-    HandOff composeEmail(String to, String subject, String body);   // HO-1
+    void    composeEmail(String to, String subject, String body, Runnable noApp);   // HO-1; as built (Phase 13): ACTION_SENDTO, and noApp runs on the render thread when no email app takes it, so the game shows the address
     HandOff openUrl(String https);
     HandOff openStoreListing();
     AppVersions versions();
@@ -341,6 +341,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    onFocusChange(FocusListener listener);  // pause the auction on focus loss (LC-6)
     void    onConfigChange(Runnable onChange);      // font or display size changed with no rebuild (LC-2): libGDX calls no resize(), so core re-reads fontScale() and density()
     File    filesDir();                             // the app's private files: the save lives in save/ (TRD §4.7)
+    File    noBackupDir();                          // Android's no-backup folder, which Auto Backup never copies: the seen-save marker (TRD §4.10 step 5; Phase 13)
     FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
     void    post(Runnable task);                    // runs on this game's render thread through its own activity, never Gdx.app, which a duplicate launcher repoints (LC-1)
     boolean talkBackOn();

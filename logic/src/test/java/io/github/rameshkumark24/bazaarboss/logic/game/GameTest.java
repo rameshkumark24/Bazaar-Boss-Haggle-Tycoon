@@ -11,12 +11,14 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
+import io.github.rameshkumark24.bazaarboss.logic.testing.FakeClock;
 import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
@@ -71,6 +73,30 @@ class GameTest {
                 Saves.pack(), Saves.VERSION_CODE);
         Game.resume(loaded, Saves.pack(), loadedSink, Saves.VERSION_CODE);
         assertEquals(0, loadedSink.commits());
+    }
+
+    /**
+     * Each launch records the day it was played: the date Welcome back shows after a restore, and a day played
+     * for F18 when it's a later day. A clock set back changes neither (DR26). Nothing is written until the next
+     * commit (TRD §4.10 step 5; Phase 13).
+     */
+    @Test
+    void aLaunchOnALaterDayIsRecorded_andAnEarlierClockChangesNothing() {
+        Game game = Saves.newGame(42, sink);
+        int commits = sink.commits();
+        FakeClock clock = FakeClock.sliceDay();
+        game.notePlayed(clock);
+        assertEquals(20_783L, game.state().stats().lastPlayedEpochDay());
+        assertEquals(1, game.state().stats().daysPlayed());
+        clock.advance(3 * Dates.MS_PER_DAY);
+        game.notePlayed(clock);
+        assertEquals(20_786L, game.state().stats().lastPlayedEpochDay());
+        assertEquals(2, game.state().stats().daysPlayed());
+        game.notePlayed(new FakeClock(FakeClock.SLICE_DAY_UTC_MS, FakeClock.IST_MS));
+        assertEquals(20_786L, game.state().stats().lastPlayedEpochDay());
+        assertEquals(2, game.state().stats().daysPlayed());
+        assertEquals(20_783L, game.state().stats().firstPlayedEpochDay());
+        assertEquals(commits, sink.commits());
     }
 
     @Test

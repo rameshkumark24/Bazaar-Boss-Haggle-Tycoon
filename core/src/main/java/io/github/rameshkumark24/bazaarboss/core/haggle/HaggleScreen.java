@@ -184,12 +184,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         flow.attach(this);
     }
 
-    /** An info banner that leaves on its own: "Couldn't read your save…" after a new game replaced it. */
-    public void inform(String textId) {
-        banners.add(new Banner(styles, Banner.Kind.INFO, Strings.text(textId))).growX().padBottom(Space.S8).row();
-        invalidate();
-    }
-
     @Override
     public void render(HaggleStep step, long chosenOffer) {
         cash.setText(IndianNumberFormat.rupees(step.cash()));

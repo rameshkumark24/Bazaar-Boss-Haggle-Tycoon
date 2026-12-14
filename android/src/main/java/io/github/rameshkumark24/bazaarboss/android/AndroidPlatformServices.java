@@ -162,8 +162,28 @@ final class AndroidPlatformServices implements PlatformServices {
     }
 
     @Override
+    public void composeEmail(String to, String subject, String body, Runnable noApp) {
+        app.runOnUiThread(() -> {
+            Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to));
+            intent.putExtra(Intent.EXTRA_EMAIL, new String[] {to});
+            intent.putExtra(Intent.EXTRA_SUBJECT, subject);
+            intent.putExtra(Intent.EXTRA_TEXT, body);
+            try {
+                app.startActivity(intent);
+            } catch (ActivityNotFoundException e) {
+                app.postRunnable(noApp);
+            }
+        });
+    }
+
+    @Override
     public File filesDir() {
         return app.getFilesDir();
+    }
+
+    @Override
+    public File noBackupDir() {
+        return app.getNoBackupFilesDir();
     }
 
     @Override

@@ -46,8 +46,11 @@ class LongestFillsTest {
         assertEquals("Antique collector, selling to you", fills.fill("{customer}, selling to you"));
         assertEquals("Very good condition, market price ₹99,99,999", fills.fill("{condition}, market price {price}"));
         assertEquals("Shop: ₹99,99,999 of ₹99,99,999", fills.fill("Shop: {progress} of {target}"));
-        assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target"),
-                LongestFills.NAMES);
+        assertEquals("Restored your backup from 28 Sep 2099, 12:59 pm.",
+                fills.fill("Restored your backup from {time}."));
+        assertEquals("Your progress from 28 Sep 2099 is here.", fills.fill("Your progress from {date} is here."));
+        assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target",
+                "time", "date"), LongestFills.NAMES);
     }
 
     @Test

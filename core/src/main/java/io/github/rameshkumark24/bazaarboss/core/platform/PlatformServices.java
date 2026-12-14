@@ -67,8 +67,18 @@ public interface PlatformServices {
      */
     void openUrl(String url, Runnable noBrowser);
 
+    /**
+     * Opens the email app at a new message to {@code to}, the player's own action (TRD §5.3): ACTION_SENDTO with a
+     * mailto address, so only email apps answer, and the app reads nothing back. With none, {@code noApp} runs on
+     * the render thread, and the game shows the address.
+     */
+    void composeEmail(String to, String subject, String body, Runnable noApp);
+
     /** The app's private files folder: the save lives in its {@code save/} (TRD §4.7). */
     File filesDir();
+
+    /** Android's no-backup folder, which Auto Backup never copies: the seen-save marker (TRD §4.10 step 5). */
+    File noBackupDir();
 
     /** How the save's temp file replaces it (SV-4): a rename on Android, a replacing move on the desktop. */
     FileSaveDisk.Replace replace();

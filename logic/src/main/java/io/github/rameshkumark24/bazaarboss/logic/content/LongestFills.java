@@ -17,11 +17,17 @@ public final class LongestFills {
 
     /** The placeholders the game fills, in the order the validator names them. */
     public static final List<String> NAMES = Collections.unmodifiableList(Arrays.asList("price", "n", "percent",
-            "item", "customer", "condition", "progress", "target"));
+            "item", "customer", "condition", "progress", "target", "time", "date"));
     /** CL-2's longest price. The formats write ASCII digits, so the font check covers it (DV-1). */
     public static final String PRICE = IndianNumberFormat.rupees(9_999_999);
     public static final String COUNT = "9999";
     public static final String PERCENT = IndianNumberFormat.MINUS + "100";
+    /**
+     * The restored card's {time} and Welcome back's {date} at their longest: every month is three letters, so a
+     * two-digit day and a two-digit hour make the longest (Phase 13). The formats write ASCII (DV-1).
+     */
+    public static final String DATE = "28 Sep 2099";
+    public static final String TIME = DATE + ", 12:59 pm";
     /** An item's name is a line of this family. */
     private static final String ITEM_LINES = "item_";
     /** A customer type's name is a line of this family: {customer} (Phase 12a). */
@@ -85,7 +91,8 @@ public final class LongestFills {
     public String fill(String text) {
         return text.replace("{price}", PRICE).replace("{n}", COUNT).replace("{percent}", PERCENT)
                 .replace("{item}", item).replace("{customer}", customer).replace("{condition}", condition)
-                .replace("{progress}", PRICE).replace("{target}", PRICE);
+                .replace("{progress}", PRICE).replace("{target}", PRICE).replace("{time}", TIME)
+                .replace("{date}", DATE);
     }
 
     private static int length(String text) {

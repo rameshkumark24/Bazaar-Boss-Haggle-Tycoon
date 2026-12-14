@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
@@ -83,6 +84,20 @@ public final class Game {
             game.commit();
         }
         return game;
+    }
+
+    /**
+     * This launch's day, read from the phone's clock: the last day played, and F18's days played. Written with
+     * the next commit, not now (TRD §4.10 step 5).
+     */
+    public void notePlayed(Clock clock) {
+        long now = clock.nowUtcMs();
+        state.stats().notePlayedOn(Dates.localEpochDay(now, clock.zoneOffsetMs(now)));
+    }
+
+    /** The last day played, as saved, before this launch notes its own: Welcome back's date. */
+    public long lastPlayedEpochDay() {
+        return state.stats().lastPlayedEpochDay();
     }
 
     /** The turn now. Every view carries the turn it was made at. */
