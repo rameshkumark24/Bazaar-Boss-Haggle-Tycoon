@@ -580,7 +580,7 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 **Bytes, not objects** (LLD §3.3): `game` encodes the state and hands `SaveSink.commit(seq, bytes)` to the writer, so the writer thread never sees `GameState`. The writer keeps at most one pending document; a newer one replaces an older one that hasn't started, and it reports "committed up to n".
 
 **As built (Phase 6, `core.persist`):**
-- **The files:** `files/save/game.json`, its temp file `game.json.tmp`, the backups `bak1.json` and `bak2.json` (Phase 13), and `broken/` for unreadable files.
+- **The files:** `files/save/game.json`, its temp file `game.json.tmp`, the backups `bak1.json` and `bak2.json` (Phase 13), and `broken/` for unreadable files. Two markers, neither holding anything about the player (Phase 13): `files/save/loading`, while a load is under way (step 0), and `seen-save` in Android's no-backup folder (`Context.getNoBackupFilesDir()`), which Auto Backup never copies (step 5).
 - **One sink per game:** `SaveWriter.sinkFor(listener, poster)` hands each game object its own sink, and each commit's result goes back to the game that made it, so a rebuilt game never hears the old one's. The poster is that game's own `PlatformServices.post`, never `Gdx.app`'s: a duplicate launcher repoints `Gdx.app` at itself until the live activity resumes, and a result posted there is lost, leaving the buttons busy (LC-1; code review, 2026-12-05).
 - **The rename:** Android's `File.renameTo` replaces the save atomically. On Windows it can't replace an existing file (SV-4), so the desktop window passes its own replace, `Files.move` with `REPLACE_EXISTING` and `ATOMIC_MOVE`.
 - **Failures:** ENOSPC becomes STORAGE_FULL; any other failure, a failed rename included, becomes IO; and the writer goes on to the next commit.
@@ -588,15 +588,16 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 **One writer per process** (TD-28): the `SaveWriter` outlives any one game object. A new game object waits for its queue before loading. That alone covers a rebuild, where libGDX calls no `dispose()` (Phase 5, TD-38). The game's `pause()` drains the queue, waiting at most 2 s, so a process killed in the background can't take a pending write with it. libGDX kills the process itself if `pause()` takes more than 4 s. `dispose()` runs only when the activity finishes, and it drains too. Start over raises a generation number, and the writer drops writes from older generations.
 
 **Checkpoints:**
-- At each day end, after the kanakku commit, the backups rotate: `bak2 ← bak1`, then `bak1 ← game`. Each copy is itself written to a temp file and renamed.
+- At each day end, after the kanakku commit, the backups rotate: `bak2 ← bak1`, then `bak1 ← game`. Each copy is itself written to a temp file and renamed. Phase 13 builds the rotation; days end from Phase 14, which runs it there. A rotation never deletes a file to make room: on a full disk the copy fails and the older backups stay as they were.
 - After a successful load, the rotation runs only if the loaded file differs from `bak1`; otherwise two launches in a row would make all three copies identical (TD-27).
 
 **Loading:**
-0. If the previous launch never finished loading (a marker is written before the load and cleared after the first frame), start from `bak1` and keep the crash note (TD-27).
+0. If the previous launch never finished loading, start from the next file. Before each file is tried, the `loading` marker is written with its name (`game`, `bak1` or `bak2`); it's cleared after the first frame. A launch that finds it starts from the file after the one it names, and that file counts as failed (TD-27; *Phase 13*). The crash note arrives with crash notes, Phase 25.
 1. Try `game.json`: check the header, the CRC and the length, then parse, migrate (§6) and check the invariants (cash ≥ 0, unique IDs, references resolve). What can be repaired is repaired (a reservation for a visit that ended, a display slot past the slot count); only what can't be repaired fails the load (TD-27).
-2. If anything fails, try `bak1`, then `bak2` — "Couldn't read your save; restored your backup from <time>" (F15 AC3).
-3. If all three fail, move them to `broken/` and start a new game, saying so plainly. Report a problem opens prefilled with "lost progress". Never a silent blank game.
-4. **A newer save** (`formatVersion` or `writtenBy` above this build's, or content this build doesn't have) is never touched (TD-27). The game shows "This save is from a newer version. Update the game to keep playing.", with a button to the Play listing, and blocks play until then — so the save can't be overwritten (F15 AC7).
+2. If anything fails, try `bak1`, then `bak2` — "Couldn't read your save; restored your backup from <time>" (F15 AC3). The time is the backup's last write, as "14 Dec 2026, 9:40 pm" in the phone's time zone, in one fixed English format (`Locale.ROOT`; CL-3). The save it replaces goes to `broken/`, kept for a report (*Phase 13*).
+3. If all three fail, move them to `broken/` and start a new game, saying so plainly. Report a problem opens prefilled with "lost progress" (the card's button arrives with Report a problem, Phase 25; Phase 13 keeps the files and the reason). Never a silent blank game.
+4. **A newer save** (`formatVersion` or `writtenBy` above this build's, or content this build doesn't have) is never touched (TD-27). The game shows "This save is from a newer version. Update the game to keep playing.", with a button to the Play listing, and blocks play until then — so the save can't be overwritten (F15 AC7). A newer backup met in step 2 blocks the same way: nothing after it is tried, and no file is moved or rotated (*Phase 13*).
+5. **A restore** (*Phase 13*, decided by the owner 2026-12-14): a good save, with no `seen-save` marker in the no-backup folder, arrived through Android's backup onto this install. "Welcome back. Your progress from <last played date> is here." shows once, then the marker is written; the first load of any save writes it. The date is `stats.lastPlayedEpochDay` as it was saved, in the fixed English format ("14 Dec 2026"); each launch then sets it to today. A save from a build before Phase 13 has no marker either, so the owner's phone sees the card once.
 
 **Performance rules** (F20 AC3):
 - No allocation per frame in the hot screens.
@@ -678,6 +679,7 @@ All of them are started from the Android main thread through `PlatformServices`.
 | **Privacy policy** (F16) | `ACTION_VIEW`, https | The policy URL (§5.4) | The game shows the URL (F16) |
 | **Terms** (Phase 7) | `ACTION_VIEW`, https | The terms URL (§5.4) | The game shows the URL, as for the policy |
 | **Update the game** (F15 AC7) | `ACTION_VIEW`, `market://details?id=io.github.rameshkumark24.bazaarboss`, falling back to the https Play URL | — | The game shows the Play link |
+| **Write to us** (F15 AC7, the newer-save card; *Phase 13*) | `ACTION_SENDTO`, `mailto:{game email}` | `EXTRA_SUBJECT` = "Bazaar Boss: newer save"<br>`EXTRA_TEXT` = "My save is from a newer version." · app {versionName} ({versionCode}) · the save's `writtenBy` | The game shows the address |
 
 The game starts each intent and catches `ActivityNotFoundException`, rather than checking first. That way the manifest needs no `<queries>` block (Android 11+ package visibility) — one less declaration.
 

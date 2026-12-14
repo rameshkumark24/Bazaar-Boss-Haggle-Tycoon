@@ -435,9 +435,10 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | A write fails | `SaveProblem` STORAGE_FULL or IO, via `Game.commitFailed` | `core.persist.SaveWriter` | A lasting banner: "Couldn't save. Phone storage is full. Free up some space and the game will save again." | Every screen, until a commit succeeds (SV-5) |
 | The save is damaged, a backup is fine | `LoadOutcome` RESTORED_FROM_BACKUP | `persist.SaveLoader` | "Couldn't read your save; restored your backup from <time>." | Launch |
 | The save was repairable | `LoadOutcome` REPAIRED | `SaveLoader` | Nothing; noted for a report (SV-3) | — |
-| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" | Launch |
+| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" (its button: Phase 25) | Launch |
 | The save is from a newer build | `LoadOutcome` NEWER_SAVE | `SaveLoader` | The block card: Update on Play, or Write to us (SV-7) | Launch |
-| The last launch died while loading | The loading marker (SV-6) | `core.app.LaunchRouter` | The restored-backup card | Launch |
+| The last launch died while loading | The loading marker (SV-6) | `SaveLoader`, given the marker by `core.app.LaunchRouter` | The restored-backup card | Launch |
+| The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
 | No app takes a hand-off | `HandOff.NO_APP` | `PlatformServices` | "Couldn't share", or the address or URL to use instead | The card that asked |
 | A line is missing in a voice (debug builds; release builds can't) | The English line | `core.text.Strings` | The English line | In place |
 | *Purchases:* Play unreachable, cancelled, pending, refunded | `BillingStatus` | `BillingPort` | "Can't reach Google Play" · nothing · "Payment pending" · re-locked at launch | Shop |

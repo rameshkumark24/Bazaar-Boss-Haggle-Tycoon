@@ -1858,7 +1858,8 @@ PROGRESS:
     4. **The files, in `core`:** the loading marker (written before the load, holding the file being loaded; cleared after the first frame; SV-6); the rotation, `bak2 ← bak1 ← game`, each through a temp file and a rename, at load only when the save differs from `bak1` (SV-8), never deleting to make room; the desktop's replace for each (SV-4). Integration tests through real files with `FaultySaveFiles`: a damaged save, all three, a newer `writtenBy` (the files' hashes the same before and after), the marker, ENOSPC.
     5. **Launch routing and the cards, in `core`:** routing from the load's outcome alone (SV-9); Restored your backup from <date>; Couldn't read your save or its backups; the newer save with Update on Play and Write to us; Welcome back after a restore. Dates in one fixed English format (CL-3).
     6. **The proof:** `check`; the storage fill on the emulator (DONE WHEN 3); the cards and the banner at M and XL on 316 dp (DONE WHEN 4); F15 AC2, AC3, AC4 and AC7 (DONE WHEN 5).
-- **Left:** items 1–6.
+- **Item 1, the docs** (2026-12-14): TRD §4.10 (the two markers; step 0's marker names the file being loaded; step 2's time format and the replaced save kept in `broken/`; a newer backup blocks too; step 5, a restore; the rotation never deletes to make room) and §5.3 (Write to us); APP-FLOW §1.3; LLD §4.1's rows; PRD §6's card, the data table's launch-markers row and the change log; Phase 14 gains the day-end rotation, Phase 25 the card's Report button and a crash note while loading.
+- **Left:** items 2–6.
 
 ## Phase 14 — The stall and the market day
 
@@ -1875,6 +1876,7 @@ BUILD:
   - cash in Indian grouping, with the coin icon; reputation; the day number; display slots ("Empty"); waiting customers; mute
   - its three states; the morning has no auction yet
 - **The evening:** "Day N done", with "Start Day N+1". A placeholder for the kanakku until Phase 19.
+- **The backups rotate at each day end** (TRD §4.10; SV-8): Phase 13 built the rotation and runs it at load; the day end runs it after the day's last commit (*added by Phase 13's plan, 2026-12-14*).
 - Back at the stall asks "Leave the game?" (F15 AC6).
 - **The customer whose item has gone** asks for another, or leaves quietly (HE-7).
 - The scene: the awning, the counter and the price tag (DESIGN §0).
@@ -2300,8 +2302,9 @@ BUILD:
   - the whole message shown first, carrying the versions and no IDs
   - the crash note offered only when one exists
   - the email hand-off as Phase 24 found; with no email app, the address shown (F19)
+  - the "Couldn't read your save or its backups" card gains its Report button, prefilled with "lost progress": Phase 13 keeps the broken files and the reason (*added by Phase 13's plan, 2026-12-14*)
 - **Report this line:** a long-press on any line.
-- **Crash notes:** at most 3, each at most 16 KB, no IDs; the crash is then passed on to Android's own handler.
+- **Crash notes:** at most 3, each at most 16 KB, no IDs; the crash is then passed on to Android's own handler. A crash while loading leaves one too: Phase 13's loading marker already starts the next launch from the next backup (SV-6).
 - **Start over:**
   - asks twice
   - locks input, drains the writer, deletes everything, and raises a generation number (LC-4)
