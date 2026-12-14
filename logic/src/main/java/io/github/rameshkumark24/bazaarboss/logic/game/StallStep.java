@@ -1,0 +1,190 @@
+package io.github.rameshkumark24.bazaarboss.logic.game;
+
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * What the stall shows now (PRD F6; TRD §5.2's StallView): the top bar, the goal bar, the display, and, by the
+ * day's phase, "Open the stall", the customers waiting, or "Day N done". It carries the turn it answers (IN-1).
+ * Never a customer's prices (DR7).
+ */
+public final class StallStep {
+
+    private final TurnRef turn;
+    private final long cash;
+    private final int reputation;
+    private final int dayNumber;
+    private final DayPhase phase;
+    private final GoalView goal;
+    private final List<Slot> slots;
+    private final List<Item> offDisplay;
+    private final List<Waiting> waiting;
+    private final boolean haggling;
+    private final String noticeLineId;
+
+    StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, List<Slot> slots,
+            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId) {
+        this.turn = turn;
+        this.cash = cash;
+        this.reputation = reputation;
+        this.dayNumber = dayNumber;
+        this.phase = phase;
+        this.goal = goal;
+        this.slots = Collections.unmodifiableList(slots);
+        this.offDisplay = Collections.unmodifiableList(offDisplay);
+        this.waiting = Collections.unmodifiableList(waiting);
+        this.haggling = haggling;
+        this.noticeLineId = noticeLineId;
+    }
+
+    public TurnRef turn() {
+        return turn;
+    }
+
+    public long cash() {
+        return cash;
+    }
+
+    public int reputation() {
+        return reputation;
+    }
+
+    public int dayNumber() {
+        return dayNumber;
+    }
+
+    /** The morning ("Open the stall"), trading (customers waiting), or the evening ("Day N done"). */
+    public DayPhase phase() {
+        return phase;
+    }
+
+    /** Before the stall opens: outside logic, the phase is read through these, never DayPhase (LLD §2.3). */
+    public boolean morning() {
+        return phase == DayPhase.MORNING;
+    }
+
+    /** Customers are waiting, or being served. */
+    public boolean trading() {
+        return phase == DayPhase.TRADING;
+    }
+
+    /** The day is done, until "Start Day N+1". */
+    public boolean evening() {
+        return phase == DayPhase.EVENING;
+    }
+
+    public GoalView goal() {
+        return goal;
+    }
+
+    /** Each display slot, in order: its item, or empty. */
+    public List<Slot> slots() {
+        return slots;
+    }
+
+    /** The items in the godown and not on display, oldest first: what an empty slot can take (F6 AC2). */
+    public List<Item> offDisplay() {
+        return offDisplay;
+    }
+
+    /** The customers waiting, in the order they came. */
+    public List<Waiting> waiting() {
+        return waiting;
+    }
+
+    /** Whether a haggle is open or a result is owed: the game is on the haggle screen, not the stall. */
+    public boolean haggling() {
+        return haggling;
+    }
+
+    /** "Close for the day" is there: trading, between customers (DR40). */
+    public boolean canClose() {
+        return phase == DayPhase.TRADING && !haggling;
+    }
+
+    /** A line to show once, its id in strings.csv, or null: a customer who left as they were served (HE-7). */
+    public String noticeLineId() {
+        return noticeLineId;
+    }
+
+    /** One display slot. */
+    public static final class Slot {
+        private final int slot;
+        private final Item item;
+
+        Slot(int slot, Item item) {
+            this.slot = slot;
+            this.item = item;
+        }
+
+        public int slot() {
+            return slot;
+        }
+
+        /** Its item, or null: "Empty". */
+        public Item item() {
+            return item;
+        }
+    }
+
+    /** One of the player's items, as the stall shows it. */
+    public static final class Item {
+        private final long itemId;
+        private final String itemDefId;
+        private final int condition;
+        private final boolean spokenFor;
+
+        Item(long itemId, String itemDefId, int condition, boolean spokenFor) {
+            this.itemId = itemId;
+            this.itemDefId = itemDefId;
+            this.condition = condition;
+            this.spokenFor = spokenFor;
+        }
+
+        public long itemId() {
+            return itemId;
+        }
+
+        public String itemDefId() {
+            return itemDefId;
+        }
+
+        public int condition() {
+            return condition;
+        }
+
+        /** A customer waiting wants it: it can't be moved or taken off until they're served. */
+        public boolean spokenFor() {
+            return spokenFor;
+        }
+    }
+
+    /** A customer waiting at the stall: who, buying or selling, and the item. Never their prices (DR7). */
+    public static final class Waiting {
+        private final long visitId;
+        private final NextCustomerView who;
+        private final String itemDefId;
+
+        Waiting(long visitId, NextCustomerView who, String itemDefId) {
+            this.visitId = visitId;
+            this.who = who;
+            this.itemDefId = itemDefId;
+        }
+
+        public long visitId() {
+            return visitId;
+        }
+
+        public NextCustomerView who() {
+            return who;
+        }
+
+        /** What they bring to sell, or the item of the player's they want. */
+        public String itemDefId() {
+            return itemDefId;
+        }
+    }
+}

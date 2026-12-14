@@ -64,9 +64,8 @@ class RepairsTest {
 
     @Test
     void whatCantBeRepaired_isStillRefused() {
-        assertEquals(LoadOutcome.Kind.UNREADABLE,
-                load(v1().replace("\"wantsItemId\":58", "\"wantsItemId\":99")).kind(),
-                "a buyer who wants an item the godown doesn't hold");
+        assertEquals(LoadOutcome.Kind.UNREADABLE, load(SaveLoaderTest.buyerHagglingOverAMissingItem()).kind(),
+                "a buyer haggling over an item the godown doesn't hold");
         assertEquals(LoadOutcome.Kind.UNREADABLE,
                 load(v1().replace("\"displaySlot\":null", "\"displaySlot\":-1")).kind(),
                 "a display slot below 0, which no stall has");

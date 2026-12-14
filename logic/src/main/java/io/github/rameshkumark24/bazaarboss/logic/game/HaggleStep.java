@@ -28,7 +28,7 @@ public final class HaggleStep {
             NextCustomerView next) {
         Check.arg((haggle != null ? 1 : 0) + (deal != null ? 1 : 0) + (walkedAway != null ? 1 : 0) == 1,
                 "a step is exactly one of a haggle, a deal result or a walk-away");
-        Check.arg((haggle == null) == (next != null), "who comes next shows on every result, never during a haggle");
+        Check.arg(haggle == null || next == null, "who comes next shows on a result, never during a haggle");
         this.turn = shared.turn;
         this.cash = shared.cash;
         this.goal = shared.goal;
@@ -58,12 +58,12 @@ public final class HaggleStep {
         return new HaggleStep(shared, haggle, null, null, null);
     }
 
-    /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
+    /** @param next the first customer waiting at the stall, or null: that was the day's last */
     static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomerView next) {
         return new HaggleStep(shared, null, deal, null, next);
     }
 
-    /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
+    /** @param next the first customer waiting at the stall, or null: that was the day's last */
     static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomerView next) {
         return new HaggleStep(shared, null, null, walkedAway, next);
     }
@@ -101,7 +101,7 @@ public final class HaggleStep {
         return hintId;
     }
 
-    /** On a result, who comes next (F2 AC13); null during a haggle. */
+    /** On a result, the first customer waiting at the stall (F2 AC13); null during a haggle, or after the day's last. */
     public NextCustomerView next() {
         return next;
     }

@@ -65,12 +65,15 @@ final class Repairs {
         return all.toString();
     }
 
-    /** The buyers who may hold an item: the one haggling now, and the one waiting to be served. */
+    /** The buyers who may hold an item: the one haggling now, then those waiting to be served, in order. */
     private static List<Visit> activeBuyers(DayState day) {
         List<Visit> buyers = new ArrayList<>();
         Haggle open = day.haggle();
         Visit haggling = open == null ? null : visit(day, open.visitId());
-        for (Visit visit : new Visit[] {haggling, day.waiting()}) {
+        List<Visit> candidates = new ArrayList<>();
+        candidates.add(haggling);
+        candidates.addAll(day.waiting());
+        for (Visit visit : candidates) {
             if (visit != null && visit.direction() == Direction.BUYS && visit.wantsItemId() != null) {
                 buyers.add(visit);
             }
@@ -98,7 +101,10 @@ final class Repairs {
         return false;
     }
 
-    /** A buyer whose item is free holds it again; one whose item is gone or taken is left for the invariants. */
+    /**
+     * A buyer whose item is free holds it again, the first in line first; a waiting one whose item is gone or taken
+     * is settled as they're served (HE-7), and a haggling one is left for the invariants.
+     */
     private static void reserveForBuyers(Godown godown, List<Visit> buyers, List<String> notes) {
         for (Visit buyer : buyers) {
             OwnedItem wanted = godown.find(buyer.wantsItemId());

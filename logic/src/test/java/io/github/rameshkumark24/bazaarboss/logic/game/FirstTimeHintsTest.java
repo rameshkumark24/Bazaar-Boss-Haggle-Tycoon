@@ -83,9 +83,10 @@ class FirstTimeHintsTest {
         Play.accept(game);
         assertEquals(Hints.GOAL, game.haggle().current().hintId());
         int commits = sink.commits();
-        Play.next(game);
-        assertEquals(commits + 1, sink.commits(), "one commit: the next customer and the hint seen");
+        assertTrue(game.haggle().continueToNext(game.turn()).isOk());
+        assertEquals(commits + 1, sink.commits(), "one commit: back at the stall, and the hint seen");
         assertTrue(Play.state(sink).hintsSeen().contains(Hints.GOAL), "Continue counts as Got it");
+        Play.toTheNextHaggle(game);
         for (int customers = 0; customers < 10; customers++) {
             if (game.haggle().current().haggle().acceptAvailable()) {
                 Play.accept(game);

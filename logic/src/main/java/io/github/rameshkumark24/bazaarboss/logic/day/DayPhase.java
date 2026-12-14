@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.day;
 
-/** Where the in-game day stands (TRD §4.5). The slice trades all day: the day loop arrives in Phase 14. */
+/** Where the in-game day stands (TRD §4.5; PRD F6): the morning, trading, then the evening. */
 public enum DayPhase {
     MORNING("morning"),
     TRADING("trading"),

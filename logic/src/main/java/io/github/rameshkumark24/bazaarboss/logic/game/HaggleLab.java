@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -28,8 +29,11 @@ import java.util.Set;
  */
 public final class HaggleLab {
 
-    /** A week, for F3 AC3: eight customers a day [A], the most the kanakku lists (TRD §4.9), for seven days. */
-    public static final int WEEK = 7 * 8;
+    /** A week, for F3 AC3: seven market days, of 5–8 customers each (DR40). */
+    public static final int DAYS = 7;
+
+    /** More steps than any week takes: a week that runs on is a bug, not a long week. */
+    private static final int WEEK_STEPS_MAX = 10_000;
     /** The cash a lab view is drawn with: enough that it never limits an offer, as in the tournament. */
     static final long CASH = 10_000_000;
     private HaggleLab() {
@@ -116,8 +120,9 @@ public final class HaggleLab {
     }
 
     /**
-     * The week's customers, as the game serves them, from a new game with this seed. The player takes each price
-     * the cash covers and walks away from the rest, so stock builds and buyers come (F3 AC3).
+     * A week of market days, as the game plans and serves them, from a new game with this seed (F3 AC3; K16). Each
+     * morning the stall opens; the first customer waiting is served each time; the player takes each price the
+     * cash covers and walks away from the rest, so stock builds and buyers come; each evening starts the next day.
      */
     public static Week week(ContentPack pack, long seed) {
         // On the replays' day and version, so a week plays the same on every run.
@@ -127,34 +132,56 @@ public final class HaggleLab {
             byPersonality.put(personality.id(), 0);
         }
         int women = 0;
+        int men = 0;
         Set<Long> visits = new HashSet<>();
-        for (int i = 0; i < WEEK; i++) {
-            Haggle haggle = game.state().day().haggle();
-            // Each pass must meet a new customer: a refused step would count the same one again, unseen.
-            if (haggle == null || !visits.add(haggle.visitId())) {
-                throw new IllegalStateException("customer " + (i + 1) + " of the week isn't a new one");
-            }
-            CustomerTypeDef type = pack.customerType(game.state().day().visit(haggle.visitId()).customerTypeId());
-            byPersonality.put(type.personalityId(), byPersonality.get(type.personalityId()) + 1);
-            if (type.gender() == Gender.FEMALE) {
-                women++;
-            }
-            HaggleView view = game.haggle().current().haggle();
-            if (view.acceptAvailable()) {
-                taken(game.haggle().accept(game.turn()), "accept");
-            } else {
-                taken(game.haggle().walkAway(game.turn()), "walk away");
-                if (game.haggle().current().haggle() != null) {
-                    taken(game.haggle().walkAway(game.turn()), "walk away from the call-back");
+        for (int steps = 0; steps < WEEK_STEPS_MAX; steps++) {
+            if (!game.atStall()) {
+                Haggle haggle = game.state().day().haggle();
+                if (haggle == null) {
+                    taken(game.haggle().continueToNext(game.turn()), "continue");
+                    continue;
                 }
+                // Each haggle met must be a new customer: a refused step would count the same one again, unseen.
+                if (!visits.add(haggle.visitId())) {
+                    throw new IllegalStateException("visit " + haggle.visitId() + " of the week was met twice");
+                }
+                CustomerTypeDef type = pack.customerType(game.state().day().visit(haggle.visitId()).customerTypeId());
+                byPersonality.put(type.personalityId(), byPersonality.get(type.personalityId()) + 1);
+                if (type.gender() == Gender.FEMALE) {
+                    women++;
+                } else {
+                    men++;
+                }
+                HaggleView view = game.haggle().current().haggle();
+                if (view.acceptAvailable()) {
+                    taken(game.haggle().accept(game.turn()), "accept");
+                } else {
+                    taken(game.haggle().walkAway(game.turn()), "walk away");
+                    if (game.haggle().current().haggle() != null) {
+                        taken(game.haggle().walkAway(game.turn()), "walk away from the call-back");
+                    }
+                }
+                continue;
             }
-            taken(game.haggle().continueToNext(game.turn()), "continue");
+            StallStep stall = game.stall().current();
+            if (stall.phase() == DayPhase.MORNING) {
+                taken(game.stall().openStall(game.turn()), "open the stall");
+            } else if (stall.phase() == DayPhase.TRADING) {
+                if (stall.waiting().isEmpty()) {
+                    throw new IllegalStateException("day " + stall.dayNumber() + " trades with nobody waiting");
+                }
+                taken(game.stall().serve(game.turn(), stall.waiting().get(0).visitId()), "serve");
+            } else if (stall.dayNumber() < DAYS) {
+                taken(game.stall().startNextDay(game.turn()), "start the next day");
+            } else {
+                return new Week(byPersonality, women, men);
+            }
         }
-        return new Week(byPersonality, women, WEEK - women);
+        throw new IllegalStateException("a week of " + DAYS + " days took more than " + WEEK_STEPS_MAX + " steps");
     }
 
     /** A step the week's player takes must be taken: a refusal would skew the counts without a sound. */
-    private static void taken(Outcome<HaggleStep> outcome, String step) {
+    private static void taken(Outcome<?> outcome, String step) {
         if (!outcome.isOk()) {
             throw new IllegalStateException("the week's " + step + " was refused: " + outcome.reason());
         }

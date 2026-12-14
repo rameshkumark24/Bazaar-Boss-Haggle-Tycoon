@@ -1,0 +1,142 @@
+package io.github.rameshkumark24.bazaarboss.logic.game;
+
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Today's customers at the stall (PRD F6, DR40): who arrives, and serving one. Each arrives from the day's plan
+ * (day.DayPlanner) and decides then whether to buy or sell, from what's on display, drawn from the game's own
+ * randomness (TRD §4.3). They read reputation as they arrive (DR23).
+ */
+final class Customers {
+
+    private Customers() {
+    }
+
+    /** Every customer type, in the pack's order: what a day is planned from. */
+    static List<String> typeIds(ContentPack pack) {
+        List<String> ids = new ArrayList<>();
+        for (CustomerTypeDef type : pack.customerTypes()) {
+            ids.add(type.id());
+        }
+        return ids;
+    }
+
+    /**
+     * Customers arrive until the line is full or nobody is left to come (DR40). A buyer asks for an item on display
+     * that nobody has asked for (F6 AC2), and holds it from now, so it's never sold twice (PRD §7.10). A type that
+     * both buys and sells buys half the time when there is such an item. One that only buys, with nothing for
+     * them, comes later in the day; when nobody waits and nobody else can come, they don't come today, so the day
+     * can end.
+     */
+    static void arrive(GameState state, ContentPack pack) {
+        DayState day = state.day();
+        Tuning.Stall stall = pack.tuning().stall();
+        Display display = new Display(state.godown(), stall.displaySlots());
+        int skipped = 0;
+        while (day.waiting().size() < stall.waitingAtOnce() && !day.toCome().isEmpty()) {
+            if (skipped == day.toCome().size()) {
+                if (day.waiting().isEmpty() && day.haggle() == null) {
+                    while (!day.toCome().isEmpty()) {
+                        day.dropNextToCome();
+                    }
+                }
+                return;
+            }
+            CustomerTypeDef type = pack.customerType(day.toCome().get(0));
+            List<OwnedItem> stock = display.forBuyers();
+            boolean buys = type.buys() && !stock.isEmpty() && (!type.sells() || state.rng().nextInt(2) == 0);
+            if (!buys && !type.sells()) {
+                day.deferNextToCome();
+                skipped++;
+                continue;
+            }
+            day.takeNextToCome();
+            day.queue(buys ? buyerFor(state, pack, type, stock.get(state.rng().nextInt(stock.size())))
+                    : sellerFor(state, pack, type));
+            skipped = 0;
+        }
+    }
+
+    /**
+     * The player serves a waiting customer, and their haggle opens (F6 AC3); a buyer before the day's first sale
+     * says it's bohni (PRD F2). A buyer whose item has gone since they arrived (HE-7) asks for another on display
+     * in the same category that nobody has asked for, with their prices drawn afresh for it; with none, they leave
+     * quietly, with no reputation change.
+     *
+     * @return false when they left instead
+     */
+    static boolean serve(GameState state, ContentPack pack, Visit visit) {
+        Visit served = visit;
+        if (visit.direction() == Direction.BUYS) {
+            served = stillWanted(state, pack, visit);
+            if (served == null) {
+                visit.leaveQuietly();
+                return false;
+            }
+        }
+        boolean bohni = served.direction() == Direction.BUYS && !state.day().bohniDone();
+        state.day().serve(served, VisitFactory.openHaggle(served, bohni));
+        state.stats().noteHaggle();
+        return true;
+    }
+
+    /**
+     * This seller, with an item drawn from the game's own randomness. A new game's first is the pack's first
+     * seller, the walk-in seller (PRD F1), so every game opens the same way.
+     */
+    static Visit sellerFor(GameState state, ContentPack pack, CustomerTypeDef type) {
+        ItemDef item = pack.items().get(state.rng().nextInt(pack.items().size()));
+        return VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item,
+                pack.tuning(), pack.steps(), state.rng(), state.player().reputation());
+    }
+
+    /** The visit to serve for this buyer: their own, a fresh one for another item (HE-7), or null: they go. */
+    private static Visit stillWanted(GameState state, ContentPack pack, Visit buyer) {
+        OwnedItem wanted = state.godown().find(buyer.wantsItemId());
+        if (wanted != null && wanted.reservedByVisit() != null && wanted.reservedByVisit() == buyer.id()) {
+            return buyer;
+        }
+        if (wanted != null && !wanted.reserved()) {
+            state.godown().reserve(wanted.id(), buyer.id());
+            return buyer;
+        }
+        if (wanted == null) {
+            return null;
+        }
+        String category = pack.item(wanted.itemDefId()).categoryId();
+        for (OwnedItem other : new Display(state.godown(), pack.tuning().stall().displaySlots()).forBuyers()) {
+            if (pack.item(other.itemDefId()).categoryId().equals(category)) {
+                return buyerFor(state, pack, pack.customerType(buyer.customerTypeId()), other, buyer.id());
+            }
+        }
+        return null;
+    }
+
+    private static Visit buyerFor(GameState state, ContentPack pack, CustomerTypeDef type, OwnedItem item) {
+        return buyerFor(state, pack, type, item, state.takeId());
+    }
+
+    /**
+     * This buyer, for this item, which is theirs to haggle for from now. Before the day's first sale, they take
+     * bohni off their walk-away price; nothing can make that sale before they're served.
+     */
+    private static Visit buyerFor(GameState state, ContentPack pack, CustomerTypeDef type, OwnedItem item, long id) {
+        boolean bohni = !state.day().bohniDone();
+        Visit visit = VisitFactory.buyer(id, type, pack.personality(type.personalityId()), pack.item(item.itemDefId()),
+                item.condition(), item.id(), pack.tuning(), pack.steps(), state.rng(), state.player().reputation(),
+                bohni);
+        state.godown().reserve(item.id(), visit.id());
+        return visit;
+    }
+}

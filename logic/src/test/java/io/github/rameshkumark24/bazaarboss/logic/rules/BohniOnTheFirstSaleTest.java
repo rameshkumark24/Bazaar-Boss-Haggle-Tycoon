@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
@@ -75,18 +76,34 @@ class BohniOnTheFirstSaleTest {
         }
     }
 
+    /**
+     * After the day's first sale, no buyer that day says bohni; the next morning, bohni is back (DR40: bohni resets
+     * each morning). Each later buyer that day is left, so the day ends by its customers.
+     */
     @Test
-    void afterTheFirstSale_noMoreBohniThatDay() {
+    void afterTheFirstSale_noMoreBohniThatDay_andItsBackNextMorning() {
+        int laterBuyers = 0;
         for (long seed = 1; seed <= SEEDS; seed++) {
             RecordingSink sink = new RecordingSink();
             Game game = Saves.newGame(seed, sink);
             assertTrue(Play.untilABuyer(game, sink, 30));
             Play.accept(game);
+            int day = Play.state(sink).player().dayNumber();
             assertTrue(Play.state(sink).day().bohniDone(), "seed " + seed);
             Play.next(game);
-            assertTrue(Play.untilABuyer(game, sink, 40), "seed " + seed);
-            assertEquals(LineId.REASON_BUYER_OPENING, openingReason(Play.state(sink)), "seed " + seed);
+            for (int customers = 0; Play.state(sink).player().dayNumber() == day; customers++) {
+                assertTrue(customers < 10, "a day has at most 8 customers");
+                GameState state = Play.state(sink);
+                if (state.day().visit(state.day().haggle().visitId()).direction() == Direction.BUYS) {
+                    assertEquals(LineId.REASON_BUYER_OPENING, openingReason(state), "seed " + seed);
+                    laterBuyers++;
+                }
+                Play.leave(game);
+                Play.next(game);
+            }
+            assertFalse(Play.state(sink).day().bohniDone(), "seed " + seed + ": a new morning, a new bohni");
         }
+        assertTrue(laterBuyers > 0, "some day had a buyer after its first sale");
     }
 
     private static Visit buyer(CustomerTypeDef type, PersonalityDef personality, ItemDef item, int condition,

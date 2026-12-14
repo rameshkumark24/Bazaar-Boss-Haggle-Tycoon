@@ -103,6 +103,15 @@ public final class Visit {
         return status;
     }
 
+    /**
+     * A waiting customer goes without a haggle (DR40, HE-7): the stall closed for the day, or what they wanted has
+     * gone. No reputation changes.
+     */
+    public void leaveQuietly() {
+        Check.state(status == VisitStatus.WAITING, "only a waiting customer leaves quietly, not one " + status.id());
+        status = VisitStatus.LEFT;
+    }
+
     /** Whether they've called the player back once already (DR14; Phase 9). */
     public boolean calledBack() {
         return calledBack;

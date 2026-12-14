@@ -6,9 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
+import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /** A launch's load (TRD §4.10): the first launch, the game file, what's refused, and what's never touched. */
@@ -27,9 +33,9 @@ class SaveLoaderTest {
     void aGoodSaveLoads() {
         LoadOutcome outcome = load(SaveCodecTest.richSave(), 1);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind());
-        // ₹2,500 less the walk-in seller's opening price: since Phase 12a's six items, seed 42's seller brings a
-        // steel tiffin box in condition 2, and the draw fixes his price at ₹305 (DR6).
-        assertEquals(2_195, outcome.state().player().cash());
+        // ₹2,500 less the walk-in seller's opening price: since Phase 14 the day's plan is drawn first, so seed 42's
+        // seller brings a steel tiffin box in condition 1, and the draw fixes his price at ₹280 (DR6).
+        assertEquals(2_220, outcome.state().player().cash());
     }
 
     @Test
@@ -60,21 +66,24 @@ class SaveLoaderTest {
         assertUnreadable(between(json, "\"visits\":", ",\"deals\":", "[],\"haggle\":null")
                 .replace("\"owed\":[]", "\"owed\":[{\"kind\":\"lesson\",\"lessonLineId\":\"lesson_you_walked\"}]"),
                 "an owed Lesson with no visit");
-        assertUnreadable(between(json, "\"haggle\":", ",\"deals\":", "null"), "nothing owed and no haggle open");
+        assertUnreadable(between(json, "\"haggle\":", ",\"deals\":", "null"), "a customer haggling, with no haggle open");
     }
 
     /**
      * Only a buyer haggling, or waiting to, holds an item, and they hold the one they want (TRD §4.5). The v1
      * fixture's buyer, visit 60, waits holding item 58. A reservation left behind, or a buyer whose item is free,
-     * is repaired since Phase 13 (RepairsTest); what's left here can't be.
+     * is repaired since Phase 13 (RepairsTest). A waiting buyer whose item has gone loads: they're turned away as
+     * they're served (HE-7, Phase 14). What's left here can't be.
      */
     @Test
     void aSaveWhoseReservationsDontHold_isUnreadable() throws Exception {
         String json = Saves.json(SaveCodecTest.v1Fixture());
         assertTrue(json.contains("\"reservedByVisit\":60"), "the fixture's buyer holds item 58");
         assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json), 1).kind());
-        assertUnreadable(json.replace("\"wantsItemId\":58", "\"wantsItemId\":99"),
-                "a buyer who wants an item the godown doesn't hold");
+        assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json.replace("\"wantsItemId\":58", "\"wantsItemId\":99")
+                .replace("\"reservedByVisit\":60", "\"reservedByVisit\":null")), 1).kind(),
+                "a waiting buyer whose item has gone: turned away when served (HE-7)");
+        assertUnreadable(buyerHagglingOverAMissingItem(), "a buyer haggling over an item the godown doesn't hold");
         String unknownItem = json.replace("\"itemDefId\":\"brass_lamp\",\"condition\"",
                 "\"itemDefId\":\"gold_crown\",\"condition\"");
         assertEquals(LoadOutcome.Kind.NEWER_SAVE, load(Saves.withJson(unknownItem), 1).kind(),
@@ -86,18 +95,42 @@ class SaveLoaderTest {
     }
 
     /**
-     * The next customer is drawn as a haggle ends (Phase 12a), so a result never shows with nobody after it:
-     * Continue would have nobody to serve. The v1 fixture's waiting buyer, finished and holding nothing, breaks it.
+     * After the day's last customer, a result shows with nobody waiting and nobody to come, and Continue ends the
+     * day (DR40; K7 resolved in Phase 14). With no result either, the stall would be trading with nobody to serve,
+     * and the day would never end: that can't load. The v1 fixture's waiting buyer, finished and holding nothing,
+     * with the rest of its day's plan emptied, makes the first.
      */
     @Test
-    void aResultWithNobodyWaiting_isUnreadable() throws Exception {
+    void theDaysLastResult_loads_andContinueEndsTheDay_butAStallWithNobodyToServe_isUnreadable() throws Exception {
         String json = Saves.json(SaveCodecTest.v1Fixture());
-        String nobody = json.replace("\"status\":\"waiting\"", "\"status\":\"done\"")
-                .replace("\"reservedByVisit\":60", "\"reservedByVisit\":null");
-        assertTrue(json.contains("\"status\":\"waiting\"") && !nobody.contains("\"waiting\""), nobody);
-        LoadOutcome outcome = load(Saves.withJson(nobody), 1);
+        String last = json.replace("\"status\":\"waiting\"", "\"status\":\"done\"")
+                .replace("\"reservedByVisit\":60", "\"reservedByVisit\":null")
+                .replace("\"toCome\":[\"walk_in_seller\",\"busy_shopper\"]", "\"toCome\":[]");
+        assertTrue(json.contains("\"status\":\"waiting\"") && !last.contains("\"waiting\"")
+                && last.contains("\"toCome\":[]"), last);
+        assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(last), 1).kind());
+        Game game = Saves.resume(Saves.withJson(last), new RecordingSink());
+        assertEquals(DayPhase.EVENING, game.haggle().continueToNext(game.turn()).view().phase());
+        String nothingOwed = last.replace("\"owed\":[{\"kind\":\"deal\",\"dealSeq\":59}]", "\"owed\":[]");
+        assertTrue(nothingOwed.contains("\"owed\":[]"), nothingOwed);
+        LoadOutcome outcome = load(Saves.withJson(nothingOwed), 1);
         assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind());
         assertTrue(outcome.problem().contains("nobody waiting"), outcome.problem());
+    }
+
+    /**
+     * A real save with a buyer haggling, whose wanted item is then made one the godown doesn't hold: a link no
+     * repair can mend, since the haggle is over that item.
+     */
+    static String buyerHagglingOverAMissingItem() {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(1, sink);
+        assertTrue(Play.untilABuyer(game, sink, 30));
+        Visit buyer = Play.haggling(sink);
+        String json = Saves.json(sink.last());
+        String wants = "\"wantsItemId\":" + buyer.wantsItemId() + ",";
+        assertEquals(2, json.split(Pattern.quote(wants), -1).length, "only the buyer haggling wants it");
+        return json.replace(wants, "\"wantsItemId\":99999,");
     }
 
     private void assertUnreadable(String json, String what) {

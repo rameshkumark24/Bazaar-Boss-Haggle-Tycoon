@@ -8,8 +8,8 @@ public final class Stats {
     private final long firstPlayedEpochDay;
     private long lastPlayedEpochDay;
     private int daysPlayed;
-    private final int gameDaysStarted;
-    private final int gameDaysFinished;
+    private int gameDaysStarted;
+    private int gameDaysFinished;
     private int haggles;
     private int deals;
     private final long playTimeMs;
@@ -53,6 +53,16 @@ public final class Stats {
 
     public void noteDeal() {
         deals = Math.addExact(deals, 1);
+    }
+
+    /** A market day ended (F6 AC5). */
+    public void noteDayFinished() {
+        gameDaysFinished = Math.addExact(gameDaysFinished, 1);
+    }
+
+    /** "Start Day N+1" began another market day (F6 AC7). */
+    public void noteDayStarted() {
+        gameDaysStarted = Math.addExact(gameDaysStarted, 1);
     }
 
     public long firstPlayedEpochDay() {

@@ -54,6 +54,7 @@ final class StateWriter {
                 if (owed.kind() == OwedResult.Kind.DEAL) {
                     json.set("dealSeq", owed.dealSeq());
                 } else {
+                    json.set("visitId", owed.visitId());
                     json.set("lessonLineId", owed.lessonLineId());
                     json.set("reputationDelta", owed.reputationDelta());
                     nullableString(json, "reputationReasonId", owed.reputationReasonId());
@@ -99,6 +100,7 @@ final class StateWriter {
         json.pop();
         nullableString(json, "specialId", day.specialId());
         json.set("bohniDone", day.bohniDone());
+        strings(json, "toCome", day.toCome());
         json.pop();
     }
 

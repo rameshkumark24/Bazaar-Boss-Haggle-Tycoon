@@ -4,6 +4,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
+import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 
@@ -30,6 +31,7 @@ public final class HaggleFlow implements TapGuard.Display {
 
     public HaggleFlow(Game game) {
         this.game = game;
+        throughTheStall(game);
         this.shown = game.haggle().current();
         this.chosen = startingOffer(shown);
         if (shown.haggle() != null) {
@@ -111,10 +113,36 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
-    /** Continue, from a deal result or a Lesson: the next customer, a seller or a buyer (decision E). */
+    /**
+     * Continue, from a deal result or a Lesson: back at the stall, and on to the next customer, a seller or a
+     * buyer (decision E).
+     */
     public void next(Object tapped) {
         if (canAct()) {
-            submit(game.haggle().continueToNext(shown.turn()), tapped);
+            if (!game.haggle().continueToNext(shown.turn()).isOk()) {
+                show(game.haggle().current());
+                return;
+            }
+            throughTheStall(game);
+            submit(Outcome.ok(game.haggle().current()), tapped);
+        }
+    }
+
+    /**
+     * Until the stall has its screen (Phase 14, item 5, which removes this), the flow passes through it as a
+     * player would: the first in line is served, and after the day's last customer the next day starts and the
+     * stall opens. A launch that finds the game at the stall does the same.
+     */
+    static void throughTheStall(Game game) {
+        for (int step = 0; step < 20 && game.atStall(); step++) {
+            StallStep stall = game.stall().current();
+            if (stall.evening()) {
+                game.stall().startNextDay(stall.turn());
+            } else if (stall.morning()) {
+                game.stall().openStall(stall.turn());
+            } else {
+                game.stall().serve(stall.turn(), stall.waiting().get(0).visitId());
+            }
         }
     }
 

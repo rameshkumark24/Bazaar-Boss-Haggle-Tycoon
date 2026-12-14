@@ -10,30 +10,35 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Today (TRD §4.5). The auction, the reveal and Today's special are absent in the slice, and the save writes
- * them as null until their phases.
+ * Today (TRD §4.5; PRD F6, DR40): the morning, then trading, then the evening. While trading, the customers
+ * planned for today arrive a few at a time and wait at the stall; the player serves one at a time. The day's
+ * visits and deals stay until it ends (TRD §4.8). The auction, the reveal and Today's special are absent until
+ * their phases, and the save writes them as null.
  */
 public final class DayState {
 
-    private final DayPhase phase;
+    private DayPhase phase;
     private final List<Visit> visits;
     private Haggle haggle;
     private final List<DealRecord> deals;
     private final String specialId;
     private boolean bohniDone;
+    private final List<String> toCome;
 
     /**
      * @param haggle the haggle in progress, or null
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
+     * @param toCome the customer types still to arrive today, in the order they come (DR40)
      */
     public DayState(DayPhase phase, List<Visit> visits, Haggle haggle, List<DealRecord> deals, String specialId,
-            boolean bohniDone) {
+            boolean bohniDone, List<String> toCome) {
         this.phase = phase;
         this.visits = new ArrayList<>(visits);
         this.haggle = haggle;
         this.deals = new ArrayList<>(deals);
         this.specialId = specialId;
         this.bohniDone = bohniDone;
+        this.toCome = new ArrayList<>(toCome);
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
     }
 
@@ -41,6 +46,7 @@ public final class DayState {
         return phase;
     }
 
+    /** Today's visits, in the order they arrived: waiting, haggling, or over. */
     public List<Visit> visits() {
         return Collections.unmodifiableList(visits);
     }
@@ -58,9 +64,14 @@ public final class DayState {
         return specialId;
     }
 
+    /** The customer types still to arrive today, in the order they come. */
+    public List<String> toCome() {
+        return Collections.unmodifiableList(toCome);
+    }
+
     /**
      * Whether today's first sale, the stall's bohni, is made. Until it is, buyers ask a little off "for luck"
-     * (PRD F2). The day loop clears it each morning (Phase 14).
+     * (PRD F2). It's cleared each morning.
      */
     public boolean bohniDone() {
         return bohniDone;
@@ -77,6 +88,11 @@ public final class DayState {
         return visit;
     }
 
+    /** Today's visit with this id, or null. */
+    public Visit find(long id) {
+        return visitOrNull(id);
+    }
+
     public DealRecord deal(long seq) {
         for (DealRecord deal : deals) {
             if (deal.seq() == seq) {
@@ -86,19 +102,53 @@ public final class DayState {
         throw new IllegalStateException("no deal " + seq + " today");
     }
 
-    /**
-     * The next customer arrives and waits, while the last one's result shows, so it can say who comes next
-     * (PRD F2, Phase 12a). The slice's queue holds one; the stall's real queue is Phase 14's.
-     */
+    /** "Open the stall" (F6 AC3): trading begins, with today's customers planned (DR40). */
+    public void open(List<String> plan) {
+        Check.state(phase == DayPhase.MORNING, "the stall opens in the morning, not the " + phase.id());
+        phase = DayPhase.TRADING;
+        toCome.clear();
+        toCome.addAll(plan);
+    }
+
+    /** The next customer type of today's plan arrives: it leaves the plan. */
+    public String takeNextToCome() {
+        Check.state(!toCome.isEmpty(), "nobody else is to come today");
+        return toCome.remove(0);
+    }
+
+    /** The next customer can't come yet (a buyer, with nothing on display for them): they come later instead. */
+    public void deferNextToCome() {
+        Check.state(!toCome.isEmpty(), "nobody else is to come today");
+        toCome.add(toCome.remove(0));
+    }
+
+    /** The next customer won't come today after all: nothing they'd want is on display, and nobody else is left. */
+    public void dropNextToCome() {
+        Check.state(!toCome.isEmpty(), "nobody else is to come today");
+        toCome.remove(0);
+    }
+
+    /** A customer arrives and waits at the stall (DR40). */
     public void queue(Visit visit) {
+        Check.state(phase == DayPhase.TRADING, "customers come while the stall trades");
         Check.arg(visit.status() == VisitStatus.WAITING, "only a waiting visit joins the queue");
-        Check.state(waiting() == null, "one customer waits at a time, until the stall (Phase 14)");
         Check.arg(visitOrNull(visit.id()) == null, "visit " + visit.id() + " is here already");
         visits.add(visit);
     }
 
-    /** The customer waiting to be served, or null. */
-    public Visit waiting() {
+    /** The customers waiting at the stall, in the order they arrived. */
+    public List<Visit> waiting() {
+        List<Visit> waiting = new ArrayList<>();
+        for (Visit visit : visits) {
+            if (visit.status() == VisitStatus.WAITING) {
+                waiting.add(visit);
+            }
+        }
+        return waiting;
+    }
+
+    /** The first customer waiting, or null: who a result says comes next (F2 AC13). */
+    public Visit firstWaiting() {
         for (Visit visit : visits) {
             if (visit.status() == VisitStatus.WAITING) {
                 return visit;
@@ -108,34 +158,23 @@ public final class DayState {
     }
 
     /**
-     * A customer is served, the waiting one or a new one, and their haggle opens. Until the day loop (Phase 14)
-     * clears visits at the day's end, the visits already over leave the list now, so the save stays small
-     * however long a session runs.
+     * A customer is served, and their haggle opens. A waiting customer whose item went is served afresh, as the
+     * visit that replaces them, with the same id (HE-7).
      */
     public void serve(Visit visit, Haggle opened) {
+        Check.state(phase == DayPhase.TRADING, "customers are served while the stall trades");
         Check.state(haggle == null, "one haggle at a time");
         Check.arg(opened.visitId() == visit.id(), "the haggle is this visit's");
         Check.arg(visit.status() == VisitStatus.HAGGLING, "the visit's haggle is open");
-        for (int i = visits.size() - 1; i >= 0; i--) {
-            VisitStatus status = visits.get(i).status();
-            if (status == VisitStatus.DONE || status == VisitStatus.LEFT) {
-                visits.remove(i);
+        for (int i = 0; i < visits.size(); i++) {
+            if (visits.get(i).id() == visit.id()) {
+                visits.set(i, visit);
+                haggle = opened;
+                return;
             }
         }
-        if (visitOrNull(visit.id()) == null) {
-            visits.add(visit);
-        }
+        visits.add(visit);
         haggle = opened;
-    }
-
-    /** The visit that ended last with a walk-away, or null: the one a Lesson is about. */
-    public Visit lastLeft() {
-        for (int i = visits.size() - 1; i >= 0; i--) {
-            if (visits.get(i).status() == VisitStatus.LEFT) {
-                return visits.get(i);
-            }
-        }
-        return null;
     }
 
     /** The haggle is over: a deal, or a walk-away. */
@@ -146,6 +185,29 @@ public final class DayState {
 
     public void recordDeal(DealRecord deal) {
         deals.add(deal);
+    }
+
+    /**
+     * The day ends (F6 AC5; TRD §4.8): the visits, the haggle and the deals are cleared, and nobody else comes.
+     * The deals were the records' to keep first.
+     */
+    public void end() {
+        Check.state(phase == DayPhase.TRADING, "a trading day ends, not the " + phase.id());
+        Check.state(haggle == null, "the day ends between customers");
+        for (Visit visit : visits) {
+            Check.state(visit.status() != VisitStatus.WAITING, "nobody waits as the day ends");
+        }
+        visits.clear();
+        deals.clear();
+        toCome.clear();
+        phase = DayPhase.EVENING;
+    }
+
+    /** "Start Day N+1" (F6 AC7): a new morning, and its first sale will be bohni again. */
+    public void startNext() {
+        Check.state(phase == DayPhase.EVENING, "the next day starts in the evening, not the " + phase.id());
+        phase = DayPhase.MORNING;
+        bohniDone = false;
     }
 
     private Visit visitOrNull(long id) {

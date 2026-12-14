@@ -151,5 +151,7 @@ ui_above_market,{price} above market,,,32,"Deal card: the price against the mark
 ui_at_market,At the market price,,,32,"Deal card: the price equals the market price (F2 AC5, Phase 12a)"
 ui_next_selling,"Next: {customer}, selling",,,40,Result cards’ last line: the customer waiting sells to the player (F2 AC13)
 ui_next_buying,"Next: {customer}, buying",,,40,Result cards’ last line: the customer waiting buys from the player (F2 AC13)
+ui_next_day_over,That was the day's last customer,,,40,"Result cards’ last line after the day's last customer: Continue ends the day (DR40, Phase 14)"
 ui_goal,Shop: {progress} of {target},,,40,"The goal bar’s words, under the top bar (F7, Phase 12a)"
 ui_got_it,Got it,,,16,"A first-time hint’s button: it never shows again (F1, Phase 12a)"
+ui_stall_customer_left,"The customer left: what they wanted has gone.",,,60,"The stall: a waiting buyer whose item went, with nothing like it on display, leaves as they are served (HE-7)"

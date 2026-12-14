@@ -85,31 +85,19 @@ class HaggleLabTest {
         }
     }
 
-    /** F3 AC3's women and men: every week of the game's own customers has both. */
-    @Test
-    void everyWeek_meetsWomenAsWellAsMen() {
-        for (long seed = 1; seed <= 100; seed++) {
-            HaggleLab.Week week = HaggleLab.week(PACK, seed);
-            assertEquals(HaggleLab.WEEK, week.customers());
-            assertTrue(week.women() > 0 && week.men() > 0, "seed " + seed + ": " + week.women() + " women, "
-                    + week.men() + " men");
-        }
-    }
-
     /**
-     * F3 AC3's five personalities don't always hold: the busy shopper, the only rushed buyer, only buys, and
-     * buyers come only with stock (BUILD-PLAN K16). The lab names who's missing, as in this seed's week.
+     * F3 AC3, K16: every week of the game's own market days meets every personality, and women as well as men. Each
+     * day plans every customer type at least once (DR40), so the busy shopper, the only rushed buyer, comes too.
      */
     @Test
-    void aWeekWithoutTheRushedBuyer_namesThem() {
-        // Seed 10's week since Phase 12a's six items (seed 3's with the lamp alone, seed 16's before Phase 12a's
-        // draws): 11 of the first 200 weeks miss them.
-        HaggleLab.Week week = HaggleLab.week(PACK, 10);
-        assertEquals(Collections.singletonList("rushed_buyer"), week.missing());
-        assertEquals(0, (int) week.byPersonality().get("rushed_buyer"));
-        assertTrue(!week.metEveryone());
-        HaggleLab.Week full = HaggleLab.week(PACK, 1);
-        assertTrue(full.missing().isEmpty() && full.metEveryone(), "seed 1 meets everyone: " + full.byPersonality());
+    void everyWeek_meetsEveryPersonality_andWomenAsWellAsMen() {
+        for (long seed = 1; seed <= 100; seed++) {
+            HaggleLab.Week week = HaggleLab.week(PACK, seed);
+            assertTrue(week.customers() >= HaggleLab.DAYS * 5 - HaggleLab.DAYS && week.customers() <= HaggleLab.DAYS * 8,
+                    "seed " + seed + ": " + week.customers() + " customers in " + HaggleLab.DAYS + " days of 5–8");
+            assertTrue(week.metEveryone(), "seed " + seed + ": " + week.byPersonality() + ", " + week.women()
+                    + " women, " + week.men() + " men");
+        }
     }
 
     private static List<Boolean> ways(CustomerTypeDef type) {

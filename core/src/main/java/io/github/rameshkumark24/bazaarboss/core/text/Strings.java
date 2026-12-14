@@ -100,6 +100,7 @@ public final class Strings {
     /** A result's last line: who comes next (F2 AC13; Phase 12a). */
     public static final String NEXT_SELLING = "ui_next_selling";
     public static final String NEXT_BUYING = "ui_next_buying";
+    public static final String NEXT_DAY_OVER = "ui_next_day_over";
     /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
     public static final String GOAL = "ui_goal";
     /** A first-time hint's one action (F1; Phase 12a). */

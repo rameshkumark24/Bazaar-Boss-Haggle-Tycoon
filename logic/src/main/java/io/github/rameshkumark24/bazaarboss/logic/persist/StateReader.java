@@ -64,7 +64,7 @@ final class StateReader {
 
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
-                "specialId", "bohniDone");
+                "specialId", "bohniDone", "toCome");
         f.requireNull("auction", "auctions arrive in Phase 15");
         f.requireNull("reveal", "the reveal arrives in Phase 17");
         List<Visit> visits = new ArrayList<>();
@@ -81,7 +81,7 @@ final class StateReader {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
         return new DayState(phase, visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"),
-                f.bool("bohniDone"));
+                f.bool("bohniDone"), strings(f.array("toCome"), "day.toCome"));
     }
 
     private static Visit visit(JsonValue value) throws SaveFormatException {
@@ -182,10 +182,10 @@ final class StateReader {
             if (which == OwedResult.Kind.DEAL) {
                 owed.add(OwedResult.deal(JsonFields.of(value, "an owed deal", "kind", "dealSeq").longValue("dealSeq")));
             } else if (which == OwedResult.Kind.LESSON) {
-                JsonFields f = JsonFields.of(value, "an owed Lesson", "kind", "lessonLineId", "reputationDelta",
-                        "reputationReasonId");
-                owed.add(OwedResult.lesson(f.string("lessonLineId"), f.intValue("reputationDelta"),
-                        f.nullableString("reputationReasonId")));
+                JsonFields f = JsonFields.of(value, "an owed Lesson", "kind", "visitId", "lessonLineId",
+                        "reputationDelta", "reputationReasonId");
+                owed.add(OwedResult.lesson(f.longValue("visitId"), f.string("lessonLineId"),
+                        f.intValue("reputationDelta"), f.nullableString("reputationReasonId")));
             } else {
                 throw new SaveFormatException("an owed result of an unknown kind");
             }

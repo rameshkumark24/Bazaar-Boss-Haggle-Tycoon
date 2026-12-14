@@ -1,5 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
@@ -9,7 +11,6 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -23,8 +24,8 @@ final class Invariants {
     private Invariants() {
     }
 
-    /** @param displaySlots how many display slots the stall has (the tuning file's) */
-    static void check(GameState state, int displaySlots) throws SaveFormatException {
+    /** @param stall the stall's numbers (the tuning file's): its display slots, and how many wait at once */
+    static void check(GameState state, Tuning.Stall stall) throws SaveFormatException {
         DayState day = state.day();
         Set<Long> ids = new HashSet<>();
         long highest = 0;
@@ -38,45 +39,53 @@ final class Invariants {
             highest = Math.max(highest, claim(ids, item.id(), "godown item"));
         }
         reservations(state);
-        display(state, displaySlots);
+        display(state, stall.displaySlots());
         if (state.nextId() <= highest) {
             throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
         }
-        if (state.owed().isEmpty()) {
-            Haggle open = day.haggle();
-            if (open == null) {
-                throw new SaveFormatException("nothing is owed, and no haggle is open");
-            }
+        phase(state, stall.waitingAtOnce());
+        if (state.owed().size() > 1) {
+            throw new SaveFormatException(state.owed().size() + " results are owed: one haggle ends at a time");
         }
-        waiting(state);
         for (OwedResult owed : state.owed()) {
+            if (day.haggle() != null) {
+                throw new SaveFormatException("a result is owed beside an open haggle: it's shown first (LC-3)");
+            }
             if (owed.kind() == OwedResult.Kind.DEAL) {
                 DealRecord deal = deal(day, owed.dealSeq());
                 if (deal == null || visit(day, deal.visitId()) == null) {
                     throw new SaveFormatException("an owed deal, " + owed.dealSeq() + ", isn't one of today's with its visit");
                 }
-            } else if (day.lastLeft() == null) {
-                throw new SaveFormatException("an owed Lesson, with no visit that left to have taught it");
+            } else {
+                Visit ended = visit(day, owed.visitId());
+                if (ended == null || ended.status() != VisitStatus.LEFT) {
+                    throw new SaveFormatException("an owed Lesson's visit, " + owed.visitId() + ", isn't one of today's"
+                            + " that left");
+                }
             }
         }
     }
 
     /**
-     * Only a buyer haggling now, or waiting to, holds an item, and they hold the one they want (TRD §4.5; PRD
-     * §7.10): a reservation left behind would hide the item from every buyer to come.
+     * The buyer haggling holds the item they want, and every item held is held by a buyer haggling or waiting for
+     * it (TRD §4.5; PRD §7.10): a reservation left behind would hide the item from every buyer to come. A waiting
+     * buyer whose item has gone is allowed: serving them settles it (HE-7).
      */
     private static void reservations(GameState state) throws SaveFormatException {
         Set<Long> holders = new HashSet<>();
         Haggle open = state.day().haggle();
         // DayState already holds the haggle to one of today's visits.
         Visit haggling = open == null ? null : visit(state.day(), open.visitId());
-        for (Visit buyer : Arrays.asList(haggling, state.day().waiting())) {
-            if (buyer != null && buyer.direction() == Direction.BUYS) {
-                OwnedItem wanted = state.godown().find(buyer.wantsItemId());
-                if (wanted == null || wanted.reservedByVisit() == null || wanted.reservedByVisit() != buyer.id()) {
-                    throw new SaveFormatException("the buyer " + buyer.status().id() + ", visit " + buyer.id()
-                            + ", doesn't hold the item they want, " + buyer.wantsItemId());
-                }
+        if (haggling != null && haggling.direction() == Direction.BUYS) {
+            OwnedItem wanted = state.godown().find(haggling.wantsItemId());
+            if (wanted == null || wanted.reservedByVisit() == null || wanted.reservedByVisit() != haggling.id()) {
+                throw new SaveFormatException("the buyer haggling, visit " + haggling.id()
+                        + ", doesn't hold the item they want, " + haggling.wantsItemId());
+            }
+            holders.add(haggling.id());
+        }
+        for (Visit buyer : state.day().waiting()) {
+            if (buyer.direction() == Direction.BUYS) {
                 holders.add(buyer.id());
             }
         }
@@ -89,26 +98,31 @@ final class Invariants {
     }
 
     /**
-     * Exactly one customer waits while a result shows, and none otherwise: the slice draws the next customer as a
-     * haggle ends (Phase 12a), one at a time; the stall's queue is Phase 14's. A haggle open alongside one would
-     * serve two at once, and a result with nobody after it would leave Continue nobody to serve.
+     * What the day's phase allows (PRD F6, DR40): customers wait, and a haggle opens, only while trading, and no
+     * more wait than the stall's line holds; the morning and the evening have no visits, no deals and nobody to
+     * come (TRD §4.8), and nothing is owed then. A customer is haggling exactly when their haggle is the one open.
      */
-    private static void waiting(GameState state) throws SaveFormatException {
-        int count = 0;
-        for (Visit visit : state.day().visits()) {
-            if (visit.status() == VisitStatus.WAITING) {
-                count++;
+    private static void phase(GameState state, int waitingAtOnce) throws SaveFormatException {
+        DayState day = state.day();
+        int waiting = day.waiting().size();
+        if (waiting > waitingAtOnce) {
+            throw new SaveFormatException(waiting + " customers wait at once: the stall's line holds " + waitingAtOnce);
+        }
+        if (day.phase() != DayPhase.TRADING && (!day.visits().isEmpty() || !day.deals().isEmpty()
+                || !day.toCome().isEmpty() || day.haggle() != null || !state.owed().isEmpty())) {
+            throw new SaveFormatException("the " + day.phase().id() + " has customers, deals or a result: only trading"
+                    + " does");
+        }
+        Haggle open = day.haggle();
+        for (Visit visit : day.visits()) {
+            if ((visit.status() == VisitStatus.HAGGLING) != (open != null && open.visitId() == visit.id())) {
+                throw new SaveFormatException("visit " + visit.id() + " is " + visit.status().id() + ", but the haggle"
+                        + " open is " + (open == null ? "none" : "visit " + open.visitId() + "'s"));
             }
         }
-        if (count > 1) {
-            throw new SaveFormatException(count + " customers wait at once: the slice has one");
-        }
-        if (count == 1 && (state.owed().isEmpty() || state.day().haggle() != null)) {
-            throw new SaveFormatException("a customer waits with no result showing, or beside a haggle");
-        }
-        if (count == 0 && !state.owed().isEmpty()) {
-            throw new SaveFormatException("a result shows with nobody waiting after it: the next customer is drawn"
-                    + " as a haggle ends");
+        if (day.phase() == DayPhase.TRADING && open == null && state.owed().isEmpty() && waiting == 0) {
+            throw new SaveFormatException("the stall is trading with nobody waiting and nothing to show: the day would"
+                    + " never end (DR40)");
         }
     }
 

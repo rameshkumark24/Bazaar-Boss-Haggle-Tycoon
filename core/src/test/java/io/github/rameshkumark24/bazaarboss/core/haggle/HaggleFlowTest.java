@@ -122,6 +122,11 @@ class HaggleFlowTest {
     void walkingAwayEndsInALesson() {
         flow.walkAway("walk");
         flow.committed(lastCommit());
+        if (display.rendered.haggle() != null) {
+            assertTrue(display.rendered.haggle().calledBack(), "still haggling only after a call-back");
+            flow.walkAway("walk again");
+            flow.committed(lastCommit());
+        }
         assertNull(display.rendered.haggle());
         assertTrue(display.rendered.walkedAway().lessonLineId().startsWith("lesson_"));
     }

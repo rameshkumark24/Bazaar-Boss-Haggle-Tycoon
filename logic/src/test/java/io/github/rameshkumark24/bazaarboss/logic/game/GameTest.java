@@ -21,6 +21,7 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
 import io.github.rameshkumark24.bazaarboss.logic.testing.FakeClock;
 import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.nio.charset.StandardCharsets;
@@ -150,18 +151,20 @@ class GameTest {
         assertNotNull(again, "the deal result comes back first (F15 AC8)");
         assertEquals(deal.price(), again.price());
         assertEquals(deal.verdictPrice(), again.verdictPrice());
-        HaggleStep next = restarted.haggle().continueToNext(restarted.turn()).view();
-        assertNotNull(next.haggle(), "Continue brings the next walk-in seller");
+        StallStep stall = restarted.haggle().continueToNext(restarted.turn()).view();
+        assertFalse(stall.haggling(), "Continue goes back to the stall (F6 AC3)");
+        assertEquals(3, stall.waiting().size(), "Day 1 plans 5–8, and 3 wait at once (DR40)");
         GameState saved = Saves.load(sink.last()).state();
         assertTrue(saved.owed().isEmpty());
-        assertEquals(1, saved.day().visits().size());
-        assertEquals(2, saved.stats().haggles());
+        assertEquals(1 + 3, saved.day().visits().size(), "the seller, done, and the three waiting");
+        assertEquals(1, saved.stats().haggles());
     }
 
     @Test
     void aLessonIsOwedToo() {
         Game game = Saves.newGame(42, sink);
-        assertEquals(LineId.LESSON_YOU_WALKED + ".m", game.haggle().walkAway(game.turn()).view().walkedAway().lessonLineId());
+        Play.leave(game);
+        assertEquals(LineId.LESSON_YOU_WALKED + ".m", game.haggle().current().walkedAway().lessonLineId());
         Game restarted = Saves.resume(sink.last(), sink);
         assertEquals(LineId.LESSON_YOU_WALKED + ".m", restarted.haggle().current().walkedAway().lessonLineId());
     }
@@ -228,7 +231,7 @@ class GameTest {
 
     private static void play(Game game) {
         game.haggle().accept(game.turn());
-        game.haggle().continueToNext(game.turn());
+        Play.next(game);
         game.haggle().quick(game.turn(), game.haggle().current().haggle().quick().get(1));
     }
 

@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
@@ -22,8 +23,13 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
 import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The only door from core into the rules (LLD §3.1). Screens send commands and get views back, never the
@@ -37,6 +43,7 @@ public final class Game {
     private final SaveSink sink;
     private final SaveCodec codec = new SaveCodec();
     private final HaggleCommands haggle;
+    private final StallCommands stall;
     private final RecordsCommands records;
     private long turn;
     private long lastCommitted;
@@ -48,21 +55,22 @@ public final class Game {
         this.pack = pack;
         this.sink = sink;
         this.haggle = new HaggleCommands(this);
+        this.stall = new StallCommands(this);
         this.records = new RecordsCommands(this);
     }
 
-    /**
-     * A new game. The first walk-in seller is already there (the slice has no stall yet), and the game is
-     * saved at once, so a kill straight away resumes the same seller.
-     *
-     * @param seed from SecureRandom, once per game (TRD §4.3)
-     * @param versionCode this build's, written into the save
-     */
     /** The save format this build writes, as Settings shows it (F16 AC4): {@code SaveFormat.CURRENT}. */
     public static int saveFormat() {
         return SaveFormat.CURRENT;
     }
 
+    /**
+     * A new game. Day 1's first customer, a walk-in seller, is already haggling (PRD F1), and the game is saved at
+     * once, so a kill straight away resumes the same seller.
+     *
+     * @param seed from SecureRandom, once per game (TRD §4.3)
+     * @param versionCode this build's, written into the save
+     */
     public static Game newGame(ContentPack pack, Clock clock, SaveSink sink, long seed, int versionCode) {
         Game game = new Game(NewGame.create(pack, clock, seed, versionCode), pack, sink);
         game.commit();
@@ -107,6 +115,18 @@ public final class Game {
 
     public HaggleCommands haggle() {
         return haggle;
+    }
+
+    public StallCommands stall() {
+        return stall;
+    }
+
+    /**
+     * Whether the game is at the stall: no haggle open, and no result owed. Otherwise it's on the haggle screen,
+     * where a result is shown before anything else (LC-3).
+     */
+    public boolean atStall() {
+        return state.owed().isEmpty() && state.day().haggle() == null;
     }
 
     public RecordsCommands records() {
@@ -168,8 +188,9 @@ public final class Game {
     }
 
     /**
-     * What the screen shows now: a result still owed comes first (LC-3), with who comes next, then the haggle.
-     * Every step has the goal bar, and the first-time hint for where the player is, if one is still to show.
+     * What the haggle screen shows now: a result still owed comes first (LC-3), with who waits at the stall, then
+     * the haggle. Every step has the goal bar, and the first-time hint for where the player is, if one is still to
+     * show.
      */
     HaggleStep step() {
         TurnRef now = turn();
@@ -186,17 +207,15 @@ public final class Game {
                 return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()),
                         pack.customerType(customer.customerTypeId())), next);
             }
-            // Owed until Continue, which serves the customer waiting: until then the visit that ended is the last
-            // that left, and its customer's gender picks the lesson's variant (CL-1). The save needs no new field.
-            Visit ended = day.lastLeft();
-            Check.state(ended != null, "a Lesson's visit is still here");
+            // The visit that ended: its customer's gender picks the lesson's variant (CL-1).
+            Visit ended = day.visit(owed.visitId());
             Gender gender = pack.customerType(ended.customerTypeId()).gender();
             HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.LESSON));
             return HaggleStep.ofWalkedAway(shared, new WalkedAway(gender.variant(owed.lessonLineId()),
                     owed.reputationDelta(), owed.reputationReasonId()), next);
         }
         Haggle open = day.haggle();
-        Check.state(open != null, "with no result owed, a haggle is open");
+        Check.state(open != null, "the haggle screen shows a result or a haggle; at the stall, ask the stall");
         Visit visit = day.visit(open.visitId());
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         ItemDef item = itemOf(visit);
@@ -213,11 +232,48 @@ public final class Game {
         return Hints.next(state.hintsSeen(), moment);
     }
 
-    /** The customer waiting, as a result shows them: drawn as the haggle ended (F2 AC13). */
+    /** The first customer waiting, as a result shows them (F2 AC13), or null: that was the day's last. */
     private NextCustomerView nextCustomer(DayState day) {
-        Visit waiting = day.waiting();
-        Check.state(waiting != null, "a customer waits whenever a result shows");
-        return NextCustomerView.of(waiting, pack.customerType(waiting.customerTypeId()));
+        Visit waiting = day.firstWaiting();
+        return waiting == null ? null : NextCustomerView.of(waiting, pack.customerType(waiting.customerTypeId()));
+    }
+
+    /** What the stall shows now (PRD F6), with a line to show once, or null. */
+    StallStep stallStep(String noticeLineId) {
+        Display display = new Display(state.godown(), pack.tuning().stall().displaySlots());
+        List<StallStep.Slot> slots = new ArrayList<>();
+        List<OwnedItem> bySlot = display.slots();
+        for (int i = 0; i < bySlot.size(); i++) {
+            OwnedItem item = bySlot.get(i);
+            slots.add(new StallStep.Slot(i, item == null ? null : itemView(item)));
+        }
+        List<StallStep.Item> offDisplay = new ArrayList<>();
+        for (OwnedItem item : state.godown().items()) {
+            if (item.displaySlot() == null) {
+                offDisplay.add(itemView(item));
+            }
+        }
+        List<StallStep.Waiting> waiting = new ArrayList<>();
+        for (Visit visit : state.day().waiting()) {
+            waiting.add(new StallStep.Waiting(visit.id(), NextCustomerView.of(visit,
+                    pack.customerType(visit.customerTypeId())), waitingItemDefId(visit)));
+        }
+        PlayerState player = state.player();
+        return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
+                Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId);
+    }
+
+    private static StallStep.Item itemView(OwnedItem item) {
+        return new StallStep.Item(item.id(), item.itemDefId(), item.condition(), item.reserved());
+    }
+
+    /** What a waiting customer brings, or wants: an item that went shows nothing (HE-7 is settled as they're served). */
+    private String waitingItemDefId(Visit visit) {
+        if (visit.direction() == Direction.SELLS) {
+            return visit.itemDefId();
+        }
+        OwnedItem wanted = state.godown().find(visit.wantsItemId());
+        return wanted == null ? null : wanted.itemDefId();
     }
 
     /** The item a visit is about: what a seller brings, or the godown item a buyer wants. */
