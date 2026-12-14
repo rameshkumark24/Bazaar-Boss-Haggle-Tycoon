@@ -64,7 +64,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | Group | Phases | Build sessions, estimated | Calendar waits | Ends with |
 |---|---|---|---|---|
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
-| **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
+| **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
 | **M2** — every v1 feature | 13–29 | **17** | — | Every v1 screen and feature, on the phone |
 | **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
@@ -79,7 +79,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 
 ## Phase 1 — The waitlist test
 
-STATUS: IN PROGRESS
+STATUS: CLOSED (2026-12-14) by the owner: the waitlist test is skipped. DONE WHEN 2 passes; 1 is partly confirmed; 3 won't be met (PROGRESS)
 
 GOAL: Know whether to build at all: the day-7 count of unique sign-ups against go (≥ 1,600) and stop (< 370).
 
@@ -140,7 +140,7 @@ PROGRESS:
     - `shots/p01-form-presentation-settings.jpg`: the confirmation message; no "submit another response" link; no results summary
     - the responder's view: `shots/p01-form-preview-top.jpg` and `shots/p01-form-preview-bottom.jpg`
   - DONE WHEN 3: waits for day 7
-- **Left:** the three voices on the phone (step 4); the clip, the posts and day 7 (step 5). **Blocked on the owner.**
+- **Closed by the owner (2026-12-14):** no clip, no posts and no day-7 count, so the Business verdict's go or stop count isn't taken (PRD §12.1, Q1). G1 has been played, and the owner goes on after one rework (PRD §12.3); G2 and G3 are the next measures. The page and its form stay live as the launch waitlist, and any request to be removed goes in the requests log (Phase 2, item 2). Never checked: the haggle in all three voices on the phone (DONE WHEN 1).
 
 ## Phase 2 — Long-lead setup
 
@@ -222,7 +222,10 @@ PROGRESS:
   - **Item 4:** the Play Console app entry exists: "Bazaar Boss: Haggle Tycoon", a free game, package `io.github.rameshkumark24.bazaarboss` (a screenshot of its dashboard, 2026-12-07). Play Console shows a "Declare your trader status" banner (the EU's Digital Services Act); it doesn't block the internal track.
   - Phase 7's needs from this phase are met: the upload key, the Play Console entry, and the game's email (the owner's own, PRD CR12).
 - **Item 5, the G1 part (the owner, 2026-12-13):** the 5 G1 playtesters are picked from the 20, and each can play by 24 Dec. **Decided by the owner the same day:** Phase 12 starts on that; the rest of this phase carries on alongside, since only Phases 16, 23, 28, 29 and 30 need it.
-- **Left:** item 2 (the requests log), item 5 (each closed tester's Android version), item 6 (the borrowed phone) and the rest of item 7 (gdx-tools, the API 24 image, the sounds).
+- **Decided by the owner (2026-12-14):**
+  - **Item 2, the requests log:** made by the agent at the owner's request, a private Google Sheet in the owner's Drive named "Bazaar Boss requests log", with the four columns Date in · Request · Acknowledged · Done. Not shared with anyone. A row goes in only when someone asks; it's deleted 12 months after Done (CR12).
+  - **Item 7, the rest:** "download what's needed". gdx-tools isn't needed (the font baker writes its own files, TRD), so no. The Android 7 (API 24) emulator image: yes, for Phase 28. Sounds: yes, CC0 packs or jsfxr, for Phase 23. Each download is still named, with its source and size, when its phase starts.
+- **Left:** item 5 (each closed tester's Android version and Google account, and the Hinglish reader) and item 6 (the borrowed 2–3 GB phone). Phases 16, 29 and 30 need them.
 
 ---
 
@@ -1627,7 +1630,7 @@ PROGRESS:
 
 ## Phase 12 — G1: is the haggle fun?
 
-STATUS: IN PROGRESS
+STATUS: DONE (2026-12-14). G1, round 1, didn't pass (0 of 5); the owner chose one rework, Phase 12a, then M2 without a re-test (PROGRESS)
 
 GOAL: Know whether to go on. G1 passes when at least 3 of 5 people keep playing past 10 minutes without being asked, or ask to keep playing (PRD §12.3; LLD U10).
 
@@ -1676,8 +1679,49 @@ PROGRESS:
   - **The zoom test:** the smallest caption and the speech line have one-pixel edges, with no blur or bleeding.
   - **One capture caught another app** the owner was using when the game had been sent to the back. It was deleted at once, unkept. Since then every capture from the phone first checks that the game is in focus (`dumpsys window`'s `mCurrentFocus`) and skips otherwise; the next one did.
   - CLAUDE.md now has the real-phone commands, run as recorded here.
+- **Item 3 done (2026-12-14): the five playtests.** The owner ran them on the G1 build, unchanged, before 24 Dec, and reported them together (no names):
+  - P1–P5: each stopped before 10 minutes, and none asked to keep playing. **0 of 5; G1 needs 3.**
+  - The shared reaction: the haggle felt random and too easy, and on first play it wasn't clear what was happening or what came next. It felt like a game played once, then deleted.
+  - Exact minutes and each player's quote weren't recorded.
+  - The owner's own play: 5 minutes, with the same reaction.
+- **Item 4 done (2026-12-14): the decision, by the owner.** Rework the haggle once (Phase 12a), then go straight to M2 without a second G1; the owner judges the rework on the phone. In PRD §12.3 and LLD U10. The gate's rule allowed up to two reworks, each followed by G1 again; the owner skipped the re-test.
+- **DONE WHEN 1: met, short of its detail.** The result and the decision are in PRD §12.3 and LLD U10, but the rows say "under 10 minutes" rather than the minutes, and carry no quotes. The owner closed the review with what was recorded (2026-12-14).
+- **What the bot tournament already showed** (Phase 9): 5 of 7 bots close every deal with every personality, even `honest`, which takes the first price. That matches "too easy", and Phase 12a starts from it.
+- **Also decided the same day:** the waitlist test is skipped (Phase 1), so its middle-band stop no longer applies.
 
-If Phase 1 landed in the middle band (370–1,599), building stops here, and the Business verdict is re-run with G1's result.
+## Phase 12a — The haggle rework: clear, with something at stake
+
+STATUS: NOT STARTED
+
+GOAL: G1's players found the haggle random, too easy, and unclear on first play (PRD §12.3). After this phase, a first-time player knows what's happening and what a good price is, careless play visibly costs the deal or money, and good play visibly earns more. The owner judges it on the phone, in place of a second G1 (the owner's decision, 2026-12-14).
+
+BUILD (decided in the plan, the PRD first; these are the leads):
+- **Too easy.** The bot tournament (`sim/reports/bot-tournament.csv`, Phase 9) shows it: 5 of the 7 bots close every deal with every personality, even `honest`, which takes the first price without haggling. It loses money on average, but never a deal, so nothing a player does ends a haggle badly.
+- **Random.** The player has nothing to judge a price against, so a profit or a loss on the deal card arrives without a visible cause. Give the player an anchor before they offer, such as what the item is roughly worth, and make each round's line say why the customer moved (DR10), without ever showing or hinting the walk-away price (DR7).
+- **Unclear on first play.** Who is buying, who is selling, and what a good deal is: a few first-time hints on the first customers, pulled forward from Phase 22; and a visible goal for the day, pulled forward in a small form from Phase 19.
+
+OUT OF SCOPE: The stall, the auction, items' clues and Inspect, sound, new art, the voice picker and Settings (Phases 14–23); a save-format change beyond what a new rule needs.
+
+EDGE CASES: From the plan; at least HE-3 (the call-back and "Last price?") and every rule the tuning touches.
+
+TESTS: The bot tournament re-run, with DR11 still holding and the stakes check the plan sets; the haggle lab's weeks; the golden replays re-recorded where a rule changes, each change explained.
+
+READS: PRD §7.2, F1–F3, §12.3; LLD's haggle and haggle-screen parts; DESIGN for the haggle screen and hints; `sim/reports/bot-tournament.csv`; EDGE-CASES for the haggle.
+
+DONE WHEN (proposed with the plan; the owner sets them):
+1. PRODUCT — Each rule the rework changes or adds is in PRD §7 or F1–F3 first, with its why → the PRD change.
+2. TESTS — `./gradlew check` passes, and the bot tournament shows DR11 holding and the plan's stakes check passing → its report.
+3. USER — Screenshots of the first customers' hints and of a haggle, at M and XL text, answered against DESIGN §10 → the screenshots.
+4. USER — The owner plays it fresh on the phone (storage cleared) and says whether it's still random, too easy or unclear → the owner's word in chat. It stands in for G1's re-test (2026-12-14).
+
+ASK FIRST IF: The rework needs more than about 4 sessions; a fix would show or hint the walk-away price (DR7); DR11 can't hold together with the stakes.
+
+DEPENDS ON: Phase 12.
+
+PLAN MODE: Yes: it changes the haggle's rules, so the PRD changes first.
+
+PROGRESS:
+- Not started.
 
 ---
 
@@ -1721,7 +1765,7 @@ DONE WHEN:
 
 ASK FIRST IF: The save needs fields beyond TRD §4.5 and LLD L-5.
 
-DEPENDS ON: Phase 12 (G1 passed); Phase 6.
+DEPENDS ON: Phase 12a (G1 didn't pass; the owner chose to go on after one rework, 2026-12-14); Phase 6.
 
 PLAN MODE: Yes: the player's saved data.
 
@@ -2804,7 +2848,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-13: everything built is in `main`: Phase 11, doc check 3, Phase 11's review fixes, Phase 11a, Phase 12's first two items and doc check 4 (PRs #13–#19). Phase 12, G1, is IN PROGRESS and waits on the owner's five sessions, by 24 Dec. Doc check 4's code review is fixed on `phase-12-g1`, waiting for its merge.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE on `phase-12-g1`, waiting for its merge. Phase 12a is next; its plan comes to the owner first. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
@@ -2824,7 +2868,7 @@ PROGRESS:
   - `logic`, `core`, `android` and `lwjgl3`
   - `./gradlew check` passes; it runs on the Android 16 emulator, and screenshots work (CLAUDE.md)
   - the javac lint is JDK-aware (BR-3), verified on JDK 17 and JDK 21
-- **The waitlist test is live:** the page at https://rameshkumark24.github.io/bazaar-boss/, and the Google Form behind its button. Nothing is posted yet, so the seven days haven't started.
+- **The waitlist page and form stay live** as the launch waitlist: https://rameshkumark24.github.io/bazaar-boss/. The test itself was skipped by the owner (2026-12-14): nothing was posted and no count is taken. A request to be removed goes in the requests log, in the owner's Drive.
 - **Phase 4's answers:**
   - back on Android 13+ goes through the launcher's own callback, because libGDX's route stalls when drawing on demand (TD-35)
   - the insets come from Android's `WindowInsets`, not libGDX's
@@ -2875,7 +2919,7 @@ PROGRESS:
 - **Phases 3, 4, 5, 6, 8, 8a, 9 and 10 are DONE.** Phases 6, 8, 8a and 9 and doc check 2 are in `main` (PRs #7, #8, #9 and #10).
   - Phase 4, and Phase 3 apart from its handoff note, are in `main`.
   - The rest merges on 2026-11-26, at the owner's word: Phase 3's handoff note, the first doc check with its code review, and Phase 5.
-- **Phases 1 and 2 (owner) are IN PROGRESS.** Phase 1 waits for the posts and day 7.
+- **Phase 1 is CLOSED** (2026-12-14): the owner skipped the waitlist test. **Phase 2 (owner) is IN PROGRESS:** the testers' Android versions, the Hinglish reader and the borrowed phone are left.
 - **Phase 6 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8 is DONE** (2026-12-01): every DONE WHEN passes. In `main`.
 - **Phase 8a is DONE** (2026-12-06): every DONE WHEN passes. In `main` (PR #9).
@@ -2892,11 +2936,12 @@ PROGRESS:
 - Every other phase is NOT STARTED.
 
 **Next:**
-- **The build has started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). On day 7 the thresholds apply to the build in progress.
+- **The build started before day 7,** by the owner's decision on 2026-11-25 (PRD Q1). The waitlist test was later skipped (2026-12-14), so its thresholds don't apply.
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
-- **Phase 12, G1, is IN PROGRESS** (2026-12-13). Its first two items are in `main` (PR #18): the G1 sheet (`docs/G1-SHEET.md`), and the G1 build on the owner's phone, which plays (DONE WHEN 2: PASS). Left: the owner's five sessions by 24 Dec, then the rows and the decision in PRD §12.3 and LLD U10 (DONE WHEN 1). Building waits for G1, by the owner's choice (2026-12-13): Phase 13 and everything after start only once it passes.
-- **Owner, for Phase 12:** run the five sessions with `docs/G1-SHEET.md` by 24 Dec, resetting the game before each, and send the five rows without names. The agent then writes them and the decision into PRD §12.3 and LLD U10.
+- **Phase 12 is DONE** (2026-12-14), on `phase-12-g1`, waiting for its merge. G1, round 1: P1–P5 each stopped before 10 minutes and none asked to continue (0 of 5; it needs 3). They found the haggle random, too easy and unclear on first play. The owner's decision: one rework (Phase 12a), then M2 without a re-test. DONE WHEN 2 passed; DONE WHEN 1 is met short of its detail (no exact minutes or quotes), closed by the owner.
+- **Next: Phase 12a, the haggle rework** (PLAN MODE: yes). Its plan goes to the owner first; Phase 13 and the rest of M2 follow it.
+- **M2's re-plan** (as decided after doc check 2; *for the owner's review*): M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a). At that rate M2's 17 sessions become about 24. Its scope stays, except that Phase 12a pulls first-play hints forward from Phase 22 and a small day goal from Phase 19, so those phases shrink to match.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
@@ -2913,7 +2958,6 @@ PROGRESS:
   - the `max_len` budgets stay
   - Q8: bohni in v1, as one engine rule and a few lines (PRD F2); throw-ins after G1
 - **On the phone, for Phase 8:** long-press the cash (top right) for the dev menu; switch to Tanglish, then Hinglish, and make an offer: the seller's next line and the mood word change voice, the menus stay English. Open the text test and scroll it at XL text.
-- **Phase 1 (owner):** confirm that the haggle plays in all three voices on the phone; record and post the clip, and send the date of the first post; on day 7, send the counts and each post's views.
 - **Phase 2 (owner):** the rest of the checklist in Phase 2's PROGRESS.
 - **The waitlist page** has K4's colour fix in its source. It goes live at the next publish, on the owner's word. Its demo seller still says "sir" (`site/bazaar-boss/index.html`). **Recommended:** "boss", as in the game, in the source now and live at that publish.
 - **Decided before Phase 6 (the owner, 2026-11-26), all as recommended:**
@@ -2932,14 +2976,13 @@ PROGRESS:
 
 | Group | Estimate | Used | Status |
 |---|---|---|---|
-| Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 in progress; the 7 days start with the first post |
-| M1 (Phases 3–12, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 21: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and 1 for Phase 12 so far | Phases 3–11, 8a and 11a done; G1 (Phase 12, the owner's) left. About 21 against 16, about 30% over: M2 is re-planned after G1, as decided, with this rate in mind |
+| Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
+| M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a: M2's re-plan is in **Next**, for the owner's review |
 | M2 (Phases 13–29) | 17 | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
 **Open questions that stop a phase until they're decided:**
-- Q1's day-7 count: it decides whether the build in progress goes on
 - Q4 and Q5 (Phase 15)
 - Q7 (Phase 19)
 - Q9's numbers (Phases 20 and 29)
