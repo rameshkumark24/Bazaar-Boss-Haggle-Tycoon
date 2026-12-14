@@ -87,20 +87,55 @@ public final class DayState {
     }
 
     /**
-     * A customer walks in, and their haggle opens. Until the day loop (Phase 14) clears visits at the day's
-     * end, the visits already over leave the list now, so the save stays small however long a session runs.
+     * The next customer arrives and waits, while the last one's result shows, so it can say who comes next
+     * (PRD F2, Phase 12a). The slice's queue holds one; the stall's real queue is Phase 14's.
+     */
+    public void queue(Visit visit) {
+        Check.arg(visit.status() == VisitStatus.WAITING, "only a waiting visit joins the queue");
+        Check.state(waiting() == null, "one customer waits at a time, until the stall (Phase 14)");
+        Check.arg(visitOrNull(visit.id()) == null, "visit " + visit.id() + " is here already");
+        visits.add(visit);
+    }
+
+    /** The customer waiting to be served, or null. */
+    public Visit waiting() {
+        for (Visit visit : visits) {
+            if (visit.status() == VisitStatus.WAITING) {
+                return visit;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * A customer is served, the waiting one or a new one, and their haggle opens. Until the day loop (Phase 14)
+     * clears visits at the day's end, the visits already over leave the list now, so the save stays small
+     * however long a session runs.
      */
     public void serve(Visit visit, Haggle opened) {
         Check.state(haggle == null, "one haggle at a time");
         Check.arg(opened.visitId() == visit.id(), "the haggle is this visit's");
+        Check.arg(visit.status() == VisitStatus.HAGGLING, "the visit's haggle is open");
         for (int i = visits.size() - 1; i >= 0; i--) {
             VisitStatus status = visits.get(i).status();
             if (status == VisitStatus.DONE || status == VisitStatus.LEFT) {
                 visits.remove(i);
             }
         }
-        visits.add(visit);
+        if (visitOrNull(visit.id()) == null) {
+            visits.add(visit);
+        }
         haggle = opened;
+    }
+
+    /** The visit that ended last with a walk-away, or null: the one a Lesson is about. */
+    public Visit lastLeft() {
+        for (int i = visits.size() - 1; i >= 0; i--) {
+            if (visits.get(i).status() == VisitStatus.LEFT) {
+                return visits.get(i);
+            }
+        }
+        return null;
     }
 
     /** The haggle is over: a deal, or a walk-away. */

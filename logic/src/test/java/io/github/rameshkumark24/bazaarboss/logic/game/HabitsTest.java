@@ -28,14 +28,14 @@ class HabitsTest {
     private static HabitTable buying(long table, long lastOffer, boolean calledBack, boolean lastPriceUsed) {
         OfferedItem lamp = new OfferedItem("brass_lamp", 3, false, Collections.<String>emptyList());
         Visit visit = new Visit(1, "walk_in_seller", null, Direction.SELLS, null, lamp, 300, 800, 3, 4, 0,
-                VisitStatus.HAGGLING, calledBack);
+                VisitStatus.WAITING, calledBack);
         return new HabitTable(visit, haggle(table, lastOffer, lastPriceUsed), STEPS);
     }
 
     /** A buyer offering {@code table}; the player's last price, or none. */
     private static HabitTable selling(long table, long lastOffer) {
         Visit visit = new Visit(1, "busy_shopper", null, Direction.BUYS, 1L, null, 900, 400, 2, 2, 0,
-                VisitStatus.HAGGLING, false);
+                VisitStatus.WAITING, false);
         return new HabitTable(visit, haggle(table, lastOffer, false), STEPS);
     }
 

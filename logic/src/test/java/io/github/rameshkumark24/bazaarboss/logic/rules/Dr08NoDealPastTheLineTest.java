@@ -39,7 +39,8 @@ class Dr08NoDealPastTheLineTest {
         Visit visit = seller(400, 600, 1, 20);
         Response response = HaggleRules.respond(visit, opened(visit), emotional(), false, STEPS, 350);
         assertEquals(Response.Kind.WALK, response.kind());
-        assertEquals(LineId.LESSON_OUT_OF_PATIENCE, response.lessonLineId());
+        // A first offer that uses the last patience was too low: "start nearer his price" (F2 AC8; Phase 12a).
+        assertEquals(LineId.LESSON_INSULTED, response.lessonLineId());
         assertEquals(VisitStatus.LEFT, visit.status());
     }
 
@@ -133,7 +134,8 @@ class Dr08NoDealPastTheLineTest {
         Visit gone = buyer("shrewd_trader", 900, 700, 1, 10);
         Response walk = Haggles.respond(gone, opened(gone), 950);
         assertEquals(Response.Kind.WALK, walk.kind());
-        assertEquals(LineId.LESSON_OUT_OF_PATIENCE, walk.lessonLineId());
+        // A first price that uses the last patience asked too much: "start nearer his price" (F2 AC8; Phase 12a).
+        assertEquals(LineId.LESSON_ASKED_TOO_MUCH, walk.lessonLineId());
     }
 
     @Test

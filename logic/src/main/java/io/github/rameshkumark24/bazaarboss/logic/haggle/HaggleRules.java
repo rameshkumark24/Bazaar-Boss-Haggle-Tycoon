@@ -82,10 +82,10 @@ public final class HaggleRules {
             return deal(visit, offer);
         }
         if (visit.patience == 0) {
-            return meetsLine ? deal(visit, offer) : walk(visit, LineId.LESSON_OUT_OF_PATIENCE);
+            return meetsLine ? deal(visit, offer) : walk(visit, outOfPatienceLesson(side, judgement));
         }
         if (!meetsLine && personality.leavesAt(visit.mood)) {
-            return walk(visit, side == Side.BUYING ? LineId.LESSON_INSULTED : LineId.LESSON_ASKED_TOO_MUCH);
+            return walk(visit, tooFarLesson(side));
         }
         long counter = haggle.lastPriceUsed() ? table
                 : toward(side, steps, table, side.worst(offer, visit.walkAway()), personality.concedeBp(visit.mood));
@@ -208,6 +208,23 @@ public final class HaggleRules {
         long price = toward(side, steps, haggle.tablePrice(), visit.walkAway(), bp);
         long last = haggle.lastPlayerOffer();
         return last >= 0 ? side.worst(price, last) : price;
+    }
+
+    /**
+     * Why the customer left when the last of their patience ran out short of their line (F2 AC8). A first offer or
+     * an insult was too far from their price: start nearer it. Otherwise the player was moving, too slowly: bigger
+     * moves close a deal sooner (Phase 12a, when the rushed buyer came to take one counter).
+     */
+    private static String outOfPatienceLesson(Side side, Judgement judgement) {
+        String reason = judgement.reasonId;
+        boolean tooFar = reason.equals(LineId.REASON_FIRST_OFFER) || reason.equals(LineId.REASON_INSULT)
+                || reason.equals(LineId.REASON_INSULT_LOVED);
+        return tooFar ? tooFarLesson(side) : LineId.LESSON_OUT_OF_PATIENCE;
+    }
+
+    /** An offer too far from the customer's price: buying, too low; selling, too high. */
+    private static String tooFarLesson(Side side) {
+        return side == Side.BUYING ? LineId.LESSON_INSULTED : LineId.LESSON_ASKED_TOO_MUCH;
     }
 
     private static Response deal(Visit visit, long price) {

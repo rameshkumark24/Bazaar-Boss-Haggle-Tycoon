@@ -59,6 +59,26 @@ class CategoryAndTuningRulesTest {
                 "content/*.json", "bohni takes 0–9,999 bp");
     }
 
+    /** DR6's spread past 30% of the worth would let a walk-away price cross to the other side of the market. */
+    @Test
+    void aWalkAwaySpreadPastItsCapFails() {
+        fails(release(sources().withTuning(Fixtures.TUNING.replace("\"walkAwaySpreadBp\": 1000",
+                "\"walkAwaySpreadBp\": 3001"))), "content/*.json", "the walk-away spread is 0–3000 bp");
+    }
+
+    /** F7: Periyappa's head start is part of the shop's target, never all of it, or the goal would start full. */
+    @Test
+    void aHeadStartOfTheWholeTargetFails() {
+        fails(release(sources().withTuning(Fixtures.TUNING.replace("\"giftHeadStartBp\": 2000",
+                "\"giftHeadStartBp\": 10000"))), "content/*.json", "fills 0–9,999 bp of the first bar");
+    }
+
+    @Test
+    void aTuningMissingItsGoalFails() {
+        fails(release(sources().withTuning(Fixtures.TUNING.replace(", \"goal\": {\"shopTarget\": 25000,"
+                + " \"giftHeadStartBp\": 2000}", ""))), "content/*.json", "tuning has no \"goal\"");
+    }
+
     @Test
     void aTuningMissingItsReputationNumbersFails() {
         fails(release(sources().withTuning(Fixtures.TUNING.replace(", \"patienceStep\": 25", ""))),

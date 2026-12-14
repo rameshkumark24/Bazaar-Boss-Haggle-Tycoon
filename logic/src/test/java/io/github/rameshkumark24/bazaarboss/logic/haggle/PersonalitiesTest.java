@@ -147,10 +147,13 @@ class PersonalitiesTest {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
         assertTrue(loving.loves(lamp.categoryId()));
         for (int condition = lamp.conditionMin(); condition <= lamp.conditionMax(); condition++) {
+            // The same draw for both, so only the love differs (DR6's spread).
             Visit lovedBuy = VisitFactory.buyer(1, loving, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
+                    PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(condition),
+                    Haggles.MIDDLE, false);
             Visit plainBuy = VisitFactory.buyer(1, indifferent, PACK.personality("collector"), lamp, condition, 1,
-                    PACK.tuning(), STEPS, Haggles.MIDDLE, false);
+                    PACK.tuning(), STEPS, io.github.rameshkumark24.bazaarboss.logic.kernel.Rng.seeded(condition),
+                    Haggles.MIDDLE, false);
             assertTrue(lovedBuy.walkAway() > plainBuy.walkAway(), "they'd pay more for a lamp they love");
         }
         Visit lovedSell = Haggles.fromSeed(loving, Direction.SELLS, 7);
@@ -170,7 +173,8 @@ class PersonalitiesTest {
         for (long seed = 0; seed < 200; seed++) {
             Visit visit = Haggles.fromSeed(talker, Direction.SELLS, seed);
             long worth = VisitFactory.worth(lamp, visit.brings().condition(), PACK.tuning());
-            assertTrue(visit.walkAway() >= worth, "seed " + seed + ": sells below what it's worth");
+            // About the item's worth (PRD F3): their usual 105%, drawn up to 10% of the worth either side (DR6).
+            assertTrue(visit.walkAway() * 100 >= worth * 95, "seed " + seed + ": sells well below what it's worth");
             assertTrue(visit.openingPrice() >= 2 * worth, "seed " + seed + ": opens high");
         }
         Personality con = Personalities.of(PACK.personality("con_artist"));
@@ -217,5 +221,32 @@ class PersonalitiesTest {
         Response second = Haggles.respond(visit, haggle, 995);
         assertEquals(Response.Kind.WALK, second.kind());
         assertEquals(LineId.LESSON_OUT_OF_PATIENCE, second.lessonLineId());
+    }
+
+    /**
+     * A busy shopper takes one counter (Phase 12a): asked past his limit, he's gone, and the Lesson says to start
+     * nearer his price, not to make bigger moves (F2 AC8). Within it, he takes the price.
+     */
+    @Test
+    void aBusyShopperAskedPastHisLimitOnHisOneCounter_leaves_andTheLessonSaysStartNearer() {
+        Visit pushed = buyer("busy_shopper", 900, 830, 1, 10);
+        Response walk = Haggles.respond(pushed, opened(pushed), 950);
+        assertEquals(Response.Kind.WALK, walk.kind());
+        assertEquals(LineId.LESSON_ASKED_TOO_MUCH, walk.lessonLineId());
+        Visit nudged = buyer("busy_shopper", 900, 830, 1, 10);
+        Response deal = Haggles.respond(nudged, opened(nudged), 880);
+        assertEquals(Response.Kind.DEAL, deal.kind());
+        assertEquals(880, deal.price());
+    }
+
+    /** Patience run out by creeping, short of the line: "bigger moves close a deal sooner" is the Lesson. */
+    @Test
+    void creepingOutOfPatience_saysBiggerMoves() {
+        Visit visit = Haggles.seller(400, 600, 2, 0);
+        Haggle haggle = opened(visit);
+        Haggles.respond(visit, haggle, 350);
+        Response last = Haggles.respond(visit, haggle, 355);
+        assertEquals(Response.Kind.WALK, last.kind());
+        assertEquals(LineId.LESSON_OUT_OF_PATIENCE, last.lessonLineId());
     }
 }

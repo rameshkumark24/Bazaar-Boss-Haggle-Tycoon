@@ -9,8 +9,8 @@ mood_annoyed.m,Annoyed,Kaduppu,Chidha hua,12,Mood word under the face
 mood_annoyed.f,Annoyed,Kaduppu,Chidhi hui,12,Mood word under the face
 mood_hurt.m,Hurt,Varutham,Dukhi,12,Mood word under the face
 mood_hurt.f,Hurt,Varutham,Dukhi,12,Mood word under the face
-reason_opening.m,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
-reason_opening.f,"Pure brass, boss. {price} only.","Suththa pithalai, boss. {price} dhaan.","Asli peetal hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
+reason_opening.m,"Good piece, boss. {price} only.","Nalla piece, boss. {price} dhaan.","Badhiya cheez hai, boss. {price} mein de dunga.",60,"Spoken: the seller’s first price, in the speech line"
+reason_opening.f,"Good piece, boss. {price} only.","Nalla piece, boss. {price} dhaan.","Badhiya cheez hai, boss. {price} mein de dungi.",60,"Spoken: the seller’s first price, in the speech line"
 reason_counter.m,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
 reason_counter.f,"Okay, okay. {price}, only for you.","Sari, sari. {price}, ungalukkaga mattum.","Accha, accha. {price}, sirf aapke liye.",60,Spoken: the customer moves to a counter price
 reason_holds.m,"{price}, boss. Not a rupee less!","{price}, boss. Oru rupaa kooda kammi illa!","{price}, boss. Ek rupaya bhi kam nahi karunga!",60,Spoken: the seller won’t come down this round
@@ -59,7 +59,14 @@ customer_busy_shopper,Busy shopper,,,24,Customer type name
 customer_antique_collector,Antique collector,,,24,Customer type name
 customer_smooth_talker,Smooth talker,,,24,Customer type name
 item_brass_lamp,Brass lamp,,,24,Item name
+item_steel_tiffin,Steel tiffin box,,,24,Item name
+item_spice_box,Wooden spice box,,,24,Item name
+item_copper_pot,Copper water pot,,,24,Item name
+item_wall_clock,Wind-up wall clock,,,24,Item name
+item_table_radio,Old table radio,,,24,Item name
 category_brass,Brass,,,24,Category name
+category_kitchen,Kitchen,,,24,Category name
+category_home,Home,,,24,Category name
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price
@@ -117,3 +124,22 @@ ui_no_browser_title,No browser,,,24,Card title: no app on the phone could open a
 ui_no_browser,"No browser on this phone could open it. To read it, visit this address on another phone or computer:",,,120,Card body above the page’s address (F16)
 reputation_fair_deal,{n} reputation: a fair deal.,{n} reputation: nermaiyaana deal.,{n} reputation: imaandaar sauda.,60,"Result line: reputation after a fair deal (F8 AC1); {n} is the signed change, such as +1"
 reputation_lowballed_collector,{n} reputation: lowballed a collector.,{n} reputation: collector-kitta romba kammiya kettinga.,{n} reputation: collector ko bahut kam bola.,60,"Result line: reputation after an insulting lowball on something a collector loves (DR22; F8 AC1); {n} is the signed change, such as −3"
+hint_buying,"Buy below the market price, sell above it: the difference is your profit. All ₹ here is game money.","Market price-ku kammiya vaangi, adhigama vikkunga: andha vithiyaasam dhaan profit. Inga ellaa ₹-um game money.","Market price se kam mein khareedo, zyada mein becho: wahi farak aapka profit hai. Yahan ka saara ₹ game money hai.",120,"Hint, the first haggle, buying: what a profit is. The first hint, so it says the ₹ is game money (PRD F1, CR1)"
+hint_patience,"Each round uses some patience, and an insulting offer uses more. At zero, the customer walks away.","Ovvoru round-um konjam patience edukkum, avamaanamaana offer innum adhigama. Zero aanaa customer poyiduvaanga.","Har round mein thoda patience jaata hai, aur insult wale offer mein zyada. Zero pe customer chale jaate hain.",120,"Hint, the first haggle: what ends a haggle badly (PRD F2)"
+hint_selling,Selling: start above the market price and come down slowly. Anything above what you paid is profit.,"Vikkum bodhu: market price-ku mela start panni, medhuva kammi pannunga. Neenga kuduthadhukku mela ellaam profit.","Bechte waqt: market price se upar shuru karo, dheere dheere neeche aao. Jo diya usse upar sab profit hai.",120,"Hint, the first haggle selling: ask above the market price (PRD F2)"
+hint_goal,Each sale’s profit fills the goal bar at the top. Fill it to open your own shop.,"Ovvoru sale-oda profit-um mela irukkura goal bar-a nirappum. Full aanaa, unga sondha kadai open pannalaam.","Har sale ka profit upar wali goal bar bharta hai. Poori bharo, aur apni dukaan kholo.",120,"Hint, the first deal result: what the goal bar is for (PRD F7)"
+ui_selling_to_you,"{customer}, selling to you",,,40,"Who's here, under the face: the customer sells to the player (F2, Phase 12a)"
+ui_buying_from_you,"{customer}, buying from you",,,40,"Who's here, under the face: the customer buys from the player (F2, Phase 12a)"
+ui_condition_1,Poor condition,,,24,"An item’s condition, worst of five (F2, Phase 12a)"
+ui_condition_2,Fair condition,,,24,"An item’s condition, second of five (F2, Phase 12a)"
+ui_condition_3,Good condition,,,24,"An item’s condition, third of five (F2, Phase 12a)"
+ui_condition_4,Very good condition,,,24,"An item’s condition, fourth of five (F2, Phase 12a)"
+ui_condition_5,Like new,,,24,"An item’s condition, best of five (F2, Phase 12a)"
+ui_worth,"{condition}, market price {price}",,,48,"Under the item’s name: its condition and market price (F2, Phase 12a)"
+ui_below_market,{price} below market,,,32,"Deal card: the price against the market price (F2 AC5, Phase 12a)"
+ui_above_market,{price} above market,,,32,"Deal card: the price against the market price (F2 AC5, Phase 12a)"
+ui_at_market,At the market price,,,32,"Deal card: the price equals the market price (F2 AC5, Phase 12a)"
+ui_next_selling,"Next: {customer}, selling",,,40,Result cards’ last line: the customer waiting sells to the player (F2 AC13)
+ui_next_buying,"Next: {customer}, buying",,,40,Result cards’ last line: the customer waiting buys from the player (F2 AC13)
+ui_goal,Shop: {progress} of {target},,,40,"The goal bar’s words, under the top bar (F7, Phase 12a)"
+ui_got_it,Got it,,,16,"A first-time hint’s button: it never shows again (F1, Phase 12a)"

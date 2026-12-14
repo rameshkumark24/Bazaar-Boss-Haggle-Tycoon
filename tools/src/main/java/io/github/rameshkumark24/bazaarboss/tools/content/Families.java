@@ -19,8 +19,11 @@ final class Families {
      * she needs the pair too.
      */
     static final Set<String> ABOUT_CUSTOMER = set("mood", "reason", "lesson", "verdict");
-    /** Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). */
-    static final Set<String> ABOUT_PLAYER = set("reputation");
+    /**
+     * Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). The
+     * first-time hints are the game's own guidance, like a Lesson, so they speak in the chosen voice too (Phase 12a).
+     */
+    static final Set<String> ABOUT_PLAYER = set("reputation", "hint");
     static final Set<String> KNOWN;
 
     static {

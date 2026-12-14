@@ -2,13 +2,16 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 
 /**
  * What the haggle screen shows now (LLD §3.1): exactly one of a haggle in progress, a deal result, or a
- * walk-away. It carries the turn it answers, which the screen sends with its next command (IN-1), and the
- * player's cash for the top bar.
+ * walk-away. It carries the turn it answers, which the screen sends with its next command (IN-1), the player's
+ * cash for the top bar, the next-goal bar, the first-time hint to show if any, and, on a result, who comes next
+ * (Phase 12a).
  */
 public final class HaggleStep {
 
@@ -17,27 +20,52 @@ public final class HaggleStep {
     private final HaggleView haggle;
     private final DealResult deal;
     private final WalkedAway walkedAway;
+    private final GoalView goal;
+    private final String hintId;
+    private final NextCustomerView next;
 
-    private HaggleStep(TurnRef turn, long cash, HaggleView haggle, DealResult deal, WalkedAway walkedAway) {
+    private HaggleStep(Shared shared, HaggleView haggle, DealResult deal, WalkedAway walkedAway,
+            NextCustomerView next) {
         Check.arg((haggle != null ? 1 : 0) + (deal != null ? 1 : 0) + (walkedAway != null ? 1 : 0) == 1,
                 "a step is exactly one of a haggle, a deal result or a walk-away");
-        this.turn = turn;
-        this.cash = cash;
+        Check.arg((haggle == null) == (next != null), "who comes next shows on every result, never during a haggle");
+        this.turn = shared.turn;
+        this.cash = shared.cash;
+        this.goal = shared.goal;
+        this.hintId = shared.hintId;
         this.haggle = haggle;
         this.deal = deal;
         this.walkedAway = walkedAway;
+        this.next = next;
     }
 
-    static HaggleStep ofHaggle(TurnRef turn, long cash, HaggleView haggle) {
-        return new HaggleStep(turn, cash, haggle, null, null);
+    /** What every step carries, whatever it shows. */
+    static final class Shared {
+        final TurnRef turn;
+        final long cash;
+        final GoalView goal;
+        final String hintId;
+
+        Shared(TurnRef turn, long cash, GoalView goal, String hintId) {
+            this.turn = turn;
+            this.cash = cash;
+            this.goal = goal;
+            this.hintId = hintId;
+        }
     }
 
-    static HaggleStep ofDeal(TurnRef turn, long cash, DealResult deal) {
-        return new HaggleStep(turn, cash, null, deal, null);
+    static HaggleStep ofHaggle(Shared shared, HaggleView haggle) {
+        return new HaggleStep(shared, haggle, null, null, null);
     }
 
-    static HaggleStep ofWalkedAway(TurnRef turn, long cash, WalkedAway walkedAway) {
-        return new HaggleStep(turn, cash, null, null, walkedAway);
+    /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
+    static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomerView next) {
+        return new HaggleStep(shared, null, deal, null, next);
+    }
+
+    /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
+    static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomerView next) {
+        return new HaggleStep(shared, null, null, walkedAway, next);
     }
 
     public TurnRef turn() {
@@ -61,5 +89,20 @@ public final class HaggleStep {
     /** The walk-away's Lesson owed to the player, or null. */
     public WalkedAway walkedAway() {
         return walkedAway;
+    }
+
+    /** The next-goal bar (F7). */
+    public GoalView goal() {
+        return goal;
+    }
+
+    /** The first-time hint to show, its line in strings.csv, or null (F1; Phase 12a). */
+    public String hintId() {
+        return hintId;
+    }
+
+    /** On a result, who comes next (F2 AC13); null during a haggle. */
+    public NextCustomerView next() {
+        return next;
     }
 }

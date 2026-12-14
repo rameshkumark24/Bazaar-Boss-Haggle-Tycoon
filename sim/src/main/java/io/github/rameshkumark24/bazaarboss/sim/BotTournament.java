@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -68,7 +69,7 @@ public final class BotTournament {
         return result;
     }
 
-    /** {@code <content dir> <report.csv>}: runs the tournament, writes the report, and says whether DR11 holds. */
+    /** {@code <content dir> <report.csv>}: runs the tournament, writes the report, and says whether DR11 and DR11a hold. */
     public static void main(String[] args) throws IOException, ContentFormatException {
         if (args.length != 2) {
             throw new IllegalArgumentException("usage: BotTournament <content dir> <report.csv>");
@@ -91,6 +92,13 @@ public final class BotTournament {
         } else {
             System.out.println("DR11 FAILS. Punished nowhere: " + result.unpunished() + ". Best everywhere: "
                     + result.bestEverywhere() + ".");
+            System.exit(1);
+        }
+        List<String> alwaysCloses = result.alwaysCloses();
+        if (alwaysCloses.equals(Arrays.asList("honest", "last-price-first"))) {
+            System.out.println("DR11a holds: only honest and last-price-first close every deal.");
+        } else {
+            System.out.println("DR11a FAILS. Close every deal: " + alwaysCloses + ".");
             System.exit(1);
         }
     }

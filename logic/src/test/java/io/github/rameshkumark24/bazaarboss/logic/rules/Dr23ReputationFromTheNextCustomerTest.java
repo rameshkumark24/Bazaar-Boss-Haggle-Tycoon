@@ -101,7 +101,8 @@ class Dr23ReputationFromTheNextCustomerTest {
                 }
                 if (type.buys()) {
                     Visit buyer = VisitFactory.buyer(1, type, personality, lamp, 1 + (int) (seed % 5),
-                            Haggles.WANTED_ITEM, Haggles.PACK.tuning(), Haggles.STEPS, Reputation.LOWEST, false);
+                            Haggles.WANTED_ITEM, Haggles.PACK.tuning(), Haggles.STEPS, Rng.seeded(seed),
+                            Reputation.LOWEST, false);
                     assertTrue(buyer.patienceMax() >= 1 && buyer.openingPrice() <= buyer.walkAway(), type.id());
                 }
             }

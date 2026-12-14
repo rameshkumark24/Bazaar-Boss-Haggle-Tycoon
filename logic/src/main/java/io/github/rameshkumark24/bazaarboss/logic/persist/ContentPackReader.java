@@ -210,7 +210,8 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "reputation");
+                "walkAwaySpreadBp", "reputation", "goal");
+        JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields reputation = JsonFields.of(tuning.object("reputation"), "tuning.reputation", "start", "fairDeal",
                 "badFaith", "patienceStep", "markupSwingBp");
         JsonValue list = tuning.array("conditionBp");
@@ -223,9 +224,11 @@ public final class ContentPackReader {
             conditionBp[i++] = JsonFields.checkedInt(bp.asLong(), "tuning's conditionBp");
         }
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
-                tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), new Tuning.Reputation(
-                        reputation.intValue("start"), reputation.intValue("fairDeal"), reputation.intValue("badFaith"),
-                        reputation.intValue("patienceStep"), reputation.intValue("markupSwingBp"))));
+                tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), tuning.intValue("walkAwaySpreadBp"),
+                new Tuning.Reputation(reputation.intValue("start"), reputation.intValue("fairDeal"),
+                        reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
+                        reputation.intValue("markupSwingBp")),
+                new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp"))));
     }
 
     private static JsonValue parse(String json, String name) throws ContentFormatException {

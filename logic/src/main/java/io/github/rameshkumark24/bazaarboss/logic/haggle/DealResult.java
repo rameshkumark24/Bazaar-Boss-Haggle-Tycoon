@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
 /**
  * A finished deal, as the deal result shows it (TRD §5.2; F2 AC5). The walk-away price leaves logic here, and
@@ -19,6 +20,7 @@ public final class DealResult {
     private final String reputationReasonId;
     private final long verdictPrice;
     private final String verdictLineId;
+    private final long marketPrice;
 
     private DealResult(DealRecord deal, String itemLineId, String verdictLineId) {
         this.itemDefId = deal.itemDefId();
@@ -31,6 +33,7 @@ public final class DealResult {
         this.reputationReasonId = deal.reputationReasonId();
         this.verdictPrice = deal.walkAway();
         this.verdictLineId = verdictLineId;
+        this.marketPrice = deal.marketPrice();
     }
 
     /**
@@ -90,6 +93,19 @@ public final class DealResult {
      */
     public String verdictLineId() {
         return verdictLineId;
+    }
+
+    /** The item's market price as the deal was made, which the card compares the price with (F2 AC5). */
+    public long marketPrice() {
+        return marketPrice;
+    }
+
+    /**
+     * How far the price was on the player's side of the market price, ₹: below it when they bought, above it
+     * when they sold. Below 0 when it was on the wrong side: "₹60 above market" after buying.
+     */
+    public long marketGain() {
+        return bought ? Money.subtract(marketPrice, price) : Money.subtract(price, marketPrice);
     }
 
     /** The deal card arrives in Phase 21. */

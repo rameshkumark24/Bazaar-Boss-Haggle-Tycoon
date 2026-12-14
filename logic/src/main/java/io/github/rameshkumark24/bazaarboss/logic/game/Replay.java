@@ -23,6 +23,7 @@ import java.util.function.Supplier;
  * quick -25              a quick chip, by its percent: −10 or −25 buying, +10 or +25 selling
  * last-price             "Last price?"
  * accept | walk | continue
+ * got-it                 "Got it" on the first-time hint showing (Phase 12a)
  * hash 1a2b3c4d          the state now
  * </pre>
  * The tests, core's replay through the writer, and the dev menu all play them through this one class (Phase 11;
@@ -216,6 +217,12 @@ public final class Replay {
                 return "no " + line[2] + "% chip on the screen";
             }
             outcome = game.haggle().quick(game.turn(), chip);
+        } else if (line[1].equals("got-it")) {
+            String hint = game.haggle().current().hintId();
+            if (hint == null) {
+                return "no hint on the screen";
+            }
+            outcome = game.records().dismissHint(game.turn(), hint);
         } else {
             outcome = command(game, line);
         }

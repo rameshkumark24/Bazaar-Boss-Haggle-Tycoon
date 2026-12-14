@@ -3,6 +3,14 @@
     {
       "id": "brass",
       "nameLineId": "category_brass"
+    },
+    {
+      "id": "kitchen",
+      "nameLineId": "category_kitchen"
+    },
+    {
+      "id": "home",
+      "nameLineId": "category_home"
     }
   ],
   "items": [
@@ -14,6 +22,56 @@
       "scrapValue": 150,
       "conditionMin": 2,
       "conditionMax": 5,
+      "fakeChanceBp": 0
+    },
+    {
+      "id": "steel_tiffin",
+      "categoryId": "kitchen",
+      "nameLineId": "item_steel_tiffin",
+      "baseValue": 400,
+      "scrapValue": 90,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0
+    },
+    {
+      "id": "spice_box",
+      "categoryId": "kitchen",
+      "nameLineId": "item_spice_box",
+      "baseValue": 500,
+      "scrapValue": 50,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 0
+    },
+    {
+      "id": "copper_pot",
+      "categoryId": "kitchen",
+      "nameLineId": "item_copper_pot",
+      "baseValue": 900,
+      "scrapValue": 300,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 0
+    },
+    {
+      "id": "wall_clock",
+      "categoryId": "home",
+      "nameLineId": "item_wall_clock",
+      "baseValue": 1100,
+      "scrapValue": 100,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0
+    },
+    {
+      "id": "table_radio",
+      "categoryId": "home",
+      "nameLineId": "item_table_radio",
+      "baseValue": 1200,
+      "scrapValue": 150,
+      "conditionMin": 1,
+      "conditionMax": 4,
       "fakeChanceBp": 0
     }
   ]

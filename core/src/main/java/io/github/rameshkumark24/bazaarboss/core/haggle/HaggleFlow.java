@@ -104,6 +104,13 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
+    /** "Got it" on the first-time hint showing: it never shows again (F1). On a result, Continue does it. */
+    public void dismissHint(Object tapped) {
+        if (canAct() && shown.hintId() != null) {
+            submit(game.records().dismissHint(shown.turn(), shown.hintId()), tapped);
+        }
+    }
+
     /** Continue, from a deal result or a Lesson: the next customer, a seller or a buyer (decision E). */
     public void next(Object tapped) {
         if (canAct()) {
@@ -197,8 +204,10 @@ public final class HaggleFlow implements TapGuard.Display {
     /**
      * Where the slider starts: at your last price, since it only moves toward the deal; before your first, at
      * the bigger quick offer, −25% buying and +25% selling, held inside what you may offer: short of cash,
-     * that's all you can pay, never ₹1. The view's range is on the bazaar grid, and so is every chip, so the
-     * start is too (K8).
+     * that's all you can pay, never ₹1. A customer with patience for one offer (the rushed buyer) starts it at
+     * the stop nearest their price, one bazaar step from it, so Offer straight away never loses them; going
+     * further is the player's risk (DESIGN §2.7, 3; Phase 12a). The view's range is on the bazaar grid, and so
+     * is every chip, so the start is too (K8).
      */
     static long startingOffer(HaggleStep step) {
         HaggleView view = step.haggle();
@@ -213,6 +222,9 @@ public final class HaggleFlow implements TapGuard.Display {
         }
         if (last > 0) {
             return last;
+        }
+        if (view.patience() <= 1) {
+            return view.buying() ? view.offerMax() : view.offerMin();
         }
         int bigger = view.buying() ? -BIGGER_QUICK : BIGGER_QUICK;
         for (HaggleView.Quick chip : view.quick()) {

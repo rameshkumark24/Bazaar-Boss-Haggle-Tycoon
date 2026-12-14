@@ -13,13 +13,15 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 /**
  * DESIGN §2.7's banner, under the top bar: surface-tonal, radius 8, 12 padding, an icon (error or info), a body
  * message and at most one text-button action. An error banner stays until its problem is fixed; an info banner
- * leaves after 4 s.
+ * leaves after 4 s; a hint stays until its "Got it" (Phase 12a).
  */
 public final class Banner extends Table {
 
     public enum Kind {
         ERROR,
-        INFO
+        INFO,
+        /** A first-time hint: the info icon, and it stays until its "Got it" (PRD F1). */
+        HINT
     }
 
     private final Styles styles;

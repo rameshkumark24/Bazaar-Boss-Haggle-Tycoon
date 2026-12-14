@@ -187,6 +187,7 @@ final class StateWriter {
         json.set("reputationDelta", deal.reputationDelta());
         nullableString(json, "reputationReasonId", deal.reputationReasonId());
         json.set("walkAway", deal.walkAway());
+        json.set("marketPrice", deal.marketPrice());
         json.set("day", deal.day());
         json.pop();
     }

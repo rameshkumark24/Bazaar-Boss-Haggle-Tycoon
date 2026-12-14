@@ -134,14 +134,15 @@ final class StateReader {
 
     private static DealRecord deal(JsonValue value, String where) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, where, "seq", "visitId", "itemDefId", "direction", "price", "costBasis",
-                "profit", "reputationDelta", "reputationReasonId", "walkAway", "day");
+                "profit", "reputationDelta", "reputationReasonId", "walkAway", "marketPrice", "day");
         Direction direction = Direction.fromId(f.string("direction"));
         if (direction == null) {
             throw new SaveFormatException(where + ": the direction is unknown");
         }
         return new DealRecord(f.longValue("seq"), f.longValue("visitId"), f.string("itemDefId"), direction,
                 f.longValue("price"), f.longValue("costBasis"), f.nullableLong("profit"), f.intValue("reputationDelta"),
-                f.nullableString("reputationReasonId"), f.longValue("walkAway"), f.intValue("day"));
+                f.nullableString("reputationReasonId"), f.longValue("walkAway"), f.longValue("marketPrice"),
+                f.intValue("day"));
     }
 
     private static Records records(JsonValue value) throws SaveFormatException {

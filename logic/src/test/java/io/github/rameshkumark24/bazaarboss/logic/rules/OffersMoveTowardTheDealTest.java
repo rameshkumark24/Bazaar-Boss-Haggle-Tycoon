@@ -29,7 +29,7 @@ class OffersMoveTowardTheDealTest {
     private static HaggleView view(Visit visit, Haggle haggle, long cash) {
         String type = visit.customerTypeId();
         return HaggleView.of(visit, haggle, PACK.customerType(type), Haggles.personalityOf(visit),
-                PACK.item(Packs.BRASS_LAMP), 4, STEPS, cash);
+                PACK.item(Packs.BRASS_LAMP), 4, 630, STEPS, cash);
     }
 
     @Test

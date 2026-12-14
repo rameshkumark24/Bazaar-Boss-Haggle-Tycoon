@@ -94,6 +94,8 @@ class ContentBuildTest {
                 built.get(Voice.HINGLISH));
         LongestFills validator = ContentValidator.fills(result.rows());
         assertEquals(validator.item(), textTest.item());
+        assertEquals(validator.customer(), textTest.customer());
+        assertEquals(validator.condition(), textTest.condition());
         int lines = 0;
         for (StringRow row : result.rows()) {
             for (Voice voice : Voice.values()) {

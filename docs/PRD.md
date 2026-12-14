@@ -138,7 +138,7 @@ Each feature lists four things:
 - One tap and **the first haggle opens at once**: a walk-in seller is already at the stall, with an item to sell. The stall itself is introduced right after that first deal (APP-FLOW.md §2.1).
 - The first customer of a new game is always a patient walk-in seller with a genuine item, who won't walk away before round 3 [A].
 - If two walk-in sellers leave without a deal, the stall opens anyway, with one hint. The first seller's price always fits within the starting cash.
-- Hints are one line each. There's no tutorial to sit through.
+- Hints are one line each. There's no tutorial to sit through. *Phase 12a (2026-12-14):* the haggle's first hints arrive before the voice picker does (Phase 22); see F2.
 - The first hint also says **"All ₹ here is game money."** [A] *Why:* in India, a new player may otherwise read prices as real money (CR1; APP-FLOW.md §4).
 
 **Acceptance**
@@ -167,13 +167,16 @@ Each feature lists four things:
   - loses patience each round
 - Every round says what changed and why.
 - After a deal, a verdict line gives the exact price they'd have gone to.
+- **What it's worth** (*Phase 12a, after G1*): the haggle shows the item's condition, in words, and its **market price**, what it's worth in that condition. Buying below the market price, or selling above it, is a profit. Until Inspect arrives (F4, Phase 15), the condition shows without one. *Why:* at G1 (2026-12-14), five players found the haggle random, too easy and unclear on first play (§12.3); the same brass lamp was worth ₹490 one time and ₹700 the next, and nothing on screen said so.
+- **Who's here, and who's next** (*Phase 12a*): each customer arrives with a line saying who they are and which way the deal goes ("Shrewd trader, selling to you"; "Antique collector, buying from you"), and each result says who comes next ("Next: Busy shopper, buying"). The item's name stands on its own line, above its condition and market price (DESIGN §7). *Why:* G1's players didn't know who was buying and who was selling; the next customer is drawn as the haggle ends, so the result can name them.
+- **First-time hints** (F1, *Phase 12a*): a few one-line hints on the first customers, each shown until it's dismissed and never again. The first ends "All ₹ here is game money." During a haggle a hint has its own "Got it"; on a deal result it's a line on the card, and Continue dismisses it with the card, so the card keeps one action (*Phase 12a, item 4*).
 - **Bohni:** the stall's first sale of the day is its bohni, and it comes a little cheaper, "for luck". Until that sale happens, a buyer arrives asking a little off for luck: their walk-away price is that much lower, fixed when they arrive (DR6). After the first sale, no more that day. A few lines say so (Q8, decided 2026-12-01; whose sale it is, decided by the owner 2026-12-06). How much cheaper is a tuning number [A].
 
 **Acceptance**
 1. Given a haggle, when I make an offer, then the customer counters, accepts or walks away, and one line explains their mood ("Annoyed. You barely moved.").
 2. Given any round, then I see:
    - the face, the mood word and patience
-   - the item and the price on the table
+   - the item, its condition and its market price (*Phase 12a*), and the price on the table
    - the offers so far, each with its reason. When the screen can't hold them all (XL text on a small phone, or a long haggle), the last two rounds show and the rest are one tap away, under "Earlier offers" (EDGE-CASES DV-2; *Phase 11*)
 
    I never see the walk-away price, and mood is never shown by colour alone.
@@ -183,16 +186,22 @@ Each feature lists four things:
    - my profit or cost
    - any reputation change, with its reason
    - the verdict line — "He'd have gone to ₹380" when selling, "She'd have taken ₹220" when buying
+   - how the price compares with the market price: "₹140 below market" when buying, "₹90 above market" when selling (*Phase 12a*)
+   - who comes next (*Phase 12a*)
 6. Given I tap "Last price?", then the customer names a firm price I can accept with one tap, and the button greys out for the rest of this haggle [A].
 7. Given I tap Walk away, then the haggle ends. The customer may call me back once with a better price ("Okay okay, vaanga!" / "Achha theek hai, aao!"). If they don't, they're gone for the day.
-8. Given a haggle ends in a walk-away (mine or theirs), then a "Lesson: …" line says what went wrong, without the walk-away price [A].
+8. Given a haggle ends in a walk-away (mine or theirs), then a "Lesson: …" line says what went wrong, without the walk-away price [A]. *Phase 12a:* when their patience runs out on my first offer or an insult, it says to start nearer their price; when it runs out while I creep or keep moving, it says bigger moves close a deal sooner.
 9. Given each of the five personalities in the haggle lab, then each reacts visibly to the habit it punishes (F3).
 10. Given I tap a quick button (−10% or −25% when buying, +10% or +25% when selling), then that offer is made at once, with no second tap [A]. It's better for me than the price on the table by at least one bazaar step; a button that can't manage that is greyed out.
+11. Given a customer arrives, then one line says who they are and what they want (*Phase 12a*).
+12. Given I play carelessly — tiny moves, or insults — then customers can walk away: only taking their own price is sure to close a deal (DR11a; *Phase 12a*).
+13. Given my first customers, then each first-time hint shows once, until I dismiss it, and never again (F1; *Phase 12a*).
 
 **When it fails:** if a call comes in, or Android kills the game mid-haggle, reopening shows the same customer, item, offers, mood and patience. A deal is never lost and never applied twice.
 
 **Does not:**
 - reveal the walk-away price before a deal is done
+- make the market price the walk-away price: each customer's differs from it (DR6)
 - move a customer's walk-away price in reaction to your offers
 - let anyone close a deal past their walk-away price
 - use a real-time clock — patience counts rounds, not seconds [A]
@@ -206,7 +215,7 @@ Each feature lists four things:
   |---|---|
   | Tough bargainer | creeping up in small steps |
   | Emotional seller | insulting lowballs |
-  | Rushed buyer | slow, many-round haggles |
+  | Rushed buyer | slow haggles: he opens near his limit and takes one counter-offer, so pushing him far loses him (*Phase 12a*) |
   | Collector | lowballing them on things they love — costs reputation |
   | Con artist | skipping inspection — you buy a fake |
 
@@ -257,6 +266,8 @@ Each feature lists four things:
 - describe real antiques or real prices
 
 What inspecting costs, and how sure a clue is, are still open (Q4).
+
+*Phase 12a (2026-12-14), after G1:* the first items arrive early: the brass lamp and 4–5 plain everyday items, with no clues and no fakes. *Item 5:* a steel tiffin box (₹400), a wooden spice box (₹500), a copper water pot (₹900), a wind-up wall clock (₹1,100) and an old table radio (₹1,200), in two new categories, kitchen and home; the collector still loves only brass. Each is worth at most ₹1,200, so the first seller's price fits the starting cash (F1), whatever he brings. The seller's opening line no longer says "Pure brass": it's "Good piece, boss." in English, and the same in the other two voices. Until Inspect (Phase 15), the haggle shows each item's condition without one (F2). Phase 15 gives these items their clues, and decides whether the condition stays shown before an Inspect.
 
 ### F5 · The kabadi auction (lite) and the lot reveal
 **Does:**
@@ -338,6 +349,8 @@ What inspecting costs, and how sure a clue is, are still open (Q4).
 **When it fails:** if the game dies during an upgrade, the upgrade is either done (shop shown) or not done — never applied twice.
 
 **Does not:** sell progress; move the player down a tier; put a deadline on a goal; let spending lower the bar.
+
+*Phase 12a (2026-12-14), after G1:* the bar is built early. Until the stall exists (Phase 14), it shows on the haggle screen; if it fills before day end exists, it stays full, and the upgrade is offered at the first day end (Phase 19).
 
 Still open: what happens in v1 when the showroom bar fills (Q7).
 
@@ -850,7 +863,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR5 · Nothing depends on money spent or ads watched.** Not lots, not customers, not prices, not haggle outcomes — not in v1, and not after ads and purchases arrive.
 
 ### 7.2 Haggling — fair, but not solvable
-- **DR6 · The walk-away price is fixed when the haggle starts.** It never moves in response to the player's offers. Mood and patience change how the customer responds, not where they'd walk away [A — if the haggle lab changes this, the verdict must say which price it reports]. *Why:* the verdict line has to be true, and "rigged!" is the genre's standing complaint.
+- **DR6 · The walk-away price is fixed when the haggle starts.** It never moves in response to the player's offers. Mood and patience change how the customer responds, not where they'd walk away [A — if the haggle lab changes this, the verdict must say which price it reports]. *Why:* the verdict line has to be true, and "rigged!" is the genre's standing complaint. *Phase 12a (2026-12-14), after G1:* it's drawn once, when the customer arrives, up to 10% of the item's worth either side of their personality's usual share [A — tuning], and never below DR9's floor. *Why:* with the market price on screen (F2), a fixed share would make every haggle solvable.
 - **DR7 · Hidden until the deal is done.**
   - During a haggle, the walk-away price is never shown, never hinted as a number, and never leaked by a button.
   - After a deal, the verdict shows it exactly.
@@ -860,6 +873,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR9 · Customers don't know your cost.** A walk-away price comes from the item, its condition and the customer's personality — never from what the player paid [A]. A seller's walk-away price is never below the item's scrap value plus a margin [A], so buying only to scrap never pays. *Why:* Dealer's Life 2 players complain that buyers anchor on what they paid.
 - **DR10 · Every round explains itself:** one line on what changed in the customer's mood, and why.
 - **DR11 · No single habit wins.** Each personality punishes one habit (F3). The simulator's five bots must each lose to at least one personality. *Why:* if one opening offer and one step size beat everyone, haggling becomes a chore by day three. *Decided by the owner in Phase 9 (2026-12-06):* a bot's score against a personality is the money it makes per customer, in basis points of the item's worth (buying, worth − price; selling, price − worth; no deal, 0), and it **loses** to that personality when another bot makes at least 5% of the item's worth more there [A — 500 bp]. The tournament has seven bots (HE-3).
+- **DR11a · Careless play can lose the deal** (*Phase 12a, after G1*). In the simulator, no habit closes every deal with every personality, except the two that take the customer's own price: `honest` takes the first price, and `last-price-first` takes the firm one. *Why:* at G1 (2026-12-14), five players found the haggle random, too easy and unclear on first play (§12.3). The tournament agreed: 5 of 7 bots closed every deal, so nothing a player did ended a haggle badly. *Tuned in Phase 12a, item 3 (2026-12-14):* the rushed buyer opens within about 8% of his limit and takes one counter-offer, so asking 10% more loses him; the tough bargainer asks about 25% above his limit, so a −25% opening falls short of it and creeping wears out his patience. In the tournament, `creeper` closes half its deals with the tough bargainer, and `creeper`, `splitter` and `impatient` none with the rushed buyer, from whom `last-price-first` makes the most; DR11 still holds.
 - **DR12 · Patience counts rounds, not seconds.** No haggle has a real-time clock [A]. *Why:* calls and app switches are common on cheap phones, and resume must be exact.
 - **DR13 · "Last price?" once per haggle.** The answer is a firm price the customer will accept at once. It isn't promised to be their walk-away price [A]. *Decided in Phase 9 (2026-12-06):* it's firm, so after it their counters hold there; asking isn't an offer, so it costs no patience; and it's never better for the player than their own last offer, which the customer would simply take [A].
 - **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer. *Decided in Phase 9 (2026-12-06):* a call-back puts a better price on the table and the haggle goes on, so a second walk-away is final. Its chance is the personality's own, scaled by the patience they have left, and the rushed buyer never calls back (HE-3) [A].
@@ -1242,7 +1256,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Visitors' IP address and browser details | Serve the page and the form; security | GitHub's and Google's servers; we never see them | GitHub (hosts the page and logs IPs "for security purposes"); Google (Forms) | Their own retention | Their terms | — |
 | Requests log: who asked (email), what, when, what was done | Keep the promises (7 days; 48 h / 1 month; DPDP 90 days) and show they were kept | A private Google Sheet | Google | 12 months after closing | Legal duty | — |
 | **v1 — the game** | | | | | | |
-| Game progress: cash, stock, reputation, day, stats | Play and resume | The phone, plus 2 local backups | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
+| Game progress: cash, stock, reputation, day (each deal with the item's market price as it was made), stats, the goal bar's progress, the hints already dismissed | Play and resume | The phone, plus 2 local backups | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
 | Report or support email: the sender's address, the message, and anything they chose to include (versions, crash note) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
@@ -1475,6 +1489,8 @@ The Business verdict, word for word:
 
 **Decided by the owner (2026-12-14):** rework the haggle once (BUILD-PLAN Phase 12a), then go straight to M2, without a second G1; the owner judges the rework on the phone. The gate's own rule would run G1 again after each rework, up to two, then stop; the re-test is skipped by this decision, so the closed test (G2) is the next measure of whether people keep playing.
 
+**The rework, judged by the owner (2026-12-14):** played fresh on the phone, the Phase 12a build "feels clear now, not random" (BUILD-PLAN Phase 12a, DONE WHEN 4). They didn't say whether it's still too easy; the bot tournament's DR11a is the evidence there until G2.
+
 ### 12.4 The stop rule — word for word from the Business verdict
 
 > **If the test says go — DO IT, with this stop rule:**
@@ -1520,3 +1536,6 @@ How each part is measured:
 | 2026-12-10 | Phase 11: development builds gain a third dev screen, the **face sheet** (each customer type's face in three moods), beside the haggle lab. Release builds still carry none (§6). The lab found that a week doesn't always bring all five personalities (F3 AC3 [A]; BUILD-PLAN K16): women and men come every week, the rushed buyer is missing from about 12% of weeks. No product change yet: Phase 14's stall queue decides who comes |
 | 2026-12-10 | Doc check 3 (*accepted by the owner 2026-12-13*): F2 AC2 now says what Phase 11 built for DV-2: when the screen can't hold every round, the last two show and the rest are under "Earlier offers". §6 counts four dev screens, the golden replays among them. The data table is unchanged: Phase 11 stores nothing new (a face comes from the visit's id) and adds no SDK |
 | 2026-12-14 | Decided by the owner after G1: **G1, round 1, didn't pass** (0 of 5; §12.3). **One rework of the haggle** (BUILD-PLAN Phase 12a), **then M2 without a second G1**; the owner judges the rework on the phone. **The waitlist test is skipped** (§12.1, Q1): no clip and no count; the page and form stay live. |
+| 2026-12-14 | Phase 12a, the haggle rework, from its plan approved by the owner: **F2** shows the item's condition and market price, who's here and who's next, first-time hints, and each deal against the market price (AC2, AC5, AC11–AC13); **DR6** draws each walk-away price up to 10% either side of the usual share; **DR11a**, careless play can lose the deal; **F4**, the first plain items arrive early; **F7**, the goal bar shows on the haggle screen until the stall exists; **F1**, the first hints come before the voice picker. **The data table** names two fields of game progress the save already had: the goal bar's progress and the hints dismissed. |
+| 2026-12-14 | Phase 12a, item 2, as built: the next customer is drawn as a haggle ends, so each result can say who comes next (F2 AC13); each deal keeps the item's market price as it was made, which **the data table** now names; who's here names the customer and which way the deal goes, never the item inside the sentence (F2; DESIGN §7). The save stays format 1, changed in place, as BUILD-PLAN's save-format rule allows until Phase 30. |
+| 2026-12-14 | Phase 12a, item 3, the tuning: **DR11a holds.** The rushed buyer opens near his limit and takes one counter-offer (F3); the tough bargainer asks less above his limit, so creeping loses him (BUILD-PLAN K13, resolved). **F2 AC8:** a Lesson after a first offer or an insult that uses the last patience says to start nearer their price, not to make bigger moves |
