@@ -59,7 +59,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | **content** | The read-only pack: `ContentPack`, `ItemDef`, `ClueDef`, `PersonalityDef`, `CustomerTypeDef`, `RegularDef`, `RivalDef`, `TierDef`, `MarketDef`, `TeaserDef`, `SpecialDef`, `LineId`, `Voice` · — · — | Lookups by permanent ID; `LineId`s | Game state; text (the words live in `core.text`) |
 | **stock** | `OwnedItem`, `OfferedItem`, `Godown`, `Display`, clues and inspection, scrap · Inspect, Godown · `Inspect`, `PutOnDisplay`, `TakeOffDisplay`, `Scrap` | `ItemFactory`, `Godown`'s add, remove and reserve, `ScrapRules.priceOf`, `InspectView`, `GodownView` | Cash (asks `player`); visits and haggles |
 | **player** | `PlayerState`: cash, the loan, reputation, the tier, goal progress · Low cash, Tier-up · `TakeLoan`, `CheapSellerDay`, `Upgrade` | `Wallet`, `Loan`, `Floor`, `Goal`, `Reputation`, `TierUpView` | Items, visits, auctions |
-| **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
+| **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `NextCustomerView` (*Phase 12a*), `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
 | **auction** | `Lot`, `Auction`, `RivalState`, `Reveal`, sort decisions · Auction, Reveal, Sort · `OpenAuction`, `SkipAuction`, `PlaceBid`, `AuctionTick`, `LeaveAuction`, `RevealNext`, `RevealAll`, `DecideSort` | `LotFactory`, `PeekView`, `AuctionView`, `AuctionResult`, `RevealView` | Visits; the calendar |
 | **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `MorningView`, `KanakkuView`, `StallView` (composed from the others' views) | Another feature's state, except through its exposed API |
 | **records** | `Stats`, `Records`, regulars' memory, hints seen · — · `DismissHint`, `ShareStats` (no commit) | `Records.noteDeal`, `discover`, `StatsText` | Everything else: it's a sink |
@@ -101,7 +101,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
-│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch)
+│  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
@@ -445,8 +445,8 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | The save was repairable | `LoadOutcome` REPAIRED | `SaveLoader` | Nothing; noted for a report (SV-3) | — |
 | Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" (its button: Phase 25) | Launch |
 | The save is from a newer build | `LoadOutcome` NEWER_SAVE | `SaveLoader` | The block card: Update on Play, or Write to us (SV-7) | Launch |
-| The last launch died while loading | The loading marker (SV-6) | `SaveLoader`, given the marker by `core.app.LaunchRouter` | The restored-backup card | Launch |
-| The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
+| The last launch died while loading | The loading marker (SV-6) | `SaveLoader`, reading it through `SaveFiles.interruptedLoad` (`core.persist.FileSaveFiles` writes and clears it) | The restored-backup card | Launch |
+| The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.persist.SeenSaveMarker`, routed by `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
 | No app takes a hand-off | `HandOff.NO_APP` | `PlatformServices` | "Couldn't share", or the address or URL to use instead | The card that asked |
 | A line is missing in a voice (debug builds; release builds can't) | The English line | `core.text.Strings` | The English line | In place |
 | *Purchases:* Play unreachable, cancelled, pending, refunded | `BillingStatus` | `BillingPort` | "Can't reach Google Play" · nothing · "Payment pending" · re-locked at launch | Shop |

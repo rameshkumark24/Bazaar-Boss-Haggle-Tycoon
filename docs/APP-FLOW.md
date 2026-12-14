@@ -77,7 +77,7 @@ Anywhere: long-press a line of dialogue ─► Report this line (modal) ─► e
 |---|---|---|
 | Missing (first launch, or after Start over) | **Voice picker** | F1 |
 | Fine | **Exactly where they left off:** stall, a haggle in progress (same round), a paused auction, the reveal, the Sort list, or the kanakku. A result not yet dismissed (deal, auction, Lesson, tier-up) shows first | F15 AC1, AC8; DR12 |
-| Damaged, but a backup is good | A **"Restored your backup from <time>"** card, then where that backup was | F15 AC3 |
+| Damaged, but a backup is good | A **"Restored your backup from <time>"** card, then where that backup was. If the save also came through Android's restore, "Welcome back" follows it (*Phase 13*) | F15 AC3 |
 | Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and Report a problem is prefilled with "lost progress" (its button arrives with Report a problem, BUILD-PLAN Phase 25) | TRD §4.10 |
 | From a **newer** version of the game | A **block** card: "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us**. No play is possible, so the save can't be overwritten | F15 AC7 |
 | Restored onto a new phone by Android's backup (told by a marker Android never backs up, TRD §4.10 step 5) | **"Welcome back. Your progress from <last played date> is here."**, once [A], then where it was. *Why:* a backup can be up to a day old; without this card, a missing day looks like a bug | F15 AC5; H5-2 |
@@ -169,7 +169,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Share my stats preview | none | Modal: Settings | E: zeros · Er: "Couldn't share" | — | 12 |
 | — | Report a problem / Report this line | none | Modal: Settings; long-press a line | Er: no email app → the address is shown (F19 AC5). The crash-note option appears only when a note exists | — | 15 |
 | — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
-| — | Save recovered · Couldn't read any save · **Newer save (block)** · **Restored from backup** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
+| — | Backup restored · New game started (couldn't read any save) · **Newer save (block)** · **Welcome back** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
 | — | Dev: text and content test · Dev: haggle lab · Dev: face sheet · Dev: golden replays (Phase 11) | development builds only | Dev menu | — | — | 1–3 · 6 |
 | 11 | Workshop | none | Push: stall; a notification | E: no slots in use · Er: — · O: n/a | Restoration item gone → stall, with a note (§1.6) | after G3 |
 | 12 | Assistants | none | Push: stall | E: none hired | — | after G3 |
