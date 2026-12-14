@@ -40,9 +40,11 @@ final class HaggleMiddle extends Table {
     private final PriceTag tag;
     private final OfferHistory history;
     /**
-     * A first-time hint, at the top so it scrolls with the rest: at XL text on a 316 dp phone it's taller than
-     * the room above the panel (DESIGN, "the haggle screen after G1"). Empty, and no height, without one.
+     * A lasting error banner ("Couldn't save…"), then a first-time hint, at the top so they scroll with the rest:
+     * at XL text on a 316 dp phone either is taller than the room above the panel, which covered them when they
+     * sat above the middle (DESIGN §2; the error banner Phase 13). Empty, and no height, without one.
      */
+    private final Cell<Actor> errorRow;
     private final Cell<Actor> hintRow;
 
     HaggleMiddle(Styles styles, HaggleFlow flow, PlatformServices platform) {
@@ -79,6 +81,8 @@ final class HaggleMiddle extends Table {
         history = new OfferHistory(styles, flow);
 
         top().left();
+        errorRow = add((Actor) null).growX();
+        row();
         hintRow = add((Actor) null).growX();
         row();
         add(customer).growX().row();
@@ -87,14 +91,23 @@ final class HaggleMiddle extends Table {
         add(history).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
     }
 
-    /** The hint at the top of the middle, or none. */
+    /** The error banner at the top of the middle, or none. */
+    void showError(Actor banner) {
+        show(errorRow, banner);
+    }
+
+    /** The hint at the top of the middle, under any error banner, or none. */
     void showHint(Actor hint) {
-        if (hint == null) {
-            hintRow.clearActor();
-            hintRow.padBottom(0);
+        show(hintRow, hint);
+    }
+
+    private void show(Cell<Actor> row, Actor banner) {
+        if (banner == null) {
+            row.clearActor();
+            row.padBottom(0);
         } else {
-            hintRow.setActor(hint);
-            hintRow.padBottom(Space.BETWEEN);
+            row.setActor(banner);
+            row.padBottom(Space.BETWEEN);
         }
         invalidateHierarchy();
     }

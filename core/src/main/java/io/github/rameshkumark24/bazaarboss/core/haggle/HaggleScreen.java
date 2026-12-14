@@ -17,7 +17,6 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
-import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
@@ -41,9 +40,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash; the goal bar and any banner, a first-time
- * hint among them (Phase 12a); the middle ({@link HaggleMiddle}): the customer, the item with its worth and price
- * tag, what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
+ * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash; the goal bar; the middle
+ * ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item with its worth and price tag,
+ * what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
  * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
  * text on a small phone), and the controls stay inside the safe insets. It renders what {@link HaggleFlow} hands
  * it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
@@ -61,7 +60,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private final DfLabel cash;
     private final GameButton pause;
     private final GoalBar goal;
-    private final Table banners = new BannerColumn();
     private Banner errorBanner;
     private SaveProblem errorShown;
     /** The first-time hint showing during a haggle, by its line; on a result, its card holds the hint instead. */
@@ -140,7 +138,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
 
         addActor(top);
         addActor(goal);
-        addActor(banners);
         addActor(scroll);
         addActor(panel);
         flow.attach(this);
@@ -237,15 +234,17 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
             return;
         }
         if (errorBanner != null) {
-            errorBanner.remove();
             errorBanner = null;
         }
         errorShown = problem;
         if (problem != null) {
             String words = Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED);
             errorBanner = new Banner(styles, Banner.Kind.ERROR, words);
-            banners.add(errorBanner).growX().padBottom(Space.S8).row();
+            // At the top of the middle, scrolled to: below a scrolled-down history it would appear out of sight.
+            scroll.setScrollY(0);
+            scroll.updateVisualScroll();
         }
+        content.showError(errorBanner);
         if (pauseCard != null) {
             // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
             pauseCard = Cards.pause(styles, view, problem == null, flow::resume, onSettings);
@@ -278,19 +277,12 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         goal.invalidate();
         float goalHeight = goal.getPrefHeight();
         goal.setBounds(left + Space.SIDE, top.getY() - Space.S8 - goalHeight, inner, goalHeight);
-        banners.setWidth(inner);
-        banners.invalidate();
-        banners.validate();
-        banners.invalidate();
-        float bannerHeight = banners.getChildren().size == 0 ? 0 : banners.getPrefHeight();
-        banners.setBounds(left + Space.SIDE, goal.getY() - Space.S8 - bannerHeight, inner, bannerHeight);
-        float scrollTop = banners.getChildren().size == 0 ? goal.getY() - Space.S8 : banners.getY();
+        float scrollTop = goal.getY() - Space.S8;
         // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
         scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, scrollTop - panelHeight));
         // Laid out here, inside this group's own validate, so wrapped lines settle in the same frame.
         top.validate();
         goal.validate();
-        banners.validate();
         scroll.validate();
         panel.validate();
         // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under
