@@ -32,9 +32,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
-import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
-import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.List;
@@ -131,10 +129,11 @@ public class BazaarBossGame extends ApplicationAdapter {
         switch (loaded.kind()) {
             case LOADED:
             case REPAIRED:
+            case RESTORED_FROM_BACKUP:
                 game = Game.resume(loaded, pack, sink, version);
                 break;
             case UNREADABLE:
-                setAside(files);
+                // The loader has moved the files into broken/, kept for a report (TRD §4.10 step 3).
                 unreadable = true;
                 game = Game.newGame(pack, new SystemClock(), sink, new SecureRandom().nextLong(), version);
                 break;
@@ -142,20 +141,10 @@ public class BazaarBossGame extends ApplicationAdapter {
                 game = Game.newGame(pack, new SystemClock(), sink, new SecureRandom().nextLong(), version);
                 break;
             default:
-                throw new IllegalStateException("the slice's loader doesn't return " + loaded.kind());
+                throw new IllegalStateException("a newer save never reaches a game: " + loaded.kind());
         }
         game.warmUp();
         flow = new HaggleFlow(game);
-    }
-
-    /** An unreadable save goes to broken/, kept for a report, before a new game takes its place (TRD §4.10). */
-    private static void setAside(FileSaveFiles files) {
-        try {
-            files.moveToBroken(SaveFiles.Slot.GAME);
-        } catch (IOException e) {
-            // The new game's first commit replaces it; only the copy for a report is lost.
-            Gdx.app.error("BazaarBoss", "couldn't move the unreadable save to broken/", e);
-        }
     }
 
     /**

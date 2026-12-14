@@ -38,6 +38,20 @@ public final class FileSaveFiles implements SaveFiles {
     }
 
     @Override
+    public long writtenAtMs(Slot slot) {
+        return folder.slot(slot).lastModified();
+    }
+
+    @Override
+    public Slot interruptedLoad() {
+        return null;
+    }
+
+    @Override
+    public void beginLoad(Slot slot) {
+    }
+
+    @Override
     public void moveToBroken(Slot slot) throws IOException {
         File broken = folder.broken();
         if (!broken.isDirectory() && !broken.mkdirs()) {
