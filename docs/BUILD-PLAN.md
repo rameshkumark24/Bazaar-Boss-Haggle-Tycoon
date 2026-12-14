@@ -65,13 +65,15 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 |---|---|---|---|---|
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
-| **M2** — every v1 feature | 13–29 | **17** | — | Every v1 screen and feature, on the phone |
+| **M2** — every v1 feature | 13–29 | **About 24**, re-estimated 2026-12-14 (was 17) | — | Every v1 screen and feature, on the phone |
 | **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
 **v1 is about 31 build sessions**, against the Business verdict's 34 (17 slices × 2). The spikes add about 5; finer phases absorb the review sessions. At ~2.5 sessions a week (5 hours), that's about **12–13 weeks of building, plus about 4 weeks of waiting** (the test, G1, the closed test and the review). CURRENT STATE tracks sessions against these numbers. **A milestone that slips by half is a signal to re-plan, not to push.**
 
 *Re-estimated 2026-12-02, by the owner's decision after doc check 2:* M1 takes about 16 sessions, not 9, because Phase 6 laid the architecture in 5 sessions against 1; Phase 8 ran on estimate. So v1 is about 38 sessions, about 15 weeks of building. M1 keeps its scope. M2 is re-planned after G1, which decides whether it's built at all.
+
+*Re-estimated 2026-12-14, by the owner's decision after G1:* M1 ran at about 1.4 times its estimate (about 22 sessions against 16), so M2 is about 24 sessions, not 17. Its scope stays, except what Phase 12a pulls forward from Phases 15, 19 and 22. v1 is then about 56 sessions in all: about 22 used, about 5 for Phase 12a, about 24 for M2 and 5 for M3. That's about 34 still to build, about 14 weeks at 2.5 sessions a week.
 
 ---
 
@@ -1699,8 +1701,9 @@ BUILD (decided in the plan, the PRD first; these are the leads):
 - **Too easy.** The bot tournament (`sim/reports/bot-tournament.csv`, Phase 9) shows it: 5 of the 7 bots close every deal with every personality, even `honest`, which takes the first price without haggling. It loses money on average, but never a deal, so nothing a player does ends a haggle badly.
 - **Random.** The player has nothing to judge a price against, so a profit or a loss on the deal card arrives without a visible cause. Give the player an anchor before they offer, such as what the item is roughly worth, and make each round's line say why the customer moved (DR10), without ever showing or hinting the walk-away price (DR7).
 - **Unclear on first play.** Who is buying, who is selling, and what a good deal is: a few first-time hints on the first customers, pulled forward from Phase 22; and a visible goal for the day, pulled forward in a small form from Phase 19.
+- **One item.** Every customer brings the same brass lamp. *Added by the owner (2026-12-14):* 4–5 more everyday items, plain (no clues or fakes), pulled forward from Phase 15.
 
-OUT OF SCOPE: The stall, the auction, items' clues and Inspect, sound, new art, the voice picker and Settings (Phases 14–23); a save-format change beyond what a new rule needs.
+OUT OF SCOPE: The stall, the auction, clues, fakes and Inspect, sound, new art, the voice picker and Settings (Phases 14–23); a save-format change beyond what a new rule needs.
 
 EDGE CASES: From the plan; at least HE-3 (the call-back and "Last price?") and every rule the tuning touches.
 
@@ -1708,20 +1711,26 @@ TESTS: The bot tournament re-run, with DR11 still holding and the stakes check t
 
 READS: PRD §7.2, F1–F3, §12.3; LLD's haggle and haggle-screen parts; DESIGN for the haggle screen and hints; `sim/reports/bot-tournament.csv`; EDGE-CASES for the haggle.
 
-DONE WHEN (proposed with the plan; the owner sets them):
-1. PRODUCT — Each rule the rework changes or adds is in PRD §7 or F1–F3 first, with its why → the PRD change.
-2. TESTS — `./gradlew check` passes, and the bot tournament shows DR11 holding and the plan's stakes check passing → its report.
-3. USER — Screenshots of the first customers' hints and of a haggle, at M and XL text, answered against DESIGN §10 → the screenshots.
+DONE WHEN (approved by the owner with the plan, 2026-12-14):
+1. PRODUCT — Each rule the rework changes or adds is in the PRD first, with its why: the condition and market price in the haggle, the walk-away spread (DR6), the stakes rule, the first-time hints, the goal bar, who's here and who's next, and the new items; DESIGN has the screen's changes; PRD's data table has the two new saved fields → the doc changes.
+2. TESTS — `./gradlew check` passes, and the bot tournament shows DR11 holding and no habit but `honest` and `last-price-first` closing every deal with every personality → its report.
+3. USER — Screenshots of a seller's and a buyer's haggle with the condition and market price, the first hints, a deal card against the market price, and the goal bar, at M and XL text, answered against DESIGN §10 → the screenshots.
 4. USER — The owner plays it fresh on the phone (storage cleared) and says whether it's still random, too easy or unclear → the owner's word in chat. It stands in for G1's re-test (2026-12-14).
 
-ASK FIRST IF: The rework needs more than about 4 sessions; a fix would show or hint the walk-away price (DR7); DR11 can't hold together with the stakes.
+ASK FIRST IF: The rework needs more than about 5 sessions; a fix would show or hint the walk-away price (DR7); DR11 can't hold together with the stakes.
 
 DEPENDS ON: Phase 12.
 
 PLAN MODE: Yes: it changes the haggle's rules, so the PRD changes first.
 
 PROGRESS:
-- Not started.
+- **The plan, approved by the owner (2026-12-14),** with the 4–5 new items added. About 5 sessions. It starts on its own branch, cut from `main` once Phase 12 is merged.
+  1. **The docs first.** PRD: the condition and market price in the haggle (F2, and F4 until Inspect arrives); DR6's spread; a stakes rule beside DR11; the first-time hints (pulled from Phase 22); the goal bar fed by haggled profit (pulled from Phase 19); who's here and who's next; the new items; the data table's two new saved fields (goal progress, hints seen). DESIGN: the haggle screen's value row, the hint, the goal bar and the deal card's market line.
+  2. **The rules** (`logic`): each walk-away price drawn up to 10% either side of the personality's usual share of the item's worth, seeded per visit and fixed when the haggle starts (DR6); never below DR9's floor. The market price (the item's worth in its condition) in the haggle's view; DR7 still hides the walk-away. Goal progress and hints seen in the save.
+  3. **The tuning:** the haggle lab and the bot tournament, until a deal is no longer certain: stalling and insults make customers walk more often. A new test beside DR11's: no habit but `honest` and `last-price-first` closes every deal with every personality.
+  4. **The screen** (`core`): the condition and market price; "a seller with a lamp" or "a buyer for your lamp" on arrival, and who's next on the deal card; the first-time hints, each once; the goal bar; the deal card against the market price ("₹140 below market").
+  5. **The items and the lines:** 4–5 plain everyday items with base and scrap values, and every new line in all three voices.
+  6. **The proof:** `check`; the tournament's report; the golden replays re-recorded, each change explained; screenshots at M and XL on the emulator; then the release build on the owner's phone, played fresh, for the owner's verdict (DONE WHEN 4).
 
 ---
 
@@ -1820,7 +1829,7 @@ STATUS: NOT STARTED
 GOAL: Forty items in about six categories, each with its condition, rarity, fake chance and 2–3 clues. Inspect shows the clues in words. A fake always has a clue that gives it away, and "Found X of 40" counts each new kind once.
 
 BUILD:
-- **Content:** 40 items, validated: every item has all six properties and 2–3 clues; every fake has a giveaway clue (DR21).
+- **Content:** 40 items, validated: every item has all six properties and 2–3 clues; every fake has a giveaway clue (DR21). *Phase 12a (2026-12-14)* adds 4–5 plain items and shows the condition and market price in the haggle; this phase gives those items their clues, and decides whether the condition stays shown before an Inspect.
 - **`stock.ItemFactory`:** fake or genuine, fixed at creation (DR20).
 - **`stock.Clues`** and Inspect, with Q4's recommended cost: each tap mid-haggle reveals one clue and costs a point of patience; in the godown, inspecting is free.
 - **The Inspect screen,** reached from the haggle, with "Look closer" for clues not yet found.
@@ -1976,7 +1985,7 @@ BUILD:
   - "No deals today"; "Your first deal will show here."; a loss shown with a Lesson
 - **`player.Goal`:**
   - profit since the last tier, only rising, only from haggled sales; a 20% head start; capped at 100% (DC-2)
-- **The goal bar on the stall:** "₹18,400 of ₹25,000".
+- **The goal bar on the stall:** "₹18,400 of ₹25,000". *Phase 12a (2026-12-14)* builds a first goal bar, fed by haggled profit; this phase moves it onto the stall and ties it to the tier-up.
 - **Upgrade on the kanakku** opens the tier-up card, once per tier, owed across a restart (LC-3).
 - After the shop: the showroom reads "Coming in an update", and the next goal is "Find all 40 items" (Q7's recommendation).
 - **The teaser** comes true the next day (DR27).
@@ -2103,7 +2112,7 @@ BUILD:
   - privacy policy and terms (from Phase 7)
   - credits and licences, with the OFL and Apache texts
   - the app and save versions
-- **Hints:** one line each, the first time; seen only when dismissed.
+- **Hints:** one line each, the first time; seen only when dismissed. *Phase 12a (2026-12-14)* builds the haggle's first hints; this phase adds the rest.
 
 OUT OF SCOPE: Report, Start over and the crash note (Phase 25); sound effects (Phase 23).
 
@@ -2848,7 +2857,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE on `phase-12-g1`, waiting for its merge. Phase 12a is next; its plan comes to the owner first. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE on `phase-12-g1`, waiting for its merge. Phase 12a is next: its plan is approved, and it starts once Phase 12 is merged. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 11, the G1 build** (items 1–9 in its PROGRESS):
   - every customer has their own face, from the visit and their gender, in each mood, drawn off the frame and faded in
@@ -2940,8 +2949,9 @@ PROGRESS:
 - **Decided for Phase 6 (the owner, 2026-12-01), all as recommended:** the modal card's actions sit 16 dp from its edges (concentric corners); `info` and `error` joined the icon subset; offers only rise.
 - **On the phone, for Phase 6:** haggle, accept, walk away, pause; swipe the game away mid-haggle and reopen it; try XL text.
 - **Phase 12 is DONE** (2026-12-14), on `phase-12-g1`, waiting for its merge. G1, round 1: P1–P5 each stopped before 10 minutes and none asked to continue (0 of 5; it needs 3). They found the haggle random, too easy and unclear on first play. The owner's decision: one rework (Phase 12a), then M2 without a re-test. DONE WHEN 2 passed; DONE WHEN 1 is met short of its detail (no exact minutes or quotes), closed by the owner.
-- **Next: Phase 12a, the haggle rework** (PLAN MODE: yes). Its plan goes to the owner first; Phase 13 and the rest of M2 follow it.
-- **M2's re-plan** (as decided after doc check 2; *for the owner's review*): M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a). At that rate M2's 17 sessions become about 24. Its scope stays, except that Phase 12a pulls first-play hints forward from Phase 22 and a small day goal from Phase 19, so those phases shrink to match.
+- **Next: Phase 12a, the haggle rework.** Its plan is approved; Phase 13 and the rest of M2 follow it.
+- **M2's re-plan, accepted by the owner (2026-12-14):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
+- **Phase 12a's plan is approved** (2026-12-14), with the 4–5 items added: about 5 sessions, in its PROGRESS. It starts once Phase 12 is merged.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
@@ -2977,8 +2987,8 @@ PROGRESS:
 | Group | Estimate | Used | Status |
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
-| M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a: M2's re-plan is in **Next**, for the owner's review |
-| M2 (Phases 13–29) | 17 | 0 | — |
+| M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
+| M2 (Phases 13–29) | About 24, re-estimated 2026-12-14 (was 17) | 0 | — |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
