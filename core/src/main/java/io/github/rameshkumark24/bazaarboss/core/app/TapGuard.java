@@ -1,11 +1,12 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
-import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.TurnRef;
 
 /**
  * Holds a command's result until its commit is on disk (TRD §3.2; HO-2, HO-3): the screen stays busy and
  * ignores taps, then shows the step. A double tap can't make two deals, and nothing appears that a kill could
- * take back. A failed commit still shows its step: play goes on, and the banner says why (F15 AC4).
+ * take back. A failed commit still shows its step: play goes on, and the banner says why (F15 AC4). What the
+ * step shows is the caller's: the haggle's next round, or the stall after its Continue (Phase 14).
  */
 public final class TapGuard {
 
@@ -13,12 +14,10 @@ public final class TapGuard {
     public interface Display {
         /** Busy while a commit runs; {@code tapped} is the control that started it, or null. */
         void busy(boolean busy, Object tapped);
-
-        void show(HaggleStep step);
     }
 
     private final Display display;
-    private HaggleStep pending;
+    private Runnable pending;
     private long waitingFor = -1;
 
     public TapGuard(Display display) {
@@ -29,10 +28,10 @@ public final class TapGuard {
         return pending != null;
     }
 
-    /** A command went through: its step waits for the commit of its turn. */
-    public void hold(HaggleStep step, Object tapped) {
-        pending = step;
-        waitingFor = step.turn().value();
+    /** A command went through, committing this turn: {@code then} shows its step once that commit is on disk. */
+    public void hold(TurnRef turn, Runnable then, Object tapped) {
+        pending = then;
+        waitingFor = turn.value();
         display.busy(true, tapped);
     }
 
@@ -51,10 +50,10 @@ public final class TapGuard {
     }
 
     private void release() {
-        HaggleStep step = pending;
+        Runnable then = pending;
         pending = null;
         waitingFor = -1;
         display.busy(false, null);
-        display.show(step);
+        then.run();
     }
 }

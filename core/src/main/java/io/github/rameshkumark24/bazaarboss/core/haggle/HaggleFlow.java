@@ -7,11 +7,14 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
+import java.util.function.Consumer;
 
 /**
  * The haggle screen's side of the game: it sends each command with the turn it last showed (IN-1), holds the
  * result until it's saved (TapGuard), and keeps what's only the UI's (LLD §2.1): the offer chosen on the
- * slider and whether Pause is up. It outlives its screen, so a rebuilt screen shows exactly this (LC-2).
+ * slider and whether Pause is up. It outlives its screen, so a rebuilt screen shows exactly this (LC-2). The
+ * stall serves a customer ({@link #begin}), and Continue on their result goes back to it (Phase 14): between
+ * customers it shows nothing.
  */
 public final class HaggleFlow implements TapGuard.Display {
 
@@ -21,6 +24,7 @@ public final class HaggleFlow implements TapGuard.Display {
     private final Game game;
     private final TapGuard guard = new TapGuard(this);
     private HaggleDisplay display;
+    /** The haggle or result showing; null at the stall, between customers. */
     private HaggleStep shown;
     /** The last haggle shown: a rebuilt screen draws it behind the result it ended in. */
     private HaggleStep lastHaggle;
@@ -28,20 +32,41 @@ public final class HaggleFlow implements TapGuard.Display {
     private boolean paused;
     /** The visit whose "Earlier offers" the player opened (DV-2): kept here, since the screen is built again. */
     private long historyOpened = Long.MIN_VALUE;
+    /** Where Continue goes: the stall, with the step it ended on (Phase 14). */
+    private Consumer<StallStep> toStall = step -> { };
 
+    /** A game in a haggle, or owed a result, shows it; one at the stall waits for {@link #begin}. */
     public HaggleFlow(Game game) {
         this.game = game;
-        throughTheStall(game);
-        this.shown = game.haggle().current();
-        this.chosen = startingOffer(shown);
-        if (shown.haggle() != null) {
-            lastHaggle = shown;
+        if (!game.atStall()) {
+            show(game.haggle().current());
         }
+    }
+
+    /** Where Continue takes the player: the app shows the stall with this step and takes the haggle away. */
+    public void onBackAtStall(Consumer<StallStep> action) {
+        toStall = action;
+    }
+
+    /** Whether a haggle, or the result it ended in, is showing: false at the stall. */
+    public boolean active() {
+        return shown != null;
+    }
+
+    /** The stall served a customer: their haggle shows from its first round, with nothing left of the last. */
+    public void begin() {
+        paused = false;
+        lastHaggle = null;
+        historyOpened = Long.MIN_VALUE;
+        show(game.haggle().current());
     }
 
     /** A new screen shows the flow as it stands. */
     public void attach(HaggleDisplay screen) {
         this.display = screen;
+        if (shown == null) {
+            return;
+        }
         if (shown.haggle() == null && lastHaggle != null) {
             screen.render(lastHaggle, startingOffer(lastHaggle));
         }
@@ -114,41 +139,24 @@ public final class HaggleFlow implements TapGuard.Display {
     }
 
     /**
-     * Continue, from a deal result or a Lesson: back at the stall, and on to the next customer, a seller or a
-     * buyer (decision E).
+     * Continue, from a deal result or a Lesson: back to the stall, where the player chooses whom to serve next,
+     * once it's saved (F6 AC3; Phase 14). After the day's last customer, the stall is in its evening.
      */
     public void next(Object tapped) {
         if (canAct()) {
-            if (!game.haggle().continueToNext(shown.turn()).isOk()) {
-                show(game.haggle().current());
-                return;
-            }
-            throughTheStall(game);
-            submit(Outcome.ok(game.haggle().current()), tapped);
-        }
-    }
-
-    /**
-     * Until the stall has its screen (Phase 14, item 5, which removes this), the flow passes through it as a
-     * player would: the first in line is served, and after the day's last customer the next day starts and the
-     * stall opens. A launch that finds the game at the stall does the same.
-     */
-    static void throughTheStall(Game game) {
-        for (int step = 0; step < 20 && game.atStall(); step++) {
-            StallStep stall = game.stall().current();
-            if (stall.evening()) {
-                game.stall().startNextDay(stall.turn());
-            } else if (stall.morning()) {
-                game.stall().openStall(stall.turn());
+            Outcome<StallStep> outcome = game.haggle().continueToNext(shown.turn());
+            if (outcome.isOk()) {
+                StallStep stall = outcome.view();
+                guard.hold(stall.turn(), () -> leave(stall), tapped);
             } else {
-                game.stall().serve(stall.turn(), stall.waiting().get(0).visitId());
+                refresh();
             }
         }
     }
 
     /** Pause, during a haggle: from its button, back, or the window losing focus. */
     public void pause() {
-        if (!paused && shown.haggle() != null) {
+        if (!paused && shown != null && shown.haggle() != null) {
             paused = true;
             display.showPause(true);
         }
@@ -197,8 +205,7 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
-    @Override
-    public void show(HaggleStep step) {
+    private void show(HaggleStep step) {
         shown = step;
         chosen = startingOffer(step);
         if (step.haggle() != null) {
@@ -217,16 +224,34 @@ public final class HaggleFlow implements TapGuard.Display {
     }
 
     private boolean canAct() {
-        return !guard.isBusy() && !paused;
+        return shown != null && !guard.isBusy() && !paused;
     }
 
     private void submit(Outcome<HaggleStep> outcome, Object tapped) {
         if (outcome.isOk()) {
-            guard.hold(outcome.view(), tapped);
+            HaggleStep step = outcome.view();
+            guard.hold(step.turn(), () -> show(step), tapped);
         } else {
-            // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
+            refresh();
+        }
+    }
+
+    /** The screen showed something no longer true: show what is (IN-1). Nothing was committed. */
+    private void refresh() {
+        if (game.atStall()) {
+            leave(game.stall().current());
+        } else {
             show(game.haggle().current());
         }
+    }
+
+    /** Back to the stall: nothing of this customer stays, and the app shows the stall with its step. */
+    private void leave(StallStep stall) {
+        shown = null;
+        lastHaggle = null;
+        paused = false;
+        historyOpened = Long.MIN_VALUE;
+        toStall.accept(stall);
     }
 
     /**

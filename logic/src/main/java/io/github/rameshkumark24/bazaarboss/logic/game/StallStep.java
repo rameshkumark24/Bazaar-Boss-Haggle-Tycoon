@@ -134,12 +134,14 @@ public final class StallStep {
     public static final class Item {
         private final long itemId;
         private final String itemDefId;
+        private final String itemLineId;
         private final int condition;
         private final boolean spokenFor;
 
-        Item(long itemId, String itemDefId, int condition, boolean spokenFor) {
+        Item(long itemId, String itemDefId, String itemLineId, int condition, boolean spokenFor) {
             this.itemId = itemId;
             this.itemDefId = itemDefId;
+            this.itemLineId = itemLineId;
             this.condition = condition;
             this.spokenFor = spokenFor;
         }
@@ -150,6 +152,11 @@ public final class StallStep {
 
         public String itemDefId() {
             return itemDefId;
+        }
+
+        /** Its name, as a line ID. */
+        public String itemLineId() {
+            return itemLineId;
         }
 
         public int condition() {
@@ -167,11 +174,13 @@ public final class StallStep {
         private final long visitId;
         private final NextCustomerView who;
         private final String itemDefId;
+        private final String itemLineId;
 
-        Waiting(long visitId, NextCustomerView who, String itemDefId) {
+        Waiting(long visitId, NextCustomerView who, String itemDefId, String itemLineId) {
             this.visitId = visitId;
             this.who = who;
             this.itemDefId = itemDefId;
+            this.itemLineId = itemLineId;
         }
 
         public long visitId() {
@@ -185,6 +194,11 @@ public final class StallStep {
         /** What they bring to sell, or the item of the player's they want. */
         public String itemDefId() {
             return itemDefId;
+        }
+
+        /** That item's name, as a line ID; null if what they wanted has gone (HE-7, settled as they're served). */
+        public String itemLineId() {
+            return itemLineId;
         }
     }
 }

@@ -105,6 +105,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
+│                        stall/ (Phase 14): StallScreen (the hub; under the haggle in the router) · StallMiddle · SlotTile · Scenery (the awning and the counter) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
@@ -565,7 +566,7 @@ Every number comes from TRD §0:
 
 ### 7.1 CODE: unit tests
 
-JUnit 5, in `logic`, `tools` and `core`. `core`'s tests run on the JVM with no GL (Phase 6): the writer with real files (§7.2), the screen's flow (`HaggleFlow`) and the art canvas. No network, no device. The whole suite runs in seconds.
+JUnit 5, in `logic`, `tools` and `core`. `core`'s tests run on the JVM with no GL (Phase 6): the writer with real files (§7.2), the screens' flows (`HaggleFlow`; `StallFlow` from Phase 14) and the art canvas. No network, no device. The whole suite runs in seconds.
 
 | What | How |
 |---|---|

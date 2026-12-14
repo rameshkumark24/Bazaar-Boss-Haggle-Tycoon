@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -34,8 +35,9 @@ final class Launch {
     private final SaveWriter writer;
     private FileSaveFiles files;
     private ContentPack pack;
-    /** Null while a newer save blocks the game. */
+    /** Null while a newer save blocks the game; the haggle's and the stall's flows share the game. */
     private HaggleFlow flow;
+    private StallFlow stall;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
     /** The launch cards not yet dismissed, in order. */
@@ -69,11 +71,13 @@ final class Launch {
             @Override
             public void committed(long seqUpTo) {
                 flow.committed(seqUpTo);
+                stall.committed(seqUpTo);
             }
 
             @Override
             public void commitFailed(long seq, SaveProblem problem) {
                 flow.commitFailed(seq, problem);
+                stall.commitFailed(seq, problem);
             }
         }, platform::post);
         SystemClock clock = new SystemClock();
@@ -103,6 +107,9 @@ final class Launch {
         markSeen(seen);
         game.warmUp();
         flow = new HaggleFlow(game);
+        stall = new StallFlow(game);
+        // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
+        stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
 
     ContentPack pack() {
@@ -112,6 +119,11 @@ final class Launch {
     /** The haggle's flow; null while a newer save blocks the game. */
     HaggleFlow flow() {
         return flow;
+    }
+
+    /** The stall's flow; null while a newer save blocks the game. */
+    StallFlow stall() {
+        return stall;
     }
 
     /** What the loader found in a newer save; null otherwise. */

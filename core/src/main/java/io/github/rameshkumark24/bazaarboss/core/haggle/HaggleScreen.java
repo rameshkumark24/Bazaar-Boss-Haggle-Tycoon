@@ -19,7 +19,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
-import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
@@ -40,8 +39,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash; the goal bar; the middle
- * ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item with its worth and price tag,
+ * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash (the goal bar is the stall's since Phase
+ * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item with its worth and price tag,
  * what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
  * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
  * text on a small phone), and the controls stay inside the safe insets. It renders what {@link HaggleFlow} hands
@@ -59,7 +58,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
-    private final GoalBar goal;
     private Banner errorBanner;
     private SaveProblem errorShown;
     /** The first-time hint showing during a haggle, by its line; on a result, its card holds the hint instead. */
@@ -108,7 +106,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         top.add(pause).left();
         top.add().expandX();
         top.add(purse).right();
-        goal = new GoalBar(styles);
 
         content = new HaggleMiddle(styles, flow, platform);
         scroll = new ScrollPane(content);
@@ -137,7 +134,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
 
         addActor(top);
-        addActor(goal);
         addActor(scroll);
         addActor(panel);
         flow.attach(this);
@@ -184,7 +180,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     @Override
     public void render(HaggleStep step, long chosenOffer) {
         cash.setText(IndianNumberFormat.rupees(step.cash()));
-        goal.show(step.goal().progress(), step.goal().target());
         view = step.haggle();
         showHint(view != null ? step.hintId() : null);
         if (view != null) {
@@ -271,18 +266,11 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         panel.setBounds(0, 0, width, panelHeight);
         float topHeight = top.getPrefHeight();
         top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);
-        goal.setWidth(inner);
-        goal.invalidate();
-        goal.validate();
-        goal.invalidate();
-        float goalHeight = goal.getPrefHeight();
-        goal.setBounds(left + Space.SIDE, top.getY() - Space.S8 - goalHeight, inner, goalHeight);
-        float scrollTop = goal.getY() - Space.S8;
+        float scrollTop = top.getY() - Space.S8;
         // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
         scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, scrollTop - panelHeight));
         // Laid out here, inside this group's own validate, so wrapped lines settle in the same frame.
         top.validate();
-        goal.validate();
         scroll.validate();
         panel.validate();
         // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under

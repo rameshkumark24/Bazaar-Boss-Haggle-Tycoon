@@ -2008,7 +2008,18 @@ PROGRESS:
     - **Golden replays recorded afresh:** the day's plan and the line changed every customer after the first, so each replay now plays three market days (open, serve 1st/2nd/3rd, Close on day 2, an item off and back on display, Start Day N+1) with the same kinds of haggle moves as before; a hash follows each result and each day's start and end. The headers say why.
     - `./gradlew --offline check`: `BUILD SUCCESSFUL`.
     - **DONE WHEN 2's test** (core, `ReplayThroughTheWriterTest.aReplayedDay_leavesExactlyItsDealsInTheSave`): both golden replays through the real `SaveWriter` and files; at every hash line the file on disk, read with the codec, holds exactly today's deals in order (one more after a deal, which is the one owed; none more after a Lesson), none in the morning or evening, and after each day the best deal ever is the best sale so far (the earlier on a tie).
-- **Left:** items 5–6. Item 5 removes `HaggleFlow.throughTheStall`.
+  - **Item 5, the stall screen** (2026-12-15), in `core`:
+    - **`core.stall`:** `StallScreen` (the top bar with the gear and the cash; the goal bar, moved off the haggle screen; the middle; the panel by the day's phase), `StallMiddle` (banners, the awning, the day and reputation, the counter with 4 slots in two columns, the customers waiting as list rows), `SlotTile`, `Scenery` (the awning and the counter, in the scene colours), and `StallFlow`, the haggle flow's twin: each tap goes with its turn and its step shows once saved; serving opens the haggle; a day's end, once saved, runs `SaveWriter.rotateBackups(false, …)`, which the writer's queue keeps after the day's last commit (TRD §4.10; SV-8).
+    - **The router:** the stall is the root; a served customer's haggle is pushed over it (`BazaarBossGame.openHaggle`), and its Continue, once saved, pops back (`HaggleFlow.onBackAtStall`). A launch lands where the save says: a haggle or an owed result over the stall; a new game's first haggle over a stall it hasn't seen yet. `HaggleFlow.throughTheStall` is gone; `HaggleFlow.begin()` opens a served customer's haggle; `TapGuard` now holds what to show (a `Runnable`), so the haggle's Continue can hand the stall its step.
+    - **Back:** `BackDispatcher`'s new stall row asks "Leave the game?" (Stay, back's own choice · **Leave game**; F15 AC6). The card says whether the stall is saved, as Pause does.
+    - **The display from the stall** (F6 AC2, the owner's answer): an "Empty" slot opens "Put on display", the items off display as list rows; a displayed item comes off at once, with no question (DESIGN §7: it can be undone); an item a waiting buyer holds says so and takes no taps.
+    - **Logic:** `StallStep.Item` and `Waiting` carry the item's name line, so core never looks an item up.
+    - **Content:** 21 `ui_` lines (English only, like the rest of `ui_`); `ui_next_day_over`'s apostrophe made curly (DESIGN §7).
+    - **`palette.py`:** the pair `text-muted` on `surface-tonal-pressed`, a pressed slot's caption: 4.53:1, passing 4.5.
+    - **Docs:** DESIGN "The stall" (the layout, decided here) and the goal bar's row; LLD's `stall/`; APP-FLOW row 2's error state is a banner, as on every screen (it said a card).
+    - **Tests:** `StallFlowTest` (8: a new game haggling over the stall, serving once saved however many taps, a stale tap, Close and the next morning with one rotation, the day's last customer bringing the evening, display off and back on, a failed commit's banner, a rebuild); `HaggleFlowTest` (Continue goes back to the stall once saved, where a haggle's taps do nothing; the rest serve the next customer at the stall); `BackDispatcherTest` (+2: the stall's row, and Pause on a haggle over the stall).
+    - `./gradlew --offline check`: `BUILD SUCCESSFUL`.
+- **Left:** item 6, the proof: DONE WHEN 1–5 on `Medium_Phone_API_36.1`, at M and at XL on 316 dp.
 
 ## Phase 15 — Items, clues and Inspect
 

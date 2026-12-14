@@ -255,16 +255,19 @@ public final class Game {
         }
         List<StallStep.Waiting> waiting = new ArrayList<>();
         for (Visit visit : state.day().waiting()) {
+            String itemDefId = waitingItemDefId(visit);
             waiting.add(new StallStep.Waiting(visit.id(), NextCustomerView.of(visit,
-                    pack.customerType(visit.customerTypeId())), waitingItemDefId(visit)));
+                    pack.customerType(visit.customerTypeId())), itemDefId,
+                    itemDefId == null ? null : pack.item(itemDefId).nameLineId()));
         }
         PlayerState player = state.player();
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
                 Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId);
     }
 
-    private static StallStep.Item itemView(OwnedItem item) {
-        return new StallStep.Item(item.id(), item.itemDefId(), item.condition(), item.reserved());
+    private StallStep.Item itemView(OwnedItem item) {
+        return new StallStep.Item(item.id(), item.itemDefId(), pack.item(item.itemDefId()).nameLineId(),
+                item.condition(), item.reserved());
     }
 
     /** What a waiting customer brings, or wants: an item that went shows nothing (HE-7 is settled as they're served). */

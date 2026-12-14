@@ -91,6 +91,7 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("text-muted", "surface-tonal", 4.5), ("text-disabled", "surface-raised", 3.0), ("on-accent", "accent", 4.5),
     ("on-accent", "accent-pressed", 4.5), ("profit", "surface-raised", 4.5), ("loss", "surface-raised", 4.5),
     ("scene-ink", "scene-paper", 4.5), ("accent", "surface", 3.0), ("text-muted", "divider", 3.0),
+    ("text-muted", "surface-tonal-pressed", 4.5),  # a display slot's caption while pressed (Phase 14)
 ]
 
 fitted = {}
