@@ -2007,7 +2007,8 @@ PROGRESS:
     - **Tests:** `DayPlannerTest` (5), `StallCommandsTest` (9: the line after the first customer, serving whom you choose, stale and out-of-phase taps, Close, the day's end and the next morning, the best deal, display, and both halves of HE-7), the lab's 100 weeks; tests that assumed Continue opens the next haggle now go through the stall (`Play.next`); the bohni test now checks that bohni comes back each morning; the loader's "result with nobody waiting" case became "the day's last result loads, and a stall with nobody to serve doesn't"; "a buyer who wants an item the godown doesn't hold" became a buyer *haggling* over one (a waiting one loads, HE-7).
     - **Golden replays recorded afresh:** the day's plan and the line changed every customer after the first, so each replay now plays three market days (open, serve 1st/2nd/3rd, Close on day 2, an item off and back on display, Start Day N+1) with the same kinds of haggle moves as before; a hash follows each result and each day's start and end. The headers say why.
     - `./gradlew --offline check`: `BUILD SUCCESSFUL`.
-- **Left:** items 5–6.
+    - **DONE WHEN 2's test** (core, `ReplayThroughTheWriterTest.aReplayedDay_leavesExactlyItsDealsInTheSave`): both golden replays through the real `SaveWriter` and files; at every hash line the file on disk, read with the codec, holds exactly today's deals in order (one more after a deal, which is the one owed; none more after a Lesson), none in the morning or evening, and after each day the best deal ever is the best sale so far (the earlier on a tie).
+- **Left:** items 5–6. Item 5 removes `HaggleFlow.throughTheStall`.
 
 ## Phase 15 — Items, clues and Inspect
 

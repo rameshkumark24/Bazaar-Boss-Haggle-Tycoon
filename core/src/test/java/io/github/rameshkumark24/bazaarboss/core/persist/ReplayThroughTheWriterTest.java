@@ -2,15 +2,19 @@ package io.github.rameshkumark24.bazaarboss.core.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.core.persist.TestDisks.QueuePoster;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
+import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.game.Replay;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
 import java.io.File;
@@ -20,7 +24,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,6 +90,88 @@ class ReplayThroughTheWriterTest {
             }
             assertTrue(resumed, name + " has a checkpoint to stop at");
         }
+    }
+
+    /**
+     * Phase 14's DONE WHEN 2: a replayed market day, through the real writer and files, leaves exactly its deals
+     * in the save. At each result the file holds today's deals in order: one more after a deal, which is the one
+     * owed, and none more after a Lesson. Each morning and evening there are none; as a day ends, its best sale
+     * becomes the best deal ever if it beats the one before (an earlier one keeps a tie; TRD §4.8).
+     */
+    @Test
+    void aReplayedDay_leavesExactlyItsDealsInTheSave() throws Exception {
+        int days = 0;
+        int dealsSeen = 0;
+        for (Path file : replays()) {
+            String name = file.getFileName().toString();
+            Replay replay = Replay.parse(name, new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
+            SaveFolder folder = new SaveFolder(new File(dir, "deals-" + name));
+            SaveWriter writer = SaveWriter.open(folder.key(), new FileSaveDisk(folder, TestDisks.REPLACE),
+                    renderThread);
+            ToGame listener = new ToGame();
+            Game game = replay.newGame(pack, writer.sinkFor(listener));
+            listener.game = game;
+            List<Long> todays = new ArrayList<>();
+            Map<Long, Long> profitOf = new HashMap<>();
+            Long everSeq = null;
+            Long everProfit = null;
+            for (int i = 0; i < replay.size(); i++) {
+                String where = replay.where(i);
+                if (!replay.isHash(i)) {
+                    List<Replay.Check> refused = replay.play(game, () -> null, i, i + 1);
+                    assertTrue(refused.isEmpty(), where + ": " + (refused.isEmpty() ? "" : refused.get(0).refused));
+                    continue;
+                }
+                assertTrue(writer.awaitIdle(5_000), where + ": the writer is still busy");
+                renderThread.runAll();
+                GameState saved = new SaveCodec().decode(new FileSaveFiles(folder).read(SaveFiles.Slot.GAME));
+                String phase = saved.day().phase().id();
+                if (!saved.owed().isEmpty() && saved.owed().get(0).kind() == OwedResult.Kind.DEAL) {
+                    int last = saved.day().deals().size() - 1;
+                    assertTrue(last >= 0, where);
+                    assertEquals(saved.owed().get(0).dealSeq(), saved.day().deals().get(last).seq(),
+                            where + ": the deal owed is the latest");
+                    todays.add(saved.owed().get(0).dealSeq());
+                    profitOf.put(saved.owed().get(0).dealSeq(), saved.day().deals().get(last).profit());
+                    dealsSeen++;
+                }
+                if (phase.equals("trading")) {
+                    assertEquals(todays, seqs(saved), where + ": exactly today's deals, in order");
+                    for (int k = 0; k < saved.day().deals().size(); k++) {
+                        assertEquals(saved.player().dayNumber(), saved.day().deals().get(k).day(), where);
+                    }
+                    continue;
+                }
+                assertTrue(saved.day().deals().isEmpty(), where + ": the " + phase + " has no deals");
+                if (phase.equals("evening") && !todays.isEmpty()) {
+                    days++;
+                    for (Long seq : todays) {
+                        Long profit = profitOf.get(seq);
+                        if (profit != null && (everProfit == null || profit > everProfit)) {
+                            everSeq = seq;
+                            everProfit = profit;
+                        }
+                    }
+                    todays.clear();
+                }
+                if (everSeq == null) {
+                    assertNull(saved.records().bestDealEver(), where);
+                } else {
+                    assertEquals(everSeq.longValue(), saved.records().bestDealEver().seq(), where + ": the best deal");
+                }
+            }
+        }
+        assertTrue(days >= 4, days + " days ended with deals in them");
+        assertTrue(dealsSeen >= 8, dealsSeen + " deals");
+    }
+
+    /** The seqs of the save's deals today, in order. */
+    private static List<Long> seqs(GameState saved) {
+        List<Long> seqs = new ArrayList<>();
+        for (int k = 0; k < saved.day().deals().size(); k++) {
+            seqs.add(saved.day().deals().get(k).seq());
+        }
+        return seqs;
     }
 
     private static List<Path> replays() throws IOException {
