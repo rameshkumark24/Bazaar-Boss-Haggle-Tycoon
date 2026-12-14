@@ -64,22 +64,28 @@ final class Scenery {
      */
     static final class Counter extends Table {
 
-        /** The top edge's height. */
+        /** The top lip's height. */
         static final float EDGE = Space.S8;
 
         private final Styles styles;
 
+        /**
+         * 12 dp here and the slots' own 4 put them 16 dp inside the body on every side, so their radius-8 corners
+         * sit concentric in its 24 (DESIGN §2.4).
+         */
         Counter(Styles styles) {
             this.styles = styles;
-            pad(EDGE + Space.S12, Space.S12, Space.S16, Space.S12);
+            pad(EDGE + Space.S12, Space.S12, Space.S12, Space.S12);
         }
 
+        /** The lip, then the body over it, 8 dp lower: the lip shows along the top and round its corners. */
         @Override
         protected void drawBackground(Batch batch, float parentAlpha, float x, float y) {
             batch.setColor(getColor().r, getColor().g, getColor().b, getColor().a * parentAlpha);
-            styles.drawables.rounded(Radius.R4, Palette.SCENE_COUNTER).draw(batch, x, y, getWidth(), getHeight());
-            styles.drawables.rounded(Radius.R4, Palette.SCENE_COUNTER_EDGE).draw(batch, x, y + getHeight() - EDGE,
-                    getWidth(), EDGE);
+            styles.drawables.rounded(Radius.R24, Palette.SCENE_COUNTER_EDGE).draw(batch, x, y, getWidth(),
+                    getHeight());
+            styles.drawables.rounded(Radius.R24, Palette.SCENE_COUNTER).draw(batch, x, y, getWidth(),
+                    getHeight() - EDGE);
         }
     }
 }
