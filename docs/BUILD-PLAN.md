@@ -1805,7 +1805,7 @@ PROGRESS:
 
 ## Phase 13 — Saves that survive anything
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: A damaged, unreadable, newer or half-written save never costs the player more than it must, and every case shows its card. A full phone shows a lasting banner while play goes on.
 
@@ -1846,6 +1846,19 @@ DEPENDS ON: Phase 12a (G1 didn't pass; the owner chose to go on after one rework
 PLAN MODE: Yes: the player's saved data.
 
 PROGRESS:
+- **The plan** (approved by the owner 2026-12-14, with three decisions):
+  - **Restore detection:** a marker in Android's no-backup folder, which Auto Backup never copies. A good save without the marker came from a restore: "Welcome back" shows once, then the marker is written. The owner's phone sees it once, the first time it runs this build.
+  - **"Couldn't read any save":** the card, the broken files kept and the reason "lost progress" now; its Report button arrives with Report a problem in Phase 25. The loading marker's crash note waits for Phase 25's crash notes too.
+  - **The branch:** cut from `main` after PR #23 merged Phase 12a.
+  - **Also in the plan:** there's no day end until Phase 14, so this phase builds the rotation and runs it at load only, and Phase 14 runs it at each day end. "Write to us" opens the email app with the game's contact address (CR12), the first time the app carries it. The Welcome back card's date is `stats.lastPlayedEpochDay`, which nothing updates today: the phase updates it at each launch. No new save field, so ASK FIRST isn't met.
+  - **Items,** each a commit:
+    1. **The docs first:** TRD §4.10 and §5.3 (the marker's contents, the no-backup marker, a replaced save kept in `broken/`, Write to us), APP-FLOW §1.3, PRD §6's cards; Phase 14's build list gains the day-end rotation, Phase 25's the card's Report button.
+    2. **Repair before reject (SV-3), in `logic`:** `Repairs` beside `Invariants`. A reservation held by a customer who has left is cleared; a buyer haggling or waiting whose item is free is given it again; a fully repaid loan becomes null; an id counter behind the ids in use is raised. Legal edges (₹0, reputation 0, an empty godown) load as they are. A fixture and a test for each; the v1 fixture compared value by value.
+    3. **The load in order, in `logic`:** the marker, then the save, `bak1`, `bak2`; a newer one at any step blocks, untouched (SV-7); all three damaged go to `broken/` and a new game starts; a save a backup replaced goes to `broken/` too. The outcome says which file loaded and its time. Tests over `MemorySaveFiles`.
+    4. **The files, in `core`:** the loading marker (written before the load, holding the file being loaded; cleared after the first frame; SV-6); the rotation, `bak2 ← bak1 ← game`, each through a temp file and a rename, at load only when the save differs from `bak1` (SV-8), never deleting to make room; the desktop's replace for each (SV-4). Integration tests through real files with `FaultySaveFiles`: a damaged save, all three, a newer `writtenBy` (the files' hashes the same before and after), the marker, ENOSPC.
+    5. **Launch routing and the cards, in `core`:** routing from the load's outcome alone (SV-9); Restored your backup from <date>; Couldn't read your save or its backups; the newer save with Update on Play and Write to us; Welcome back after a restore. Dates in one fixed English format (CL-3).
+    6. **The proof:** `check`; the storage fill on the emulator (DONE WHEN 3); the cards and the banner at M and XL on 316 dp (DONE WHEN 4); F15 AC2, AC3, AC4 and AC7 (DONE WHEN 5).
+- **Left:** items 1–6.
 
 ## Phase 14 — The stall and the market day
 
@@ -2924,7 +2937,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phase 12 is DONE and in `main` (PR #21). Phase 12a is DONE on `phase-12a-haggle-rework`, waiting for its review and merge; the branch also carries its plan's commit (PR #22). The owner played the rework fresh on the phone: "feels clear now, not random". M2 is next: Phase 13, saves that survive anything (plan mode). The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is IN PROGRESS on `phase-13-saves`, its plan approved. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
 
