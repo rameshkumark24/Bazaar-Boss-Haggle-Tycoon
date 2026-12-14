@@ -121,3 +121,18 @@ hint_buying,"Buy below the market price, sell above it: the difference is your p
 hint_patience,"Each round uses some patience, and an insulting offer uses more. At zero, the customer walks away.","Ovvoru round-um konjam patience edukkum, avamaanamaana offer innum adhigama. Zero aanaa customer poyiduvaanga.","Har round mein thoda patience jaata hai, aur insult wale offer mein zyada. Zero pe customer chale jaate hain.",120,"Hint, the first haggle: what ends a haggle badly (PRD F2)"
 hint_selling,Selling: start above the market price and come down slowly. Anything above what you paid is profit.,"Vikkum bodhu: market price-ku mela start panni, medhuva kammi pannunga. Neenga kuduthadhukku mela ellaam profit.","Bechte waqt: market price se upar shuru karo, dheere dheere neeche aao. Jo diya usse upar sab profit hai.",120,"Hint, the first haggle selling: ask above the market price (PRD F2)"
 hint_goal,Each sale’s profit fills the goal bar at the top. Fill it to open your own shop.,"Ovvoru sale-oda profit-um mela irukkura goal bar-a nirappum. Full aanaa, unga sondha kadai open pannalaam.","Har sale ka profit upar wali goal bar bharta hai. Poori bharo, aur apni dukaan kholo.",120,"Hint, the first deal result: what the goal bar is for (PRD F7)"
+ui_selling_to_you,"{customer}, selling to you",,,40,"Who's here, under the face: the customer sells to the player (F2, Phase 12a)"
+ui_buying_from_you,"{customer}, buying from you",,,40,"Who's here, under the face: the customer buys from the player (F2, Phase 12a)"
+ui_condition_1,Poor condition,,,24,"An item’s condition, worst of five (F2, Phase 12a)"
+ui_condition_2,Fair condition,,,24,"An item’s condition, second of five (F2, Phase 12a)"
+ui_condition_3,Good condition,,,24,"An item’s condition, third of five (F2, Phase 12a)"
+ui_condition_4,Very good condition,,,24,"An item’s condition, fourth of five (F2, Phase 12a)"
+ui_condition_5,Like new,,,24,"An item’s condition, best of five (F2, Phase 12a)"
+ui_worth,"{condition}, market price {price}",,,48,"Under the item’s name: its condition and market price (F2, Phase 12a)"
+ui_below_market,{price} below market,,,32,"Deal card: the price against the market price (F2 AC5, Phase 12a)"
+ui_above_market,{price} above market,,,32,"Deal card: the price against the market price (F2 AC5, Phase 12a)"
+ui_at_market,At the market price,,,32,"Deal card: the price equals the market price (F2 AC5, Phase 12a)"
+ui_next_selling,"Next: {customer}, selling",,,40,Result cards’ last line: the customer waiting sells to the player (F2 AC13)
+ui_next_buying,"Next: {customer}, buying",,,40,Result cards’ last line: the customer waiting buys from the player (F2 AC13)
+ui_goal,Shop: {progress} of {target},,,40,"The goal bar’s words, under the top bar (F7, Phase 12a)"
+ui_got_it,Got it,,,16,"A first-time hint’s button: it never shows again (F1, Phase 12a)"

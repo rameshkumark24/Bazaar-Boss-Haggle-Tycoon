@@ -5,13 +5,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
-import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
@@ -22,15 +20,12 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
-import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
 import io.github.rameshkumark24.bazaarboss.core.ui.Panel;
-import io.github.rameshkumark24.bazaarboss.core.ui.PatienceMeter;
-import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
-import io.github.rameshkumark24.bazaarboss.core.ui.SpeechLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -43,14 +38,16 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * The haggle (APP-FLOW row 3; PRD F2), in the waitlist sketch's order: the top bar with Pause and cash; the
- * customer's face, mood word, reason and patience; what they say; the item with its price tag; the offers so
- * far; then the bottom panel with the quick chips and "Last price?", the slider, and Walk away, Accept and
- * Offer, the one marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay
- * inside the safe insets. It renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through
- * the app's {@link ModalQueue}, and what back does is BackDispatcher's (APP-FLOW §1.7).
+ * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash; the goal bar and any banner, a first-time
+ * hint among them (Phase 12a); the middle ({@link HaggleMiddle}): the customer, the item with its worth and price
+ * tag, what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
+ * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
+ * text on a small phone), and the controls stay inside the safe insets. It renders what {@link HaggleFlow} hands
+ * it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
+ * BackDispatcher's (APP-FLOW §1.7).
  */
 public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, ScreenRouter.Screen {
 
@@ -63,23 +60,15 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
+    private final GoalBar goal;
     private final Table banners = new BannerColumn();
     private Banner errorBanner;
     private SaveProblem errorShown;
+    /** The first-time hint showing during a haggle, by its line; on a result, its card holds the hint instead. */
+    private String hintShown;
 
-    private final Table content = new Table();
+    private final HaggleMiddle content;
     private final ScrollPane scroll;
-    private final MoodFace face;
-    private final DfLabel who;
-    private final DfLabel mood;
-    private final DfLabel reason;
-    /** The reason's row: empty, and no height, before the first offer. */
-    private final Cell<DfLabel> reasonRow;
-    private final PatienceMeter patience;
-    private final SpeechLine speech;
-    private final DfLabel item;
-    private final PriceTag tag;
-    private final OfferHistory history;
 
     private final Panel panel;
     /** The quick chips and "Last price?": a row that wraps when it doesn't fit (XL text on a small phone). */
@@ -121,36 +110,9 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         top.add(pause).left();
         top.add().expandX();
         top.add(purse).right();
+        goal = new GoalBar(styles);
 
-        face = new MoodFace(styles, platform);
-        who = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
-        mood = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        reason = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
-        reason.setWrap(true, Align.left);
-        patience = new PatienceMeter(styles);
-        Table about = new Table();
-        about.add(who).left().row();
-        about.add(mood).left().row();
-        reasonRow = about.add(reason).growX().left();
-        about.row();
-        about.add(patience).growX().left().padTop(Space.S8);
-        Table customer = new Table();
-        customer.add(face).size(MoodFace.SIZE).top().padRight(Space.S12);
-        customer.add(about).growX().top();
-
-        speech = new SpeechLine(styles);
-        item = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        tag = new PriceTag(styles);
-        Table goods = new Table();
-        goods.add(item).left().expandX();
-        goods.add(tag).right().padRight(Space.S8);
-        history = new OfferHistory(styles, flow);
-
-        content.top().left();
-        content.add(customer).growX().row();
-        content.add(speech).growX().padTop(Space.BETWEEN).row();
-        content.add(goods).growX().padTop(Space.BETWEEN).row();
-        content.add(history).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
+        content = new HaggleMiddle(styles, flow, platform);
         scroll = new ScrollPane(content);
         // Never sideways: the content takes the screen's width, so a row too wide wraps instead of widening
         // everything, and a speech line wraps at the screen's edge (DESIGN §6; DV-2).
@@ -177,6 +139,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
 
         addActor(top);
+        addActor(goal);
         addActor(banners);
         addActor(scroll);
         addActor(panel);
@@ -230,15 +193,18 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     @Override
     public void render(HaggleStep step, long chosenOffer) {
         cash.setText(IndianNumberFormat.rupees(step.cash()));
+        goal.show(step.goal().progress(), step.goal().target());
         view = step.haggle();
+        showHint(view != null ? step.hintId() : null);
         if (view != null) {
             closeResult();
             showHaggle(view, chosenOffer);
         } else if (step.deal() != null) {
-            openResult(Cards.deal(styles, step.deal(), () -> flow.next(resultButton)));
+            openResult(Cards.deal(styles, step.deal(), step.next(), step.hintId(), () -> flow.next(resultButton)));
         } else {
             openResult(Cards.lesson(styles, step.walkedAway().lessonLineId(), step.walkedAway().reputationDelta(),
-                    step.walkedAway().reputationReasonId(), () -> flow.next(resultButton)));
+                    step.walkedAway().reputationReasonId(), step.next(), step.hintId(),
+                    () -> flow.next(resultButton)));
         }
         // Behind a result card is the haggle it ended; after a restart there is none, so nothing is drawn.
         scroll.setVisible(haggleDrawn);
@@ -312,26 +278,52 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         panel.setBounds(0, 0, width, panelHeight);
         float topHeight = top.getPrefHeight();
         top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);
+        goal.setWidth(inner);
+        goal.invalidate();
+        goal.validate();
+        goal.invalidate();
+        float goalHeight = goal.getPrefHeight();
+        goal.setBounds(left + Space.SIDE, top.getY() - Space.S8 - goalHeight, inner, goalHeight);
         banners.setWidth(inner);
         banners.invalidate();
         banners.validate();
         banners.invalidate();
         float bannerHeight = banners.getChildren().size == 0 ? 0 : banners.getPrefHeight();
-        banners.setBounds(left + Space.SIDE, top.getY() - Space.S8 - bannerHeight, inner, bannerHeight);
-        float scrollTop = banners.getChildren().size == 0 ? top.getY() - Space.S8 : banners.getY();
+        banners.setBounds(left + Space.SIDE, goal.getY() - Space.S8 - bannerHeight, inner, bannerHeight);
+        float scrollTop = banners.getChildren().size == 0 ? goal.getY() - Space.S8 : banners.getY();
         // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
         scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, scrollTop - panelHeight));
         // Laid out here, inside this group's own validate, so wrapped lines settle in the same frame.
         top.validate();
+        goal.validate();
         banners.validate();
         scroll.validate();
         panel.validate();
         // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under
         // "Earlier offers". Until they have, the game draws another frame (RenderOnDemand.needsAnotherFrame).
-        if (!needsLayout() && history.canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
-            history.collapse();
+        if (!needsLayout() && content.history().canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
+            content.history().collapse();
         }
         excludeSliderFromBackGesture();
+    }
+
+    /**
+     * The hint as a banner at the top of the middle, so it scrolls with it, until its "Got it" (DESIGN §2.7, row
+     * 10; F1).
+     */
+    private void showHint(String hintId) {
+        if (Objects.equals(hintId, hintShown)) {
+            return;
+        }
+        hintShown = hintId;
+        Banner hint = null;
+        if (hintId != null) {
+            hint = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId));
+            Banner tapped = hint;
+            hint.action(Strings.text(Strings.GOT_IT), () -> flow.dismissHint(tapped));
+        }
+        content.showHint(hint);
+        invalidate();
     }
 
     private void showHaggle(HaggleView haggle, long chosenOffer) {
@@ -341,32 +333,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
             scroll.setScrollY(0);
             scroll.updateVisualScroll();
         }
-        face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
-        who.setText(Strings.text(haggle.customerLineId()));
-        mood.setText(Strings.text(haggle.aboutCustomer(haggle.moodWordId())));
-        HaggleView.Line said = null;
-        HaggleView.Line offered = null;
-        for (HaggleView.Line line : haggle.offers()) {
-            if (line.byPlayer()) {
-                offered = line;
-            } else {
-                said = line;
-            }
-        }
-        // One line explains the mood: how your last offer landed (F2 AC1). None before your first.
-        if (offered == null) {
-            reasonRow.clearActor();
-        } else {
-            reason.setText(Strings.price(haggle.aboutCustomer(offered.reasonId()), offered.price()));
-            reasonRow.setActor(reason);
-        }
-        patience.show(haggle.patience(), haggle.patienceMax());
-        speech.say(said == null ? "" : Strings.price(haggle.aboutCustomer(said.reasonId()), said.price()));
-        item.setText(Strings.text(haggle.itemLineId()));
-        // Their price, both ways: "He asks" from a seller, "She offers" from a buyer.
-        tag.setCaption(Strings.text(haggle.aboutCustomer(haggle.buying() ? Strings.ASKS : Strings.OFFERS)));
-        tag.setAmount(haggle.priceOnTable());
-        history.show(haggle);
+        content.show(haggle);
         chips.clearChildren();
         chipButtons.clear();
         for (HaggleView.Quick quick : haggle.quick()) {

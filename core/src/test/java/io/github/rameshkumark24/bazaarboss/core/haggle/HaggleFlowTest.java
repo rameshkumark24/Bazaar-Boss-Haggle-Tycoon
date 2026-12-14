@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.haggle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -18,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -176,10 +178,13 @@ class HaggleFlowTest {
         fail("cash never ran short in 10 sellers: the test needs another seed");
     }
 
-    /** Selling, the mirror (PRD F2; DESIGN §2.7, 3): +25% first, then your last price, since it only comes down. */
+    /**
+     * Selling, the mirror (PRD F2; DESIGN §2.7, 3): +25% first, then your last price, since it only comes down.
+     * A buyer with patience for one offer starts elsewhere (the next test).
+     */
     @Test
     void sellingTheSliderStartsAtPlusTwentyFiveThenAtYourLastPrice() {
-        untilABuyer();
+        until(view -> !view.buying() && view.patience() > 1, "a buyer with patience for more than one offer");
         HaggleView view = display.rendered.haggle();
         long plus25 = chipPrice(view, 25);
         assertEquals(Math.max(view.offerMin(), Math.min(view.offerMax(), plus25)), display.chosen);
@@ -242,11 +247,46 @@ class HaggleFlowTest {
         assertTrue(rebuilt.paused, "LC-2: Pause survives a rebuild");
     }
 
-    /** Plays on, buying what's affordable, until a buyer is haggling. */
-    private void untilABuyer() {
-        for (int customer = 0; customer < 30; customer++) {
+    /**
+     * Phase 12a: a customer with patience for one offer (the busy shopper) starts the slider at the stop nearest
+     * their price, so Offer straight away closes the deal instead of losing them (DESIGN §2.7, 3).
+     */
+    @Test
+    void aOnePatienceCustomer_startsTheSliderNextToTheirPrice_andOfferStraightAwayCloses() {
+        until(view -> view.patience() <= 1 && view.offers().size() == 1, "a customer with patience for one offer");
+        HaggleView view = display.rendered.haggle();
+        assertEquals(view.buying() ? view.offerMax() : view.offerMin(), display.chosen);
+        flow.offer("offer");
+        flow.committed(lastCommit());
+        assertNull(display.rendered.haggle(), "their one offer ends the haggle");
+        assertNotNull(display.rendered.deal(), "and it's a deal, at the offer");
+        assertEquals(view.buying() ? view.offerMax() : view.offerMin(), display.rendered.deal().price());
+    }
+
+    /** F1: "Got it" saves the hint as seen and the next one shows; with none showing, it does nothing. */
+    @Test
+    void gotItOnAHint_showsTheNext_andWithNoneShowingDoesNothing() {
+        String first = display.rendered.hintId();
+        assertNotNull(first, "the first haggle has a hint");
+        flow.dismissHint("got it");
+        assertTrue(display.busy, "it waits for its commit, as every command does");
+        flow.committed(lastCommit());
+        assertNotEquals(first, display.rendered.hintId());
+        while (display.rendered.hintId() != null) {
+            flow.dismissHint("got it");
+            flow.committed(lastCommit());
+        }
+        int before = commits.size();
+        flow.dismissHint("got it");
+        assertEquals(before, commits.size(), "no hint, nothing committed");
+        assertFalse(display.busy);
+    }
+
+    /** Plays on, buying what's affordable and selling at the price, until {@code wanted} is haggling. */
+    private void until(Predicate<HaggleView> wanted, String what) {
+        for (int customer = 0; customer < 60; customer++) {
             HaggleView view = display.rendered.haggle();
-            if (!view.buying()) {
+            if (wanted.test(view)) {
                 return;
             }
             if (view.acceptAvailable()) {
@@ -260,7 +300,7 @@ class HaggleFlowTest {
                 flow.committed(lastCommit());
             }
         }
-        fail("no buyer in 30 customers: the test needs another seed");
+        fail("no " + what + " in 60 customers: the test needs another seed");
     }
 
     private static long chipPrice(HaggleView view, int percent) {

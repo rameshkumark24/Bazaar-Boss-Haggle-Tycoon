@@ -9,7 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
-import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomer;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
@@ -155,7 +155,7 @@ public final class Game {
         DayState day = state.day();
         if (!state.owed().isEmpty()) {
             OwedResult owed = state.owed().get(0);
-            NextCustomer next = nextCustomer(day);
+            NextCustomerView next = nextCustomer(day);
             if (owed.kind() == OwedResult.Kind.DEAL) {
                 DealRecord deal = day.deal(owed.dealSeq());
                 Visit customer = day.visit(deal.visitId());
@@ -191,10 +191,10 @@ public final class Game {
     }
 
     /** The customer waiting, as a result shows them: drawn as the haggle ended (F2 AC13). */
-    private NextCustomer nextCustomer(DayState day) {
+    private NextCustomerView nextCustomer(DayState day) {
         Visit waiting = day.waiting();
         Check.state(waiting != null, "a customer waits whenever a result shows");
-        return NextCustomer.of(waiting, pack.customerType(waiting.customerTypeId()));
+        return NextCustomerView.of(waiting, pack.customerType(waiting.customerTypeId()));
     }
 
     /** The item a visit is about: what a seller brings, or the godown item a buyer wants. */

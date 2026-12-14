@@ -78,6 +78,24 @@ public final class Strings {
     public static final String SAVE_VERSION = "ui_save_version";
     public static final String NO_BROWSER_TITLE = "ui_no_browser_title";
     public static final String NO_BROWSER = "ui_no_browser";
+    /** Who's here, under the face: "Shrewd trader, selling to you" (F2; Phase 12a). */
+    public static final String SELLING_TO_YOU = "ui_selling_to_you";
+    public static final String BUYING_FROM_YOU = "ui_buying_from_you";
+    /** Under the item's name: "Good condition, market price ₹560" (F2; Phase 12a). */
+    public static final String WORTH = "ui_worth";
+    /** The deal against the market price (F2 AC5; Phase 12a). */
+    public static final String BELOW_MARKET = "ui_below_market";
+    public static final String ABOVE_MARKET = "ui_above_market";
+    public static final String AT_MARKET = "ui_at_market";
+    /** A result's last line: who comes next (F2 AC13; Phase 12a). */
+    public static final String NEXT_SELLING = "ui_next_selling";
+    public static final String NEXT_BUYING = "ui_next_buying";
+    /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
+    public static final String GOAL = "ui_goal";
+    /** A first-time hint's one action (F1; Phase 12a). */
+    public static final String GOT_IT = "ui_got_it";
+    /** How many condition words there are: ui_condition_1, the worst, to ui_condition_5 (F2; Phase 12a). */
+    public static final int CONDITIONS = 5;
 
     private static Voice voice = Voice.ENGLISH;
     private static Map<String, String> english = Collections.emptyMap();
@@ -132,6 +150,12 @@ public final class Strings {
     public static String quick(int percent) {
         String signed = (percent < 0 ? IndianNumberFormat.MINUS : "+") + Math.abs(percent);
         return fill(text(QUICK), "percent", signed);
+    }
+
+    /** An item's condition in words, 1 the worst to {@link #CONDITIONS} the best: "Good condition". */
+    public static String condition(int condition) {
+        Check.arg(condition >= 1 && condition <= CONDITIONS, "a condition is 1 to " + CONDITIONS + ": " + condition);
+        return text("ui_condition_" + condition);
     }
 
     public static String fill(String text, String placeholder, String value) {

@@ -1,13 +1,19 @@
 package io.github.rameshkumark24.bazaarboss.core.haggle;
 
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 
 /**
  * The haggle's cards: the deal result (F2 AC5), the Lesson after a walk-away (F2 AC8) and Pause. Each card's
@@ -23,10 +29,13 @@ final class Cards {
     }
 
     /**
-     * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss; any reputation change, with
-     * its reason (F8 AC1); then the verdict, the price they'd have gone to (DR7).
+     * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss; the price against the market
+     * price (Phase 12a); any reputation change, with its reason (F8 AC1); the verdict, the price they'd have gone
+     * to (DR7); who comes next (F2 AC13); and last, any first-time hint, which Continue dismisses (F1).
+     *
+     * @param hintId the hint to show on the card, or null
      */
-    static ModalCard deal(Styles styles, DealResult deal, Runnable onContinue) {
+    static ModalCard deal(Styles styles, DealResult deal, NextCustomerView next, String hintId, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.DEAL_DONE))
                 .line(Strings.fill(Strings.price(deal.bought() ? Strings.YOU_PAID : Strings.YOU_SOLD, deal.price()),
                         "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
@@ -34,13 +43,55 @@ final class Cards {
             long profit = deal.profit();
             card.line(profitLine(profit), Type.BODY, profit < 0 ? Palette.LOSS : Palette.PROFIT);
         }
+        long gain = deal.marketGain();
+        card.line(marketLine(deal.bought(), gain), Type.BODY, gain > 0 ? Palette.PROFIT
+                : gain < 0 ? Palette.LOSS : Palette.TEXT);
         String reputation = reputationLine(deal.reputationDelta(), deal.reputationReasonId());
         if (reputation != null) {
             card.line(reputation, Type.BODY, Palette.TEXT);
         }
         card.line(Strings.price(deal.verdictLineId(), deal.verdictPrice()), Type.BODY, Palette.TEXT_MUTED)
-                .line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+                .line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED)
+                .line(nextLine(next), Type.CAPTION, Palette.TEXT_MUTED);
+        hint(styles, card, hintId);
         return finish(styles, card, Strings.CONTINUE, onContinue);
+    }
+
+    /**
+     * A first-time hint on a result card: a body line with the info icon, above the card's button, a group of
+     * its own (DESIGN §2.7, row 10). Continue dismisses it with the card, so the card keeps one action.
+     */
+    private static void hint(Styles styles, ModalCard card, String hintId) {
+        if (hintId == null) {
+            return;
+        }
+        Table row = new Table();
+        row.add(new DfLabel(styles, String.valueOf(Icons.INFO), Type.ICON, Palette.TEXT)).top().padRight(Space.GAP);
+        DfLabel words = new DfLabel(styles, Strings.text(hintId), Type.BODY, Palette.TEXT);
+        words.setWrap(true, Align.left);
+        row.add(words).growX().left();
+        row.padTop(Space.BETWEEN - Space.S8);
+        card.content(row);
+    }
+
+    /**
+     * The deal against the market price, in words, so colour never carries it alone (DESIGN §2.3): buying,
+     * "₹140 below market" is good; selling, "₹90 above market" is.
+     *
+     * @param gain what the deal made against the market price: positive when it's in the player's favour
+     */
+    static String marketLine(boolean bought, long gain) {
+        if (gain == 0) {
+            return Strings.text(Strings.AT_MARKET);
+        }
+        boolean below = bought == gain > 0;
+        return Strings.price(below ? Strings.BELOW_MARKET : Strings.ABOVE_MARKET, Math.abs(gain));
+    }
+
+    /** "Next: Busy shopper, buying": who waits, and which way their deal goes (F2 AC13). */
+    static String nextLine(NextCustomerView next) {
+        return Strings.fill(Strings.text(next.selling() ? Strings.NEXT_SELLING : Strings.NEXT_BUYING), "customer",
+                Strings.text(next.customerLineId()));
     }
 
     /**
@@ -48,13 +99,15 @@ final class Cards {
      * change, with its reason: bad faith shows here too (F8 AC1). The result hands over the customer's own row.
      */
     static ModalCard lesson(Styles styles, String lessonLineId, int reputationDelta, String reputationReasonId,
-            Runnable onContinue) {
+            NextCustomerView next, String hintId, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.NO_DEAL))
                 .line(Strings.text(lessonLineId), Type.BODY, Palette.TEXT);
         String reputation = reputationLine(reputationDelta, reputationReasonId);
         if (reputation != null) {
             card.line(reputation, Type.BODY, Palette.TEXT);
         }
+        card.line(nextLine(next), Type.CAPTION, Palette.TEXT_MUTED);
+        hint(styles, card, hintId);
         return finish(styles, card, Strings.CONTINUE, onContinue);
     }
 

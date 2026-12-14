@@ -71,6 +71,32 @@ class FirstTimeHintsTest {
         }
     }
 
+    /**
+     * On a deal result the hint is a line on the card, and Continue dismisses it with the card, so the card keeps
+     * one action (DESIGN §2.7, row 10; Phase 12a, item 4). It still never shows twice, and it's saved in
+     * Continue's one commit.
+     */
+    @Test
+    void continueOnAResultWithItsHint_dismissesTheHint() {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(42, sink);
+        Play.accept(game);
+        assertEquals(Hints.GOAL, game.haggle().current().hintId());
+        int commits = sink.commits();
+        Play.next(game);
+        assertEquals(commits + 1, sink.commits(), "one commit: the next customer and the hint seen");
+        assertTrue(Play.state(sink).hintsSeen().contains(Hints.GOAL), "Continue counts as Got it");
+        for (int customers = 0; customers < 10; customers++) {
+            if (game.haggle().current().haggle().acceptAvailable()) {
+                Play.accept(game);
+                assertFalse(Hints.GOAL.equals(game.haggle().current().hintId()), "never twice");
+            } else {
+                Play.leave(game);
+            }
+            Play.next(game);
+        }
+    }
+
     @Test
     void theFirstSale_showsTheSellingHint_andALessonShowsNone() {
         RecordingSink sink = new RecordingSink();

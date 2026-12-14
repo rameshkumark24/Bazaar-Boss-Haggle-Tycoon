@@ -12,7 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
-import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomer;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
@@ -66,7 +66,7 @@ class CustomerChainTest {
                 } else {
                     Play.leave(game);
                 }
-                NextCustomer next = game.haggle().current().next();
+                NextCustomerView next = game.haggle().current().next();
                 Visit waiting = Play.state(sink).day().waiting();
                 assertEquals(pack.customerType(waiting.customerTypeId()).nameLineId(), next.customerLineId());
                 assertEquals(waiting.direction() == Direction.SELLS, next.selling(), "seed " + seed);

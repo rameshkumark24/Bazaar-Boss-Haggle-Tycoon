@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,6 +28,26 @@ class LongestFillsTest {
         // ₹ is one character, as max_len counts it.
         assertEquals("₹₹₹ abc", LongestFills.of(Collections.singletonMap("item_a", "₹₹₹ abc"),
                 Collections.singletonMap("item_b", "abcdef")).item());
+    }
+
+    /**
+     * Phase 12a's lines: who's here, what it's worth and the goal bar. {customer} is the longest customer name,
+     * {condition} the longest condition word, and the goal's two amounts are prices.
+     */
+    @Test
+    void theHaggleScreensNewPlaceholders_takeTheirLongestValues() {
+        Map<String, String> english = new LinkedHashMap<>();
+        english.put("customer_busy_shopper", "Busy shopper");
+        english.put("customer_antique_collector", "Antique collector");
+        english.put("ui_condition_1", "Poor condition");
+        english.put("ui_condition_4", "Very good condition");
+        english.put("ui_customers_title", "A line of the ui family, not a condition, and longer");
+        LongestFills fills = LongestFills.of(english);
+        assertEquals("Antique collector, selling to you", fills.fill("{customer}, selling to you"));
+        assertEquals("Very good condition, market price ₹99,99,999", fills.fill("{condition}, market price {price}"));
+        assertEquals("Shop: ₹99,99,999 of ₹99,99,999", fills.fill("Shop: {progress} of {target}"));
+        assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target"),
+                LongestFills.NAMES);
     }
 
     @Test

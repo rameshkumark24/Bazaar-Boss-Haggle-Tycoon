@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.content;
 
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -16,36 +17,53 @@ public final class LongestFills {
 
     /** The placeholders the game fills, in the order the validator names them. */
     public static final List<String> NAMES = Collections.unmodifiableList(Arrays.asList("price", "n", "percent",
-            "item"));
+            "item", "customer", "condition", "progress", "target"));
     /** CL-2's longest price. The formats write ASCII digits, so the font check covers it (DV-1). */
     public static final String PRICE = IndianNumberFormat.rupees(9_999_999);
     public static final String COUNT = "9999";
     public static final String PERCENT = IndianNumberFormat.MINUS + "100";
     /** An item's name is a line of this family. */
     private static final String ITEM_LINES = "item_";
+    /** A customer type's name is a line of this family: {customer} (Phase 12a). */
+    private static final String CUSTOMER_LINES = "customer_";
+    /** An item's condition in words, "Very good condition": {condition} (Phase 12a). */
+    private static final String CONDITION_LINES = "ui_condition_";
 
     private final String item;
+    private final String customer;
+    private final String condition;
 
-    private LongestFills(String item) {
+    private LongestFills(String item, String customer, String condition) {
         this.item = item;
+        this.customer = customer;
+        this.condition = condition;
     }
 
     /**
      * The fills for these tables of lines, each line ID to its text in one voice: {item} is the longest item
-     * name in any of them, counted in characters.
+     * name in any of them, counted in characters; {customer} and {condition} likewise, from their lines. The
+     * goal's {progress} and {target} are prices.
      */
     @SafeVarargs
     public static LongestFills of(Map<String, String>... tables) {
+        List<Map<String, String>> all = new ArrayList<>();
+        for (Map<String, String> table : tables) {
+            all.add(table);
+        }
+        return new LongestFills(longest(ITEM_LINES, all), longest(CUSTOMER_LINES, all), longest(CONDITION_LINES, all));
+    }
+
+    private static String longest(String family, List<Map<String, String>> tables) {
         String longest = "";
         for (Map<String, String> table : tables) {
             for (Map.Entry<String, String> line : table.entrySet()) {
-                String name = line.getValue();
-                if (line.getKey().startsWith(ITEM_LINES) && length(name) > length(longest)) {
-                    longest = name;
+                String text = line.getValue();
+                if (line.getKey().startsWith(family) && length(text) > length(longest)) {
+                    longest = text;
                 }
             }
         }
-        return new LongestFills(longest);
+        return longest;
     }
 
     /** The longest item name, which {item} is filled with. */
@@ -53,10 +71,21 @@ public final class LongestFills {
         return item;
     }
 
+    /** The longest customer name, which {customer} is filled with. */
+    public String customer() {
+        return customer;
+    }
+
+    /** The longest condition in words, which {condition} is filled with. */
+    public String condition() {
+        return condition;
+    }
+
     /** The line with each placeholder at its longest. */
     public String fill(String text) {
         return text.replace("{price}", PRICE).replace("{n}", COUNT).replace("{percent}", PERCENT)
-                .replace("{item}", item);
+                .replace("{item}", item).replace("{customer}", customer).replace("{condition}", condition)
+                .replace("{progress}", PRICE).replace("{target}", PRICE);
     }
 
     private static int length(String text) {

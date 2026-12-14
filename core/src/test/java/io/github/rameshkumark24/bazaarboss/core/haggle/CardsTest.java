@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +36,29 @@ class CardsTest {
         assertEquals("+₹0 profit", Cards.profitLine(0));
         assertEquals("−₹365 loss", Cards.profitLine(-365));
         assertEquals("+₹1,25,000 profit", Cards.profitLine(125_000));
+    }
+
+    /**
+     * Phase 12a: a deal against the market price says which side of it in words, so colour never carries it
+     * alone (DESIGN §2.3). Below market is good buying; above market is good selling.
+     */
+    @Test
+    void aDealAgainstTheMarketSaysWhichSideInWords() {
+        assertEquals("₹140 below market", Cards.marketLine(true, 140), "bought for ₹140 less than it's worth");
+        assertEquals("₹90 above market", Cards.marketLine(true, -90), "paid ₹90 more than it's worth");
+        assertEquals("₹90 above market", Cards.marketLine(false, 90), "sold for ₹90 more than it's worth");
+        assertEquals("₹1,250 below market", Cards.marketLine(false, -1250), "sold for less than it's worth");
+        assertEquals("At the market price", Cards.marketLine(true, 0));
+        assertEquals("At the market price", Cards.marketLine(false, 0));
+    }
+
+    /** F2 AC13: the result names who's waiting, and which way their deal goes, from their side. */
+    @Test
+    void whoComesNextSaysWhichWayTheirDealGoes() {
+        Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> { }, 42L, 1);
+        NextCustomerView next = game.haggle().accept(game.turn()).view().next();
+        String name = Strings.text(next.customerLineId());
+        assertEquals("Next: " + name + (next.selling() ? ", selling" : ", buying"), Cards.nextLine(next));
     }
 
     /** F8 AC1: the change and its reason in one line, and no line when reputation didn't move. */

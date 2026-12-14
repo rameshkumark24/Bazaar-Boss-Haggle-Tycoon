@@ -117,7 +117,8 @@ public final class HaggleCommands {
 
     /**
      * Continue, after a deal result or a Lesson: it's dismissed, and the customer waiting is served, a buyer or a
-     * seller (decision E; the stall's real queue is Phase 14).
+     * seller (decision E; the stall's real queue is Phase 14). A hint on the result goes with it: on a card it's a
+     * line, and Continue is its "Got it" (F1; DESIGN §2.7, row 10).
      */
     public Outcome<HaggleStep> continueToNext(TurnRef turn) {
         if (!game.isCurrent(turn)) {
@@ -125,6 +126,10 @@ public final class HaggleCommands {
         }
         if (game.state().owed().isEmpty()) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        String hint = game.step().hintId();
+        if (hint != null) {
+            game.state().noteHintSeen(hint);
         }
         game.state().dismissOwed();
         NewGame.serveNext(game.state());

@@ -2,7 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
-import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomer;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
@@ -22,10 +22,10 @@ public final class HaggleStep {
     private final WalkedAway walkedAway;
     private final GoalView goal;
     private final String hintId;
-    private final NextCustomer next;
+    private final NextCustomerView next;
 
     private HaggleStep(Shared shared, HaggleView haggle, DealResult deal, WalkedAway walkedAway,
-            NextCustomer next) {
+            NextCustomerView next) {
         Check.arg((haggle != null ? 1 : 0) + (deal != null ? 1 : 0) + (walkedAway != null ? 1 : 0) == 1,
                 "a step is exactly one of a haggle, a deal result or a walk-away");
         Check.arg((haggle == null) == (next != null), "who comes next shows on every result, never during a haggle");
@@ -59,12 +59,12 @@ public final class HaggleStep {
     }
 
     /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
-    static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomer next) {
+    static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomerView next) {
         return new HaggleStep(shared, null, deal, null, next);
     }
 
     /** @param next who's waiting: drawn as the haggle ended, so the result can say who comes next */
-    static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomer next) {
+    static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomerView next) {
         return new HaggleStep(shared, null, null, walkedAway, next);
     }
 
@@ -102,7 +102,7 @@ public final class HaggleStep {
     }
 
     /** On a result, who comes next (F2 AC13); null during a haggle. */
-    public NextCustomer next() {
+    public NextCustomerView next() {
         return next;
     }
 }
