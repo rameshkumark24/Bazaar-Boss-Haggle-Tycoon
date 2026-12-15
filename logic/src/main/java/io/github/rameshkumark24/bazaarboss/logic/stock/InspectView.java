@@ -31,6 +31,11 @@ public final class InspectView {
             return kind;
         }
 
+        /** The kind's id, "weight", "marks" or "wear", which a screen names in words (outside logic, LLD §2.3). */
+        public String kindId() {
+            return kind.id();
+        }
+
         public boolean found() {
             return lineId != null;
         }
@@ -48,6 +53,7 @@ public final class InspectView {
 
     private final String itemDefId;
     private final String itemLineId;
+    private final String artKit;
     private final int condition;
     private final List<Row> rows;
     private final boolean knownFake;
@@ -56,6 +62,7 @@ public final class InspectView {
     private InspectView(ItemDef item, int condition, List<Row> rows, boolean knownFake, int patienceCost) {
         this.itemDefId = item.id();
         this.itemLineId = item.nameLineId();
+        this.artKit = item.artKit();
         this.condition = condition;
         this.rows = Collections.unmodifiableList(rows);
         this.knownFake = knownFake;
@@ -100,6 +107,11 @@ public final class InspectView {
 
     public String itemLineId() {
         return itemLineId;
+    }
+
+    /** How the item is drawn, {@code shape:material} (DESIGN §2.7, 14). */
+    public String artKit() {
+        return artKit;
     }
 
     /** 1 to 5, which the screen names in words, as the haggle does (F4 AC1). */

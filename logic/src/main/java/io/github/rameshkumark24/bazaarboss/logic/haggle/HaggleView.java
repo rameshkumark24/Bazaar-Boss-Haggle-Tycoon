@@ -216,6 +216,11 @@ public final class HaggleView {
         return itemLineId;
     }
 
+    /** How the item is drawn, {@code shape:material} (DESIGN §2.7, 14). */
+    public String artKit() {
+        return inspect.artKit();
+    }
+
     /** The item's condition, 1 to 5, which the screen names in words (PRD F2). */
     public int condition() {
         return condition;

@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
+import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
@@ -100,6 +101,11 @@ public class BazaarBossGame extends ApplicationAdapter {
                 stall.backAtStall(step);
                 router.pop();
             });
+            // Inspect over the haggle; closing it brings the haggle back, which takes the display (Phase 15).
+            flow.onInspect(this::openInspect, () -> {
+                router.pop();
+                Gdx.graphics.requestRendering();
+            });
         }
         rebuild();
         platform.onConfigChange(this::rebuild);
@@ -139,7 +145,7 @@ public class BazaarBossGame extends ApplicationAdapter {
             newerSave = new NewerSaveScreen(styles, platform, launch.newerSaveFound());
             router.root(newerSave);
         } else {
-            stallScreen = new StallScreen(styles, stall, modals, this::openSettings);
+            stallScreen = new StallScreen(styles, stall, platform, modals, this::openSettings);
             router.root(stallScreen);
             if (devTools != null) {
                 stallScreen.onCashLongPress(() -> devTools.open(new Dev()));
@@ -147,6 +153,9 @@ public class BazaarBossGame extends ApplicationAdapter {
             // Where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed, over the stall.
             if (flow.active()) {
                 openHaggle();
+                if (flow.inspecting()) {
+                    openInspect();
+                }
             }
             if (open.contains(ScreenRouter.Kind.SETTINGS)) {
                 openSettings();
@@ -154,7 +163,7 @@ public class BazaarBossGame extends ApplicationAdapter {
             launch.showCards(styles, modals, () -> router.top().shown());
         }
         dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(), () -> flow.backFromHaggle(),
-                () -> newerSave.back());
+                () -> flow.closeInspect(), () -> newerSave.back());
         Gdx.graphics.requestRendering();
     }
 
@@ -166,6 +175,14 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
         router.push(haggle);
         haggle.shown();
+        Gdx.graphics.requestRendering();
+    }
+
+    /** Inspect over the haggle, showing the haggle's item once it's on top (APP-FLOW row 4; Phase 15). */
+    private void openInspect() {
+        InspectScreen inspect = new InspectScreen(styles, flow, platform, modals, this::openSettings);
+        router.push(inspect);
+        inspect.shown();
         Gdx.graphics.requestRendering();
     }
 

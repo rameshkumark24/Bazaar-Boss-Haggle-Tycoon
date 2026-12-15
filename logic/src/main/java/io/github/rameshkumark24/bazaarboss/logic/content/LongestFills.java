@@ -17,7 +17,7 @@ public final class LongestFills {
 
     /** The placeholders the game fills, in the order the validator names them. */
     public static final List<String> NAMES = Collections.unmodifiableList(Arrays.asList("price", "n", "percent",
-            "item", "customer", "condition", "progress", "target", "time", "date"));
+            "item", "customer", "condition", "progress", "target", "time", "date", "total"));
     /** CL-2's longest price. The formats write ASCII digits, so the font check covers it (DV-1). */
     public static final String PRICE = IndianNumberFormat.rupees(9_999_999);
     public static final String COUNT = "9999";
@@ -48,7 +48,7 @@ public final class LongestFills {
     /**
      * The fills for these tables of lines, each line ID to its text in one voice: {item} is the longest item
      * name in any of them, counted in characters; {customer} and {condition} likewise, from their lines. The
-     * goal's {progress} and {target} are prices.
+     * goal's {progress} and {target} are prices; "Found {n} of {total} items" holds two counts (Phase 15).
      */
     @SafeVarargs
     public static LongestFills of(Map<String, String>... tables) {
@@ -92,7 +92,7 @@ public final class LongestFills {
         return text.replace("{price}", PRICE).replace("{n}", COUNT).replace("{percent}", PERCENT)
                 .replace("{item}", item).replace("{customer}", customer).replace("{condition}", condition)
                 .replace("{progress}", PRICE).replace("{target}", PRICE).replace("{time}", TIME)
-                .replace("{date}", DATE);
+                .replace("{date}", DATE).replace("{total}", COUNT);
     }
 
     private static int length(String text) {

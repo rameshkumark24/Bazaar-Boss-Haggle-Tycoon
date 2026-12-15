@@ -17,6 +17,11 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
  */
 public final class ItemPicture extends WidgetGroup {
 
+    /** On the haggle and Inspect (DESIGN §2.7, 14). */
+    public static final float LARGE = 72;
+    /** In a list row (DESIGN §2.7, 11 and 14). */
+    public static final float ROW = 40;
+
     private final Styles styles;
     private final PlatformServices platform;
     private final float size;

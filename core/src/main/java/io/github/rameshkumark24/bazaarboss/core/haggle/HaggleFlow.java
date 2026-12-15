@@ -14,7 +14,9 @@ import java.util.function.Consumer;
  * result until it's saved (TapGuard), and keeps what's only the UI's (LLD §2.1): the offer chosen on the
  * slider and whether Pause is up. It outlives its screen, so a rebuilt screen shows exactly this (LC-2). The
  * stall serves a customer ({@link #begin}), and Continue on their result goes back to it (Phase 14): between
- * customers it shows nothing.
+ * customers it shows nothing. Inspect (Phase 15) is a second display over the haggle, sharing this flow: whether
+ * it's open is the UI's, kept here so a rebuilt stack opens it again, and the look that takes the customer's
+ * last point of patience closes it, so the haggle shows its Lesson (HE-12).
  */
 public final class HaggleFlow implements TapGuard.Display {
 
@@ -34,6 +36,10 @@ public final class HaggleFlow implements TapGuard.Display {
     private long historyOpened = Long.MIN_VALUE;
     /** Where Continue goes: the stall, with the step it ended on (Phase 14). */
     private Consumer<StallStep> toStall = step -> { };
+    /** Whether Inspect is open over the haggle (Phase 15). */
+    private boolean inspecting;
+    private Runnable toInspect = () -> { };
+    private Runnable fromInspect = () -> { };
 
     /** A game in a haggle, or owed a result, shows it; one at the stall waits for {@link #begin}. */
     public HaggleFlow(Game game) {
@@ -48,6 +54,20 @@ public final class HaggleFlow implements TapGuard.Display {
         toStall = action;
     }
 
+    /**
+     * How Inspect opens and closes: the app pushes its screen over the haggle, and pops it, so the haggle shows
+     * again (Phase 15).
+     */
+    public void onInspect(Runnable open, Runnable close) {
+        toInspect = open;
+        fromInspect = close;
+    }
+
+    /** Whether Inspect is open over the haggle: a rebuilt stack opens it again. */
+    public boolean inspecting() {
+        return inspecting;
+    }
+
     /** Whether a haggle, or the result it ended in, is showing: false at the stall. */
     public boolean active() {
         return shown != null;
@@ -56,6 +76,7 @@ public final class HaggleFlow implements TapGuard.Display {
     /** The stall served a customer: their haggle shows from its first round, with nothing left of the last. */
     public void begin() {
         paused = false;
+        inspecting = false;
         lastHaggle = null;
         historyOpened = Long.MIN_VALUE;
         show(game.haggle().current());
@@ -128,6 +149,35 @@ public final class HaggleFlow implements TapGuard.Display {
     public void walkAway(Object tapped) {
         if (canAct()) {
             submit(game.haggle().walkAway(shown.turn()), tapped);
+        }
+    }
+
+    /** The haggle's Inspect: free, so nothing is saved; only "Look closer" costs patience (Q4; Phase 15). */
+    public void openInspect(Object tapped) {
+        if (canAct() && shown.haggle() != null && !inspecting) {
+            inspecting = true;
+            toInspect.run();
+        }
+    }
+
+    /**
+     * "Look closer": the next clue, for a point of the customer's patience (Q4). The look that takes the last
+     * point ends the haggle, and Inspect closes once that's saved (HE-12).
+     */
+    public void inspect(Object tapped) {
+        if (canAct() && inspecting) {
+            submit(game.haggle().inspect(shown.turn()), tapped);
+        }
+    }
+
+    /**
+     * Back to the haggle: Inspect's back arrow, back, or "Back to the haggle" (APP-FLOW §1.7). While a look is
+     * saving, it waits, like any tap.
+     */
+    public void closeInspect() {
+        if (inspecting && !guard.isBusy() && !paused) {
+            inspecting = false;
+            fromInspect.run();
         }
     }
 
@@ -218,6 +268,13 @@ public final class HaggleFlow implements TapGuard.Display {
                 display.showPause(false);
             }
         }
+        if (inspecting && step.haggle() == null) {
+            // HE-12: the look took the customer's last point of patience. Inspect goes, and the haggle under it
+            // comes back (ScreenRouter.pop), shows the Lesson, and takes the display.
+            inspecting = false;
+            fromInspect.run();
+            return;
+        }
         if (display != null) {
             display.render(step, chosen);
         }
@@ -251,6 +308,10 @@ public final class HaggleFlow implements TapGuard.Display {
         lastHaggle = null;
         paused = false;
         historyOpened = Long.MIN_VALUE;
+        if (inspecting) {
+            inspecting = false;
+            fromInspect.run();
+        }
         toStall.accept(stall);
     }
 

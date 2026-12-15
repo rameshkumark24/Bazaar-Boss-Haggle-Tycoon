@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -14,7 +15,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 /**
  * DESIGN §2.7's list row (component 11): a {@code label} title over a {@code caption}, at least 72 dp high with
  * the caption, and a 1 dp divider inset 16 below. A row that does something takes a tonal fill while pressed;
- * one that only shows a value takes no taps. Settings' rows have no item drawing (Phase 7).
+ * one that only shows a value takes no taps. A row about an item leads with its 40 dp drawing, 12 from the
+ * words (Phase 15); Settings' rows have none (Phase 7).
  */
 public final class ListRow extends Table {
 
@@ -27,6 +29,14 @@ public final class ListRow extends Table {
 
     /** @param onTap what the row does, or null for a row that only shows a value */
     public ListRow(Styles styles, CharSequence title, CharSequence caption, Runnable onTap) {
+        this(styles, null, title, caption, onTap);
+    }
+
+    /**
+     * @param leading the item's drawing (an {@link ItemPicture} at {@link ItemPicture#ROW}), or null for none
+     * @param onTap what the row does, or null for a row that only shows a value
+     */
+    public ListRow(Styles styles, Actor leading, CharSequence title, CharSequence caption, Runnable onTap) {
         this.styles = styles;
         left();
         pad(Space.S12, Space.S16, Space.S12, Space.S16);
@@ -34,8 +44,13 @@ public final class ListRow extends Table {
         name.setWrap(true, Align.left);
         DfLabel under = new DfLabel(styles, caption, Type.CAPTION, Palette.TEXT_MUTED);
         under.setWrap(true, Align.left);
-        add(name).growX().left().row();
-        add(under).growX().left().padTop(Space.S4);
+        Table words = new Table();
+        words.add(name).growX().left().row();
+        words.add(under).growX().left().padTop(Space.S4);
+        if (leading != null) {
+            add(leading).top().padRight(Space.S12);
+        }
+        add(words).growX().left();
         if (onTap == null) {
             click = null;
             setTouchable(Touchable.disabled);

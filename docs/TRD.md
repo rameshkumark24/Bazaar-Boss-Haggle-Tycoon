@@ -650,8 +650,8 @@ A rule is enforced by the types here: `HaggleView` has no walk-away field, so a 
 | `AuctionTick` | `elapsedMs` long (monotonic; at most 100 per tick, so a stalled frame slows the auction instead of skipping it) | `AuctionView` or `AuctionResult` {winner, price, rivalEstimates: [{rivalDefId, estimate}]} |
 | `LeaveAuction` | — | `MorningView` (nothing paid — DR18) |
 | `RevealNext` / `DecideReveal` | — / `decisions`: [keep or scrap per index] | `RevealView` {itemDefId, condition} / `RevealDone` {kept: [id], scrapTotal long} |
-| `Inspect` | Mid-haggle (Phase 15): the item on the table, the seller's when buying and the player's own when selling. From the godown: Phase 18, free | One clue more, for a point of patience mid-haggle (Q4): the `HaggleView` again, its `inspect` {itemDefId, condition, rows: [{kind, lineId (only once found), givesAway}], knownFake, patienceCost}. Or `WalkedAway` {lessonLineId} when the look took the last point (HE-12). `Rejected` {not_available} when every clue is found |
-| `ServeVisit` | `visitId` | `HaggleView` {visitId, customerTypeId, direction, itemDefId, condition, priceOnTable, faceMood int, moodWordId, patience, patienceMax, offers: [{by, price, reasonId}], lastPriceAvailable bool, maxAffordable long, knownFake bool, inspectAvailable bool} (a found-out fake shows its scrap value as its market price; Phase 15) |
+| `Inspect` | Mid-haggle (Phase 15): the item on the table, the seller's when buying and the player's own when selling. From the godown: Phase 18, free | One clue more, for a point of patience mid-haggle (Q4): the `HaggleView` again, its `inspect` {itemDefId, artKit, condition, rows: [{kind, lineId (only once found), givesAway}], knownFake, patienceCost}. Or `WalkedAway` {lessonLineId} when the look took the last point (HE-12). `Rejected` {not_available} when every clue is found |
+| `ServeVisit` | `visitId` | `HaggleView` {visitId, customerTypeId, direction, itemDefId, condition, priceOnTable, faceMood int, moodWordId, patience, patienceMax, offers: [{by, price, reasonId}], lastPriceAvailable bool, maxAffordable long, artKit, knownFake bool, inspectAvailable bool} (a found-out fake shows its scrap value as its market price; Phase 15) |
 | `Offer` | `rupees` long | `HaggleView`, `DealResult`, or `WalkedAway` {lessonLineId} |
 | `AskLastPrice` / `Accept` | — | `HaggleView` with `firmPrice` (−1 until asked) and `lastPriceAvailable` false / `DealResult` |
 | `WalkAway` | — | A call-back: the `HaggleView` again, with the better price on the table and `calledBack` true. Or `WalkedAway` {lessonLineId} |
@@ -664,7 +664,7 @@ A rule is enforced by the types here: `HaggleView` has no walk-away field, so a 
 | `ClaimSpecial` | — | `StallView` |
 | `ShareStats` | — | `StatsText` (§5.3) — no commit |
 
-`StallView` is {cash, reputation, dayNumber, tierId, displaySlots: [{slot, itemId?, itemDefId?}], goal: {targetTierId, progress, target}, specialId?, foundCount, foundTotal}.
+`StallView` is {cash, reputation, dayNumber, tierId, displaySlots: [{slot, itemId?, itemDefId?}], goal: {targetTierId, progress, target}, specialId?, foundCount, foundTotal}. *Phase 15:* each item it shows, and each waiting customer's, carries its `artKit`, so the screens draw it without an entity (LLD §2.3). Which screen is open, Inspect or the haggle, is the UI's: a restart reopens the haggle, and the clues found are in the save.
 
 ### 5.3 The intents v1 hands to Android
 

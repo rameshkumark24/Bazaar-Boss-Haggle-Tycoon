@@ -150,13 +150,15 @@ public final class StallStep {
         private final long itemId;
         private final String itemDefId;
         private final String itemLineId;
+        private final String artKit;
         private final int condition;
         private final boolean spokenFor;
 
-        Item(long itemId, String itemDefId, String itemLineId, int condition, boolean spokenFor) {
+        Item(long itemId, String itemDefId, String itemLineId, String artKit, int condition, boolean spokenFor) {
             this.itemId = itemId;
             this.itemDefId = itemDefId;
             this.itemLineId = itemLineId;
+            this.artKit = artKit;
             this.condition = condition;
             this.spokenFor = spokenFor;
         }
@@ -172,6 +174,11 @@ public final class StallStep {
         /** Its name, as a line ID. */
         public String itemLineId() {
             return itemLineId;
+        }
+
+        /** How it's drawn, {@code shape:material} (DESIGN §2.7, 14). */
+        public String artKit() {
+            return artKit;
         }
 
         public int condition() {
@@ -190,12 +197,14 @@ public final class StallStep {
         private final NextCustomerView who;
         private final String itemDefId;
         private final String itemLineId;
+        private final String artKit;
 
-        Waiting(long visitId, NextCustomerView who, String itemDefId, String itemLineId) {
+        Waiting(long visitId, NextCustomerView who, String itemDefId, String itemLineId, String artKit) {
             this.visitId = visitId;
             this.who = who;
             this.itemDefId = itemDefId;
             this.itemLineId = itemLineId;
+            this.artKit = artKit;
         }
 
         public long visitId() {
@@ -214,6 +223,11 @@ public final class StallStep {
         /** That item's name, as a line ID; null if what they wanted has gone (HE-7, settled as they're served). */
         public String itemLineId() {
             return itemLineId;
+        }
+
+        /** How that item is drawn, {@code shape:material}; null with {@link #itemLineId()}. */
+        public String artKit() {
+            return artKit;
         }
     }
 }

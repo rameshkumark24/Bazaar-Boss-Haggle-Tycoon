@@ -44,7 +44,7 @@ final class Cards {
             card.line(profitLine(profit), Type.BODY, profit < 0 ? Palette.LOSS : Palette.PROFIT);
         }
         long gain = deal.marketGain();
-        card.line(marketLine(deal.bought(), gain), Type.BODY, gain > 0 ? Palette.PROFIT
+        card.line(marketLine(deal.bought(), gain, deal.knownFake()), Type.BODY, gain > 0 ? Palette.PROFIT
                 : gain < 0 ? Palette.LOSS : Palette.TEXT);
         String reputation = reputationLine(deal.reputationDelta(), deal.reputationReasonId());
         if (reputation != null) {
@@ -76,16 +76,25 @@ final class Cards {
 
     /**
      * The deal against the market price, in words, so colour never carries it alone (DESIGN §2.3): buying,
-     * "₹140 below market" is good; selling, "₹90 above market" is.
+     * "₹140 below market" is good; selling, "₹90 above market" is. A fake the player had found out is compared
+     * with its scrap value, and the line says it's a fake (PRD F4, the owner 2026-12-15; Phase 15).
      *
-     * @param gain what the deal made against the market price: positive when it's in the player's favour
+     * @param gain what the deal made against the market price, or a found-out fake's scrap value: positive when
+     *     it's in the player's favour
      */
     static String marketLine(boolean bought, long gain) {
+        return marketLine(bought, gain, false);
+    }
+
+    /** The same, for a fake the player had found out ({@code knownFake}), against its scrap value. */
+    static String marketLine(boolean bought, long gain, boolean knownFake) {
         if (gain == 0) {
-            return Strings.text(Strings.AT_MARKET);
+            return Strings.text(knownFake ? Strings.AT_SCRAP : Strings.AT_MARKET);
         }
         boolean below = bought == gain > 0;
-        return Strings.price(below ? Strings.BELOW_MARKET : Strings.ABOVE_MARKET, Math.abs(gain));
+        String id = knownFake ? (below ? Strings.BELOW_SCRAP : Strings.ABOVE_SCRAP)
+                : (below ? Strings.BELOW_MARKET : Strings.ABOVE_MARKET);
+        return Strings.price(id, Math.abs(gain));
     }
 
     /**
