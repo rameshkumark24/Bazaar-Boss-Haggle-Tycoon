@@ -7,8 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * What the stall shows now (PRD F6; TRD §5.2's StallView): the top bar, the goal bar, the display, and, by the
- * day's phase, "Open the stall", the customers waiting, or "Day N done". It carries the turn it answers (IN-1).
+ * What the stall shows now (PRD F6; TRD §5.2's StallView): the top bar, the goal bar, "Found X of 40" (F4 AC4),
+ * the display, and, by the day's phase, "Open the stall", the customers waiting, or "Day N done". It carries the turn it answers (IN-1).
  * Never a customer's prices (DR7).
  */
 public final class StallStep {
@@ -24,9 +24,12 @@ public final class StallStep {
     private final List<Waiting> waiting;
     private final boolean haggling;
     private final String noticeLineId;
+    private final int found;
+    private final int foundOf;
 
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, List<Slot> slots,
-            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId) {
+            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId, int found,
+            int foundOf) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -38,6 +41,8 @@ public final class StallStep {
         this.waiting = Collections.unmodifiableList(waiting);
         this.haggling = haggling;
         this.noticeLineId = noticeLineId;
+        this.found = found;
+        this.foundOf = foundOf;
     }
 
     public TurnRef turn() {
@@ -108,6 +113,16 @@ public final class StallStep {
     /** A line to show once, its id in strings.csv, or null: a customer who left as they were served (HE-7). */
     public String noticeLineId() {
         return noticeLineId;
+    }
+
+    /** How many kinds of item the player has seen: the X of "Found X of 40" (F4 AC4). */
+    public int found() {
+        return found;
+    }
+
+    /** How many kinds there are: the 40 (F4). */
+    public int foundOf() {
+        return foundOf;
     }
 
     /** One display slot. */

@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
@@ -27,6 +28,7 @@ import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
 import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
+import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -219,9 +221,10 @@ public final class Game {
         Visit visit = day.visit(open.visitId());
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         ItemDef item = itemOf(visit);
-        int condition = conditionOf(visit);
-        HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, condition,
-                VisitFactory.worth(item, condition, pack.tuning()), pack.steps(), cash);
+        InspectView inspect = inspectOf(visit, item);
+        HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, inspect,
+                VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()), pack.steps(),
+                cash);
         HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
                 hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
         return HaggleStep.ofHaggle(shared, view);
@@ -262,7 +265,8 @@ public final class Game {
         }
         PlayerState player = state.player();
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
-                Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId);
+                Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId,
+                state.records().discovered().size(), pack.items().size());
     }
 
     private StallStep.Item itemView(OwnedItem item) {
@@ -285,8 +289,10 @@ public final class Game {
         return pack.item(wanted == null ? visit.itemDefId() : state.godown().item(wanted).itemDefId());
     }
 
-    int conditionOf(Visit visit) {
+    /** What Inspect shows of a visit's item, mid-haggle: each look costs a point of patience (Q4). */
+    InspectView inspectOf(Visit visit, ItemDef item) {
         Long wanted = visit.wantsItemId();
-        return wanted == null ? visit.brings().condition() : state.godown().item(wanted).condition();
+        return wanted == null ? InspectView.of(item, visit.brings(), HaggleRules.INSPECT_PATIENCE)
+                : InspectView.of(item, state.godown().item(wanted), HaggleRules.INSPECT_PATIENCE);
     }
 }

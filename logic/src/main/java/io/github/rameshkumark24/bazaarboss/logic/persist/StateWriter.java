@@ -190,6 +190,7 @@ final class StateWriter {
         nullableString(json, "reputationReasonId", deal.reputationReasonId());
         json.set("walkAway", deal.walkAway());
         json.set("marketPrice", deal.marketPrice());
+        json.set("knownFake", deal.knownFake());
         json.set("day", deal.day());
         json.pop();
     }

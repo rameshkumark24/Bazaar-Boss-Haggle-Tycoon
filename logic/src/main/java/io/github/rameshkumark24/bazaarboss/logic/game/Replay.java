@@ -22,6 +22,7 @@ import java.util.function.Supplier;
  * offer 520              the slider's price, then Offer
  * quick -25              a quick chip, by its percent: −10 or −25 buying, +10 or +25 selling
  * last-price             "Last price?"
+ * inspect                Inspect's "Look closer": the next clue, for a point of patience (Phase 15)
  * accept | walk | continue
  * got-it                 "Got it" on the first-time hint showing (Phase 12a)
  * open | close | next-day  the stall: "Open the stall", "Close for the day", "Start Day N+1" (Phase 14)
@@ -256,6 +257,8 @@ public final class Replay {
                 return game.haggle().offer(game.turn(), Long.parseLong(line[2]));
             case "last-price":
                 return game.haggle().askLastPrice(game.turn());
+            case "inspect":
+                return game.haggle().inspect(game.turn());
             case "accept":
                 return game.haggle().accept(game.turn());
             case "walk":

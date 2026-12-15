@@ -19,6 +19,9 @@ import java.util.List;
  */
 public final class HaggleRules {
 
+    /** What an Inspect costs the customer mid-haggle, in points of patience (Q4, decided 2026-12-15). */
+    public static final int INSPECT_PATIENCE = 1;
+
     private HaggleRules() {
     }
 
@@ -102,6 +105,20 @@ public final class HaggleRules {
         Check.state(Side.of(visit.direction()).customerAgrees(haggle.tablePrice(), visit.walkAway()),
                 "the table price never passes the line (DR8)");
         return deal(visit, haggle.tablePrice());
+    }
+
+    /**
+     * The player inspected the item, mid-haggle (Q4): the customer waits, for a point of patience. It isn't a round
+     * or an offer, so mood and the table stay as they are. The last point ends the haggle: they walk away, with
+     * its Lesson (HE-12). Which clue was found is {@code stock.Clues}'s.
+     */
+    public static Response inspected(Visit visit, Haggle haggle) {
+        Check.state(visit.patience >= INSPECT_PATIENCE, "a customer still haggling has patience left");
+        visit.patience -= INSPECT_PATIENCE;
+        if (visit.patience == 0) {
+            return walk(visit, LineId.LESSON_INSPECTED);
+        }
+        return Response.counter(haggle.tablePrice());
     }
 
     /** Null if the player may ask "Last price?" now; otherwise why not: it's once per haggle (DR13). */

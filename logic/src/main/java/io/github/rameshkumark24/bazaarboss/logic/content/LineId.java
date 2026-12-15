@@ -44,6 +44,8 @@ public final class LineId {
     // the signed change.
     public static final String REPUTATION_FAIR_DEAL = "reputation_fair_deal";
     public static final String REPUTATION_LOWBALLED_COLLECTOR = "reputation_lowballed_collector";
+    /** Sold a fake the player had found out for more than its worth, its scrap value (DR22; Phase 15). */
+    public static final String REPUTATION_SOLD_KNOWN_FAKE = "reputation_sold_known_fake";
 
     // What went wrong, after a walk-away, without the walk-away price (F2 AC8; DR7).
     public static final String LESSON_INSULTED = "lesson_insulted";
@@ -53,6 +55,8 @@ public final class LineId {
     public static final String LESSON_ASKED_TOO_MUCH = "lesson_asked_too_much";
     /** Selling, the player walked away: they keep the item. */
     public static final String LESSON_YOU_WALKED_SELLING = "lesson_you_walked_selling";
+    /** The last point of patience went on an Inspect (HE-12; Q4, Phase 15). */
+    public static final String LESSON_INSPECTED = "lesson_inspected";
 
     // The first-time hints (PRD F1, F2; Phase 12a): about the player, so one row each, in every voice. records'
     // Hints decides which one shows, and when.

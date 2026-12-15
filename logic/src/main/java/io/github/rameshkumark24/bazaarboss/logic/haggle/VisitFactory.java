@@ -132,4 +132,13 @@ public final class VisitFactory {
     public static long worth(ItemDef item, int condition, Tuning tuning) {
         return Money.applyBp(item.baseValue(), tuning.conditionBp(condition));
     }
+
+    /**
+     * The market price the haggle and the deal card show: a genuine one's in this condition, until the player has
+     * found the clue that gives a fake away; then its real worth, its scrap value (the owner, 2026-12-15). Customers'
+     * walk-away prices never read it: they're fixed from {@link #worth} when the visit is made (DR6).
+     */
+    public static long knownWorth(ItemDef item, int condition, boolean knownFake, Tuning tuning) {
+        return knownFake ? item.scrapValue() : worth(item, condition, tuning);
+    }
 }

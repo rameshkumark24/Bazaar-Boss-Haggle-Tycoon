@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +28,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The save codec (TRD §4.5; SV-1): an exact round trip, literal keys read strictly, and a damaged file refused
- * before it's parsed. The v1 fixture is a real save from this build. Until the first closed test (Phase 30), the
- * build that adds a field makes it again (TRD §4.5); from then, every later build must read each released one.
+ * before it's parsed. The v1 fixture began as a real save (Phase 12a) and changes in place as v1 gains a field:
+ * Phase 14's {@code toCome}; Phase 15's {@code giveawayClueId} in place of {@code fake}, each deal's
+ * {@code knownFake}, and the kind its haggles found. Until the first closed test (Phase 30), the build that adds a
+ * field makes it again (TRD §4.5); from then, every later build must read each released one.
  */
 class SaveCodecTest {
 
@@ -67,8 +70,8 @@ class SaveCodecTest {
     /**
      * The v1 fixture, value by value: a real save from this build, written with a deal's result still showing and
      * the next customer, a buyer, already waiting and holding the item they want. Its deals carry their market
-     * prices, Periyappa's head start is given, the goal holds the gift and the one sale at a profit, and the four
-     * hints are seen. Written back, it's the same bytes.
+     * prices, none of a found-out fake; Periyappa's head start is given, the goal holds the gift and the one sale at
+     * a profit, the four hints are seen, and the lamp is the one kind found. Written back, it's the same bytes.
      */
     @Test
     void theV1FixtureStillReads_valueByValue() throws Exception {
@@ -91,6 +94,8 @@ class SaveCodecTest {
         assertEquals(58, lamp.id());
         assertEquals("brass_lamp", lamp.itemDefId());
         assertEquals(2, lamp.condition());
+        assertNull(lamp.giveawayClueId(), "genuine");
+        assertTrue(lamp.cluesSeen().isEmpty());
         assertEquals(570, lamp.paid());
         assertEquals(1, lamp.acquiredDay());
         assertNull(lamp.displaySlot());
@@ -102,6 +107,7 @@ class SaveCodecTest {
         assertNull(first.profit());
         assertEquals(425, first.walkAway());
         assertEquals(700, first.marketPrice());
+        assertFalse(first.knownFake());
         DealRecord sale = state.day().deals().get(17);
         assertEquals(50, sale.seq());
         assertEquals(49, sale.visitId());
@@ -123,6 +129,8 @@ class SaveCodecTest {
         assertNull(state.day().haggle());
         assertEquals(2, state.day().visits().size());
         assertEquals(VisitStatus.DONE, state.day().visits().get(0).status());
+        assertNull(state.day().visits().get(0).brings().giveawayClueId());
+        assertEquals(Arrays.asList("brass_lamp"), state.records().discovered());
         Visit next = state.day().visits().get(1);
         assertEquals(60, next.id());
         assertEquals(VisitStatus.WAITING, next.status());

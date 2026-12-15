@@ -222,9 +222,9 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen, and so does `game.HaggleCommands.continueToNext` for a result's hint, in Continue's one commit | The words are content's: `LineId.HINT_*`, voiced |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
-| DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
-| DR21 clues never lie | `stock.Clues.lineFor`; every fake has a giveaway clue: `tools` validator | — |
-| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends | — |
+| DR20 fake or genuine, fixed at creation | `stock.ItemFactory.make` draws it, and with it the fake's giveaway clue; `giveawayClueId` is final on `OfferedItem` and `OwnedItem` (null: genuine; *Phase 15*) | — |
+| DR21 clues never lie | `stock.Clues.lineFor`: a clue's line is its fake line only when it is the item's giveaway. `stock.ItemFactory` gives every fake a giveaway from its own item's clues, and the content checks the `tools` validator runs give every item 2–3 clues, each with its fake line (*Phase 15*). `stock.InspectView` holds only what was found, so nothing before the giveaway says fake | — |
+| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends. **The fake half (*Phase 15*):** `BadFaith.soldKnownFake(knownFake, scrapValue, price)`, a fake the player had found out, sold for more than its scrap value; at or below is fair. `settle` applies it with its own line, `reputation_sold_known_fake`. Selling a fake not yet found out is Q5's, at the day's end (Phase 19) | — |
 | DR23 reputation from the next customer | `player.Reputation` changes the meter when a haggle ends (`game.HaggleCommands.settle`); `haggle.VisitFactory` reads it only as a customer arrives, into `Visit.patienceMax`, `patience` and `openingPrice`. Nothing in `HaggleRules` takes reputation, so the haggle in progress can't change (decided in Phase 9: simpler than a pending change, with the same effect) | — |
 | DR24 content rules | `tools.ContentValidator`, plus the human read | Build time only |
 | DR25 time moves only when the player acts | Structural: no timers in `logic`; only `day`, `records` and `ads` read the `Clock` | `DependencyRulesTest` |
@@ -296,12 +296,13 @@ public final class HaggleCommands {
     public Outcome<HaggleView> askLastPrice(TurnRef t);
     public Outcome<HaggleStep> accept(TurnRef t);
     public Outcome<HaggleStep> walkAway(TurnRef t);
+    public Outcome<HaggleStep> inspect(TurnRef t);                   // Phase 15: one clue more on the item on the table, for a point of patience (Q4; HE-12)
     public Outcome<HaggleStep> continueToNext(TurnRef t);            // the slice only: dismiss the result, next seller
 }
 // HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
 // and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
 // AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
-// StockCommands:   inspect(t, itemRef) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
+// StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
 // DayCommands:     startDay · endDay · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)
 

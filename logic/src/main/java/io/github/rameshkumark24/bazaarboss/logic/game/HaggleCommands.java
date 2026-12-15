@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
@@ -22,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Clues;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
@@ -117,6 +119,30 @@ public final class HaggleCommands {
     }
 
     /**
+     * Inspect's "Look closer", mid-haggle (PRD F4; Q4): the item's next clue is found, in its own order, and the
+     * customer waits for a point of patience. The last point ends the haggle: they walk away, with its Lesson
+     * (HE-12). With every clue found, there's nothing more to look at: {@link Rejected#NOT_AVAILABLE}.
+     */
+    public Outcome<HaggleStep> inspect(TurnRef turn) {
+        if (!game.isCurrent(turn)) {
+            return Outcome.rejected(Rejected.STALE_TURN);
+        }
+        Haggle haggle = game.state().day().haggle();
+        if (haggle == null) {
+            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        Visit visit = game.state().day().visit(haggle.visitId());
+        ItemDef item = game.itemOf(visit);
+        Long wanted = visit.wantsItemId();
+        boolean found = wanted == null ? Clues.inspect(item, visit.brings()) != null
+                : Clues.inspect(item, game.state().godown().item(wanted)) != null;
+        if (!found) {
+            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        return settle(visit, HaggleRules.inspected(visit, haggle));
+    }
+
+    /**
      * Continue, after a deal result or a Lesson: it's dismissed, and the game is back at the stall, where the
      * player chooses whom to serve next (F6 AC3). The line was topped up as the haggle ended; it's topped up again
      * here, which changes nothing in play, so a loaded save with nobody waiting still has customers. After the
@@ -161,7 +187,8 @@ public final class HaggleCommands {
     /**
      * Settles the round's effects across features, then makes the command's one commit. A counter changes
      * nothing more. When the haggle ends, reputation moves first (bad faith, or a fair deal: F8), and only the
-     * next customer reads it (DR23). A deal moves the cash and the item: bought into the godown, or sold out of
+     * next customer reads it (DR23). Bad faith is a lowballed collector, or a found-out fake sold above its scrap
+     * value (DR22). A deal moves the cash and the item: bought into the godown, or sold out of
      * it, the day's first sale being its bohni, and a sale's profit fills the goal bar (F7). A walk-away frees
      * the item a buyer wanted. Then customers arrive from the day's plan to fill the stall's line (DR40), so the
      * result can say who waits, and a buyer may ask for what was just bought.
@@ -172,10 +199,14 @@ public final class HaggleCommands {
             Haggle haggle = state.day().haggle();
             boolean deal = response.kind() == Response.Kind.DEAL;
             Tuning.Reputation numbers = game.pack().tuning().reputation();
-            boolean badFaith = BadFaith.in(visit, haggle);
+            boolean fakeSold = deal && visit.direction() == Direction.BUYS && BadFaith.soldKnownFake(
+                    state.godown().item(visit.wantsItemId()).knownFake(), game.itemOf(visit).scrapValue(),
+                    response.price());
+            boolean badFaith = fakeSold || BadFaith.in(visit, haggle);
             int change = badFaith || deal
                     ? Reputation.change(state.player(), badFaith ? numbers.badFaith() : numbers.fairDeal()) : 0;
             String reason = change == 0 ? null
+                    : fakeSold ? LineId.REPUTATION_SOLD_KNOWN_FAKE
                     : badFaith ? LineId.REPUTATION_LOWBALLED_COLLECTOR : LineId.REPUTATION_FAIR_DEAL;
             state.day().endHaggle();
             if (deal) {
@@ -197,26 +228,29 @@ public final class HaggleCommands {
     }
 
     /**
-     * The player bought what a seller brought: paid for, and into the godown at what it cost. The deal keeps the
-     * item's market price, for its result (F2 AC5).
+     * The player bought what a seller brought: paid for, and into the godown at what it cost, with the clues found.
+     * The deal keeps the item's market price as the player knew it, for its result (F2 AC5): a found-out fake's is
+     * its scrap value.
      */
     private DealRecord bought(Visit visit, long price, int change, String reason) {
         GameState state = game.state();
         boolean paid = game.wallet().payForPurchase(price).isOk();
         Check.state(paid, "the price was checked against cash before the round (DR2)");
         int day = state.player().dayNumber();
-        long market = VisitFactory.worth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
-                game.pack().tuning());
+        boolean knownFake = visit.brings().knownFake();
+        long market = VisitFactory.knownWorth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
+                knownFake, game.pack().tuning());
         OwnedItem item = OwnedItem.bought(state.takeId(), visit.brings(), price, day);
         state.godown().add(item);
         new Display(state.godown(), game.pack().tuning().stall().displaySlots()).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
-                change, reason, visit.walkAway(), market, day);
+                change, reason, visit.walkAway(), market, knownFake, day);
     }
 
     /**
      * The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. A profit
-     * fills the goal bar (F7). The deal keeps the item's market price, which leaves with the item otherwise.
+     * fills the goal bar (F7). The deal keeps the item's market price as the player knew it, which leaves with the
+     * item otherwise.
      */
     private DealRecord sold(Visit visit, long price, int change, String reason) {
         GameState state = game.state();
@@ -225,8 +259,9 @@ public final class HaggleCommands {
         state.day().noteSale();
         long profit = Money.subtract(price, item.paid());
         Goal.addSaleProfit(state.player(), profit);
-        long market = VisitFactory.worth(game.pack().item(item.itemDefId()), item.condition(), game.pack().tuning());
+        long market = VisitFactory.knownWorth(game.pack().item(item.itemDefId()), item.condition(), item.knownFake(),
+                game.pack().tuning());
         return new DealRecord(state.takeId(), visit.id(), item.itemDefId(), Direction.BUYS, price, item.paid(),
-                profit, change, reason, visit.walkAway(), market, state.player().dayNumber());
+                profit, change, reason, visit.walkAway(), market, item.knownFake(), state.player().dayNumber());
     }
 }

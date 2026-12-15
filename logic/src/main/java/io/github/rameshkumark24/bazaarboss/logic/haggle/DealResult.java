@@ -21,6 +21,7 @@ public final class DealResult {
     private final long verdictPrice;
     private final String verdictLineId;
     private final long marketPrice;
+    private final boolean knownFake;
 
     private DealResult(DealRecord deal, String itemLineId, String verdictLineId) {
         this.itemDefId = deal.itemDefId();
@@ -34,6 +35,7 @@ public final class DealResult {
         this.verdictPrice = deal.walkAway();
         this.verdictLineId = verdictLineId;
         this.marketPrice = deal.marketPrice();
+        this.knownFake = deal.knownFake();
     }
 
     /**
@@ -95,9 +97,17 @@ public final class DealResult {
         return verdictLineId;
     }
 
-    /** The item's market price as the deal was made, which the card compares the price with (F2 AC5). */
+    /**
+     * The item's market price as the deal was made, which the card compares the price with (F2 AC5): a found-out
+     * fake's is its scrap value.
+     */
     public long marketPrice() {
         return marketPrice;
+    }
+
+    /** Whether the player had found the item a fake: the card compares with a fake's worth (Phase 15). */
+    public boolean knownFake() {
+        return knownFake;
     }
 
     /**

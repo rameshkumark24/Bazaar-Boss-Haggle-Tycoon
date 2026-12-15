@@ -4,9 +4,10 @@ import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 
 /**
  * Says when bad faith happened (DR22; LLD §2.4): the amounts are tuning, in content. The haggle's own history
- * carries it, so the save needs no field: an insulting lowball on something a collector loves, while buying
- * from them. Asking a collector too much for a loved item annoys them, but DR22 names only the lowball. Selling
- * a known fake at a genuine price joins when fakes do (Phase 15).
+ * carries the lowball, so the save needs no field: an insulting lowball on something a collector loves, while
+ * buying from them. Asking a collector too much for a loved item annoys them, but DR22 names only the lowball.
+ * And selling a known fake at a genuine price: a fake the player has found out, sold for more than its worth,
+ * its scrap value (the owner, 2026-12-15; Phase 15). At or below its worth, it's a fair sale.
  */
 public final class BadFaith {
 
@@ -24,5 +25,13 @@ public final class BadFaith {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether a sale is of a known fake at a genuine price (DR22): the player had seen its giveaway clue, and the
+     * price is above its scrap value. Selling it unknowingly is Q5's, at day end (Phase 19).
+     */
+    public static boolean soldKnownFake(boolean knownFake, long scrapValue, long price) {
+        return knownFake && price > scrapValue;
     }
 }

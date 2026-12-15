@@ -72,7 +72,7 @@ final class Customers {
 
     /**
      * The player serves a waiting customer, and their haggle opens (F6 AC3); a buyer before the day's first sale
-     * says it's bohni (PRD F2). A buyer whose item has gone since they arrived (HE-7) asks for another on display
+     * says it's bohni (PRD F2). The item is seen: the first of its kind counts toward "Found X of 40" (F4 AC4). A buyer whose item has gone since they arrived (HE-7) asks for another on display
      * in the same category that nobody has asked for, with their prices drawn afresh for it; with none, they leave
      * quietly, with no reputation change.
      *
@@ -90,6 +90,8 @@ final class Customers {
         boolean bohni = served.direction() == Direction.BUYS && !state.day().bohniDone();
         state.day().serve(served, VisitFactory.openHaggle(served, bohni));
         state.stats().noteHaggle();
+        Long wanted = served.wantsItemId();
+        state.records().discover(wanted == null ? served.itemDefId() : state.godown().item(wanted).itemDefId());
         return true;
     }
 
