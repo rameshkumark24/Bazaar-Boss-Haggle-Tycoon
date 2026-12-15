@@ -64,9 +64,98 @@ item_spice_box,Wooden spice box,,,24,Item name
 item_copper_pot,Copper water pot,,,24,Item name
 item_wall_clock,Wind-up wall clock,,,24,Item name
 item_table_radio,Old table radio,,,24,Item name
+item_brass_kettle,Brass kettle,,,24,Item name
+item_brass_padlock,Brass padlock,,,24,Item name
+item_brass_inkwell,Brass inkwell,,,24,Item name
+item_door_knocker,Brass door knocker,,,24,Item name
+item_brass_tray,Brass tray,,,24,Item name
+item_brass_scale,Brass scale,,,24,Item name
+item_ship_compass,Ship’s compass,,,24,Item name
+item_stone_mortar,Stone mortar,,,24,Item name
+item_coffee_filter,Coffee filter,,,24,Item name
+item_copper_tumblers,Copper tumblers,,,24,Item name
+item_butter_churn,Butter churn,,,24,Item name
+item_table_fan,Table fan,,,24,Item name
+item_hurricane_lantern,Hurricane lantern,,,24,Item name
+item_carved_mirror,Carved mirror,,,24,Item name
+item_gramophone,Gramophone,,,24,Item name
+item_hanging_lamp,Glass hanging lamp,,,24,Item name
+item_silk_saree,Silk saree,,,24,Item name
+item_cushion_cover,Cushion cover,,,24,Item name
+item_printed_bedspread,Printed bedspread,,,24,Item name
+item_woollen_shawl,Woollen shawl,,,24,Item name
+item_table_runner,Zari table runner,,,24,Item name
+item_cotton_rug,Cotton rug,,,24,Item name
+item_spinning_top,Spinning top,,,24,Item name
+item_tin_car,Tin toy car,,,24,Item name
+item_carrom_board,Carrom board,,,24,Item name
+item_painted_dolls,Painted dolls,,,24,Item name
+item_ludo_board,Wooden ludo board,,,24,Item name
+item_tin_robot,Wind-up tin robot,,,24,Item name
+item_box_camera,Box camera,,,24,Item name
+item_fountain_pen,Fountain pen,,,24,Item name
+item_pocket_watch,Pocket watch,,,24,Item name
+item_typewriter,Typewriter,,,24,Item name
+item_botany_print,Old botany print,,,24,Item name
+item_jewellery_box,Jewellery box,,,24,Item name
 category_brass,Brass,,,24,Category name
 category_kitchen,Kitchen,,,24,Category name
 category_home,Home,,,24,Category name
+category_cloth,Cloth,,,24,Category name
+category_toys,Toys,,,24,Category name
+category_curios,Curios,,,24,Category name
+clue_brass_weight_real,Heavy for its size: solid brass.,,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_brass_weight_fake,Light for its size: brass plating over tin.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_brass_marks_real,The maker’s stamp is cut deep and crisp.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_brass_marks_fake,"The stamp is shallow and blurred, pressed in.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_brass_wear_real,A soft old patina that won’t rub off.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_brass_wear_fake,The ‘old’ patina rubs off on your thumb.,,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_copper_weight_real,"Thick copper, heavy all through.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_copper_weight_fake,Light: copper paint over steel.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_copper_marks_real,"Hammer marks, each one a little different.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_copper_marks_fake,"The hammer marks are a pressed pattern, all alike.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_copper_wear_real,Green tarnish deep in the seams.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_copper_wear_fake,"Bright in the seams, with no tarnish at all.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_steel_weight_real,Thick steel that doesn’t flex.,,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_steel_weight_fake,Thin steel that flexes when pressed.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_steel_marks_real,The maker’s name is stamped into the base.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_steel_marks_fake,"The maker’s name is a sticker, peeling off.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_stone_weight_real,"Dense, cool stone.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_stone_weight_fake,"Light and warm: cast resin, not stone.",,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_stone_wear_real,Ground smooth inside by years of use.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_stone_wear_fake,"Cut sharp inside, never ground in.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_wood_weight_real,"Solid wood, heavy in the hand.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_wood_weight_fake,Light: board under a wood-print skin.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_wood_marks_real,"Hand-cut joints, each a little different.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_wood_marks_fake,"Machine joints, glued and stapled.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_hand_wear_real,Worn smooth where hands held it for years.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_hand_wear_fake,"Evenly ‘aged’ all over, even where no hand reaches.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_works_marks_real,The works inside are signed and numbered.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_works_marks_fake,"The works inside are plastic, newer than the case.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_works_wear_real,Its screws are worn from years of opening.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_works_wear_fake,Its screws are bright and never turned.,,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_glass_marks_real,"Old glass, with tiny bubbles and ripples.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_glass_marks_fake,"Flat, perfect new glass.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_tin_marks_real,"Printed tin, its colours faded evenly.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_tin_marks_fake,New paint sprayed over a plain tin shell.,,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_tin_wear_real,"Rust in the seams, as old tin gets.",,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_tin_wear_fake,"Clean seams with no rust, under fresh paint.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_silk_weight_real,"Soft, heavy silk that pools in the hand.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_silk_weight_fake,Light and slippery: art silk.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_cloth_marks_real,Handwoven: small unevenness in every row.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_cloth_marks_fake,Too even: woven by machine.,,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_cloth_wear_real,Faded softly along the folds.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_cloth_wear_fake,"Sharp, bright folds, as if new from a shop.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_zari_marks_real,"Real zari: the thread is metal, cool and stiff.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_zari_marks_fake,"The zari is plastic thread, light and shiny.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_wool_weight_real,"Warm, fine wool.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_wool_weight_fake,"Squeaky acrylic, not wool.",,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_paper_marks_real,"Printed on rag paper, yellowed at the edges.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_paper_marks_fake,"Bright white paper, printed last year.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_paper_wear_real,"Foxed with small brown spots, as old paper gets.",,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_paper_wear_fake,"Spotless, with brown stains printed on.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_pen_marks_real,"A gold nib, stamped with its maker’s mark.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_pen_marks_fake,"A steel nib, painted gold.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price

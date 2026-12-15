@@ -197,6 +197,39 @@ class SaveCodecTest {
         assertTrue(refused("{\"formatVersion\":").getMessage().contains("doesn't parse"));
     }
 
+    /**
+     * DR20: a fake stays the same fake through a save, its giveaway clue with it: the con artist's item while he
+     * haggles, then in the godown once it's bought. Every customer comes each day (DR40), so he comes on Day 1.
+     */
+    @Test
+    void aFakesGiveawaySurvivesTheSave_offeredAndBought() throws SaveFormatException {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(42, sink);
+        for (int customer = 0; customer < 40; customer++) {
+            Visit visit = Play.haggling(sink);
+            if (visit != null && "smooth_talker".equals(visit.customerTypeId())) {
+                byte[] save = sink.last();
+                String giveaway = visit.brings().giveawayClueId();
+                assertNotNull(giveaway, "the con artist's item is a fake");
+                assertNotNull(Saves.pack().item(visit.itemDefId()).clue(giveaway), "one of its own clues");
+                assertArrayEquals(save, codec.encode(codec.decode(save)));
+                assertTrue(game.haggle().current().haggle().acceptAvailable(), "the cash covers his price");
+                Play.accept(game);
+                GameState bought = codec.decode(sink.last());
+                OwnedItem fake = bought.godown().items().get(bought.godown().items().size() - 1);
+                assertEquals(visit.itemDefId(), fake.itemDefId());
+                assertEquals(giveaway, fake.giveawayClueId(), "the same giveaway, fixed when it was made");
+                assertArrayEquals(sink.last(), codec.encode(bought));
+                return;
+            }
+            if (visit != null) {
+                Play.leave(game);
+            }
+            Play.next(game);
+        }
+        throw new AssertionError("the con artist never came in 40 customers");
+    }
+
     @Test
     void anOwedResultKeepsItsKind() throws SaveFormatException {
         RecordingSink sink = new RecordingSink();

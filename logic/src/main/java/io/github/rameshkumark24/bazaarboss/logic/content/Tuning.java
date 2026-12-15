@@ -23,6 +23,7 @@ public final class Tuning {
     private final int scrapMarginBp;
     private final int bohniBp;
     private final int walkAwaySpreadBp;
+    private final int[] rarityWeights;
     private final Reputation reputation;
     private final Goal goal;
     private final Stall stall;
@@ -33,9 +34,11 @@ public final class Tuning {
      * @param bohniBp how much lower a buyer's walk-away price is, before the day's first sale (PRD F2)
      * @param walkAwaySpreadBp how far either side of their personality's usual share of the item's worth each
      *     customer's walk-away price is drawn, as a share of that worth (DR6; Phase 12a)
+     * @param rarityWeights how often a common, an uncommon and a rare item is drawn for a seller, as weights
+     *     (PRD F4; Phase 15)
      */
     public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
-            Reputation reputation, Goal goal, Stall stall) {
+            int[] rarityWeights, Reputation reputation, Goal goal, Stall stall) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -45,6 +48,13 @@ public final class Tuning {
         Check.arg(bohniBp >= 0 && bohniBp < 10_000, "bohni takes 0–9,999 bp off a buyer's walk-away price");
         Check.arg(walkAwaySpreadBp >= 0 && walkAwaySpreadBp <= MAX_SPREAD_BP,
                 "the walk-away spread is 0–" + MAX_SPREAD_BP + " bp of the item's worth");
+        Check.arg(rarityWeights.length == Rarity.values().length, "one weight for each rarity: common, uncommon, rare");
+        int total = 0;
+        for (int weight : rarityWeights) {
+            Check.arg(weight >= 0 && weight <= 10_000, "a rarity's weight is 0–10,000");
+            total += weight;
+        }
+        Check.arg(total >= 1, "at least one rarity can be drawn");
         Check.arg(reputation != null, "tuning has its reputation numbers");
         Check.arg(goal != null, "tuning has its goal numbers");
         Check.arg(stall != null, "tuning has its stall numbers");
@@ -53,6 +63,7 @@ public final class Tuning {
         this.scrapMarginBp = scrapMarginBp;
         this.bohniBp = bohniBp;
         this.walkAwaySpreadBp = walkAwaySpreadBp;
+        this.rarityWeights = rarityWeights.clone();
         this.reputation = reputation;
         this.goal = goal;
         this.stall = stall;
@@ -60,6 +71,11 @@ public final class Tuning {
 
     public long startingCash() {
         return startingCash;
+    }
+
+    /** How often an item of this rarity is drawn for a seller: a weight, against the other rarities'. */
+    public int rarityWeight(Rarity rarity) {
+        return rarityWeights[rarity.ordinal()];
     }
 
     public int conditionBp(int condition) {

@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,15 +32,26 @@ public final class VisitFactory {
 
     public static Visit walkInSeller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
             Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
+        OfferedItem brings = ItemFactory.make(item, Personalities.of(personalityDef).sellsFakes(), rng);
+        return walkInSeller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation);
+    }
+
+    /**
+     * A seller who brings this item, already made: a new game's first, whose lamp is genuine (F1). Their prices
+     * are a genuine one's, fake or not: a seller never names a fake's price (PRD F4, Phase 15).
+     */
+    public static Visit walkInSeller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
+            OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
         Check.arg(type.sells(), type.id() + " doesn't sell");
+        Check.arg(brings.itemDefId().equals(item.id()), "the seller brings a " + item.id() + ", not a "
+                + brings.itemDefId());
         Personality personality = Personalities.of(personalityDef);
-        int condition = item.conditionMin() + rng.nextInt(item.conditionMax() - item.conditionMin() + 1);
+        int condition = brings.condition();
         boolean loved = type.loves(item.categoryId());
         int share = personality.walkAwayBp(Direction.SELLS, loved) + spreadBp(rng, tuning);
         long walkAway = sellerWalkAway(item, condition, share, tuning, steps);
         int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.SELLS), reputation, tuning.reputation());
         long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + gap));
-        OfferedItem brings = new OfferedItem(item.id(), condition, false, Collections.<String>emptyList());
         int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
         return new Visit(id, type.id(), null, Direction.SELLS, null, brings, walkAway, opening, patience, patience,
                 personality.moodStart(), VisitStatus.WAITING, false);

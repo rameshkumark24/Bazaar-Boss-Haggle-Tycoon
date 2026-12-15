@@ -14,9 +14,13 @@ import java.util.Collections;
 final class Fixtures {
 
     static final String ITEMS = "{\"categories\": [{\"id\": \"brass\", \"nameLineId\": \"category_brass\"}],"
+            + " \"clues\": [{\"id\": \"heft\", \"kind\": \"weight\", \"genuineLineId\": \"clue_heft_real\","
+            + " \"fakeLineId\": \"clue_heft_fake\"}, {\"id\": \"stamp\", \"kind\": \"marks\","
+            + " \"genuineLineId\": \"clue_stamp_real\", \"fakeLineId\": \"clue_stamp_fake\"}],"
             + " \"items\": [{\"id\": \"lamp\", \"categoryId\": \"brass\", \"nameLineId\": \"item_lamp\","
-            + " \"baseValue\": 700, \"scrapValue\": 150, \"conditionMin\": 2, \"conditionMax\": 5,"
-            + " \"fakeChanceBp\": 0}]}";
+            + " \"rarity\": \"common\", \"baseValue\": 700, \"scrapValue\": 150, \"conditionMin\": 2,"
+            + " \"conditionMax\": 5, \"fakeChanceBp\": 0, \"clues\": [\"heft\", \"stamp\"],"
+            + " \"artKit\": \"lamp:brass\"}]}";
     /** The game's own personality, with its shipped numbers, so the rules can play it. */
     static final String CUSTOMERS = "{\"personalities\": [{\"id\": \"emotional_seller\", \"patienceStart\": 4,"
             + " \"params\": {\"walkAwayBp\": 6500, \"markupBp\": 9000, \"moodStart\": 20, \"insultGapBp\": 4500,"
@@ -29,7 +33,8 @@ final class Fixtures {
             + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";
     static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
-            + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"walkAwaySpreadBp\": 1000, \"reputation\":"
+            + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"walkAwaySpreadBp\": 1000, \"rarityWeights\":"
+            + " [60, 30, 10], \"reputation\":"
             + " {\"start\": 50, \"fairDeal\": 1, \"badFaith\": -3, \"patienceStep\": 25, \"markupSwingBp\": 3000},"
             + " \"goal\": {\"shopTarget\": 25000, \"giftHeadStartBp\": 2000}, \"stall\": {\"displaySlots\": 4,"
             + " \"customersMin\": 5, \"customersMax\": 8, \"waitingAtOnce\": 3}}}";
@@ -44,6 +49,10 @@ final class Fixtures {
         "verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Verdict",
         "verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Verdict",
         "category_brass,Brass,,,24,Category name",
+        "clue_heft_real,Heavy for its size.,,,64,Inspect: a genuine weight",
+        "clue_heft_fake,Light for its size.,,,64,Inspect: a fake weight",
+        "clue_stamp_real,A deep stamp.,,,64,Inspect: genuine marks",
+        "clue_stamp_fake,A blurred stamp.,,,64,Inspect: fake marks",
     };
 
     /** The strings.csv line of the first row a test adds: after the header and the base rows. */

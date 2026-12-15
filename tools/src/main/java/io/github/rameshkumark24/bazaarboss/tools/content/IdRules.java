@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.tools.content;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
@@ -59,6 +60,10 @@ final class IdRules {
             for (ItemDef item : pack.items()) {
                 wanted.put(item.nameLineId(), "items.json, item " + item.id());
             }
+            for (ClueDef clue : pack.clues()) {
+                wanted.put(clue.genuineLineId(), "items.json, clue " + clue.id());
+                wanted.put(clue.fakeLineId(), "items.json, clue " + clue.id());
+            }
             for (CustomerTypeDef type : pack.customerTypes()) {
                 wanted.put(type.nameLineId(), "customers.json, customer type " + type.id());
                 if (type.verdictBuyLineId() != null) {
@@ -100,6 +105,9 @@ final class IdRules {
         }
         for (ItemDef item : pack.items()) {
             present.add(item.id());
+        }
+        for (ClueDef clue : pack.clues()) {
+            present.add(clue.id());
         }
         for (PersonalityDef personality : pack.personalities()) {
             present.add(personality.id());

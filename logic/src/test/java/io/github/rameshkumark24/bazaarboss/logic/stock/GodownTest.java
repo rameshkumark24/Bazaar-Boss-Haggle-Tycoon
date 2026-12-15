@@ -15,18 +15,20 @@ import org.junit.jupiter.api.Test;
 class GodownTest {
 
     private static OwnedItem lamp(long id) {
-        return OwnedItem.bought(id, new OfferedItem("brass_lamp", 3, false, Collections.<String>emptyList()), 610, 1);
+        return OwnedItem.bought(id, new OfferedItem("brass_lamp", 3, null, Collections.<String>emptyList()), 610, 1);
     }
 
     @Test
     void aBoughtItemKeepsWhatItCostAndWhatItIs() {
-        OfferedItem brought = new OfferedItem("brass_lamp", 4, true, Arrays.asList("worn_stamp", "bright_seam"));
+        OfferedItem brought = new OfferedItem("brass_lamp", 4, "brass_marks", Arrays.asList("brass_weight", "brass_marks"));
         OwnedItem item = OwnedItem.bought(7, brought, 455, 2);
         assertEquals(7, item.id());
         assertEquals("brass_lamp", item.itemDefId());
         assertEquals(4, item.condition());
         assertTrue(item.fake());
-        assertEquals(Arrays.asList("bright_seam", "worn_stamp"), item.cluesSeen());
+        assertEquals("brass_marks", item.giveawayClueId());
+        assertTrue(item.knownFake(), "its giveaway is among the clues seen");
+        assertEquals(Arrays.asList("brass_marks", "brass_weight"), item.cluesSeen());
         assertEquals(455, item.paid());
         assertEquals(2, item.acquiredDay());
         assertNull(item.displaySlot());

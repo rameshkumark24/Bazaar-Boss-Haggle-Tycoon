@@ -11,6 +11,176 @@
     {
       "id": "home",
       "nameLineId": "category_home"
+    },
+    {
+      "id": "cloth",
+      "nameLineId": "category_cloth"
+    },
+    {
+      "id": "toys",
+      "nameLineId": "category_toys"
+    },
+    {
+      "id": "curios",
+      "nameLineId": "category_curios"
+    }
+  ],
+  "clues": [
+    {
+      "id": "brass_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_brass_weight_real",
+      "fakeLineId": "clue_brass_weight_fake"
+    },
+    {
+      "id": "brass_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_brass_marks_real",
+      "fakeLineId": "clue_brass_marks_fake"
+    },
+    {
+      "id": "brass_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_brass_wear_real",
+      "fakeLineId": "clue_brass_wear_fake"
+    },
+    {
+      "id": "copper_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_copper_weight_real",
+      "fakeLineId": "clue_copper_weight_fake"
+    },
+    {
+      "id": "copper_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_copper_marks_real",
+      "fakeLineId": "clue_copper_marks_fake"
+    },
+    {
+      "id": "copper_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_copper_wear_real",
+      "fakeLineId": "clue_copper_wear_fake"
+    },
+    {
+      "id": "steel_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_steel_weight_real",
+      "fakeLineId": "clue_steel_weight_fake"
+    },
+    {
+      "id": "steel_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_steel_marks_real",
+      "fakeLineId": "clue_steel_marks_fake"
+    },
+    {
+      "id": "stone_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_stone_weight_real",
+      "fakeLineId": "clue_stone_weight_fake"
+    },
+    {
+      "id": "stone_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_stone_wear_real",
+      "fakeLineId": "clue_stone_wear_fake"
+    },
+    {
+      "id": "wood_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_wood_weight_real",
+      "fakeLineId": "clue_wood_weight_fake"
+    },
+    {
+      "id": "wood_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_wood_marks_real",
+      "fakeLineId": "clue_wood_marks_fake"
+    },
+    {
+      "id": "hand_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_hand_wear_real",
+      "fakeLineId": "clue_hand_wear_fake"
+    },
+    {
+      "id": "works_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_works_marks_real",
+      "fakeLineId": "clue_works_marks_fake"
+    },
+    {
+      "id": "works_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_works_wear_real",
+      "fakeLineId": "clue_works_wear_fake"
+    },
+    {
+      "id": "glass_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_glass_marks_real",
+      "fakeLineId": "clue_glass_marks_fake"
+    },
+    {
+      "id": "tin_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_tin_marks_real",
+      "fakeLineId": "clue_tin_marks_fake"
+    },
+    {
+      "id": "tin_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_tin_wear_real",
+      "fakeLineId": "clue_tin_wear_fake"
+    },
+    {
+      "id": "silk_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_silk_weight_real",
+      "fakeLineId": "clue_silk_weight_fake"
+    },
+    {
+      "id": "cloth_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_cloth_marks_real",
+      "fakeLineId": "clue_cloth_marks_fake"
+    },
+    {
+      "id": "cloth_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_cloth_wear_real",
+      "fakeLineId": "clue_cloth_wear_fake"
+    },
+    {
+      "id": "zari_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_zari_marks_real",
+      "fakeLineId": "clue_zari_marks_fake"
+    },
+    {
+      "id": "wool_weight",
+      "kind": "weight",
+      "genuineLineId": "clue_wool_weight_real",
+      "fakeLineId": "clue_wool_weight_fake"
+    },
+    {
+      "id": "paper_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_paper_marks_real",
+      "fakeLineId": "clue_paper_marks_fake"
+    },
+    {
+      "id": "paper_wear",
+      "kind": "wear",
+      "genuineLineId": "clue_paper_wear_real",
+      "fakeLineId": "clue_paper_wear_fake"
+    },
+    {
+      "id": "pen_marks",
+      "kind": "marks",
+      "genuineLineId": "clue_pen_marks_real",
+      "fakeLineId": "clue_pen_marks_fake"
     }
   ],
   "items": [
@@ -18,61 +188,656 @@
       "id": "brass_lamp",
       "categoryId": "brass",
       "nameLineId": "item_brass_lamp",
+      "rarity": "common",
       "baseValue": 700,
       "scrapValue": 150,
       "conditionMin": 2,
       "conditionMax": 5,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 1500,
+      "clues": [
+        "brass_weight",
+        "brass_marks",
+        "brass_wear"
+      ],
+      "artKit": "lamp:brass"
     },
     {
       "id": "steel_tiffin",
       "categoryId": "kitchen",
       "nameLineId": "item_steel_tiffin",
+      "rarity": "common",
       "baseValue": 400,
       "scrapValue": 90,
       "conditionMin": 1,
       "conditionMax": 5,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 0,
+      "clues": [
+        "steel_weight",
+        "steel_marks"
+      ],
+      "artKit": "tiffin:steel"
     },
     {
       "id": "spice_box",
       "categoryId": "kitchen",
       "nameLineId": "item_spice_box",
+      "rarity": "common",
       "baseValue": 500,
       "scrapValue": 50,
       "conditionMin": 2,
       "conditionMax": 5,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 500,
+      "clues": [
+        "wood_weight",
+        "wood_marks",
+        "hand_wear"
+      ],
+      "artKit": "box:wood"
     },
     {
       "id": "copper_pot",
       "categoryId": "kitchen",
       "nameLineId": "item_copper_pot",
+      "rarity": "common",
       "baseValue": 900,
       "scrapValue": 300,
       "conditionMin": 2,
       "conditionMax": 5,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 1000,
+      "clues": [
+        "copper_weight",
+        "copper_marks",
+        "copper_wear"
+      ],
+      "artKit": "vessel:copper"
     },
     {
       "id": "wall_clock",
       "categoryId": "home",
       "nameLineId": "item_wall_clock",
+      "rarity": "uncommon",
       "baseValue": 1100,
       "scrapValue": 100,
       "conditionMin": 1,
       "conditionMax": 5,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 1000,
+      "clues": [
+        "wood_weight",
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "disc:wood"
     },
     {
       "id": "table_radio",
       "categoryId": "home",
       "nameLineId": "item_table_radio",
+      "rarity": "uncommon",
       "baseValue": 1200,
       "scrapValue": 150,
       "conditionMin": 1,
       "conditionMax": 4,
-      "fakeChanceBp": 0
+      "fakeChanceBp": 1000,
+      "clues": [
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "box:dark"
+    },
+    {
+      "id": "brass_kettle",
+      "categoryId": "brass",
+      "nameLineId": "item_brass_kettle",
+      "rarity": "common",
+      "baseValue": 900,
+      "scrapValue": 200,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "brass_weight",
+        "brass_wear"
+      ],
+      "artKit": "vessel:brass"
+    },
+    {
+      "id": "brass_padlock",
+      "categoryId": "brass",
+      "nameLineId": "item_brass_padlock",
+      "rarity": "common",
+      "baseValue": 450,
+      "scrapValue": 90,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 500,
+      "clues": [
+        "brass_weight",
+        "brass_marks"
+      ],
+      "artKit": "lock:brass"
+    },
+    {
+      "id": "brass_inkwell",
+      "categoryId": "brass",
+      "nameLineId": "item_brass_inkwell",
+      "rarity": "uncommon",
+      "baseValue": 1100,
+      "scrapValue": 120,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "brass_marks",
+        "brass_wear"
+      ],
+      "artKit": "box:brass"
+    },
+    {
+      "id": "door_knocker",
+      "categoryId": "brass",
+      "nameLineId": "item_door_knocker",
+      "rarity": "uncommon",
+      "baseValue": 1400,
+      "scrapValue": 200,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "brass_weight",
+        "brass_marks",
+        "brass_wear"
+      ],
+      "artKit": "lock:brass"
+    },
+    {
+      "id": "brass_tray",
+      "categoryId": "brass",
+      "nameLineId": "item_brass_tray",
+      "rarity": "uncommon",
+      "baseValue": 1600,
+      "scrapValue": 250,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "brass_marks",
+        "brass_wear"
+      ],
+      "artKit": "disc:brass"
+    },
+    {
+      "id": "brass_scale",
+      "categoryId": "brass",
+      "nameLineId": "item_brass_scale",
+      "rarity": "uncommon",
+      "baseValue": 2200,
+      "scrapValue": 300,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "brass_weight",
+        "brass_marks"
+      ],
+      "artKit": "scale:brass"
+    },
+    {
+      "id": "ship_compass",
+      "categoryId": "brass",
+      "nameLineId": "item_ship_compass",
+      "rarity": "rare",
+      "baseValue": 4500,
+      "scrapValue": 300,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2500,
+      "clues": [
+        "brass_weight",
+        "brass_marks",
+        "brass_wear"
+      ],
+      "artKit": "disc:brass"
+    },
+    {
+      "id": "stone_mortar",
+      "categoryId": "kitchen",
+      "nameLineId": "item_stone_mortar",
+      "rarity": "common",
+      "baseValue": 350,
+      "scrapValue": 30,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 0,
+      "clues": [
+        "stone_weight",
+        "stone_wear"
+      ],
+      "artKit": "vessel:stone"
+    },
+    {
+      "id": "coffee_filter",
+      "categoryId": "kitchen",
+      "nameLineId": "item_coffee_filter",
+      "rarity": "common",
+      "baseValue": 300,
+      "scrapValue": 60,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0,
+      "clues": [
+        "steel_weight",
+        "steel_marks"
+      ],
+      "artKit": "tiffin:steel"
+    },
+    {
+      "id": "copper_tumblers",
+      "categoryId": "kitchen",
+      "nameLineId": "item_copper_tumblers",
+      "rarity": "common",
+      "baseValue": 600,
+      "scrapValue": 200,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "copper_weight",
+        "copper_wear"
+      ],
+      "artKit": "vessel:copper"
+    },
+    {
+      "id": "butter_churn",
+      "categoryId": "kitchen",
+      "nameLineId": "item_butter_churn",
+      "rarity": "uncommon",
+      "baseValue": 1300,
+      "scrapValue": 80,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 500,
+      "clues": [
+        "wood_weight",
+        "wood_marks",
+        "hand_wear"
+      ],
+      "artKit": "vessel:wood"
+    },
+    {
+      "id": "table_fan",
+      "categoryId": "home",
+      "nameLineId": "item_table_fan",
+      "rarity": "uncommon",
+      "baseValue": 1800,
+      "scrapValue": 250,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "steel_weight",
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "disc:steel"
+    },
+    {
+      "id": "hurricane_lantern",
+      "categoryId": "home",
+      "nameLineId": "item_hurricane_lantern",
+      "rarity": "common",
+      "baseValue": 650,
+      "scrapValue": 80,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 500,
+      "clues": [
+        "glass_marks",
+        "tin_wear"
+      ],
+      "artKit": "lantern:tin"
+    },
+    {
+      "id": "carved_mirror",
+      "categoryId": "home",
+      "nameLineId": "item_carved_mirror",
+      "rarity": "uncommon",
+      "baseValue": 2000,
+      "scrapValue": 150,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "wood_weight",
+        "wood_marks",
+        "hand_wear"
+      ],
+      "artKit": "board:wood"
+    },
+    {
+      "id": "gramophone",
+      "categoryId": "home",
+      "nameLineId": "item_gramophone",
+      "rarity": "rare",
+      "baseValue": 5500,
+      "scrapValue": 400,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "brass_weight",
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "horn:brass"
+    },
+    {
+      "id": "hanging_lamp",
+      "categoryId": "home",
+      "nameLineId": "item_hanging_lamp",
+      "rarity": "uncommon",
+      "baseValue": 1500,
+      "scrapValue": 100,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "glass_marks",
+        "brass_wear"
+      ],
+      "artKit": "lantern:glass"
+    },
+    {
+      "id": "silk_saree",
+      "categoryId": "cloth",
+      "nameLineId": "item_silk_saree",
+      "rarity": "rare",
+      "baseValue": 4000,
+      "scrapValue": 300,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2500,
+      "clues": [
+        "silk_weight",
+        "zari_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:red"
+    },
+    {
+      "id": "cushion_cover",
+      "categoryId": "cloth",
+      "nameLineId": "item_cushion_cover",
+      "rarity": "common",
+      "baseValue": 400,
+      "scrapValue": 20,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 500,
+      "clues": [
+        "cloth_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:blue"
+    },
+    {
+      "id": "printed_bedspread",
+      "categoryId": "cloth",
+      "nameLineId": "item_printed_bedspread",
+      "rarity": "common",
+      "baseValue": 800,
+      "scrapValue": 40,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "cloth_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:indigo"
+    },
+    {
+      "id": "woollen_shawl",
+      "categoryId": "cloth",
+      "nameLineId": "item_woollen_shawl",
+      "rarity": "uncommon",
+      "baseValue": 1800,
+      "scrapValue": 100,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "wool_weight",
+        "cloth_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:green"
+    },
+    {
+      "id": "table_runner",
+      "categoryId": "cloth",
+      "nameLineId": "item_table_runner",
+      "rarity": "uncommon",
+      "baseValue": 1200,
+      "scrapValue": 80,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "zari_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:red"
+    },
+    {
+      "id": "cotton_rug",
+      "categoryId": "cloth",
+      "nameLineId": "item_cotton_rug",
+      "rarity": "common",
+      "baseValue": 900,
+      "scrapValue": 50,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 500,
+      "clues": [
+        "cloth_marks",
+        "cloth_wear"
+      ],
+      "artKit": "cloth:indigo"
+    },
+    {
+      "id": "spinning_top",
+      "categoryId": "toys",
+      "nameLineId": "item_spinning_top",
+      "rarity": "common",
+      "baseValue": 300,
+      "scrapValue": 10,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0,
+      "clues": [
+        "wood_weight",
+        "hand_wear"
+      ],
+      "artKit": "disc:wood"
+    },
+    {
+      "id": "tin_car",
+      "categoryId": "toys",
+      "nameLineId": "item_tin_car",
+      "rarity": "uncommon",
+      "baseValue": 1400,
+      "scrapValue": 60,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "tin_marks",
+        "tin_wear"
+      ],
+      "artKit": "car:tin"
+    },
+    {
+      "id": "carrom_board",
+      "categoryId": "toys",
+      "nameLineId": "item_carrom_board",
+      "rarity": "common",
+      "baseValue": 1000,
+      "scrapValue": 80,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0,
+      "clues": [
+        "wood_weight",
+        "hand_wear"
+      ],
+      "artKit": "board:wood"
+    },
+    {
+      "id": "painted_dolls",
+      "categoryId": "toys",
+      "nameLineId": "item_painted_dolls",
+      "rarity": "common",
+      "baseValue": 700,
+      "scrapValue": 20,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "wood_marks",
+        "hand_wear"
+      ],
+      "artKit": "figure:wood"
+    },
+    {
+      "id": "ludo_board",
+      "categoryId": "toys",
+      "nameLineId": "item_ludo_board",
+      "rarity": "common",
+      "baseValue": 450,
+      "scrapValue": 30,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 0,
+      "clues": [
+        "wood_weight",
+        "wood_marks"
+      ],
+      "artKit": "board:wood"
+    },
+    {
+      "id": "tin_robot",
+      "categoryId": "toys",
+      "nameLineId": "item_tin_robot",
+      "rarity": "rare",
+      "baseValue": 3000,
+      "scrapValue": 80,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 2000,
+      "clues": [
+        "tin_marks",
+        "works_wear"
+      ],
+      "artKit": "figure:tin"
+    },
+    {
+      "id": "box_camera",
+      "categoryId": "curios",
+      "nameLineId": "item_box_camera",
+      "rarity": "rare",
+      "baseValue": 3500,
+      "scrapValue": 150,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "box:dark"
+    },
+    {
+      "id": "fountain_pen",
+      "categoryId": "curios",
+      "nameLineId": "item_fountain_pen",
+      "rarity": "uncommon",
+      "baseValue": 1600,
+      "scrapValue": 100,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1500,
+      "clues": [
+        "pen_marks",
+        "hand_wear"
+      ],
+      "artKit": "pen:dark"
+    },
+    {
+      "id": "pocket_watch",
+      "categoryId": "curios",
+      "nameLineId": "item_pocket_watch",
+      "rarity": "rare",
+      "baseValue": 5000,
+      "scrapValue": 400,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2500,
+      "clues": [
+        "brass_weight",
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "disc:brass"
+    },
+    {
+      "id": "typewriter",
+      "categoryId": "curios",
+      "nameLineId": "item_typewriter",
+      "rarity": "rare",
+      "baseValue": 6000,
+      "scrapValue": 500,
+      "conditionMin": 1,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "steel_weight",
+        "works_marks",
+        "works_wear"
+      ],
+      "artKit": "box:dark"
+    },
+    {
+      "id": "botany_print",
+      "categoryId": "curios",
+      "nameLineId": "item_botany_print",
+      "rarity": "uncommon",
+      "baseValue": 1500,
+      "scrapValue": 10,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 2500,
+      "clues": [
+        "paper_marks",
+        "paper_wear"
+      ],
+      "artKit": "board:paper"
+    },
+    {
+      "id": "jewellery_box",
+      "categoryId": "curios",
+      "nameLineId": "item_jewellery_box",
+      "rarity": "uncommon",
+      "baseValue": 1200,
+      "scrapValue": 60,
+      "conditionMin": 2,
+      "conditionMax": 5,
+      "fakeChanceBp": 1000,
+      "clues": [
+        "wood_weight",
+        "wood_marks",
+        "hand_wear"
+      ],
+      "artKit": "box:wood"
     }
   ]
 }

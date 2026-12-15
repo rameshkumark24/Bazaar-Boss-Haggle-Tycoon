@@ -83,7 +83,7 @@ class RepairsTest {
     void twoItemsInOneSlot_theLaterGoesBackToTheGodown() throws Exception {
         GameState state = new SaveCodec().decode(
                 Saves.withJson(v1().replace("\"displaySlot\":null", "\"displaySlot\":2")));
-        state.godown().add(new OwnedItem(70, "brass_lamp", 3, false, Collections.<String>emptyList(), 400, 1, 2,
+        state.godown().add(new OwnedItem(70, "brass_lamp", 3, null, Collections.<String>emptyList(), 400, 1, 2,
                 null));
         Repairs repairs = Repairs.of(state, 4);
         assertEquals(Integer.valueOf(2), item(repairs.state(), 58).displaySlot(), "the first to arrive keeps it");

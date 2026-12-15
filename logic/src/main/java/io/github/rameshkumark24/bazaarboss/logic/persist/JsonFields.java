@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import com.badlogic.gdx.utils.JsonValue;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * One JSON object of the save, read strictly (SV-1). It must hold exactly the keys named: a missing key, an
@@ -54,6 +56,18 @@ final class JsonFields {
     }
 
     /** A whole number that must fit an int: refused when it doesn't, never wrapped into another number. */
+    /** A list of text, such as an item's clue ids; anything else in it is refused. */
+    static List<String> strings(JsonValue list, String where) throws SaveFormatException {
+        List<String> strings = new ArrayList<>();
+        for (JsonValue value = list.child(); value != null; value = value.next()) {
+            if (!value.isString()) {
+                throw new SaveFormatException(where + " holds something that isn't text");
+            }
+            strings.add(value.asString());
+        }
+        return strings;
+    }
+
     static int checkedInt(long value, String where) throws SaveFormatException {
         if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
             throw new SaveFormatException(where + " is out of range");

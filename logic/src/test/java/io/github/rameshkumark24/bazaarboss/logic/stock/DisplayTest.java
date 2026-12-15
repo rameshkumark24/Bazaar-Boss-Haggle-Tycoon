@@ -15,7 +15,7 @@ class DisplayTest {
     private final Display display = new Display(godown, 4);
 
     private OwnedItem arrive(long id) {
-        OwnedItem item = new OwnedItem(id, "brass_lamp", 3, false, Collections.<String>emptyList(), 400, 1, null,
+        OwnedItem item = new OwnedItem(id, "brass_lamp", 3, null, Collections.<String>emptyList(), 400, 1, null,
                 null);
         godown.add(item);
         display.autoDisplay(id);
@@ -46,7 +46,7 @@ class DisplayTest {
     @Test
     void puttingOn_takesOnlyAnEmptySlotTheStallHas() {
         arrive(1);
-        OwnedItem kept = new OwnedItem(2, "copper_pot", 2, false, Collections.<String>emptyList(), 300, 1, null, null);
+        OwnedItem kept = new OwnedItem(2, "copper_pot", 2, null, Collections.<String>emptyList(), 300, 1, null, null);
         godown.add(kept);
         assertEquals(Rejected.NOT_AVAILABLE, display.putOn(2, 0), "slot 0 holds item 1");
         assertEquals(Rejected.NOT_AVAILABLE, display.putOn(2, 4), "the stall has slots 0 to 3");
@@ -83,7 +83,7 @@ class DisplayTest {
         arrive(3);
         display.takeOff(1);
         display.putOn(1, 3);
-        OwnedItem inTheGodown = new OwnedItem(4, "copper_pot", 2, false, Collections.<String>emptyList(), 300, 1,
+        OwnedItem inTheGodown = new OwnedItem(4, "copper_pot", 2, null, Collections.<String>emptyList(), 300, 1,
                 null, null);
         godown.add(inTheGodown);
         godown.reserve(2, 50);

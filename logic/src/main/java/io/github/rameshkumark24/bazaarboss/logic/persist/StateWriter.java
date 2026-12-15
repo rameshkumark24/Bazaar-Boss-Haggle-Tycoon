@@ -118,7 +118,7 @@ final class StateWriter {
             json.object("brings");
             json.set("itemDefId", brings.itemDefId());
             json.set("condition", brings.condition());
-            json.set("fake", brings.fake());
+            nullableString(json, "giveawayClueId", brings.giveawayClueId());
             strings(json, "cluesSeen", brings.cluesSeen());
             json.pop();
         }
@@ -137,7 +137,7 @@ final class StateWriter {
         json.set("id", item.id());
         json.set("itemDefId", item.itemDefId());
         json.set("condition", item.condition());
-        json.set("fake", item.fake());
+        nullableString(json, "giveawayClueId", item.giveawayClueId());
         strings(json, "cluesSeen", item.cluesSeen());
         json.set("paid", item.paid());
         json.set("acquiredDay", item.acquiredDay());
