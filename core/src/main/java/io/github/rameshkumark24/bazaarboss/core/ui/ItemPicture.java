@@ -1,0 +1,76 @@
+package io.github.rameshkumark24.bazaarboss.core.ui;
+
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+
+/**
+ * DESIGN §2.7's item drawing (component 14; Phase 15): an item from the item kit, by its art kit, this many dp
+ * square. A drawing not yet made is drawn off the frame and fades in, as a new customer's face does; one already
+ * drawn is simply there. The screen always puts the item's name beside it: the drawing never stands alone.
+ */
+public final class ItemPicture extends WidgetGroup {
+
+    private final Styles styles;
+    private final PlatformServices platform;
+    private final float size;
+    private String kit;
+    private Image shown;
+
+    public ItemPicture(Styles styles, PlatformServices platform, float size) {
+        this.styles = styles;
+        this.platform = platform;
+        this.size = size;
+        setTouchable(Touchable.disabled);
+    }
+
+    /** Shows the item drawn by this art kit. */
+    public ItemPicture show(String artKit) {
+        if (artKit.equals(kit)) {
+            return this;
+        }
+        kit = artKit;
+        if (shown != null) {
+            shown.remove();
+            shown = null;
+        }
+        TextureRegion drawn = styles.items.item(artKit, size, platform::post, item -> arrived(artKit, item));
+        if (drawn != null) {
+            put(drawn, false);
+        }
+        return this;
+    }
+
+    @Override
+    public float getPrefWidth() {
+        return size;
+    }
+
+    @Override
+    public float getPrefHeight() {
+        return size;
+    }
+
+    private void arrived(String artKit, TextureRegion item) {
+        if (artKit.equals(kit) && shown == null) {
+            put(item, true);
+        }
+    }
+
+    private void put(TextureRegion item, boolean fade) {
+        Image image = new Image(new TextureRegionDrawable(item));
+        image.setSize(size, size);
+        if (fade) {
+            image.getColor().a = 0;
+            image.addAction(Actions.fadeIn(Motion.faceCrossfade(platform.animatorScale())));
+        }
+        addActor(image);
+        shown = image;
+    }
+}

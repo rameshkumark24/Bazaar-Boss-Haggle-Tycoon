@@ -162,6 +162,8 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | `scene-ink` (text on tags; 13.0:1) | `#192230` | `hair` | `#291f18` |
 | `scene-counter` · `scene-counter-edge` | `#70482b` · `#885e41` | | |
 
+**Item materials** (*Phase 15*, the item kit, component 14; scene roles, illustration only): `scene-copper` `#c67f4d` · `scene-steel` `#bcc6cd` (steel, tin and stone) · `scene-wood` `#a8855d` · `scene-dark` `#1b150f` · `scene-glass` `#acdcdb` · `scene-indigo` `#7284cc` (indigo and blue cloth) · `scene-green` `#5dad70`. Brass, paper and red cloth use `scene-brass`, `scene-paper` and `scene-awning`. An item stands on a `surface-tonal` disc, as a face does: every material but dark reaches 3:1 against it, and `scene-ink` details reach 3:1 against every material. A dark item is a near-black body (1.7:1, like the faces' hair) whose `scene-steel` and `scene-brass` parts carry its shape (7.8:1 and more). `palette.py` checks each pair.
+
 **Ramps** (9 steps each, from the tool):
 - Neutral, hue 258: `#f5f9ff #d7e6fc #bdcce2 #97a6bb #738196 #515e72 #374355 #1e293a #0c1626`.
 - Accent, hue 72: `#ffebd3 #ffce91 #fcaa2b #d78c00 #af7100 #885700 #6b4300 #4f3100 #341f00`.
@@ -217,6 +219,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 | 11 | **List row** | At least 56 dp high (72 with a caption). A 40 dp item drawing, a `label` title with a `caption`, and the price on the right in tabular `label`. A 1 dp divider, inset 16 | Pressed: a tonal fill. Selected: a 1 dp `text` border |
 | 12 | **Empty state** | A `title` saying what goes here, a `body` line saying how to get it, and **one** secondary button. Left-aligned. Optionally one small scene object, such as an empty gunny bag | — |
 | 13 | **Skeleton** | Only where something really loads (the shop's product list later; a launch slower than 300 ms): static `surface-tonal` blocks shaped like the rows they replace. **No shimmer animation** | — |
+| 14 | **Item drawing** (*Phase 15*) | The item kit: an item's art kit in content, `shape:material`, drawn in a 120-unit grid on a `surface-tonal` disc, as a face is. 14 silhouettes (lamp, tiffin, box, vessel, disc, lock, scale, lantern, board, cloth, figure, car, horn, pen), the body in its material's colour (§2.3's item materials), lines in `scene-ink` (`scene-steel` on a dark body), fittings in `scene-brass` (`scene-steel` on brass). 72 dp on the haggle and Inspect, 40 dp in a list row. **The item's name always sits beside it:** items of one shape and material look alike, by design. A drawing not yet made fades in when it is, as a face does (150 ms; 100 ms with animations off) | Static |
 
 **The haggle screen after G1** (*Phase 12a, 2026-12-14*; PRD F2). Built from the components above; nothing new:
 - **Who's here:** the `caption` over the mood names the customer and which way the deal goes: "Shrewd trader, selling to you"; "Antique collector, buying from you". The item's name is the item's own line.
@@ -364,7 +367,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Roboto (UI face) | Google Fonts | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Rozha One (display face) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
-| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2) | Owner's own | — |
+| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`) | Owner's own | — |
 | Sound effects | Made with jsfxr (owner's own), or CC0 packs (e.g. Kenney) | Owner's own / CC0 | Optional for CC0; listed anyway |
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
 | Voices | None | — | — |

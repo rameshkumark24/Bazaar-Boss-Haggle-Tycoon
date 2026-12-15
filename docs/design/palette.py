@@ -81,6 +81,15 @@ ROLES = {
     "scene-brass":           (0.74, 0.120, 85),
     "skin-1": (0.82, 0.060, 62), "skin-2": (0.72, 0.075, 58), "skin-3": (0.64, 0.090, 55),
     "skin-4": (0.55, 0.085, 52), "skin-5": (0.45, 0.070, 48), "hair": (0.25, 0.020, 60),
+    # Item materials (Phase 15, the item kit; DESIGN §2.7, component 14). Brass, paper and red cloth use
+    # scene-brass, scene-paper and scene-awning; tin and stone are drawn in steel, blue cloth in indigo
+    "scene-copper":          (0.66, 0.110, 55),
+    "scene-steel":           (0.82, 0.015, 240),
+    "scene-wood":            (0.64, 0.070, 70),
+    "scene-dark":            (0.20, 0.015, 60),
+    "scene-glass":           (0.86, 0.050, 195),
+    "scene-indigo":          (0.63, 0.110, 272),
+    "scene-green":           (0.68, 0.120, 150),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -93,6 +102,13 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("scene-ink", "scene-paper", 4.5), ("accent", "surface", 3.0), ("text-muted", "divider", 3.0),
     ("text-muted", "surface-tonal-pressed", 4.5),  # a display slot's caption while pressed (Phase 14)
 ]
+# An item stands on a surface-tonal disc, as a face does. Every material but dark reads against it at 3:1,
+# and its ink details against it. A dark item is a near-black body (1.7:1, like the faces' hair) whose
+# steel and brass parts carry its shape (Phase 15)
+ITEM_MATERIALS = ["scene-brass", "scene-paper", "scene-awning", "scene-copper", "scene-steel", "scene-wood",
+                  "scene-glass", "scene-indigo", "scene-green"]
+PAIRS += [(m, "surface-tonal", 3.0) for m in ITEM_MATERIALS] + [("scene-ink", m, 3.0) for m in ITEM_MATERIALS]
+PAIRS += [("scene-steel", "scene-dark", 3.0), ("scene-brass", "scene-dark", 3.0)]
 
 fitted = {}
 for role, (L, C, h) in ROLES.items():

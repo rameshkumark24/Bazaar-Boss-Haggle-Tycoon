@@ -18,7 +18,8 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in (F13; the
- * player's voice picker comes in Phase 22); open the text test, the haggle lab or the face sheet; and play the
+ * player's voice picker comes in Phase 22); open the text test, the haggle lab, the face sheet or the item sheet
+ * (Phase 15); and play the
  * golden replays, printing their hashes. It says the render time on the CPU, and logs it. Debug builds and
  * the desktop window only, so its words are written here rather than in strings.csv, which holds what players see.
  */
@@ -42,6 +43,7 @@ public final class DevMenu implements DevTools {
         option(options, styles, "Open the text test", () -> game.show(new TextTestScreen(game), true));
         option(options, styles, "Open the haggle lab", () -> game.show(new LabScreen(game), true));
         option(options, styles, "Open the face sheet", () -> game.show(new FaceSheetScreen(game), true));
+        option(options, styles, "Open the item sheet", () -> game.show(new ItemSheetScreen(game), true));
         option(options, styles, "Play the golden replays", () -> game.show(new ReplayScreen(game), true));
         ScrollPane scroll = new ScrollPane(options);
         scroll.setScrollingDisabled(true, false);

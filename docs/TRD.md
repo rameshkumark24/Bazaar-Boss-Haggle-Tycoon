@@ -238,7 +238,7 @@ Hardening's rule of thumb (H4) applies. If getting around a rule only changes th
 Dashed parts arrive later: purchases right after G3, and ads at Milestone 4 only if installs pass about 3,000 a month (PRD Q19). Here is what the template's boxes become in this app:
 - **The API and the database:** there are none. The "API" is the in-process logic API (§5.2), and the "database" is files on the phone.
 - **Cache:** `cache/share/`.
-- **Background jobs:** the SaveWriter thread, the faces worker (*Phase 11:* one daemon thread that draws a customer's faces as plain Java canvases, never GL or game state), plus Android's own Backup Manager.
+- **Background jobs:** the SaveWriter thread, the art worker (*Phase 11:* one daemon thread that draws a customer's faces, and *since Phase 15* items, as plain Java canvases, never GL or game state), plus Android's own Backup Manager.
 - **Push:** none, ever. Notifications are scheduled on the phone (DR39).
 
 ```mermaid
@@ -406,7 +406,7 @@ sequenceDiagram
 | Writing the save file | The SaveWriter thread: a single thread, so commits stay in order | File writes and fsync must never block a frame (F20) |
 | Rotating the backups (at each day end, and after a load that found something new) | The SaveWriter thread | Day-level checkpoints are what PRD F15 AC3 restores from |
 | Cleaning the share cache | At launch, on the SaveWriter thread | Temporary files never pile up |
-| Drawing a customer's five faces as they arrive (*Phase 11*) | The faces worker, one daemon thread (`core.ui.style.FaceTextures`); the textures are made on the render thread | A face costs 8–33 ms on `LowEnd_A9`: drawn mid-haggle, it would drop frames (§4.10) |
+| Drawing a customer's five faces as they arrive (*Phase 11*), and an item the first time a screen shows it (*Phase 15*) | The art worker, one daemon thread (`core.ui.style.ArtWorker`, for `FaceTextures` and `ItemTextures`); the textures are made on the render thread | A face costs 8–33 ms on `LowEnd_A9`: drawn mid-haggle, it would drop frames (§4.10). An item at 72 dp is about half a face's pixels |
 | The Auto Backup to Drive | **Android itself:** every 24+ hours, when the phone is idle, on Wi-Fi (unless the player opted otherwise) [T12] | It's Android's job; we only supply the rules (§4.11) |
 | *Later:* local notification alarms | AlarmManager | DR39 |
 | **No queue, no scheduled job, no webhook** | — | No server exists. Play's real-time purchase notifications need a server, so we don't use them (H5-11) |

@@ -377,7 +377,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 **Threads** (TRD §8):
 - The render thread owns `GameState`.
 - The writer thread only ever sees bytes.
-- The faces worker (*Phase 11*) only draws canvases from a look, a mood and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL.
+- The art worker (*Phase 11*; `core.ui.style.ArtWorker`, named for the faces until Phase 15 drew items on it too) only draws canvases from a look, a mood and a size, or an art kit and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL.
 - Android's main thread (intents, billing and ad callbacks) and the save writer hand work over with `PlatformServices.post`, never `Gdx.app.postRunnable`: a duplicate launcher repoints `Gdx.app` at itself, and its queue never runs (LC-1).
 - Nothing is shared and mutable across threads.
 
@@ -502,7 +502,8 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |
 | Faces | `core.art.FaceKit` (Phase 11): a `Look` from a visit's seed and the customer's gender, and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10). The dev screens draw their own (`devtools.DevFaces`), never the styles', which hold the haggle screen's customer | — | `MoodFace`; the lab's face sheet |
-| Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces |
+| Items' drawings | `core.art.ItemKit` and `ItemShapes` (Phase 15): an art kit, `shape:material`, drawn as one of 14 silhouettes in its material's colour (DESIGN §2.7, component 14). `core.ui.style.ItemTextures`, held by `Styles`, draws each kind and size once on the art worker, uploads it on the render thread, and keeps it for the styles' life: at most 40 kinds at the screens' sizes, about 4 MB at density 2. The dev tools' item sheet draws its own | — | `core.ui.ItemPicture`; the item sheet |
+| Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces, the items |
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.
