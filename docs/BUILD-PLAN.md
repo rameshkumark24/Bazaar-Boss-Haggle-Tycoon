@@ -2034,7 +2034,7 @@ PROGRESS:
 
 ## Phase 15 — Items, clues and Inspect
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Forty items in about six categories, each with its condition, rarity, fake chance and 2–3 clues. Inspect shows the clues in words. A fake always has a clue that gives it away, and "Found X of 40" counts each new kind once.
 
@@ -2067,6 +2067,23 @@ DEPENDS ON: Phases 12, 8 and 9.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-15** on `phase-15-items-clues`, cut from `main` after PR #27 (Phase 14).
+- **The owner's decisions (2026-12-15), all as recommended; written into PRD F4, DR21, DR22 and §10 before code:**
+  - **Q4:** each Inspect tap shows one clue; mid-haggle each tap costs the customer a point of patience, and in the godown it's free; clues are certain; a fake's giveaway isn't always its first clue.
+  - **Q5:** an unknowing sale costs a third of a knowing one, at day end. Built in Phase 19, with the kanakku's Lessons; not here.
+  - **The condition stays shown** before an Inspect, as Phase 12a made it.
+  - **A fake's price:** until its giveaway is found, the haggle and the deal card show a genuine one's; once found, the haggle marks it a fake and shows its worth, its scrap value, and the deal card compares with that.
+  - **DR22's fake half, in this phase:** a found-out fake sold for more than its scrap value is bad faith (−3, with its reason on the deal card). At or below it is fair.
+- **The plan** (PLAN MODE: No). Numbers marked [A] are tuning or content, for Phase 29:
+  1. **The decisions,** in the PRD (done with this commit).
+  2. **The content model:** `ItemDef` gains `rarity`, `clues` (2–3) and `artKit`; `ClueDef` (`id`, `kind` weight/marks/wear, `genuineLineId`, `fakeLineId`) in a shared pool, so items of one material share their clues; tuning gains `rarityWeights` {common 60, uncommon 30, rare 10} [A]. The pack refuses an item without 2–3 clues, and the validator a name or clue line missing in any voice.
+  3. **The 40 items:** six categories (brass, kitchen, home, textiles, toys, curios), names and clues in all three voices, none a real brand or design, coin, stamp, banknote, idol, temple artefact or film poster (F4 AC3). Common items ₹300–1,200, uncommon ₹1,000–2,500, rare ₹2,500–6,000 [A]; fake chances 0–25% [A]. Names short enough for CL-2's worst-case fill.
+  4. **`stock.ItemFactory`:** a seller's item drawn by rarity; its condition; fake or genuine, and a fake's one giveaway clue, fixed at creation (DR20) and saved (`giveawayClueId` on the offered and owned item; TRD §4.5). A fake comes at the item's fake chance; **the con artist's items are always fakes** (F3, the owner 2026-12-06). **A new game's first seller brings the brass lamp, genuine** (F1: his price fits the starting cash, and the first haggle teaches haggling, not fakes). TRD's `Haggle.inspectTaps` goes: the clues seen say it. The golden replays and the bot tournament are made again, and DR11 and DR11a must still hold.
+  5. **Inspect in `logic`:** `stock.Clues` (which clue is next, what each found one says); `game.haggle().inspect(turn)` reveals the next clue and costs a point of patience; the last point ends the haggle as a walk-away with its Lesson (HE-12). The haggle view carries the clues found and whether the item is a found-out fake, with its worth; the deal card compares with what the player knew. DR22's fake half in `BadFaith`. "Found X of 40": `records.discovered` gains an item's kind when its haggle opens, once (F4 AC4).
+  6. **`ItemKit`:** items drawn as shapes, a handful of silhouettes in material colours, redrawn after a lost GL context like the faces. New colours only through `palette.py`, with their contrast pairs.
+  7. **The screens:** the Inspect screen (DESIGN and APP-FLOW first: the item, its condition, the clues found, the rest not yet checked, "Look closer" with what it costs, and the patience left); "Inspect" on the haggle; the haggle's fake line; "Found X of 40" on the stall. HE-12 on screen: Inspect closes and the walk-away shows.
+  8. **The proof:** DONE WHEN 1–3 on the emulator, at M and at XL on 316 dp.
+- **Left:** items 2–8.
 
 ## Phase 16 — Spike: the auction on a cheap phone
 
@@ -2199,6 +2216,7 @@ BUILD:
 - **Upgrade on the kanakku** opens the tier-up card, once per tier, owed across a restart (LC-3).
 - After the shop: the showroom reads "Coming in an update", and the next goal is "Find all 40 items" (Q7's recommendation).
 - **The teaser** comes true the next day (DR27).
+- **Q5, an unknowing sale** (*decided by the owner 2026-12-15*; moved here from Phase 15): when a buyer finds out a fake you didn't know was fake, reputation drops by a third of bad faith's, shown on the kanakku as a Lesson ("A buyer found out the lamp was fake").
 
 OUT OF SCOPE: The shop link on the tier-up card (Phase 37); the showroom's content (after G3).
 
@@ -3069,7 +3087,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-14: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE on `phase-14-stall-day`, waiting for its review and merge. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-15: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is in progress. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -3167,9 +3185,9 @@ PROGRESS:
 - **Phase 12a is DONE** (2026-12-14) and in `main` (PR #23). **Phase 13 is DONE** (2026-12-14) and in `main` (PR #24); every DONE WHEN passes, on the emulator.
 - **Doc check 5 is done** (2026-12-14, after Phases 12, 12a and 13), in `main` (PR #25). The owner accepted all its proposals the same day: Phase 13a (lift the launch out of `BazaarBossGame`); Phase 14 depends on 13a, shows the goal bar and the save's error banner on the stall, accepts the stall between customers as a legal save (K7) and repairs a display slot past the count; K23 keeps `BannerColumn` and the info banner. The next doc check is due after three more DONE phases, counting from Phase 13a (1 of 3 so far: 13a).
 - **Phase 13a is DONE** (2026-12-14) and in `main` (PR #26): the launch lives in `core.app.Launch`, and `BazaarBossGame` is 265 lines. Nothing on screen changed.
-- **Now:** Phase 14, the stall and the day, is DONE on `phase-14-stall-day` (its PROGRESS has the proof): the stall is home, a day brings its customers, "Close for the day" or the last customer ends it to "Day N done", and "Start Day N+1" opens the next. **Owner:** review and merge its PR. Found: K24 (a button can stay drawn pressed until the next frame).
+- **Now:** Phase 15, items, clues and Inspect, IN PROGRESS on `phase-15-items-clues`; its PROGRESS says what's done and left. The owner decided Q4, Q5, the condition before an Inspect, a fake's price and DR22's fake half on 2026-12-15, all as recommended. Phase 14 is DONE and in `main` (PR #27).
 - **Doc check:** due after Phase 15 (Phases 13a, 14 and 15 since doc check 5).
-- **Next:** Phase 15, items, clues and Inspect, once Phase 14 is DONE and merged.
+- **Next:** the doc check (due after Phase 15), then Phase 16.
 - **M2's re-plan, accepted by the owner (2026-12-14):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
