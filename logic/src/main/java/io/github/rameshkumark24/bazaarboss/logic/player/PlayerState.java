@@ -12,7 +12,7 @@ public final class PlayerState {
     long cash;
     int reputation;
     private final String tierId;
-    private final int dayNumber;
+    private int dayNumber;
     long goalProgress;
     boolean periyappaGiftGiven;
 
@@ -44,6 +44,11 @@ public final class PlayerState {
 
     public int dayNumber() {
         return dayNumber;
+    }
+
+    /** "Start Day N+1" (F6 AC7): the day number moves on. */
+    public void nextDay() {
+        dayNumber = Math.addExact(dayNumber, 1);
     }
 
     /** The profit earned since the last tier, with Periyappa's gift: what fills the next-goal bar (F7). */

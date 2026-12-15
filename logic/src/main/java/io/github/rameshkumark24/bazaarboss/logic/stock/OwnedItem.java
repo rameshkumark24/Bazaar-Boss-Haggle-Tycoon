@@ -18,12 +18,12 @@ public final class OwnedItem {
     private final List<String> cluesSeen;
     private final long paid;
     private final int acquiredDay;
-    private final Integer displaySlot;
+    private Integer displaySlot;
     private Long reservedByVisit;
 
     /**
      * @param paid what the player paid: 0 for a gift
-     * @param displaySlot the stall's slot, or null in the godown (the stall arrives in Phase 14)
+     * @param displaySlot the stall's slot, from 0, or null: in the godown only
      * @param reservedByVisit the visit of the buyer haggling for it, or null
      */
     public OwnedItem(long id, String itemDefId, int condition, boolean fake, List<String> cluesSeen, long paid,
@@ -80,9 +80,15 @@ public final class OwnedItem {
         return acquiredDay;
     }
 
-    /** The stall's slot, or null: in the godown. */
+    /** The stall's slot, from 0, or null: in the godown only. */
     public Integer displaySlot() {
         return displaySlot;
+    }
+
+    /** Onto the display, into this slot, or off it with null: only {@link Display} and the load's repairs move it. */
+    void place(Integer slot) {
+        Check.arg(slot == null || slot >= 0, "display slots count from 0, not " + slot);
+        displaySlot = slot;
     }
 
     /** The visit of the buyer haggling for it, or null. */

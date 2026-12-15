@@ -23,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.player.Wallet;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.util.Set;
@@ -88,6 +89,7 @@ class Dr02CashNeverBelowZeroTest {
                 HaggleStep step = game.haggle().current();
                 if (step.haggle() == null) {
                     assertTrue(game.haggle().continueToNext(game.turn()).isOk());
+                    Play.toTheNextHaggle(game);
                     continue;
                 }
                 HaggleView view = step.haggle();

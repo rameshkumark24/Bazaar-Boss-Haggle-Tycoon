@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
@@ -25,8 +26,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The customer chain (PRD F2; decision E): after each result the next customer comes, a seller or a buyer, with
- * cash and stock carried over. What the player buys goes into the godown; a buyer wants one of its items, held
- * for them while they haggle. The stall's real queue is Phase 14.
+ * cash and stock carried over. What the player buys goes into the godown, and onto the display; a buyer wants one
+ * of the items on display, held for them from when they arrive. Here the first customer waiting is always served
+ * (the stall's own choices are StallCommandsTest's).
  */
 class CustomerChainTest {
 
@@ -45,14 +47,14 @@ class CustomerChainTest {
         assertEquals(seller.brings().condition(), item.condition());
         assertEquals(deal.price(), item.paid());
         assertEquals(1, item.acquiredDay());
-        // Free, unless the next customer, already waiting, is a buyer who wants it (Phase 12a).
-        assertTrue(!item.reserved() || item.reservedByVisit() == state.day().waiting().id());
+        // Free, unless a customer already waiting is a buyer who wants it (DR40).
+        assertTrue(!item.reserved() || state.day().find(item.reservedByVisit()).wantsItemId() == item.id());
         assertEquals(2_500 - deal.price(), state.player().cash());
     }
 
     /**
-     * F2 AC13 (Phase 12a): the next customer is drawn as a haggle ends, so the result says who comes next, buying
-     * or selling, and Continue serves exactly them.
+     * F2 AC13: customers arrive as a haggle ends, so the result says who waits first, buying or selling, and
+     * serving the first waiting serves exactly them. After the day's last, nobody is named.
      */
     @Test
     void theResultSaysWhoComesNext_andContinueServesThem() {
@@ -67,7 +69,12 @@ class CustomerChainTest {
                     Play.leave(game);
                 }
                 NextCustomerView next = game.haggle().current().next();
-                Visit waiting = Play.state(sink).day().waiting();
+                Visit waiting = Play.state(sink).day().firstWaiting();
+                if (waiting == null) {
+                    assertNull(next, "seed " + seed + ": the day's last customer");
+                    Play.next(game);
+                    continue;
+                }
                 assertEquals(pack.customerType(waiting.customerTypeId()).nameLineId(), next.customerLineId());
                 assertEquals(waiting.direction() == Direction.SELLS, next.selling(), "seed " + seed);
                 Play.next(game);
@@ -101,7 +108,14 @@ class CustomerChainTest {
             assertNotNull(wanted, "seed " + seed);
             assertEquals(Long.valueOf(buyer.id()), wanted.reservedByVisit());
             for (OwnedItem other : state.godown().items()) {
-                assertTrue(other == wanted || !other.reserved(), "only the buyer's item is held");
+                if (other.reserved()) {
+                    Visit holder = state.day().find(other.reservedByVisit());
+                    assertNotNull(holder, "an item is held only by a buyer of today's");
+                    assertEquals(Direction.BUYS, holder.direction());
+                    assertEquals(other.id(), holder.wantsItemId().longValue(), "each buyer holds the item they want");
+                    assertTrue(holder.id() == buyer.id() || holder.status() == VisitStatus.WAITING,
+                            "only the buyer haggling and the buyers waiting hold an item");
+                }
             }
             HaggleView view = game.haggle().current().haggle();
             assertFalse(view.buying());
@@ -139,15 +153,18 @@ class CustomerChainTest {
             RecordingSink sink = new RecordingSink();
             Game game = Saves.newGame(seed, sink);
             assertTrue(Play.untilABuyer(game, sink, 30));
-            long wanted = Play.haggling(sink).wantsItemId();
+            Visit buyer = Play.haggling(sink);
+            long wanted = buyer.wantsItemId();
             long cash = Play.state(sink).player().cash();
             Play.leave(game);
             GameState state = Play.state(sink);
             assertNotNull(game.haggle().current().walkedAway());
-            // Freed: free, unless the next customer, already waiting, is a buyer who wants it (Phase 12a).
+            // Freed: free, unless a customer who arrived as the haggle ended is a buyer who wants it (DR40).
             OwnedItem freed = state.godown().item(wanted);
-            assertTrue(!freed.reserved() || freed.reservedByVisit() == state.day().waiting().id(), "seed " + seed);
-            assertTrue(freed.reservedByVisit() == null || state.day().waiting().wantsItemId() == wanted);
+            assertTrue(!freed.reserved() || state.day().find(freed.reservedByVisit()).wantsItemId() == wanted,
+                    "seed " + seed);
+            assertTrue(freed.reservedByVisit() == null || freed.reservedByVisit() != buyer.id(),
+                    "not the buyer who left");
             assertEquals(cash, state.player().cash());
         }
     }

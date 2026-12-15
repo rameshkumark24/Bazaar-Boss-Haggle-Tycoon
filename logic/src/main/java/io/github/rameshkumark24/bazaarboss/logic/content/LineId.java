@@ -73,6 +73,10 @@ public final class LineId {
     /** "He'd have gone to {price}." or "She'd …", after the player sells (F2 AC5). */
     public static final String VERDICT_SELL = "verdict_sell";
 
+    // The stall (Phase 14).
+    /** A waiting buyer whose item has gone, and nothing like it is on display: they left as they were served (HE-7). */
+    public static final String STALL_CUSTOMER_LEFT = "ui_stall_customer_left";
+
     private LineId() {
     }
 }

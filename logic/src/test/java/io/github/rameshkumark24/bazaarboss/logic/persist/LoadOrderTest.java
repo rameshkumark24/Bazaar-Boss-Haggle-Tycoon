@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * The load in order (TRD §4.10): the save, then bak1, then bak2. A newer one at any step blocks with nothing
  * moved (SV-7); a file that fails is set aside in broken/ only once a later one loads, or all have failed; a
  * launch that died while loading starts from the next file (SV-6). Two saves told apart by cash: the v1
- * fixture holds ₹70, the rich save ₹2,195.
+ * fixture holds ₹70, the rich save ₹2,220.
  */
 class LoadOrderTest {
 
@@ -46,7 +46,7 @@ class LoadOrderTest {
                 .writtenAt(Slot.BAK1, BAK_TIME);
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
-        assertEquals(2_195, outcome.state().player().cash());
+        assertEquals(2_220, outcome.state().player().cash());
         assertEquals(Slot.BAK1, outcome.restoredFrom());
         assertEquals(BAK_TIME, outcome.backupWrittenAtMs());
         assertEquals(Arrays.asList(Slot.GAME, Slot.BAK1), files.began());

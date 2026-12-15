@@ -16,7 +16,8 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 /**
  * DESIGN §2.7's goal bar (a Meter): "Shop: ₹5,000 of ₹25,000" in caption, over an 8 dp divider track with a text
  * fill (PRD F7). The words carry the numbers, so the fill is never read alone (DESIGN §6). Values change
- * instantly. Until the stall exists (Phase 14), it sits on the haggle screen, under the top bar (Phase 12a).
+ * instantly. It sits on the stall, under the top bar (Phase 14); Phase 12a put it on the haggle screen until the
+ * stall existed.
  */
 public final class GoalBar extends Table {
 

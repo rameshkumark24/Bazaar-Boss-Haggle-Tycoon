@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.io.ByteArrayOutputStream;
@@ -33,12 +34,12 @@ class SaveCodecTest {
 
     private final SaveCodec codec = new SaveCodec();
 
-    /** A deal behind it and a haggle under way: visits, a haggle with offers, a deal record. */
+    /** A deal behind it and a haggle under way: visits, a line waiting, a haggle with offers, a deal record. */
     static byte[] richSave() {
         RecordingSink sink = new RecordingSink();
         Game game = Saves.newGame(42, sink);
         game.haggle().accept(game.turn());
-        game.haggle().continueToNext(game.turn());
+        Play.next(game);
         game.haggle().quick(game.turn(), game.haggle().current().haggle().quick().get(1));
         return sink.last();
     }
@@ -73,7 +74,7 @@ class SaveCodecTest {
     void theV1FixtureStillReads_valueByValue() throws Exception {
         byte[] fixture = v1Fixture();
         GameState state = codec.decode(fixture);
-        Invariants.check(state);
+        Invariants.check(state, Saves.pack().tuning().stall());
         assertEquals(1, state.writtenBy());
         assertEquals(1, state.contentVersion());
         assertEquals(1_795_667_400_000L, state.createdAtUtcMs());
@@ -141,6 +142,7 @@ class SaveCodecTest {
         assertEquals(27, state.stats().haggles());
         assertEquals(21, state.stats().deals());
         assertTrue(state.day().bohniDone());
+        assertEquals(Arrays.asList("walk_in_seller", "busy_shopper"), state.day().toCome());
         assertArrayEquals(fixture, codec.encode(state));
     }
 

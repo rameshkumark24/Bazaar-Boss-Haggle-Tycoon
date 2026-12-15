@@ -24,8 +24,8 @@ class BackDispatcherTest {
     private final Group layer = new Group();
     private final ScreenRouter router = new ScreenRouter(layer);
     private final FakeCards cards = new FakeCards();
-    private final BackDispatcher back = new BackDispatcher(router, cards, () -> did.add("pause the haggle"),
-            () -> did.add("leave the app"));
+    private final BackDispatcher back = new BackDispatcher(router, cards, () -> did.add("ask to leave the game"),
+            () -> did.add("pause the haggle"), () -> did.add("leave the app"));
 
     @Test
     void aCardUp_takesItsOwnSafeChoice_andNothingElse() {
@@ -33,6 +33,25 @@ class BackDispatcherTest {
         cards.showing = true;
         back.back();
         assertEquals(Arrays.asList("the card's safe choice"), did);
+    }
+
+    /** F15 AC6: the stall asks "Leave the game?"; it never quits by itself (Phase 14). */
+    @Test
+    void atTheStall_backAsksToLeave() {
+        router.root(new FakeScreen(ScreenRouter.Kind.STALL));
+        back.back();
+        assertEquals(Arrays.asList("ask to leave the game"), did);
+    }
+
+    /** A customer's haggle over the stall (Phase 14): back pauses it, and never goes back to the stall. */
+    @Test
+    void onAHaggleOverTheStall_backPauses_andTheStallStaysUnder() {
+        FakeScreen stall = new FakeScreen(ScreenRouter.Kind.STALL);
+        router.root(stall);
+        router.push(new FakeScreen(ScreenRouter.Kind.HAGGLE));
+        back.back();
+        assertEquals(Arrays.asList("pause the haggle"), did);
+        assertEquals(Arrays.asList(ScreenRouter.Kind.STALL, ScreenRouter.Kind.HAGGLE), router.kinds());
     }
 
     @Test

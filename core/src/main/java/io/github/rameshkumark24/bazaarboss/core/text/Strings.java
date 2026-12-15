@@ -100,10 +100,34 @@ public final class Strings {
     /** A result's last line: who comes next (F2 AC13; Phase 12a). */
     public static final String NEXT_SELLING = "ui_next_selling";
     public static final String NEXT_BUYING = "ui_next_buying";
+    public static final String NEXT_DAY_OVER = "ui_next_day_over";
     /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
     public static final String GOAL = "ui_goal";
     /** A first-time hint's one action (F1; Phase 12a). */
     public static final String GOT_IT = "ui_got_it";
+    /** The stall (F6; Phase 14): its top, its three states, its display and its customers. */
+    public static final String DAY = "ui_day";
+    public static final String REPUTATION = "ui_reputation";
+    public static final String MORNING = "ui_morning";
+    public static final String OPEN_STALL = "ui_open_stall";
+    public static final String WAITING = "ui_waiting";
+    public static final String CLOSE_DAY = "ui_close_day";
+    public static final String DAY_DONE = "ui_day_done";
+    public static final String EVENING = "ui_evening";
+    public static final String START_DAY = "ui_start_day";
+    public static final String DISPLAY = "ui_display";
+    public static final String EMPTY_SLOT = "ui_empty_slot";
+    public static final String SLOT_PUT_ON = "ui_slot_put_on";
+    public static final String SLOT_TAKE_OFF = "ui_slot_take_off";
+    public static final String SLOT_SPOKEN_FOR = "ui_slot_spoken_for";
+    public static final String NOTHING_TO_DISPLAY = "ui_nothing_to_display";
+    public static final String PUT_ON_DISPLAY = "ui_put_on_display";
+    /** Back at the stall (F15 AC6; Phase 14). */
+    public static final String LEAVE_TITLE = "ui_leave_title";
+    public static final String LEAVE_BODY = "ui_leave_body";
+    public static final String LEAVE_UNSAVED = "ui_leave_unsaved";
+    public static final String STAY = "ui_stay";
+    public static final String LEAVE_GAME = "ui_leave_game";
     /** How many condition words there are: ui_condition_1, the worst, to ui_condition_5 (F2; Phase 12a). */
     public static final int CONDITIONS = 5;
 

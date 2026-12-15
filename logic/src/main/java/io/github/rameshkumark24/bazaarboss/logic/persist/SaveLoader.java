@@ -89,8 +89,8 @@ public final class SaveLoader {
             if (unknown != null) {
                 return LoadOutcome.newerSave(name(slot) + ": " + unknown);
             }
-            Repairs repairs = Repairs.of(state);
-            Invariants.check(repairs.state());
+            Repairs repairs = Repairs.of(state, pack.tuning().stall().displaySlots());
+            Invariants.check(repairs.state(), pack.tuning().stall());
             return repairs.any() ? LoadOutcome.repaired(repairs.state(), repairs.notes())
                     : LoadOutcome.loaded(repairs.state());
         } catch (SaveFormatException e) {
@@ -131,6 +131,11 @@ public final class SaveLoader {
             }
             if (visit.brings() != null && !pack.hasItem(visit.brings().itemDefId())) {
                 return "unknown item " + visit.brings().itemDefId();
+            }
+        }
+        for (String typeId : state.day().toCome()) {
+            if (!pack.hasCustomerType(typeId)) {
+                return "unknown customer type " + typeId + ", still to come today";
             }
         }
         for (DealRecord deal : state.day().deals()) {

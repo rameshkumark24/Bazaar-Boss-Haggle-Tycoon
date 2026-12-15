@@ -105,6 +105,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
+│                        stall/ (Phase 14): StallScreen (the hub; under the haggle in the router) · StallMiddle · SlotTile · Scenery (the awning and the counter) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
@@ -215,7 +216,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | F2's quick buttons | `haggle.QuickButtons`: direction, one bazaar step at least, enabled flags (HE-1) | — |
 | F2's offers only move toward the deal | `haggle.HaggleRules.refuseOffer`: when buying, an offer below your last one is `TOO_LOW`, and `HaggleView.offerMin` starts there. When selling, the mirror: a price above your last one is `TOO_HIGH`, and `offerMax` starts there. A price off the bazaar grid is `OFF_GRID` either way (K8) | Decided 2026-12-01 (buying) and 2026-12-02 (selling); selling built in Phase 9 |
 | F2's "what it's worth" and the deal against it (*Phase 12a*) | `haggle.VisitFactory.worth`, the one formula for an item's worth in its condition: the haggle view's `marketPrice`, and each `DealRecord.marketPrice` as the deal is made; `DealResult.marketGain` says which side of it the price fell | Never the walk-away price (DR7) |
-| F2's who's next (*Phase 12a*) | `game.NewGame.queueNext` draws the next customer as a haggle ends (in `game.HaggleCommands.settle`), so `HaggleStep.next` can name them; Continue serves exactly them (`serveNext`) | `persist.Invariants`: exactly one customer waits while a result shows |
+| F2's who's next (*Phase 12a*; the stall's line since Phase 14) | `game.Customers.arrive` fills the line as a haggle ends (in `game.HaggleCommands.settle`) and at Continue; `HaggleStep.next` names the first waiting, or null after the day's last | — |
+| DR40 the day's customers (*Phase 14*) | `day.DayPlanner` plans 5–8, every type each day; `game.Customers` brings them (a buyer holds an item on display from arrival) and serves one, checking the item again (HE-7); `game.StallCommands`: open, serve, Close for the day, Start Day N+1, display; the day ends at Continue after its last result (`StallCommands.endIfOver`) | `persist.Invariants`: no more wait than the line holds; outside trading, no visits, deals, plan or result; while trading at the stall, someone waits; a customer haggles exactly when their haggle is open; at most one result is owed |
 | F7's goal bar, until the stall (*Phase 12a*) | `player.Goal`: Periyappa's head start once, at a new game; only a sale's profit fills it (`addSaleProfit`, from `settle`); `GoalView` caps it at the target | — |
 | F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen, and so does `game.HaggleCommands.continueToNext` for a result's hint, in Continue's one commit | The words are content's: `LineId.HINT_*`, voiced |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
@@ -564,7 +566,7 @@ Every number comes from TRD §0:
 
 ### 7.1 CODE: unit tests
 
-JUnit 5, in `logic`, `tools` and `core`. `core`'s tests run on the JVM with no GL (Phase 6): the writer with real files (§7.2), the screen's flow (`HaggleFlow`) and the art canvas. No network, no device. The whole suite runs in seconds.
+JUnit 5, in `logic`, `tools` and `core`. `core`'s tests run on the JVM with no GL (Phase 6): the writer with real files (§7.2), the screens' flows (`HaggleFlow`; `StallFlow` from Phase 14) and the art canvas. No network, no device. The whole suite runs in seconds.
 
 | What | How |
 |---|---|

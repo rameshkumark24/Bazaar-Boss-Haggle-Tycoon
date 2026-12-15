@@ -9,8 +9,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The stack of screens (LLD §1.2; from Phase 7): the haggle at the bottom, Settings pushed over it; the
- * newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
+ * The stack of screens (LLD §1.2; from Phase 7): the stall at the bottom (Phase 14), a customer's haggle pushed
+ * over it, and Settings over either; the newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
  * and take no taps, and keep their state for when they come back. What back does on each is
  * {@link BackDispatcher}'s; this only pushes and pops.
  */
@@ -18,6 +18,7 @@ public final class ScreenRouter {
 
     /** Which row of APP-FLOW §1.7 back takes on a screen. */
     public enum Kind {
+        STALL,
         HAGGLE,
         SETTINGS,
         NEWER_SAVE

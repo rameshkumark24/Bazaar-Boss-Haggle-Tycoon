@@ -25,6 +25,7 @@ public final class Tuning {
     private final int walkAwaySpreadBp;
     private final Reputation reputation;
     private final Goal goal;
+    private final Stall stall;
 
     /**
      * @param conditionBp what condition 1 to 5 leaves of an item's value, in basis points
@@ -34,7 +35,7 @@ public final class Tuning {
      *     customer's walk-away price is drawn, as a share of that worth (DR6; Phase 12a)
      */
     public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
-            Reputation reputation, Goal goal) {
+            Reputation reputation, Goal goal, Stall stall) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -46,6 +47,7 @@ public final class Tuning {
                 "the walk-away spread is 0–" + MAX_SPREAD_BP + " bp of the item's worth");
         Check.arg(reputation != null, "tuning has its reputation numbers");
         Check.arg(goal != null, "tuning has its goal numbers");
+        Check.arg(stall != null, "tuning has its stall numbers");
         this.startingCash = startingCash;
         this.conditionBp = conditionBp.clone();
         this.scrapMarginBp = scrapMarginBp;
@@ -53,6 +55,7 @@ public final class Tuning {
         this.walkAwaySpreadBp = walkAwaySpreadBp;
         this.reputation = reputation;
         this.goal = goal;
+        this.stall = stall;
     }
 
     public long startingCash() {
@@ -85,11 +88,15 @@ public final class Tuning {
         return goal;
     }
 
+    public Stall stall() {
+        return stall;
+    }
+
     @Override
     public String toString() {
         return "Tuning{cash " + startingCash + ", condition " + Arrays.toString(conditionBp) + ", scrap margin "
                 + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", " + reputation + ", "
-                + goal + "}";
+                + goal + ", " + stall + "}";
     }
 
     /**
@@ -124,6 +131,54 @@ public final class Tuning {
         @Override
         public String toString() {
             return "goal{shop " + shopTarget + ", gift " + giftHeadStartBp + "}";
+        }
+    }
+
+    /**
+     * The stall and its day (PRD F6, DR40), all [A]: its display slots, until the tiers bring their own (Phase 19),
+     * how many customers a day plans, and how many wait at the stall at once.
+     */
+    public static final class Stall {
+
+        private final int displaySlots;
+        private final int customersMin;
+        private final int customersMax;
+        private final int waitingAtOnce;
+
+        public Stall(int displaySlots, int customersMin, int customersMax, int waitingAtOnce) {
+            Check.arg(displaySlots >= 1, "the stall has at least one display slot");
+            Check.arg(customersMin >= 1 && customersMin <= customersMax,
+                    "a day plans at least one customer, and its fewest is no more than its most");
+            Check.arg(waitingAtOnce >= 1, "at least one customer can wait at the stall");
+            this.displaySlots = displaySlots;
+            this.customersMin = customersMin;
+            this.customersMax = customersMax;
+            this.waitingAtOnce = waitingAtOnce;
+        }
+
+        public int displaySlots() {
+            return displaySlots;
+        }
+
+        /** The fewest customers a day plans (DR40). */
+        public int customersMin() {
+            return customersMin;
+        }
+
+        /** The most customers a day plans (DR40). */
+        public int customersMax() {
+            return customersMax;
+        }
+
+        /** How many customers wait at the stall at once; the next arrives as one is served (DR40). */
+        public int waitingAtOnce() {
+            return waitingAtOnce;
+        }
+
+        @Override
+        public String toString() {
+            return "stall{slots " + displaySlots + ", customers " + customersMin + "–" + customersMax + ", waiting "
+                    + waitingAtOnce + "}";
         }
     }
 

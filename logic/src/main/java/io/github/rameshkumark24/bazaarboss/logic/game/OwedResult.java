@@ -36,13 +36,16 @@ public final class OwedResult {
 
     private final Kind kind;
     private final long dealSeq;
+    private final long visitId;
     private final String lessonLineId;
     private final int reputationDelta;
     private final String reputationReasonId;
 
-    private OwedResult(Kind kind, long dealSeq, String lessonLineId, int reputationDelta, String reputationReasonId) {
+    private OwedResult(Kind kind, long dealSeq, long visitId, String lessonLineId, int reputationDelta,
+            String reputationReasonId) {
         this.kind = kind;
         this.dealSeq = dealSeq;
+        this.visitId = visitId;
         this.lessonLineId = lessonLineId;
         this.reputationDelta = reputationDelta;
         this.reputationReasonId = reputationReasonId;
@@ -51,17 +54,19 @@ public final class OwedResult {
     /** The deal result for today's deal with this seq. */
     public static OwedResult deal(long dealSeq) {
         Check.arg(dealSeq >= 1, "deal seqs come from the save's counter, from 1");
-        return new OwedResult(Kind.DEAL, dealSeq, null, 0, null);
+        return new OwedResult(Kind.DEAL, dealSeq, 0, null, 0, null);
     }
 
     /**
      * A Lesson, with the reputation change the haggle brought, or 0 and null: bad faith costs reputation even
-     * with no deal (F8 AC2).
+     * with no deal (F8 AC2). It names the visit that ended: its customer's gender picks the line's variant (CL-1).
      */
-    public static OwedResult lesson(String lessonLineId, int reputationDelta, String reputationReasonId) {
+    public static OwedResult lesson(long visitId, String lessonLineId, int reputationDelta,
+            String reputationReasonId) {
+        Check.arg(visitId >= 1, "visit ids come from the save's counter, from 1");
         Check.arg(lessonLineId != null, "a Lesson has its line");
         Check.arg((reputationDelta == 0) == (reputationReasonId == null), "a reputation change has its reason");
-        return new OwedResult(Kind.LESSON, 0, lessonLineId, reputationDelta, reputationReasonId);
+        return new OwedResult(Kind.LESSON, 0, visitId, lessonLineId, reputationDelta, reputationReasonId);
     }
 
     public Kind kind() {
@@ -71,6 +76,12 @@ public final class OwedResult {
     public long dealSeq() {
         Check.state(kind == Kind.DEAL, "only a deal result has a deal");
         return dealSeq;
+    }
+
+    /** The visit a Lesson is about: today's, ended with a walk-away. */
+    public long visitId() {
+        Check.state(kind == Kind.LESSON, "a deal's visit is on its DealRecord");
+        return visitId;
     }
 
     public String lessonLineId() {

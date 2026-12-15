@@ -298,6 +298,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** the save holds an "owed result" (deal seq, auction result, lesson, tier-up) until the player dismisses it, and a relaunch shows it first. First-time hints count as seen only when dismissed.
 - **Fix in:** `logic` (one field in `DayState`), `core` (each result screen).
 - **Reproduce:** on each result: Home, `"$ADB" shell am kill $PKG`, relaunch (**verified**: the process goes, the task stays in Recents).
+- **Phase 14:** the day ends only at Continue, once the day's last result is dismissed, so a result owed never crosses the day's end; the save refuses a result outside trading.
 
 #### LC-4 · Start over races a queued save — 8 · v1 · 15
 - **Trigger:** Start over while the writer still holds a commit: the last action was a moment ago, or the phone is slow.
@@ -370,6 +371,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Trigger:** two waiting customers want the same displayed item, and the player sells it to one. Or, before serving the other, the player scraps it from the godown or takes it off display.
 - **Unhandled:** `ServeVisit` opens a haggle over an item that's gone: a crash, or a deal that sells nothing.
 - **Should:** `ServeVisit` checks again. The customer asks for another displayed item in the same category, or leaves quietly with a line and no reputation change.
+- **Phase 14:** the trigger can't happen in play: a buyer holds their item from the moment they arrive, so two never want the same one, and a held item can't be taken off display (Phase 18's scrapping must refuse it too). `Customers.serve` still checks, for a save that arrives otherwise: a buyer whose item another holds asks for another on display in the same category, and holds it; one whose item has gone leaves quietly, with "The customer left: what they wanted has gone." and no reputation change. A buyer keeps only the item's id, so once it's gone its category is unknown, and they leave. Tested by `StallCommandsTest`'s two `he7_` cases.
 - **Fix in:** `logic`.
 - **Reproduce:** a unit test: two visits want item X; serve and close the first; serve the second.
 

@@ -17,6 +17,8 @@ import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
@@ -31,8 +33,9 @@ import java.util.List;
 
 /**
  * The game: the shell around the screens (LLD §1). The launch loads the save and holds the cards it shows first
- * ({@link Launch}; TRD §4.10). The screens are a stack ({@link ScreenRouter}) under one layer of cards
- * ({@link ModalQueue}), and back goes to one table ({@link BackDispatcher}). Every frame is drawn on demand; a
+ * ({@link Launch}; TRD §4.10). The screens are a stack ({@link ScreenRouter}): the stall, a customer's haggle over
+ * it while one is served, and Settings over either (Phase 14), under one layer of cards ({@link ModalQueue}); back
+ * goes to one table ({@link BackDispatcher}). Every frame is drawn on demand; a
  * font or display size change rebuilds the styles and the screens, while the game and the flow carry on (LC-2).
  */
 public class BazaarBossGame extends ApplicationAdapter {
@@ -49,12 +52,13 @@ public class BazaarBossGame extends ApplicationAdapter {
     private ContentPack pack;
     /** Null while a newer save blocks the game. */
     private HaggleFlow flow;
+    private StallFlow stall;
     /** The screens and their cards; hidden while a devtools overlay takes the whole screen. */
     private WidgetGroup app;
     private ScreenRouter router;
     private ModalQueue modals;
     private BackDispatcher dispatcher;
-    private HaggleScreen haggleScreen;
+    private StallScreen stallScreen;
     /** The newer-save block, while it stands; null otherwise. */
     private NewerSaveScreen newerSave;
     /** Debug builds and the desktop window only; null in a release build. */
@@ -85,6 +89,18 @@ public class BazaarBossGame extends ApplicationAdapter {
         launch.load();
         pack = launch.pack();
         flow = launch.flow();
+        stall = launch.stall();
+        if (flow != null) {
+            // Serving a customer opens their haggle over the stall; its Continue brings the stall back (F6 AC3).
+            stall.onServe(() -> {
+                flow.begin();
+                openHaggle();
+            });
+            flow.onBackAtStall(step -> {
+                stall.backAtStall(step);
+                router.pop();
+            });
+        }
         rebuild();
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {
@@ -123,21 +139,37 @@ public class BazaarBossGame extends ApplicationAdapter {
             newerSave = new NewerSaveScreen(styles, platform, launch.newerSaveFound());
             router.root(newerSave);
         } else {
-            haggleScreen = new HaggleScreen(styles, flow, platform, pack.steps(), modals, this::openSettings);
-            router.root(haggleScreen);
+            stallScreen = new StallScreen(styles, stall, modals, this::openSettings);
+            router.root(stallScreen);
+            if (devTools != null) {
+                stallScreen.onCashLongPress(() -> devTools.open(new Dev()));
+            }
+            // Where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed, over the stall.
+            if (flow.active()) {
+                openHaggle();
+            }
             if (open.contains(ScreenRouter.Kind.SETTINGS)) {
                 openSettings();
             }
-            if (devTools != null) {
-                haggleScreen.onCashLongPress(() -> devTools.open(new Dev()));
-            }
             launch.showCards(styles, modals, () -> router.top().shown());
         }
-        dispatcher = new BackDispatcher(router, modals, () -> flow.backFromHaggle(), () -> newerSave.back());
+        dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(), () -> flow.backFromHaggle(),
+                () -> newerSave.back());
         Gdx.graphics.requestRendering();
     }
 
-    /** Settings over the haggle, which stays paused under it (APP-FLOW row 9; F16 AC1). */
+    /** The served customer's haggle over the stall, showing its own card, if any, once it's on top. */
+    private void openHaggle() {
+        HaggleScreen haggle = new HaggleScreen(styles, flow, platform, pack.steps(), modals, this::openSettings);
+        if (devTools != null) {
+            haggle.onCashLongPress(() -> devTools.open(new Dev()));
+        }
+        router.push(haggle);
+        haggle.shown();
+        Gdx.graphics.requestRendering();
+    }
+
+    /** Settings over the stall, or over the haggle, which stays paused under it (APP-FLOW row 9; F16 AC1). */
     private void openSettings() {
         router.push(new SettingsScreen(styles, platform, modals,
                 SettingsRows.of(platform.versions(), Game.saveFormat()), router::pop));

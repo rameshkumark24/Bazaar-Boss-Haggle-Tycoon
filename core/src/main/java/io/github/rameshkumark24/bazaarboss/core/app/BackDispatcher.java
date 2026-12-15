@@ -9,6 +9,7 @@ import java.util.Map;
  * <ul>
  *   <li><b>Any card:</b> its own safe choice: Continue on a result, Resume on Pause, Close on a page's
  *       address. The card says which ({@code ModalCard.onBack}).</li>
+ *   <li><b>Stall:</b> "Leave the game?", Stay · Leave game; back on it is Stay (F15 AC6; Phase 14).</li>
  *   <li><b>Haggle:</b> Pause, never a walk-away (PRD §7.7, F15 AC6). While a step is saving, back waits, like
  *       any tap.</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
@@ -31,12 +32,15 @@ public final class BackDispatcher {
     private final Map<ScreenRouter.Kind, Runnable> rows = new EnumMap<>(ScreenRouter.Kind.class);
 
     /**
+     * @param askLeave the stall's row: "Leave the game?"
      * @param pauseHaggle the haggle's row: pause it, unless a step is saving
      * @param leaveApp the newer-save block's row: its card's safe choice, which leaves the app from the block
      */
-    public BackDispatcher(ScreenRouter router, Cards cards, Runnable pauseHaggle, Runnable leaveApp) {
+    public BackDispatcher(ScreenRouter router, Cards cards, Runnable askLeave, Runnable pauseHaggle,
+            Runnable leaveApp) {
         this.router = router;
         this.cards = cards;
+        rows.put(ScreenRouter.Kind.STALL, askLeave);
         rows.put(ScreenRouter.Kind.HAGGLE, pauseHaggle);
         rows.put(ScreenRouter.Kind.SETTINGS, router::pop);
         rows.put(ScreenRouter.Kind.NEWER_SAVE, leaveApp);

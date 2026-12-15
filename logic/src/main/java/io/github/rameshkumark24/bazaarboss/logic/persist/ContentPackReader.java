@@ -210,7 +210,9 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "walkAwaySpreadBp", "reputation", "goal");
+                "walkAwaySpreadBp", "reputation", "goal", "stall");
+        JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "customersMin",
+                "customersMax", "waitingAtOnce");
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields reputation = JsonFields.of(tuning.object("reputation"), "tuning.reputation", "start", "fairDeal",
                 "badFaith", "patienceStep", "markupSwingBp");
@@ -228,7 +230,9 @@ public final class ContentPackReader {
                 new Tuning.Reputation(reputation.intValue("start"), reputation.intValue("fairDeal"),
                         reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
                         reputation.intValue("markupSwingBp")),
-                new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp"))));
+                new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp")),
+                new Tuning.Stall(stall.intValue("displaySlots"), stall.intValue("customersMin"),
+                        stall.intValue("customersMax"), stall.intValue("waitingAtOnce"))));
     }
 
     private static JsonValue parse(String json, String name) throws ContentFormatException {

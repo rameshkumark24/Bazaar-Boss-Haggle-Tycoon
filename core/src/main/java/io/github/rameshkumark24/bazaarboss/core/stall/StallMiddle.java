@@ -1,0 +1,165 @@
+package io.github.rameshkumark24.bazaarboss.core.stall;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
+import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * The stall's middle, which scrolls when it doesn't fit (PRD F6; DESIGN, "The stall"): any banners, the awning,
+ * the day and reputation, the counter with its display slots, and while trading the customers waiting, each a row
+ * to tap. It renders a {@link StallStep} and decides nothing: what a tap does is {@link StallFlow}'s, through the
+ * screen.
+ */
+final class StallMiddle extends Table {
+
+    /** What the middle's taps do. */
+    interface Taps {
+        /** An empty slot: choose an item to put there. */
+        void emptySlot(int slot);
+
+        /** A displayed item: take it off display. */
+        void displayed(StallStep.Item item);
+
+        /** A customer waiting: serve them. */
+        void waiting(long visitId);
+    }
+
+    /** Slots across the counter. */
+    static final int COLUMNS = 2;
+
+    private final Styles styles;
+    private final Taps taps;
+    /** The error banner, then a notice (HE-7), at the top so they scroll with the rest (DESIGN §2.7, row 10). */
+    private final BannerColumn banners = new BannerColumn();
+    private final DfLabel day;
+    private final DfLabel reputation;
+    private final Table slots = new Table();
+    private final DfLabel nothingToDisplay;
+    /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
+    private final Cell<Actor> nothingRow;
+    private final Table waiting = new Table();
+    /** The customers' row: no height between customers, or outside trading. */
+    private final Cell<Table> waitingRow;
+
+    StallMiddle(Styles styles, Taps taps) {
+        this.styles = styles;
+        this.taps = taps;
+        day = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
+        reputation = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
+        reputation.setWrap(true, Align.left);
+        nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
+                Palette.TEXT_MUTED);
+        nothingToDisplay.setWrap(true, Align.left);
+        Scenery.Counter counter = new Scenery.Counter(styles);
+        counter.add(slots).growX();
+
+        top().left();
+        add(banners).growX().row();
+        add(new Scenery.Awning(styles)).growX().row();
+        add(day).left().padTop(Space.S16).row();
+        add(reputation).growX().left().padTop(Space.S4).row();
+        add(heading(Strings.DISPLAY)).left().padTop(Space.BETWEEN).row();
+        add(counter).growX().padTop(Space.S8).row();
+        nothingRow = add((Actor) null).growX().left();
+        row();
+        waitingRow = add(waiting).growX();
+        row();
+        add().padBottom(Space.S16);
+    }
+
+    /** The error banner and the notice, in that order; either may be null. */
+    void showBanners(Actor error, Actor notice) {
+        banners.clearChildren();
+        if (error != null) {
+            banners.add(error).growX().padBottom(Space.S16).row();
+        }
+        if (notice != null) {
+            banners.add(notice).growX().padBottom(Space.S16).row();
+        }
+        invalidateHierarchy();
+    }
+
+    void show(StallStep step) {
+        day.setText(Strings.count(Strings.DAY, step.dayNumber()));
+        reputation.setText(Strings.count(Strings.REPUTATION, step.reputation()));
+        showSlots(step);
+        boolean empty = step.offDisplay().isEmpty();
+        for (StallStep.Slot slot : step.slots()) {
+            empty &= slot.item() == null;
+        }
+        // The empty state (DESIGN §5): what goes here, and how it gets there (F6 AC8).
+        if (empty) {
+            nothingRow.setActor(nothingToDisplay).padTop(Space.S12);
+        } else {
+            nothingRow.clearActor();
+            nothingRow.padTop(0);
+        }
+        List<StallStep.Waiting> line = step.trading() ? step.waiting() : Collections.<StallStep.Waiting>emptyList();
+        showWaiting(line);
+        waitingRow.padTop(line.isEmpty() ? 0 : Space.BETWEEN);
+        invalidateHierarchy();
+    }
+
+    private void showSlots(StallStep step) {
+        slots.clearChildren();
+        boolean somethingToPut = !step.offDisplay().isEmpty();
+        int column = 0;
+        for (StallStep.Slot slot : step.slots()) {
+            StallStep.Item item = slot.item();
+            SlotTile tile;
+            if (item == null) {
+                int at = slot.slot();
+                tile = new SlotTile(styles, Strings.text(Strings.EMPTY_SLOT),
+                        somethingToPut ? Strings.text(Strings.SLOT_PUT_ON) : "",
+                        somethingToPut ? () -> taps.emptySlot(at) : null);
+            } else if (item.spokenFor()) {
+                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(Strings.SLOT_SPOKEN_FOR),
+                        null);
+            } else {
+                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(Strings.SLOT_TAKE_OFF),
+                        () -> taps.displayed(item));
+            }
+            // Columns of equal width: a long name wraps inside its tile, never widening the counter.
+            slots.add(tile).uniformX().growX().fillY().pad(Space.S4);
+            if (++column % COLUMNS == 0) {
+                slots.row();
+            }
+        }
+    }
+
+    private void showWaiting(List<StallStep.Waiting> line) {
+        waiting.clearChildren();
+        if (line.isEmpty()) {
+            return;
+        }
+        waiting.add(heading(Strings.WAITING)).left().padBottom(Space.S8).row();
+        for (StallStep.Waiting customer : line) {
+            String caption = customer.itemLineId() == null ? "" : Strings.text(customer.itemLineId());
+            long visit = customer.visitId();
+            waiting.add(new ListRow(styles, whoLine(customer), caption, () -> taps.waiting(visit))).growX().row();
+        }
+    }
+
+    /** "Busy shopper, buying from you": the haggle screen's own words for who's here (Phase 12a). */
+    static String whoLine(StallStep.Waiting customer) {
+        boolean playerBuying = customer.who().selling();
+        return Strings.fill(Strings.text(playerBuying ? Strings.SELLING_TO_YOU : Strings.BUYING_FROM_YOU),
+                "customer", Strings.text(customer.who().customerLineId()));
+    }
+
+    private DfLabel heading(String id) {
+        return new DfLabel(styles, Strings.text(id), Type.LABEL, Palette.TEXT);
+    }
+}

@@ -22,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
 /**
@@ -116,11 +117,13 @@ public final class HaggleCommands {
     }
 
     /**
-     * Continue, after a deal result or a Lesson: it's dismissed, and the customer waiting is served, a buyer or a
-     * seller (decision E; the stall's real queue is Phase 14). A hint on the result goes with it: on a card it's a
-     * line, and Continue is its "Got it" (F1; DESIGN §2.7, row 10).
+     * Continue, after a deal result or a Lesson: it's dismissed, and the game is back at the stall, where the
+     * player chooses whom to serve next (F6 AC3). The line was topped up as the haggle ended; it's topped up again
+     * here, which changes nothing in play, so a loaded save with nobody waiting still has customers. After the
+     * day's last customer, the day ends (DR40). A hint on the result goes with it: on a card it's a line, and
+     * Continue is its "Got it" (F1; DESIGN §2.7, row 10).
      */
-    public Outcome<HaggleStep> continueToNext(TurnRef turn) {
+    public Outcome<StallStep> continueToNext(TurnRef turn) {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
         }
@@ -132,9 +135,10 @@ public final class HaggleCommands {
             game.state().noteHintSeen(hint);
         }
         game.state().dismissOwed();
-        NewGame.serveNext(game.state());
+        Customers.arrive(game.state(), game.pack());
+        StallCommands.endIfOver(game.state());
         game.commit();
-        return Outcome.ok(game.step());
+        return Outcome.ok(game.stallStep(null));
     }
 
     private Outcome<HaggleStep> offerNow(Haggle haggle, long rupees) {
@@ -159,7 +163,8 @@ public final class HaggleCommands {
      * nothing more. When the haggle ends, reputation moves first (bad faith, or a fair deal: F8), and only the
      * next customer reads it (DR23). A deal moves the cash and the item: bought into the godown, or sold out of
      * it, the day's first sale being its bohni, and a sale's profit fills the goal bar (F7). A walk-away frees
-     * the item a buyer wanted. Then the next customer arrives and waits, so the result can say who it is.
+     * the item a buyer wanted. Then customers arrive from the day's plan to fill the stall's line (DR40), so the
+     * result can say who waits, and a buyer may ask for what was just bought.
      */
     private Outcome<HaggleStep> settle(Visit visit, Response response) {
         if (response.kind() != Response.Kind.COUNTER) {
@@ -183,9 +188,9 @@ public final class HaggleCommands {
                 if (visit.direction() == Direction.BUYS) {
                     state.godown().release(visit.wantsItemId());
                 }
-                state.owe(OwedResult.lesson(response.lessonLineId(), change, reason));
+                state.owe(OwedResult.lesson(visit.id(), response.lessonLineId(), change, reason));
             }
-            NewGame.queueNext(state, game.pack());
+            Customers.arrive(state, game.pack());
         }
         game.commit();
         return Outcome.ok(game.step());
@@ -202,7 +207,9 @@ public final class HaggleCommands {
         int day = state.player().dayNumber();
         long market = VisitFactory.worth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
                 game.pack().tuning());
-        state.godown().add(OwnedItem.bought(state.takeId(), visit.brings(), price, day));
+        OwnedItem item = OwnedItem.bought(state.takeId(), visit.brings(), price, day);
+        state.godown().add(item);
+        new Display(state.godown(), game.pack().tuning().stall().displaySlots()).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
                 change, reason, visit.walkAway(), market, day);
     }

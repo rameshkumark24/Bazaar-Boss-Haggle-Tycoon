@@ -1,5 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.testing;
 
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
@@ -36,9 +38,27 @@ public final class Play {
         }
     }
 
-    /** The result is dismissed, and the next customer arrives. */
+    /**
+     * The result is dismissed, and back at the stall the first customer waiting is served; after the day's last,
+     * the next day starts and the stall opens first (DR40).
+     */
     public static void next(Game game) {
         game.haggle().continueToNext(game.turn());
+        toTheNextHaggle(game);
+    }
+
+    /** At the stall: on to the next haggle, through the evening and the morning if need be. */
+    public static void toTheNextHaggle(Game game) {
+        for (int step = 0; step < 10 && game.atStall(); step++) {
+            StallStep stall = game.stall().current();
+            if (stall.phase() == DayPhase.EVENING) {
+                game.stall().startNextDay(game.turn());
+            } else if (stall.phase() == DayPhase.MORNING) {
+                game.stall().openStall(game.turn());
+            } else {
+                game.stall().serve(game.turn(), stall.waiting().get(0).visitId());
+            }
+        }
     }
 
     /** Takes the price on the table: a deal. */

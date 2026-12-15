@@ -88,8 +88,14 @@ final class Cards {
         return Strings.price(below ? Strings.BELOW_MARKET : Strings.ABOVE_MARKET, Math.abs(gain));
     }
 
-    /** "Next: Busy shopper, buying": who waits, and which way their deal goes (F2 AC13). */
+    /**
+     * "Next: Busy shopper, buying": who waits first, and which way their deal goes (F2 AC13); after the day's last
+     * customer, that it was the last (DR40).
+     */
     static String nextLine(NextCustomerView next) {
+        if (next == null) {
+            return Strings.text(Strings.NEXT_DAY_OVER);
+        }
         return Strings.fill(Strings.text(next.selling() ? Strings.NEXT_SELLING : Strings.NEXT_BUYING), "customer",
                 Strings.text(next.customerLineId()));
     }

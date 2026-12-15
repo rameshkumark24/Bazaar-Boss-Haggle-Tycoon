@@ -13,8 +13,10 @@ import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
+import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import java.util.ArrayList;
@@ -33,11 +35,21 @@ class HaggleFlowTest {
     private final List<Long> commits = new ArrayList<>();
     private final FakeDisplay display = new FakeDisplay();
     private HaggleFlow flow;
+    private StallFlow stall;
+    /** The step Continue handed the stall, once saved. */
+    private StallStep backAtStall;
 
     @BeforeEach
     void startANewGame() {
         Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> commits.add(seq), 42L, 1);
         flow = new HaggleFlow(game);
+        stall = new StallFlow(game);
+        // As the app wires them (BazaarBossGame): serving opens a haggle, and Continue brings the stall back.
+        stall.onServe(flow::begin);
+        flow.onBackAtStall(step -> {
+            backAtStall = step;
+            stall.backAtStall(step);
+        });
         flow.attach(display);
         flow.committed(lastCommit());
     }
@@ -76,7 +88,8 @@ class HaggleFlowTest {
         flow.next("continue");
         flow.committed(lastCommit());
         assertTrue(display.health.isOk());
-        assertNotNull(display.rendered.haggle(), "the next walk-in seller");
+        toTheNextHaggle();
+        assertNotNull(display.rendered.haggle(), "the next customer, served at the stall");
     }
 
     /** The haggle's row of APP-FLOW §1.7: back pauses, and never walks away; Pause's own back is Resume. */
@@ -105,16 +118,32 @@ class HaggleFlowTest {
         assertTrue(display.paused);
     }
 
-    /** A result's back is its card's Continue (Cards.finish), which is the flow's next. */
+    /**
+     * A result's back is its card's Continue (Cards.finish), which is the flow's next: back to the stall once it's
+     * saved, where the player chooses whom to serve (F6 AC3; Phase 14).
+     */
     @Test
-    void aResultsContinueBringsTheNextCustomer() {
+    void aResultsContinue_goesBackToTheStall_onceSaved_whereTheNextIsServed() {
         flow.accept("accept");
         flow.committed(lastCommit());
         assertNotNull(display.rendered.deal());
         flow.backFromHaggle();
         assertFalse(display.paused, "no Pause over a result");
         flow.next("continue");
+        assertTrue(flow.active(), "nothing changes before the commit");
+        assertNull(backAtStall);
         flow.committed(lastCommit());
+        assertFalse(flow.active(), "at the stall, the haggle shows nothing");
+        assertNotNull(backAtStall);
+        assertSame(backAtStall, stall.shown());
+        assertFalse(backAtStall.haggling());
+        int before = commits.size();
+        flow.offer("offer");
+        flow.walkAway("walk");
+        flow.pause();
+        assertEquals(before, commits.size(), "a haggle's taps do nothing at the stall");
+        assertFalse(display.paused);
+        toTheNextHaggle();
         assertNotNull(display.rendered.haggle());
     }
 
@@ -122,6 +151,11 @@ class HaggleFlowTest {
     void walkingAwayEndsInALesson() {
         flow.walkAway("walk");
         flow.committed(lastCommit());
+        if (display.rendered.haggle() != null) {
+            assertTrue(display.rendered.haggle().calledBack(), "still haggling only after a call-back");
+            flow.walkAway("walk again");
+            flow.committed(lastCommit());
+        }
         assertNull(display.rendered.haggle());
         assertTrue(display.rendered.walkedAway().lessonLineId().startsWith("lesson_"));
     }
@@ -174,6 +208,7 @@ class HaggleFlowTest {
             flow.committed(lastCommit());
             flow.next("continue");
             flow.committed(lastCommit());
+            toTheNextHaggle();
         }
         fail("cash never ran short in 10 sellers: the test needs another seed");
     }
@@ -232,6 +267,7 @@ class HaggleFlowTest {
             if (display.rendered.haggle() == null) {
                 flow.next("continue");
                 flow.committed(lastCommit());
+                toTheNextHaggle();
             }
         }
     }
@@ -298,6 +334,7 @@ class HaggleFlowTest {
             if (display.rendered.haggle() == null) {
                 flow.next("continue");
                 flow.committed(lastCommit());
+                toTheNextHaggle();
             }
         }
         fail("no " + what + " in 60 customers: the test needs another seed");
@@ -310,6 +347,26 @@ class HaggleFlowTest {
             }
         }
         throw new AssertionError("no " + percent + "% chip");
+    }
+
+    /**
+     * At the stall, as a player would be: the first customer waiting is served; after the day's last, the next
+     * day starts and the stall opens. Each step waits for its commit, as the stall's taps do.
+     */
+    private void toTheNextHaggle() {
+        for (int step = 0; step < 6 && !flow.active(); step++) {
+            StallStep at = stall.shown();
+            if (at.evening()) {
+                stall.startNextDay("start");
+            } else if (at.morning()) {
+                stall.open("open");
+            } else {
+                stall.serve(at.waiting().get(0).visitId(), "serve");
+            }
+            stall.committed(lastCommit());
+            flow.committed(lastCommit());
+        }
+        assertTrue(flow.active(), "a customer is served");
     }
 
     private long lastCommit() {

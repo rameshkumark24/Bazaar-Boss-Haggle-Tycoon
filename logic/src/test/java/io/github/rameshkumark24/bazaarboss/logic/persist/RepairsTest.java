@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -63,12 +64,32 @@ class RepairsTest {
 
     @Test
     void whatCantBeRepaired_isStillRefused() {
+        assertEquals(LoadOutcome.Kind.UNREADABLE, load(SaveLoaderTest.buyerHagglingOverAMissingItem()).kind(),
+                "a buyer haggling over an item the godown doesn't hold");
         assertEquals(LoadOutcome.Kind.UNREADABLE,
-                load(v1().replace("\"wantsItemId\":58", "\"wantsItemId\":99")).kind(),
-                "a buyer who wants an item the godown doesn't hold");
-        assertEquals(LoadOutcome.Kind.UNREADABLE,
-                load(v1().replace("\"displaySlot\":null", "\"displaySlot\":1")).kind(),
-                "an item on the display, which arrives in Phase 14");
+                load(v1().replace("\"displaySlot\":null", "\"displaySlot\":-1")).kind(),
+                "a display slot below 0, which no stall has");
+    }
+
+    @Test
+    void anItemInASlotTheStallDoesntHave_goesBackToTheGodown() {
+        LoadOutcome outcome = load(v1().replace("\"displaySlot\":null", "\"displaySlot\":4"));
+        assertEquals(LoadOutcome.Kind.REPAIRED, outcome.kind(), outcome.toString());
+        assertNull(item(outcome.state(), 58).displaySlot(), "the stall's 4 slots are 0 to 3");
+        assertTrue(outcome.problem().contains("took item 58 off display slot 4"), outcome.problem());
+    }
+
+    @Test
+    void twoItemsInOneSlot_theLaterGoesBackToTheGodown() throws Exception {
+        GameState state = new SaveCodec().decode(
+                Saves.withJson(v1().replace("\"displaySlot\":null", "\"displaySlot\":2")));
+        state.godown().add(new OwnedItem(70, "brass_lamp", 3, false, Collections.<String>emptyList(), 400, 1, 2,
+                null));
+        Repairs repairs = Repairs.of(state, 4);
+        assertEquals(Integer.valueOf(2), item(repairs.state(), 58).displaySlot(), "the first to arrive keeps it");
+        assertNull(item(repairs.state(), 70).displaySlot());
+        assertTrue(repairs.notes().contains("took item 70 off display slot 2, which another item holds"),
+                repairs.notes());
     }
 
     /** SV-3's legal edges: nothing about them is wrong, so they load untouched. */
@@ -82,6 +103,9 @@ class RepairsTest {
         assertEquals(0, broke.state().player().cash());
         assertEquals(0, broke.state().player().reputation());
         assertNull(broke.problem());
+        LoadOutcome lastSlot = load(json.replace("\"displaySlot\":null", "\"displaySlot\":3"));
+        assertEquals(LoadOutcome.Kind.LOADED, lastSlot.kind(), "the stall's last slot: " + lastSlot);
+        assertEquals(Integer.valueOf(3), item(lastSlot.state(), 58).displaySlot());
     }
 
     @Test

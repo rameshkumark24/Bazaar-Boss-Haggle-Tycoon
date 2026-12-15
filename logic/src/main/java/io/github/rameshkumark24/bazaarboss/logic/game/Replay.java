@@ -24,6 +24,10 @@ import java.util.function.Supplier;
  * last-price             "Last price?"
  * accept | walk | continue
  * got-it                 "Got it" on the first-time hint showing (Phase 12a)
+ * open | close | next-day  the stall: "Open the stall", "Close for the day", "Start Day N+1" (Phase 14)
+ * serve 2                the second customer waiting at the stall, counting from 1
+ * put-on 0 1             the first item off display (oldest first) into slot 0
+ * take-off 0             slot 0's item back into the godown
  * hash 1a2b3c4d          the state now
  * </pre>
  * The tests, core's replay through the writer, and the dev menu all play them through this one class (Phase 11;
@@ -210,7 +214,11 @@ public final class Replay {
 
     /** Applies a command; null when the rules took it, otherwise why not. */
     private static String apply(Game game, String[] line) {
-        Outcome<HaggleStep> outcome;
+        Outcome<?> outcome;
+        boolean haggleOnly = line[1].equals("quick") || line[1].equals("got-it");
+        if (haggleOnly && game.atStall()) {
+            return "the stall is on the screen, not a haggle";
+        }
         if (line[1].equals("quick")) {
             HaggleView.Quick chip = chip(game, Integer.parseInt(line[2]));
             if (chip == null) {
@@ -229,8 +237,21 @@ public final class Replay {
         return outcome.isOk() ? null : String.valueOf(outcome.reason());
     }
 
-    private static Outcome<HaggleStep> command(Game game, String[] line) {
+    private static Outcome<?> command(Game game, String[] line) {
         switch (line[1]) {
+            case "open":
+                return game.stall().openStall(game.turn());
+            case "close":
+                return game.stall().closeForTheDay(game.turn());
+            case "next-day":
+                return game.stall().startNextDay(game.turn());
+            case "serve":
+                return game.stall().serve(game.turn(), waiting(game, Integer.parseInt(line[2])));
+            case "put-on":
+                return game.stall().putOnDisplay(game.turn(), offDisplay(game, Integer.parseInt(line[3])),
+                        Integer.parseInt(line[2]));
+            case "take-off":
+                return game.stall().takeOffDisplay(game.turn(), inSlot(game, Integer.parseInt(line[2])));
             case "offer":
                 return game.haggle().offer(game.turn(), Long.parseLong(line[2]));
             case "last-price":
@@ -244,6 +265,25 @@ public final class Replay {
             default:
                 throw new IllegalArgumentException("no command " + line[1]);
         }
+    }
+
+    /** The visit of the customer waiting this far down the line, from 1, or 0 if there's none: a refusal. */
+    private static long waiting(Game game, int place) {
+        List<StallStep.Waiting> waiting = game.stall().current().waiting();
+        return place >= 1 && place <= waiting.size() ? waiting.get(place - 1).visitId() : 0;
+    }
+
+    /** The item this far down the off-display list, from 1, or 0 if there's none: a refusal. */
+    private static long offDisplay(Game game, int place) {
+        List<StallStep.Item> items = game.stall().current().offDisplay();
+        return place >= 1 && place <= items.size() ? items.get(place - 1).itemId() : 0;
+    }
+
+    /** The item in this slot, or 0 if it's empty: a refusal. */
+    private static long inSlot(Game game, int slot) {
+        List<StallStep.Slot> slots = game.stall().current().slots();
+        StallStep.Item item = slot >= 0 && slot < slots.size() ? slots.get(slot).item() : null;
+        return item == null ? 0 : item.itemId();
     }
 
     /** The chip with this percent on the screen now, or null if there's none. */

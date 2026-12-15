@@ -12,7 +12,7 @@ import java.util.List;
  */
 public final class Records {
 
-    private final DealRecord bestDealEver;
+    private DealRecord bestDealEver;
     private final List<String> discovered;
     private final long lastSpecialEpochDay;
     private final long maxEpochDaySeen;
@@ -39,6 +39,23 @@ public final class Records {
 
     public DealRecord bestDealEver() {
         return bestDealEver;
+    }
+
+    /**
+     * The day's deals, as it ends (TRD §4.8): a sale with a higher profit than the best ever becomes the best;
+     * a tie keeps the earlier, lower seq (TRD §4.9). Purchases have no profit, so they never count.
+     */
+    public void noteDayDeals(List<DealRecord> deals) {
+        for (DealRecord deal : deals) {
+            Long profit = deal.profit();
+            if (profit == null) {
+                continue;
+            }
+            if (bestDealEver == null || profit > bestDealEver.profit()
+                    || (profit.longValue() == bestDealEver.profit().longValue() && deal.seq() < bestDealEver.seq())) {
+                bestDealEver = deal;
+            }
+        }
     }
 
     /** The kinds of item found, sorted by id. */
