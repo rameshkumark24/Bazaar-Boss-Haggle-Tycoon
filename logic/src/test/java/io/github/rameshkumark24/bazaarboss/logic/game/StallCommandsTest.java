@@ -29,10 +29,10 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The stall and the market day (PRD F6, DR40; Phase 14): the player chooses whom to serve from a line of up to
- * three, closes early or plays the day out, and the day ends into the evening; the next morning opens again. A
- * waiting buyer whose item has gone is turned away kindly as they're served (HE-7). Every command is refused on a
- * stale turn (IN-1) and outside its phase.
+ * The stall (PRD F6; Phase 14): the player chooses whom to serve, items move on and off display, and a waiting buyer
+ * whose item has gone is turned away kindly as they're served (HE-7). Every command is refused on a stale turn
+ * (IN-1) and outside its phase. The day itself, three waiting, Close for the day and the day's end, is DR40's:
+ * {@code rules/Dr40TheDaysCustomersTest}.
  */
 class StallCommandsTest {
 
@@ -40,21 +40,10 @@ class StallCommandsTest {
 
     private RecordingSink sink = new RecordingSink();
 
-    @Test
-    void afterTheFirstCustomer_theStallTrades_withThreeWaiting() {
-        Game game = atTheStall(42);
-        StallStep stall = game.stall().current();
-        assertEquals(DayPhase.TRADING, stall.phase());
-        assertEquals(1, stall.dayNumber());
-        assertEquals(3, stall.waiting().size(), "Day 1 plans 5–8, and three wait at once (DR40)");
-        assertTrue(stall.canClose());
-        assertFalse(stall.haggling());
-    }
-
     /** F6 AC3: the player chooses whom to serve; the third in line is served first. */
     @Test
     void theStallServesWhomThePlayerChooses() {
-        Game game = atTheStall(42);
+        Game game = Play.atTheStall(42, sink);
         long third = game.stall().current().waiting().get(2).visitId();
         assertTrue(game.stall().serve(game.turn(), third).isOk());
         assertFalse(game.atStall());
@@ -65,7 +54,7 @@ class StallCommandsTest {
     /** IN-1 and the phases: a stale tap, a tap outside its phase, or on nobody, is refused and changes nothing. */
     @Test
     void staleOrWrongTaps_areRefused_andChangeNothing() {
-        Game game = atTheStall(42);
+        Game game = Play.atTheStall(42, sink);
         TurnRef seen = game.turn();
         long first = game.stall().current().waiting().get(0).visitId();
         long second = game.stall().current().waiting().get(1).visitId();
@@ -83,73 +72,6 @@ class StallCommandsTest {
         assertEquals(Rejected.NOT_AVAILABLE, game.stall().openStall(game.turn()).reason(), "open already");
         assertEquals(Rejected.NOT_AVAILABLE, game.stall().startNextDay(game.turn()).reason(), "the day isn't over");
         assertEquals(commits, sink.commits());
-    }
-
-    /**
-     * Close for the day (DR40; F6 AC3): those waiting leave quietly, with no reputation change, and the items the
-     * buyers among them held are free again. The day's customers, deals and plan are cleared, and it counts as
-     * finished.
-     */
-    @Test
-    void closingForTheDay_sendsTheLineHomeQuietly() {
-        Game game = null;
-        for (long seed = 1; seed <= 50 && game == null; seed++) {
-            sink = new RecordingSink();
-            Game candidate = atTheStall(seed);
-            if (waitingBuyer(Play.state(sink)) != null) {
-                game = candidate;
-            }
-        }
-        assertNotNull(game, "a buyer waits at the stall after the first purchase, on some seed");
-        GameState before = Play.state(sink);
-        assertTrue(anyReserved(before), "the waiting buyer holds their item");
-        StallStep closed = game.stall().closeForTheDay(game.turn()).view();
-        assertEquals(DayPhase.EVENING, closed.phase());
-        assertTrue(closed.waiting().isEmpty());
-        GameState after = Play.state(sink);
-        assertEquals(before.player().reputation(), after.player().reputation());
-        assertFalse(anyReserved(after), "every item is free again");
-        assertTrue(after.day().visits().isEmpty() && after.day().deals().isEmpty() && after.day().toCome().isEmpty());
-        assertEquals(1, after.stats().gameDaysFinished());
-        assertEquals(Rejected.NOT_AVAILABLE, game.stall().closeForTheDay(game.turn()).reason(), "closed already");
-    }
-
-    /**
-     * The day ends after its last customer, at Continue (DR40), never with a result still showing (LC-3). The
-     * evening is the same day; Start Day 2 is the next morning, with bohni back, and opening brings the line.
-     * Every customer is left here, so the stall holds nothing, and a busy shopper, who only buys, doesn't come:
-     * the day has 4–8, not 5–8.
-     */
-    @Test
-    void aDayEnds_afterItsLastCustomer_andTheNextMorningOpensAgain() {
-        Game game = Saves.newGame(42, sink);
-        int customers = 0;
-        StallStep stall;
-        do {
-            Play.leave(game);
-            stall = game.haggle().continueToNext(game.turn()).view();
-            customers++;
-            assertTrue(customers <= 8, "a day plans at most 8");
-            if (stall.phase() == DayPhase.TRADING) {
-                assertTrue(game.stall().serve(game.turn(), stall.waiting().get(0).visitId()).isOk());
-            }
-        } while (stall.phase() == DayPhase.TRADING);
-        assertEquals(DayPhase.EVENING, stall.phase());
-        assertTrue(customers >= 4, customers + " customers");
-        GameState evening = Play.state(sink);
-        assertEquals(1, evening.player().dayNumber());
-        assertEquals(1, evening.stats().gameDaysFinished());
-        assertTrue(evening.owed().isEmpty() && evening.day().visits().isEmpty());
-        StallStep morning = game.stall().startNextDay(game.turn()).view();
-        assertEquals(DayPhase.MORNING, morning.phase());
-        assertEquals(2, morning.dayNumber());
-        assertTrue(morning.waiting().isEmpty());
-        assertFalse(Play.state(sink).day().bohniDone());
-        assertEquals(2, Play.state(sink).stats().gameDaysStarted());
-        assertEquals(Rejected.NOT_AVAILABLE, game.stall().startNextDay(game.turn()).reason(), "started already");
-        StallStep open = game.stall().openStall(game.turn()).view();
-        assertEquals(DayPhase.TRADING, open.phase());
-        assertTrue(!open.waiting().isEmpty() && open.waiting().size() <= 3, open.waiting().size() + " waiting");
     }
 
     /**
@@ -261,14 +183,14 @@ class StallCommandsTest {
             Game game = null;
             for (long seed = 1; seed <= 50 && game == null; seed++) {
                 sink = new RecordingSink();
-                Game candidate = atTheStall(seed);
-                if (waitingBuyer(Play.state(sink)) != null) {
+                Game candidate = Play.atTheStall(seed, sink);
+                if (Play.waitingBuyer(Play.state(sink)) != null) {
                     game = candidate;
                 }
             }
             assertNotNull(game);
             GameState state = Play.state(sink);
-            Visit holder = waitingBuyer(state);
+            Visit holder = Play.waitingBuyer(state);
             OwnedItem x = state.godown().find(holder.wantsItemId());
             for (Visit waiting : state.day().waiting()) {
                 if (waiting != holder && state.day().waiting().size() >= 3) {
@@ -302,37 +224,6 @@ class StallCommandsTest {
                 assertEquals(VisitStatus.LEFT, now.day().find(second).status());
             }
         }
-    }
-
-    /** A new game on this seed, its first customer bought from, and back at the stall. */
-    private Game atTheStall(long seed) {
-        Game game = Saves.newGame(seed, sink);
-        if (game.haggle().current().haggle().acceptAvailable()) {
-            Play.accept(game);
-        } else {
-            Play.leave(game);
-        }
-        assertTrue(game.haggle().continueToNext(game.turn()).isOk());
-        assertTrue(game.atStall());
-        return game;
-    }
-
-    private static Visit waitingBuyer(GameState state) {
-        for (Visit visit : state.day().waiting()) {
-            if (visit.direction() == Direction.BUYS) {
-                return visit;
-            }
-        }
-        return null;
-    }
-
-    private static boolean anyReserved(GameState state) {
-        for (OwnedItem item : state.godown().items()) {
-            if (item.reserved()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Puts a second buyer for this item at the back of the line, holding nothing: two want one item. */

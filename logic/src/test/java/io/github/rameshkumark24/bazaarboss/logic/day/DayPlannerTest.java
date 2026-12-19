@@ -11,28 +11,14 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * A market day's customers (PRD F6, DR40): 5–8 a day, and every customer type each day, so a week meets every
- * personality and both genders (K16; the lab's week checks it through the game, HaggleLabTest). A seed plans the
- * same day on every phone.
+ * Planning a market day's customers (PRD F6): the first-ever customer first, no type twice when there are fewer
+ * places than types, and a seed plans the same day on every phone. DR40's 5–8 a day, every type each day, is
+ * {@code rules/Dr40TheDaysCustomersTest}'s (K16; the lab's week checks it through the game, HaggleLabTest).
  */
 class DayPlannerTest {
 
     private static final List<String> TYPES = Arrays.asList("walk_in_seller", "shrewd_trader", "busy_shopper",
             "antique_collector", "smooth_talker");
-
-    @Test
-    void aDayHas5To8_andEveryTypeComes() {
-        int[] counts = new int[9];
-        for (long seed = 1; seed <= 2_000; seed++) {
-            List<String> plan = DayPlanner.plan(Rng.seeded(seed), TYPES, 5, 8, null);
-            assertTrue(plan.size() >= 5 && plan.size() <= 8, "seed " + seed + ": " + plan);
-            assertTrue(plan.containsAll(TYPES), "seed " + seed + ": " + plan);
-            counts[plan.size()]++;
-        }
-        for (int size = 5; size <= 8; size++) {
-            assertTrue(counts[size] > 300, "each count from 5 to 8 is drawn: " + Arrays.toString(counts));
-        }
-    }
 
     @Test
     void theFirstComesFirst_andEveryTypeStillComes() {
