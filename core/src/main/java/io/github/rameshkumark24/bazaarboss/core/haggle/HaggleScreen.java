@@ -27,7 +27,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
@@ -54,8 +53,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
-    private Banner errorBanner;
-    private SaveProblem errorShown;
     /** The first-time hint showing during a haggle, by its line; on a result, its card holds the hint instead. */
     private String hintShown;
 
@@ -71,8 +68,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private final GameButton offer;
 
     private final ModalQueue modals;
-    private final Runnable onSettings;
-    private ModalCard pauseCard;
+    private final PauseCard pauseCard;
     private GameButton resultButton;
     private HaggleView view;
     /** Whether a haggle has been drawn: a result shown first, after a restart, has none behind it. */
@@ -86,10 +82,10 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             ModalQueue modals, Runnable onSettings) {
         super(styles);
         this.modals = modals;
-        this.onSettings = onSettings;
         this.flow = flow;
         this.platform = platform;
         this.steps = steps;
+        pauseCard = new PauseCard(styles, flow, modals, onSettings);
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
         cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
@@ -146,7 +142,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     /** Back on top, Settings gone: the haggle as it stands, its card (Pause or a result) shown again. */
     @Override
     public void shown() {
-        pauseCard = null;
+        pauseCard.gone();
         resultButton = null;
         flow.attach(this);
     }
@@ -186,39 +182,17 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     @Override
     public void showPause(boolean paused) {
-        if (paused && pauseCard == null && view != null) {
-            pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume, onSettings);
-            modals.show(pauseCard);
-        } else if (!paused && pauseCard != null) {
-            pauseCard = null;
-            modals.hide();
-        }
+        pauseCard.show(paused, view, saved());
         applyControls();
     }
 
     @Override
     public void saveHealth(SaveHealth health) {
-        SaveProblem problem = health.isOk() ? null : health.problem();
-        if (problem == errorShown) {
-            return;
+        if (saveHealthChanged(health)) {
+            content.showError(saveBanner());
+            pauseCard.saveChanged(view, saved());
+            invalidate();
         }
-        if (errorBanner != null) {
-            errorBanner = null;
-        }
-        errorShown = problem;
-        if (problem != null) {
-            String words = Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED);
-            errorBanner = new Banner(styles, Banner.Kind.ERROR, words);
-            // At the top of the middle, scrolled to: below a scrolled-down history it would appear out of sight.
-            scrollToTop();
-        }
-        content.showError(errorBanner);
-        if (pauseCard != null) {
-            // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
-            pauseCard = Cards.pause(styles, view, problem == null, flow::resume, onSettings);
-            modals.show(pauseCard);
-        }
-        invalidate();
     }
 
     @Override
@@ -286,7 +260,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     }
 
     private void openResult(ModalCard card) {
-        pauseCard = null;
+        pauseCard.gone();
         resultButton = (GameButton) card.findActor(Cards.ACTION);
         modals.show(card);
     }

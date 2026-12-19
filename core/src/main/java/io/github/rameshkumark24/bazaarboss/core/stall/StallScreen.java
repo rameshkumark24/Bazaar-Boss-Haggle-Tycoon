@@ -26,7 +26,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
@@ -53,9 +52,6 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     private final GameButton close;
 
     private StallStep step;
-    private SaveHealth health = SaveHealth.OK;
-    private SaveProblem errorShown;
-    private Banner errorBanner;
     private Banner notice;
 
     /** @param onSettings the gear: the app pushes Settings over the stall */
@@ -146,26 +142,16 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     }
 
     @Override
-    public void saveHealth(SaveHealth next) {
-        SaveProblem problem = next.isOk() ? null : next.problem();
-        health = next;
-        if (problem == errorShown) {
-            return;
-        }
-        errorShown = problem;
-        errorBanner = problem == null ? null : new Banner(styles, Banner.Kind.ERROR,
-                Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED));
-        showBanners();
-        if (errorBanner != null) {
-            // At the top of the middle, scrolled to, so it's never out of sight (DESIGN §2.7, row 10).
-            scrollToTop();
+    public void saveHealth(SaveHealth health) {
+        if (saveHealthChanged(health)) {
+            showBanners();
         }
     }
 
     /** Back at the stall, with no card up: "Leave the game?" (F15 AC6; APP-FLOW §1.7). Stay is back's own. */
     public void askLeave() {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.LEAVE_TITLE))
-                .line(Strings.text(health.isOk() ? Strings.LEAVE_BODY : Strings.LEAVE_UNSAVED), Type.BODY,
+                .line(Strings.text(saved() ? Strings.LEAVE_BODY : Strings.LEAVE_UNSAVED), Type.BODY,
                         Palette.TEXT);
         card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY))
                 .onTap(this::hideCard));
@@ -232,7 +218,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     }
 
     private void showBanners() {
-        content.showBanners(errorBanner, notice != null && notice.hasActions() ? notice : null);
+        content.showBanners(saveBanner(), notice != null && notice.hasActions() ? notice : null);
         invalidate();
     }
 

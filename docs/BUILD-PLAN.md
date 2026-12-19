@@ -2183,7 +2183,8 @@ PROGRESS:
   7. **Gradle 8.14.9:** the wrapper's URL and SHA-256; TRD §1.2's row and its source.
   8. **The proof:** `check`; `wc -l` and the greps; the emulator at M and XL with the banner, beside Phase 14's and 15's shots; `--version`.
 - **Item 1, done:** `core.ui.ScreenFrame` (117 lines) lays out the top bar, the stall's goal under it, the middle and the panel, and sets the insets; its `layout()` is final, and the haggle's DV-2 collapse and gesture exclusion run in its `laidOut()` hook. The three screens extend it: `HaggleScreen` 394 → 342 lines, `InspectScreen` 307 → 256, `StallScreen` 318 → 258. The frame's layout is the three's, line for line, so nothing moves. LLD §1.2's tree and §5's table have it. `core`'s 169 tests pass.
-- **Left:** items 2–8.
+- **Item 2, done:** the frame keeps the save's error banner: which problem shows, its words, the middle scrolled to its top, and whether the last save worked (`saveHealthChanged`, `saveBanner`, `saved`). Each screen still puts it in its own middle, as before. `core.haggle.PauseCard` holds the Pause card for the haggle and Inspect. The stall's banner goes through the frame too, and "Leave the game?" reads `saved()`. Checked on the emulator, storage filled as EDGE-CASES §7: the banner on the haggle, Inspect and the stall; Pause and "Leave the game?" saying the last move isn't saved; the stall's banner where Phase 14's was; and the banner gone after the next save, once storage was freed. `HaggleScreen` is 316 lines now.
+- **Left:** items 3–8.
 
 ## Phase 16 — Spike: the auction on a cheap phone
 

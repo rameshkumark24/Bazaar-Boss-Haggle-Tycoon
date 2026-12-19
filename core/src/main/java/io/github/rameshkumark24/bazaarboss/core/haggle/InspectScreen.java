@@ -14,7 +14,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
-import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.PatienceMeter;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
@@ -24,7 +23,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
 
@@ -42,7 +40,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
     private final HaggleFlow flow;
     private final ModalQueue modals;
-    private final Runnable onSettings;
+    private final PauseCard pauseCard;
 
     private final GameButton up;
     private final Table middle = new Table();
@@ -62,8 +60,6 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
     private final GameButton look;
 
     private HaggleView view;
-    private SaveProblem errorShown;
-    private ModalCard pauseCard;
 
     /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
     public InspectScreen(Styles styles, HaggleFlow flow, PlatformServices platform, ModalQueue modals,
@@ -71,7 +67,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         super(styles);
         this.flow = flow;
         this.modals = modals;
-        this.onSettings = onSettings;
+        pauseCard = new PauseCard(styles, flow, modals, onSettings);
 
         up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(flow::closeInspect);
         top.add(up).left();
@@ -125,7 +121,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
     /** On top, or back on top with Settings gone: the item as it stands, and Pause again if it's paused. */
     @Override
     public void shown() {
-        pauseCard = null;
+        pauseCard.gone();
         flow.attach(this);
     }
 
@@ -212,38 +208,24 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
     @Override
     public void showPause(boolean paused) {
-        if (paused && pauseCard == null && view != null) {
-            pauseCard = Cards.pause(styles, view, errorShown == null, flow::resume, onSettings);
-            modals.show(pauseCard);
-        } else if (!paused && pauseCard != null) {
-            pauseCard = null;
-            modals.hide();
-        }
+        pauseCard.show(paused, view, saved());
         applyControls();
     }
 
     @Override
     public void saveHealth(SaveHealth health) {
-        SaveProblem problem = health.isOk() ? null : health.problem();
-        if (problem == errorShown) {
+        if (!saveHealthChanged(health)) {
             return;
         }
-        errorShown = problem;
-        if (problem == null) {
+        Banner banner = saveBanner();
+        if (banner == null) {
             errorRow.clearActor();
             errorRow.padBottom(0);
         } else {
-            String words = Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED);
-            errorRow.setActor(new Banner(styles, Banner.Kind.ERROR, words));
+            errorRow.setActor(banner);
             errorRow.padBottom(Space.BETWEEN);
-            // At the top of the middle, scrolled to, so it's never out of sight.
-            scrollToTop();
         }
-        if (pauseCard != null) {
-            // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
-            pauseCard = Cards.pause(styles, view, problem == null, flow::resume, onSettings);
-            modals.show(pauseCard);
-        }
+        pauseCard.saveChanged(view, saved());
         invalidateHierarchy();
     }
 

@@ -5,8 +5,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
+import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 
 /**
  * A screen's frame (DESIGN §6; LLD §5): the top bar; a bar under it, if the screen has one (the stall's goal);
@@ -14,7 +17,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
  * long wraps at the screen's edge (DV-2); and the bottom panel, which reaches the screen's edges with its
  * controls inside them. Everything sits inside the safe insets, so nothing clips. The haggle, the stall and
  * Inspect each laid this out themselves until Phase 15a, when Inspect made the third copy. A screen fills the
- * top bar and the panel and gives the middle; what they show is its own.
+ * top bar and the panel and gives the middle; what they show is its own. The frame also keeps the save's error
+ * banner, which every screen puts at the top of its middle (SV-5; DESIGN §2.7, row 10).
  */
 public abstract class ScreenFrame extends WidgetGroup {
 
@@ -28,6 +32,9 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The bar under the top one, outside the scroll, or null. */
     private WidgetGroup under;
     private Insets insets = Insets.NONE;
+    /** The save's problem the banner shows, or null while saving works. */
+    private SaveProblem saveShown;
+    private Banner saveBanner;
 
     protected ScreenFrame(Styles styles) {
         this.styles = styles;
@@ -59,6 +66,36 @@ public abstract class ScreenFrame extends WidgetGroup {
             insets = next;
             invalidate();
         }
+    }
+
+    /**
+     * The save's health, as the game has it after the writer's answer: true when its problem changed, and the
+     * screen shows {@link #saveBanner()} at the top of its middle. A new banner says whether storage is full or the
+     * save failed, and the middle is scrolled to its top: below a scrolled-down middle, it would appear out of
+     * sight.
+     */
+    protected final boolean saveHealthChanged(SaveHealth health) {
+        SaveProblem problem = health.isOk() ? null : health.problem();
+        if (problem == saveShown) {
+            return false;
+        }
+        saveShown = problem;
+        saveBanner = problem == null ? null : new Banner(styles, Banner.Kind.ERROR,
+                Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED));
+        if (saveBanner != null) {
+            scrollToTop();
+        }
+        return true;
+    }
+
+    /** The save's error banner, or null while saving works. */
+    protected final Banner saveBanner() {
+        return saveBanner;
+    }
+
+    /** Whether the last save worked: Pause and "Leave the game?" say so. */
+    protected final boolean saved() {
+        return saveShown == null;
     }
 
     /** The middle at its top at once, not eased there: a new customer, or a banner put there, is in sight. */
