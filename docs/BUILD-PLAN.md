@@ -2138,7 +2138,7 @@ PROGRESS:
 
 ## Phase 15a — Refactor: doc check 6's code-health findings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Before the auction, the Reveal, Sort, the godown and the kanakku add five more screens, give the screens one frame, and put back four small things that drifted from LLD. Nothing a player sees changes (*added by doc check 6; accepted by the owner, 2026-12-19*).
 
@@ -2172,6 +2172,16 @@ DEPENDS ON: Phase 15.
 PLAN MODE: No.
 
 PROGRESS:
+- **Branch** `phase-15a-refactor`, cut from `main` at `be9362e` (PR #29's merge), 2026-12-19.
+- **The plan** (PLAN MODE No; a commit after each item):
+  1. **`core.ui.ScreenFrame`:** an abstract `WidgetGroup` holding the top bar, an optional bar under it (the stall's goal), the middle in a `ScrollPane` that never scrolls sideways, and the bottom panel, laid out inside the safe insets, with `setInsets`. The three screens extend it. The haggle's DV-2 collapse and the slider's gesture exclusion run in a hook after the frame's layout. LLD §5 gets a row, §1.2's tree a line.
+  2. **The save's error banner in the frame**, for all three screens: which problem shows, its words, and the middle scrolled to its top. Each screen still places it in its own middle, as now. **The Pause card** in one class, `core.haggle.PauseCard`, for the haggle and Inspect.
+  3. **`HaggleRules.inspectEndsHaggle(patience)`**, which `inspected` uses too; `HaggleView.lookEndsHaggle()` from it; `InspectScreen.costLineId` reads the view. `InspectRulesTest` checks the view against the rule at every patience.
+  4. **`stock.ItemClues`** (package-private): a fake's giveaway and the clues seen, with `fake()`, `knownFake()` and `see()`. `OfferedItem` and `OwnedItem` hold one each, and `Clues.inspect`'s two overloads share one body.
+  5. **The writer's answer, to the game once:** `Launch`'s listener tells the game, then each flow's guard and display. *The owner decides first:* the flow tests play the writer by calling each flow's `committed`, and expect the game told through it, so "pass unchanged" and this item can't both hold.
+  6. **`rules/Dr20…Test`, `Dr21…Test` and `Dr40…Test`**, from `ItemFactoryTest`, `CluesTest`, `DayPlannerTest` and `StallCommandsTest`, none weaker.
+  7. **Gradle 8.14.9:** the wrapper's URL and SHA-256; TRD §1.2's row and its source.
+  8. **The proof:** `check`; `wc -l` and the greps; the emulator at M and XL with the banner, beside Phase 14's and 15's shots; `--version`.
 
 ## Phase 16 — Spike: the auction on a cheap phone
 
