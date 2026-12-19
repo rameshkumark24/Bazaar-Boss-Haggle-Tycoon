@@ -4,9 +4,11 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -40,11 +42,14 @@ final class StallMiddle extends Table {
     static final int COLUMNS = 2;
 
     private final Styles styles;
+    private final PlatformServices platform;
     private final Taps taps;
     /** The error banner, then a notice (HE-7), at the top so they scroll with the rest (DESIGN §2.7, row 10). */
     private final BannerColumn banners = new BannerColumn();
     private final DfLabel day;
     private final DfLabel reputation;
+    /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
+    private final DfLabel found;
     private final Table slots = new Table();
     private final DfLabel nothingToDisplay;
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
@@ -53,12 +58,15 @@ final class StallMiddle extends Table {
     /** The customers' row: no height between customers, or outside trading. */
     private final Cell<Table> waitingRow;
 
-    StallMiddle(Styles styles, Taps taps) {
+    StallMiddle(Styles styles, PlatformServices platform, Taps taps) {
         this.styles = styles;
+        this.platform = platform;
         this.taps = taps;
         day = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
         reputation = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         reputation.setWrap(true, Align.left);
+        found = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
+        found.setWrap(true, Align.left);
         nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
                 Palette.TEXT_MUTED);
         nothingToDisplay.setWrap(true, Align.left);
@@ -70,6 +78,7 @@ final class StallMiddle extends Table {
         add(new Scenery.Awning(styles)).growX().row();
         add(day).left().padTop(Space.S16).row();
         add(reputation).growX().left().padTop(Space.S4).row();
+        add(found).growX().left().padTop(Space.S4).row();
         add(heading(Strings.DISPLAY)).left().padTop(Space.BETWEEN).row();
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
@@ -94,6 +103,7 @@ final class StallMiddle extends Table {
     void show(StallStep step) {
         day.setText(Strings.count(Strings.DAY, step.dayNumber()));
         reputation.setText(Strings.count(Strings.REPUTATION, step.reputation()));
+        found.setText(Strings.found(step.found(), step.foundOf()));
         showSlots(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
@@ -148,7 +158,11 @@ final class StallMiddle extends Table {
         for (StallStep.Waiting customer : line) {
             String caption = customer.itemLineId() == null ? "" : Strings.text(customer.itemLineId());
             long visit = customer.visitId();
-            waiting.add(new ListRow(styles, whoLine(customer), caption, () -> taps.waiting(visit))).growX().row();
+            // The item's drawing leads the row (DESIGN §2.7, 11); none when what they wanted has gone (HE-7).
+            ItemPicture picture = customer.artKit() == null ? null
+                    : new ItemPicture(styles, platform, ItemPicture.ROW).show(customer.artKit());
+            waiting.add(new ListRow(styles, picture, whoLine(customer), caption, () -> taps.waiting(visit))).growX()
+                    .row();
         }
     }
 

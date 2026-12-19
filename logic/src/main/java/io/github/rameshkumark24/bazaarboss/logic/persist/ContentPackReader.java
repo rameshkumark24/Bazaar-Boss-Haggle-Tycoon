@@ -5,14 +5,17 @@ import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
 import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +30,7 @@ import java.util.TreeMap;
  */
 public final class ContentPackReader {
 
-    static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "categories", "items",
+    static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "categories", "clues", "items",
         "personalities", "customerTypes"};
 
     private ContentPackReader() {
@@ -82,9 +85,18 @@ public final class ContentPackReader {
             for (JsonValue category = pack.array("categories").child(); category != null; category = category.next()) {
                 categories.add(category(category));
             }
+            List<ClueDef> clues = new ArrayList<>();
+            Map<String, ClueDef> cluesById = new HashMap<>();
+            for (JsonValue clue = pack.array("clues").child(); clue != null; clue = clue.next()) {
+                ClueDef def = clue(clue);
+                if (cluesById.put(def.id(), def) != null) {
+                    throw new ContentFormatException("two clues share the id " + def.id());
+                }
+                clues.add(def);
+            }
             List<ItemDef> items = new ArrayList<>();
             for (JsonValue item = pack.array("items").child(); item != null; item = item.next()) {
-                items.add(item(item));
+                items.add(item(item, cluesById));
             }
             List<PersonalityDef> personalities = new ArrayList<>();
             for (JsonValue personality = pack.array("personalities").child(); personality != null;
@@ -95,7 +107,7 @@ public final class ContentPackReader {
             for (JsonValue type = pack.array("customerTypes").child(); type != null; type = type.next()) {
                 types.add(customerType(type));
             }
-            return new ContentPack(pack.intValue("contentVersion"), categories, items, personalities, types,
+            return new ContentPack(pack.intValue("contentVersion"), categories, clues, items, personalities, types,
                     steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
         } catch (SaveFormatException e) {
             throw new ContentFormatException(e.getMessage(), e);
@@ -149,13 +161,37 @@ public final class ContentPackReader {
                 () -> new CategoryDef(category.string("id"), category.string("nameLineId")));
     }
 
-    private static ItemDef item(JsonValue value) throws SaveFormatException {
-        JsonFields item = JsonFields.of(value, "an item", "id", "categoryId", "nameLineId", "baseValue", "scrapValue",
-                "conditionMin", "conditionMax", "fakeChanceBp");
+    private static ClueDef clue(JsonValue value) throws SaveFormatException {
+        JsonFields clue = JsonFields.of(value, "a clue", "id", "kind", "genuineLineId", "fakeLineId");
+        String where = "clue " + clue.string("id");
+        ClueDef.Kind kind = ClueDef.Kind.fromId(clue.string("kind"));
+        if (kind == null) {
+            throw new SaveFormatException(where + ": a clue's kind is weight, marks or wear, not " + clue.string("kind"));
+        }
+        return withWhere(where, () -> new ClueDef(clue.string("id"), kind, clue.string("genuineLineId"),
+                clue.string("fakeLineId")));
+    }
+
+    private static ItemDef item(JsonValue value, Map<String, ClueDef> cluesById) throws SaveFormatException {
+        JsonFields item = JsonFields.of(value, "an item", "id", "categoryId", "nameLineId", "rarity", "baseValue",
+                "scrapValue", "conditionMin", "conditionMax", "fakeChanceBp", "clues", "artKit");
         String where = "item " + item.string("id");
+        Rarity rarity = Rarity.fromId(item.string("rarity"));
+        if (rarity == null) {
+            throw new SaveFormatException(where + ": an item is common, uncommon or rare, not " + item.string("rarity"));
+        }
+        List<ClueDef> clues = new ArrayList<>();
+        for (String clueId : JsonFields.strings(item.array("clues"), where + "'s clues")) {
+            ClueDef clue = cluesById.get(clueId);
+            if (clue == null) {
+                throw new SaveFormatException(where + " names no known clue, " + clueId);
+            }
+            clues.add(clue);
+        }
         return withWhere(where, () -> new ItemDef(item.string("id"), item.string("categoryId"),
                 item.string("nameLineId"), item.longValue("baseValue"), item.longValue("scrapValue"),
-                item.intValue("conditionMin"), item.intValue("conditionMax"), item.intValue("fakeChanceBp")));
+                item.intValue("conditionMin"), item.intValue("conditionMax"), item.intValue("fakeChanceBp"), rarity,
+                clues, item.string("artKit")));
     }
 
     private static PersonalityDef personality(JsonValue value) throws SaveFormatException {
@@ -210,29 +246,36 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "walkAwaySpreadBp", "reputation", "goal", "stall");
+                "walkAwaySpreadBp", "rarityWeights", "reputation", "goal", "stall");
         JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "customersMin",
                 "customersMax", "waitingAtOnce");
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields reputation = JsonFields.of(tuning.object("reputation"), "tuning.reputation", "start", "fairDeal",
                 "badFaith", "patienceStep", "markupSwingBp");
-        JsonValue list = tuning.array("conditionBp");
-        int[] conditionBp = new int[list.size];
-        int i = 0;
-        for (JsonValue bp = list.child(); bp != null; bp = bp.next()) {
-            if (!bp.isLong()) {
-                throw new SaveFormatException("a tuning conditionBp isn't a whole number");
-            }
-            conditionBp[i++] = JsonFields.checkedInt(bp.asLong(), "tuning's conditionBp");
-        }
+        int[] conditionBp = ints(tuning.array("conditionBp"), "conditionBp");
+        int[] rarityWeights = ints(tuning.array("rarityWeights"), "rarityWeights");
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
                 tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), tuning.intValue("walkAwaySpreadBp"),
+                rarityWeights,
                 new Tuning.Reputation(reputation.intValue("start"), reputation.intValue("fairDeal"),
                         reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
                         reputation.intValue("markupSwingBp")),
                 new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp")),
                 new Tuning.Stall(stall.intValue("displaySlots"), stall.intValue("customersMin"),
                         stall.intValue("customersMax"), stall.intValue("waitingAtOnce"))));
+    }
+
+    /** A tuning list of whole numbers, such as conditionBp. */
+    private static int[] ints(JsonValue list, String name) throws SaveFormatException {
+        int[] values = new int[list.size];
+        int i = 0;
+        for (JsonValue value = list.child(); value != null; value = value.next()) {
+            if (!value.isLong()) {
+                throw new SaveFormatException("a tuning " + name + " isn't a whole number");
+            }
+            values[i++] = JsonFields.checkedInt(value.asLong(), "tuning's " + name);
+        }
+        return values;
     }
 
     private static JsonValue parse(String json, String name) throws ContentFormatException {

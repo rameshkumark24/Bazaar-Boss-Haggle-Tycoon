@@ -5,8 +5,10 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -19,6 +21,7 @@ public final class ContentPack {
 
     private final int contentVersion;
     private final List<CategoryDef> categories;
+    private final List<ClueDef> clues;
     private final List<ItemDef> items;
     private final List<PersonalityDef> personalities;
     private final List<CustomerTypeDef> customerTypes;
@@ -29,13 +32,14 @@ public final class ContentPack {
     private final Map<String, PersonalityDef> personalitiesById = new HashMap<>();
     private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
 
-    public ContentPack(int contentVersion, List<CategoryDef> categories, List<ItemDef> items,
+    public ContentPack(int contentVersion, List<CategoryDef> categories, List<ClueDef> clues, List<ItemDef> items,
             List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, BazaarSteps steps, Tuning tuning) {
         Check.arg(contentVersion >= 1, "the content version starts at 1");
         Check.arg(!categories.isEmpty() && !items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(),
                 "a pack's lists are never empty");
         this.contentVersion = contentVersion;
         this.categories = Collections.unmodifiableList(new ArrayList<>(categories));
+        this.clues = Collections.unmodifiableList(new ArrayList<>(clues));
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         this.personalities = Collections.unmodifiableList(new ArrayList<>(personalities));
         this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
@@ -44,10 +48,22 @@ public final class ContentPack {
         for (CategoryDef category : categories) {
             Check.arg(categoriesById.put(category.id(), category) == null, "two categories share the id " + category.id());
         }
+        Map<String, ClueDef> cluesById = new HashMap<>();
+        for (ClueDef clue : clues) {
+            Check.arg(cluesById.put(clue.id(), clue) == null, "two clues share the id " + clue.id());
+        }
+        Set<String> cluesUsed = new HashSet<>();
         for (ItemDef item : items) {
             Check.arg(itemsById.put(item.id(), item) == null, "two items share the id " + item.id());
+            for (ClueDef clue : item.clues()) {
+                Check.arg(cluesById.get(clue.id()) == clue, "item " + item.id() + " has a clue not in the pack, " + clue.id());
+                cluesUsed.add(clue.id());
+            }
             Check.arg(categoriesById.containsKey(item.categoryId()), "item " + item.id() + " names no known category, "
                     + item.categoryId());
+        }
+        for (ClueDef clue : clues) {
+            Check.arg(cluesUsed.contains(clue.id()), "no item has the clue " + clue.id() + ": use it, or take it out");
         }
         for (PersonalityDef personality : personalities) {
             Check.arg(personalitiesById.put(personality.id(), personality) == null, "two personalities share " + personality.id());
@@ -74,6 +90,11 @@ public final class ContentPack {
 
     public List<CategoryDef> categories() {
         return categories;
+    }
+
+    /** The clue pool, in content's order; each item names 2–3 of them (Phase 15). */
+    public List<ClueDef> clues() {
+        return clues;
     }
 
     public List<ItemDef> items() {

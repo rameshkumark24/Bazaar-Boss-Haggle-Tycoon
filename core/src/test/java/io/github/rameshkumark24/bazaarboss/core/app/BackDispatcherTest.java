@@ -25,7 +25,7 @@ class BackDispatcherTest {
     private final ScreenRouter router = new ScreenRouter(layer);
     private final FakeCards cards = new FakeCards();
     private final BackDispatcher back = new BackDispatcher(router, cards, () -> did.add("ask to leave the game"),
-            () -> did.add("pause the haggle"), () -> did.add("leave the app"));
+            () -> did.add("pause the haggle"), () -> did.add("close Inspect"), () -> did.add("leave the app"));
 
     @Test
     void aCardUp_takesItsOwnSafeChoice_andNothingElse() {

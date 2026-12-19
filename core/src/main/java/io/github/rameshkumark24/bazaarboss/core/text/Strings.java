@@ -15,7 +15,8 @@ import java.util.Map;
  * shows a character's line not yet written in the voice. A release build can't lack one (the validator).
  * The UI's own IDs are here; the rules' are in logic's LineId. A line about the customer is a .m and .f pair,
  * and the screen gets the customer's row from the view ({@code aboutCustomer}), never handling a gender.
- * Placeholders: {price} (₹ and Indian grouping), {n} (a count, or a signed change), {item}, {percent}.
+ * Placeholders: {price} (₹ and Indian grouping), {n} (a count, or a signed change), {item}, {percent}, and
+ * {total} (a count, beside {n}).
  */
 public final class Strings {
 
@@ -128,6 +129,25 @@ public final class Strings {
     public static final String LEAVE_UNSAVED = "ui_leave_unsaved";
     public static final String STAY = "ui_stay";
     public static final String LEAVE_GAME = "ui_leave_game";
+    /** Items and Inspect (F4; Phase 15). "Found {n} of {total} items", on the stall (AC4). */
+    public static final String FOUND = "ui_found";
+    public static final String INSPECT = "ui_inspect";
+    public static final String CLUES = "ui_clues";
+    public static final String NOT_CHECKED = "ui_not_checked";
+    public static final String GIVES_AWAY = "ui_gives_away";
+    public static final String LOOK_CLOSER = "ui_look_closer";
+    /** About the customer: what a look costs, and the warning when it's their last point (HE-12). */
+    public static final String LOOK_COSTS = "ui_look_costs";
+    public static final String LOOK_LAST = "ui_look_last";
+    public static final String ALL_CHECKED = "ui_all_checked";
+    public static final String BACK_TO_HAGGLE = "ui_back_to_haggle";
+    /** A found-out fake: "{condition}, but fake: worth {price} as scrap" on the haggle; "Fake: …" on Inspect. */
+    public static final String WORTH_FAKE = "ui_worth_fake";
+    public static final String FAKE = "ui_fake";
+    /** A found-out fake's deal against its scrap value. */
+    public static final String BELOW_SCRAP = "ui_below_scrap";
+    public static final String ABOVE_SCRAP = "ui_above_scrap";
+    public static final String AT_SCRAP = "ui_at_scrap";
     /** How many condition words there are: ui_condition_1, the worst, to ui_condition_5 (F2; Phase 12a). */
     public static final int CONDITIONS = 5;
 
@@ -190,6 +210,16 @@ public final class Strings {
     public static String condition(int condition) {
         Check.arg(condition >= 1 && condition <= CONDITIONS, "a condition is 1 to " + CONDITIONS + ": " + condition);
         return text("ui_condition_" + condition);
+    }
+
+    /** A clue's kind in words, from its id: "weight" is "Weight" (F4 AC1; Phase 15). */
+    public static String clueKind(String kindId) {
+        return text("ui_clue_" + kindId);
+    }
+
+    /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
+    public static String found(int found, int of) {
+        return fill(count(FOUND, found), "total", Integer.toString(of));
     }
 
     public static String fill(String text, String placeholder, String value) {

@@ -11,8 +11,11 @@ import java.util.Set;
  */
 final class Families {
 
-    /** The game's own words: English in every voice (F13), so their tanglish and hinglish cells stay empty. */
-    static final Set<String> ENGLISH_ONLY = set("ui", "item", "category", "customer");
+    /**
+     * The game's own words: English in every voice (F13), so their tanglish and hinglish cells stay empty. An
+     * Inspect clue describes what the player sees, not what a character says, so it's one of them (Phase 15).
+     */
+    static final Set<String> ENGLISH_ONLY = set("ui", "item", "category", "customer", "clue");
     /**
      * Lines about the customer: a {@code .m} and a {@code .f} row each (CL-1), since Hinglish and Tanglish
      * verbs, and English pronouns, agree with the customer's gender. Any other line whose English says he or

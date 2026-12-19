@@ -25,6 +25,8 @@ public final class DfLabel extends Widget {
     private final Fonts fonts;
     private final float density;
     private final GlyphLayout layout = new GlyphLayout();
+    /** For {@link #widestWord()} and {@link #oneLineWidth()}: the label's own layout stays as drawn. */
+    private final GlyphLayout word = new GlyphLayout();
     private final Color color = new Color();
     private final Color tint = new Color();
     private BitmapFontCache cache;
@@ -102,6 +104,37 @@ public final class DfLabel extends Widget {
         }
         measure(0);
         return layout.width;
+    }
+
+    /**
+     * The widest word's width on one line. Wrapped narrower than this, the label breaks that word in two, so a
+     * row that can't give it this much reflows instead (DESIGN §6; the haggle's goods, Phase 15). A wrapped
+     * label's preferred width is 0, which can't tell. Tracking is left out: it only narrows a word.
+     */
+    public float widestWord() {
+        BitmapFont font = useOwnScale();
+        float widest = 0;
+        int start = 0;
+        int length = text.length();
+        for (int i = 0; i <= length; i++) {
+            if (i == length || Character.isWhitespace(text.charAt(i))) {
+                if (i > start) {
+                    word.setText(font, text, start, i, Color.WHITE, 0, Align.left, false, null);
+                    widest = Math.max(widest, word.width);
+                }
+                start = i + 1;
+            }
+        }
+        return widest;
+    }
+
+    /**
+     * The whole text's width on one line, wrapped or not: what a row must give it so it doesn't wrap at all (the
+     * item's name beside its price tag, Phase 15). Tracking is left out, as in {@link #widestWord()}.
+     */
+    public float oneLineWidth() {
+        word.setText(useOwnScale(), text, 0, text.length(), Color.WHITE, 0, Align.left, false, null);
+        return word.width;
     }
 
     @Override

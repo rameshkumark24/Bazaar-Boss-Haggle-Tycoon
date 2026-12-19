@@ -25,7 +25,8 @@ class VisitFactoryTest {
     @Test
     void aSellersWalkAwayIsNeverBelowScrapPlusTheMargin() {
         ItemDef lamp = PACK.item(Packs.BRASS_LAMP);
-        ItemDef cheap = new ItemDef("cheap_tin_lamp", "brass", "item_cheap_tin_lamp", 200, 150, 1, 5, 0);
+        ItemDef cheap = new ItemDef("cheap_tin_lamp", "brass", "item_cheap_tin_lamp", 200, 150, 1, 5, 0,
+                lamp.rarity(), lamp.clues(), lamp.artKit());
         // The property over 1,000 seeds × every personality that sells (LLD §7.1), at both ends of the meter.
         for (ItemDef item : new ItemDef[] {lamp, cheap}) {
             long floor = item.scrapValue() + Math.max(1, item.scrapValue() * TUNING.scrapMarginBp() / 10_000);

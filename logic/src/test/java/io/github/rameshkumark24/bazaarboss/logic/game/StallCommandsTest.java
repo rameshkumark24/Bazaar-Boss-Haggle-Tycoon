@@ -279,7 +279,7 @@ class StallCommandsTest {
             Long like = null;
             if (another) {
                 like = state.takeId();
-                state.godown().add(new OwnedItem(like, x.itemDefId(), x.condition(), false,
+                state.godown().add(new OwnedItem(like, x.itemDefId(), x.condition(), x.giveawayClueId(),
                         Collections.<String>emptyList(), x.paid(), 1, freeSlot(state), null));
             }
             RecordingSink after = new RecordingSink();

@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.stock;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -14,7 +15,7 @@ public final class OwnedItem {
     private final long id;
     private final String itemDefId;
     private final int condition;
-    private final boolean fake;
+    private final String giveawayClueId;
     private final List<String> cluesSeen;
     private final long paid;
     private final int acquiredDay;
@@ -22,23 +23,24 @@ public final class OwnedItem {
     private Long reservedByVisit;
 
     /**
+     * @param giveawayClueId the clue that gives a fake away, or null: it's genuine (DR20, DR21)
      * @param paid what the player paid: 0 for a gift
      * @param displaySlot the stall's slot, from 0, or null: in the godown only
      * @param reservedByVisit the visit of the buyer haggling for it, or null
      */
-    public OwnedItem(long id, String itemDefId, int condition, boolean fake, List<String> cluesSeen, long paid,
+    public OwnedItem(long id, String itemDefId, int condition, String giveawayClueId, List<String> cluesSeen, long paid,
             int acquiredDay, Integer displaySlot, Long reservedByVisit) {
         Check.arg(id >= 1, "ids come from the save's counter, from 1");
         Check.arg(condition >= 1 && condition <= 5, "condition runs 1–5, not " + condition);
         Check.arg(paid >= 0, "an item is paid for with ₹0 or more, not " + paid);
         Check.arg(acquiredDay >= 1, "days start at 1");
-        List<String> sorted = new ArrayList<>(cluesSeen);
-        Collections.sort(sorted);
+        Check.arg(new HashSet<>(cluesSeen).size() == cluesSeen.size(), "each clue is seen once: " + cluesSeen);
         this.id = id;
         this.itemDefId = itemDefId;
         this.condition = condition;
-        this.fake = fake;
-        this.cluesSeen = Collections.unmodifiableList(sorted);
+        this.giveawayClueId = giveawayClueId;
+        this.cluesSeen = new ArrayList<>(cluesSeen);
+        Collections.sort(this.cluesSeen);
         this.paid = paid;
         this.acquiredDay = acquiredDay;
         this.displaySlot = displaySlot;
@@ -47,8 +49,8 @@ public final class OwnedItem {
 
     /** What a seller brought, now the player's, with its own new id: fake or not, and its clues, carry over. */
     public static OwnedItem bought(long id, OfferedItem item, long paid, int day) {
-        return new OwnedItem(id, item.itemDefId(), item.condition(), item.fake(), item.cluesSeen(), paid, day, null,
-                null);
+        return new OwnedItem(id, item.itemDefId(), item.condition(), item.giveawayClueId(), item.cluesSeen(), paid, day,
+                null, null);
     }
 
     public long id() {
@@ -64,11 +66,29 @@ public final class OwnedItem {
     }
 
     public boolean fake() {
-        return fake;
+        return giveawayClueId != null;
     }
 
+    /** The clue that gives this fake away, or null: it's genuine. */
+    public String giveawayClueId() {
+        return giveawayClueId;
+    }
+
+    /** The clues inspected so far, sorted (TRD §4.5). */
     public List<String> cluesSeen() {
-        return cluesSeen;
+        return Collections.unmodifiableList(cluesSeen);
+    }
+
+    /** Whether the player has seen the clue that proves it fake (PRD F4; DR22). */
+    public boolean knownFake() {
+        return giveawayClueId != null && cluesSeen.contains(giveawayClueId);
+    }
+
+    /** One more clue inspected: only {@link Clues} adds them. */
+    void see(String clueId) {
+        Check.state(!cluesSeen.contains(clueId), "the clue " + clueId + " is already seen");
+        cluesSeen.add(clueId);
+        Collections.sort(cluesSeen);
     }
 
     /** The cost basis: a sale's profit is its price less this. */

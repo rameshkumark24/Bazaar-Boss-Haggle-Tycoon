@@ -23,6 +23,9 @@ interface Personality {
 
     int patienceStart();
 
+    /** Whether everything they sell is a fake, with a giveaway clue: the con artist's habit (F3; Phase 15). */
+    boolean sellsFakes();
+
     int moodStart();
 
     /**

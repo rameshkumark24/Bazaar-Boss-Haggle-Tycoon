@@ -9,6 +9,8 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
+import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,7 +72,7 @@ final class Customers {
 
     /**
      * The player serves a waiting customer, and their haggle opens (F6 AC3); a buyer before the day's first sale
-     * says it's bohni (PRD F2). A buyer whose item has gone since they arrived (HE-7) asks for another on display
+     * says it's bohni (PRD F2). The item is seen: the first of its kind counts toward "Found X of 40" (F4 AC4). A buyer whose item has gone since they arrived (HE-7) asks for another on display
      * in the same category that nobody has asked for, with their prices drawn afresh for it; with none, they leave
      * quietly, with no reputation change.
      *
@@ -88,16 +90,27 @@ final class Customers {
         boolean bohni = served.direction() == Direction.BUYS && !state.day().bohniDone();
         state.day().serve(served, VisitFactory.openHaggle(served, bohni));
         state.stats().noteHaggle();
+        Long wanted = served.wantsItemId();
+        state.records().discover(wanted == null ? served.itemDefId() : state.godown().item(wanted).itemDefId());
         return true;
     }
 
-    /**
-     * This seller, with an item drawn from the game's own randomness. A new game's first is the pack's first
-     * seller, the walk-in seller (PRD F1), so every game opens the same way.
-     */
+    /** This seller, with an item drawn from the game's own randomness: by rarity, then evenly (PRD F4). */
     static Visit sellerFor(GameState state, ContentPack pack, CustomerTypeDef type) {
-        ItemDef item = pack.items().get(state.rng().nextInt(pack.items().size()));
+        ItemDef item = ItemFactory.draw(pack.items(), pack.tuning(), state.rng());
         return VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item,
+                pack.tuning(), pack.steps(), state.rng(), state.player().reputation());
+    }
+
+    /**
+     * A new game's first seller, the pack's first seller (PRD F1), who brings the pack's first item, genuine, so
+     * every game opens the same way: his price fits the starting cash, and the first haggle teaches haggling, not
+     * fakes (Phase 15).
+     */
+    static Visit firstSeller(GameState state, ContentPack pack, CustomerTypeDef type) {
+        ItemDef item = pack.items().get(0);
+        OfferedItem brings = ItemFactory.genuine(item, state.rng());
+        return VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item, brings,
                 pack.tuning(), pack.steps(), state.rng(), state.player().reputation());
     }
 

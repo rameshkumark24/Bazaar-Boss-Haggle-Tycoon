@@ -43,14 +43,14 @@ public final class Haggles {
 
     /** A seller asking {@code opening}, who'd walk away below {@code walkAway}. */
     public static Visit seller(long walkAway, long opening, int patience, int mood) {
-        OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
+        OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, null, Collections.<String>emptyList());
         return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
                 patience, mood, VisitStatus.WAITING, false);
     }
 
     /** The same seller partway through: {@code patience} left of the {@code patienceMax} they arrived with. */
     public static Visit seller(long walkAway, long opening, int patience, int patienceMax, int mood) {
-        OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, false, Collections.<String>emptyList());
+        OfferedItem lamp = new OfferedItem(Packs.BRASS_LAMP, 4, null, Collections.<String>emptyList());
         return new Visit(1, Packs.WALK_IN_SELLER, null, Direction.SELLS, null, lamp, walkAway, opening, patience,
                 patienceMax, mood, VisitStatus.WAITING, false);
     }

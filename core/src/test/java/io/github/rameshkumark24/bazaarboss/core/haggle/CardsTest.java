@@ -52,6 +52,19 @@ class CardsTest {
         assertEquals("At the market price", Cards.marketLine(false, 0));
     }
 
+    /**
+     * Phase 15: a fake the player had found out is compared with its scrap value, not the market, and the line says
+     * it's a fake (PRD F4, the owner 2026-12-15). One they hadn't found out reads as a genuine one's.
+     */
+    @Test
+    void aFoundOutFakesDealIsAgainstItsScrapValue_andSaysItsAFake() {
+        assertEquals("₹60 below its scrap value: it’s a fake", Cards.marketLine(true, 60, true));
+        assertEquals("₹640 above its scrap value: it’s a fake", Cards.marketLine(true, -640, true));
+        assertEquals("₹200 above its scrap value: it’s a fake", Cards.marketLine(false, 200, true));
+        assertEquals("At its scrap value: it’s a fake", Cards.marketLine(false, 0, true));
+        assertEquals("₹140 below market", Cards.marketLine(true, 140, false));
+    }
+
     /** F2 AC13: the result names who's waiting, and which way their deal goes, from their side. */
     @Test
     void whoComesNextSaysWhichWayTheirDealGoes() {

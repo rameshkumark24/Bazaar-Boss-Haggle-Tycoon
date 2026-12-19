@@ -49,8 +49,9 @@ class LongestFillsTest {
         assertEquals("Restored your backup from 28 Sep 2099, 12:59 pm.",
                 fills.fill("Restored your backup from {time}."));
         assertEquals("Your progress from 28 Sep 2099 is here.", fills.fill("Your progress from {date} is here."));
+        assertEquals("Found 9999 of 9999 items", fills.fill("Found {n} of {total} items"));
         assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target",
-                "time", "date"), LongestFills.NAMES);
+                "time", "date", "total"), LongestFills.NAMES);
     }
 
     @Test

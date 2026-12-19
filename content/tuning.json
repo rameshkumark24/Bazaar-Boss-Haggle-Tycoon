@@ -5,6 +5,7 @@
     "scrapMarginBp": 2000,
     "bohniBp": 500,
     "walkAwaySpreadBp": 1000,
+    "rarityWeights": [60, 30, 10],
     "reputation": {
       "start": 50,
       "fairDeal": 1,

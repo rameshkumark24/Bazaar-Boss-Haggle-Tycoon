@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
@@ -18,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
+import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Panel;
@@ -40,6 +42,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 public final class StallScreen extends WidgetGroup implements StallDisplay, ScreenRouter.Screen, StallMiddle.Taps {
 
     private final Styles styles;
+    private final PlatformServices platform;
     private final StallFlow flow;
     private final ModalQueue modals;
 
@@ -63,8 +66,10 @@ public final class StallScreen extends WidgetGroup implements StallDisplay, Scre
     private Insets insets = Insets.NONE;
 
     /** @param onSettings the gear: the app pushes Settings over the stall */
-    public StallScreen(Styles styles, StallFlow flow, ModalQueue modals, Runnable onSettings) {
+    public StallScreen(Styles styles, StallFlow flow, PlatformServices platform, ModalQueue modals,
+            Runnable onSettings) {
         this.styles = styles;
+        this.platform = platform;
         this.flow = flow;
         this.modals = modals;
         setFillParent(true);
@@ -78,7 +83,7 @@ public final class StallScreen extends WidgetGroup implements StallDisplay, Scre
         top.add(purse).right();
         goal = new GoalBar(styles);
 
-        content = new StallMiddle(styles, this);
+        content = new StallMiddle(styles, platform, this);
         scroll = new ScrollPane(content);
         // Never sideways: the content takes the screen's width, and what doesn't fit wraps (DESIGN §6; DV-2).
         scroll.setScrollingDisabled(true, false);
@@ -201,10 +206,12 @@ public final class StallScreen extends WidgetGroup implements StallDisplay, Scre
         Table items = new Table();
         for (StallStep.Item item : step.offDisplay()) {
             long id = item.itemId();
-            items.add(new ListRow(styles, Strings.text(item.itemLineId()), Strings.condition(item.condition()), () -> {
-                hideCard();
-                flow.putOnDisplay(id, slot, null);
-            })).growX().row();
+            ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit());
+            items.add(new ListRow(styles, picture, Strings.text(item.itemLineId()), Strings.condition(item.condition()),
+                    () -> {
+                        hideCard();
+                        flow.putOnDisplay(id, slot, null);
+                    })).growX().row();
         }
         ScrollPane list = new ScrollPane(items);
         list.setScrollingDisabled(true, false);

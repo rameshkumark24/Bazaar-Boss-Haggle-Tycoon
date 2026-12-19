@@ -83,6 +83,11 @@ public final class HaggleLab {
         return pack.item(itemId).nameLineId();
     }
 
+    /** How an item is drawn: its art kit, {@code shape:material} (Phase 15; the dev tools' item sheet). */
+    public static String itemArtKit(ContentPack pack, String itemId) {
+        return pack.item(itemId).artKit();
+    }
+
     /** The habits, in the tournament report's order. */
     public static List<String> habitIds() {
         List<String> ids = new ArrayList<>();

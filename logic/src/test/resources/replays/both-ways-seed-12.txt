@@ -2,117 +2,147 @@
 # Each morning the stall opens; customers are served from the line in turn, the second
 # and third as well as the first; day 2 closes early, after two customers, and starts with an
 # item taken off display and put back. The haggles have "Last price?", the quick chips,
-# offers, walk-aways (a call-back among them), bohni, and "Got it" on each first-time hint.
-# A hash follows each result and each day's start and end. Recorded 2026-12-14 in Phase 14,
-# item 4: the day's plan, the line of three and choosing whom to serve changed every customer
-# after the first, so it was recorded afresh with the same kinds of moves. (Its history:
-# Phase 9, item 7; Phase 12a, items 2, 3 and 5; Phase 14, item 3.) If a rule or a number
+# offers, walk-aways (a call-back among them), bohni, Inspect's "Look closer", and "Got it"
+# on each first-time hint. A hash follows each result and each day's start and end. Recorded
+# 2026-12-15 in Phase 15, item 5: sellers now bring any of 40 items, drawn by rarity, some of
+# them fakes, and the first seller always brings the lamp, so every customer changed; it was
+# recorded afresh with the same kinds of moves, and Inspect added. (Its history: Phase 9,
+# item 7; Phase 12a, items 2, 3 and 5; Phase 14, items 3 and 4.) If a rule or a number
 # changes on purpose, the hashes change: record it again, and say why in the commit.
 seed 12
 # day 1: a new game opens trading, with the walk-in seller first
 # customer 1: walk_in_seller sells brass_lamp
 got-it
 got-it
+inspect
 last-price
 accept
-hash 2f7191cf
+hash 8406befc
 continue
 serve 2
-# customer 2: smooth_talker sells table_radio
-quick -10
-offer 1860
-hash 814a4a3a
+# customer 2: busy_shopper buys brass_lamp
+got-it
+quick 10
+hash a0213592
 continue
 serve 3
-# customer 3: smooth_talker sells table_radio
-walk
-walk
-hash e6cbd240
-continue
-serve 1
-# customer 4: shrewd_trader buys brass_lamp
-got-it
-offer 425
-accept
-hash e9f67788
-continue
-serve 1
-# customer 5: shrewd_trader sells steel_tiffin
-last-price
+# customer 3: shrewd_trader sells carrom_board
 walk
 accept
-hash fda8d2bf
+hash b5237420
+continue
+serve 1
+# customer 4: shrewd_trader sells painted_dolls
+inspect
+inspect
+offer 335
+accept
+hash 98c575b2
 continue
 serve 2
-# customer 6: busy_shopper buys steel_tiffin
-quick 10
-hash f0471c87
+# customer 5: smooth_talker sells carrom_board
+inspect
+inspect
+# found out: a fake
+offer 930
+walk
+accept
+hash 11598eac
+continue
+serve 2
+# customer 6: antique_collector sells gramophone
+walk
+hash bf162f08
 continue
 serve 1
-# customer 7: antique_collector buys table_radio
-accept
-hash 58ae7f03
+# customer 7: smooth_talker sells painted_dolls
+inspect
+inspect
+# found out: a fake
+walk
+hash 1474958c
 continue
-hash bf7d7013
+hash 484321ea
 next-day
 # day 2
-hash 96dc24c3
+hash 5691e89a
 take-off 0
-hash 02cbf2e0
+hash 14b07227
 put-on 0 1
-hash 96dc24c3
+hash 5691e89a
 open
 serve 2
-# customer 8: busy_shopper buys steel_tiffin
-offer 370
-hash db89cecb
+# customer 8: antique_collector buys painted_dolls
+offer 435
+walk
+hash cad3cbdc
 continue
 serve 3
-# customer 9: shrewd_trader buys steel_tiffin
-quick 10
-accept
-hash 30a84dde
+# customer 9: walk_in_seller sells table_fan
+walk
+walk
+hash f4200586
 continue
 close
-hash b3c67681
+hash 128011d4
 next-day
 # day 3
-hash cdf7992b
+hash 99832c1c
 open
 serve 1
-# customer 10: antique_collector sells spice_box
-last-price
-offer 495
-accept
-hash a60ea8cd
+# customer 10: smooth_talker sells table_runner
+inspect
+inspect
+# found out: a fake
+walk
+walk
+hash 7168ffca
 continue
 serve 2
-# customer 11: shrewd_trader sells wall_clock
+# customer 11: antique_collector sells door_knocker
+inspect
 last-price
 walk
-hash 132bf7c5
+walk
+hash 4ba07efe
 continue
 serve 3
-# customer 12: busy_shopper buys spice_box
-quick 10
-hash 71222275
+# customer 12: smooth_talker sells printed_bedspread
+inspect
+inspect
+# found out: a fake
+walk
+hash 0b761830
 continue
 serve 1
-# customer 13: antique_collector sells wall_clock
+# customer 13: busy_shopper buys painted_dolls
 walk
-walk
-hash 9098fa0c
+hash d393c2fe
 continue
 serve 2
-# customer 14: smooth_talker sells wall_clock
-offer 300
+# customer 14: shrewd_trader sells box_camera
+inspect
+inspect
 walk
-hash dc25298b
+walk
+hash 04a3d457
 continue
-serve 1
-# customer 15: walk_in_seller sells spice_box
+serve 3
+# customer 15: walk_in_seller sells stone_mortar
 last-price
 walk
-hash 00f51444
+hash f84a0c82
 continue
-hash 1c50a159
+serve 2
+# customer 16: shrewd_trader buys carrom_board
+quick 10
+offer 425
+offer 425
+hash 0cf194b5
+continue
+serve 1
+# customer 17: walk_in_seller sells coffee_filter
+accept
+hash 0429b0f3
+continue
+hash 0abb27a4

@@ -26,7 +26,7 @@ class HabitsTest {
 
     /** A seller asking {@code table}; the player's last offer, or none. */
     private static HabitTable buying(long table, long lastOffer, boolean calledBack, boolean lastPriceUsed) {
-        OfferedItem lamp = new OfferedItem("brass_lamp", 3, false, Collections.<String>emptyList());
+        OfferedItem lamp = new OfferedItem("brass_lamp", 3, null, Collections.<String>emptyList());
         Visit visit = new Visit(1, "walk_in_seller", null, Direction.SELLS, null, lamp, 300, 800, 3, 4, 0,
                 VisitStatus.WAITING, calledBack);
         return new HabitTable(visit, haggle(table, lastOffer, lastPriceUsed), STEPS);

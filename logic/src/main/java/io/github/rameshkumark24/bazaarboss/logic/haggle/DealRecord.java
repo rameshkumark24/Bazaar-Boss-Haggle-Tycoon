@@ -19,15 +19,19 @@ public final class DealRecord {
     private final String reputationReasonId;
     private final long walkAway;
     private final long marketPrice;
+    private final boolean knownFake;
     private final int day;
 
     /**
      * @param profit null when the player bought
      * @param reputationReasonId the line that says why reputation changed (F8 AC1), or null when it didn't
-     * @param marketPrice the item's market price as the deal was made, ₹ (PRD F2 AC5, Phase 12a)
+     * @param marketPrice the item's market price as the deal was made, ₹ (PRD F2 AC5, Phase 12a): a found-out fake's
+     *     scrap value
+     * @param knownFake whether the player had found it a fake (Phase 15)
      */
     public DealRecord(long seq, long visitId, String itemDefId, Direction direction, long price, long costBasis,
-            Long profit, int reputationDelta, String reputationReasonId, long walkAway, long marketPrice, int day) {
+            Long profit, int reputationDelta, String reputationReasonId, long walkAway, long marketPrice,
+            boolean knownFake, int day) {
         Check.arg(seq >= 1 && price >= 1 && costBasis >= 0 && walkAway >= 1 && day >= 1, "a deal's numbers are set");
         Check.arg(marketPrice >= 1, "a market price is at least ₹1");
         Check.arg((profit == null) == (direction == Direction.SELLS), "profit exists only when the player sold");
@@ -43,6 +47,7 @@ public final class DealRecord {
         this.reputationReasonId = reputationReasonId;
         this.walkAway = walkAway;
         this.marketPrice = marketPrice;
+        this.knownFake = knownFake;
         this.day = day;
     }
 
@@ -92,6 +97,11 @@ public final class DealRecord {
     /** The item's market price as the deal was made, ₹. */
     public long marketPrice() {
         return marketPrice;
+    }
+
+    /** Whether the player had found the item a fake, so its market price is its scrap value (Phase 15). */
+    public boolean knownFake() {
+        return knownFake;
     }
 
     public int day() {

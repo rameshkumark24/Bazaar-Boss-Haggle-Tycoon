@@ -4,10 +4,10 @@ import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import java.util.List;
 
 /**
- * The con artist, who punishes skipping inspection (F3). Until Inspect and fakes arrive (Phase 15), they punish
- * accepting without knowing what an item is worth: they open very high and come down fast, but never sell below
- * about its worth, so a quick deal that looks like a bargain still overpays (decided by the owner 2026-12-06).
- * The habit is in their numbers. They only sell.
+ * The con artist, who punishes skipping inspection (F3): everything they sell is a fake with a giveaway clue
+ * (decided by the owner 2026-12-06; Phase 15), at a genuine one's price. They open very high and come down fast,
+ * but never sell below about a genuine one's worth, so a quick deal that looks like a bargain buys a fake. That
+ * part of the habit is in their numbers. They only sell.
  */
 final class ConArtist extends BasePersonality {
 
@@ -15,6 +15,11 @@ final class ConArtist extends BasePersonality {
 
     ConArtist(PersonalityDef def) {
         super(def, Direction.SELLS);
+    }
+
+    @Override
+    public boolean sellsFakes() {
+        return true;
     }
 
     static List<String> problems(PersonalityDef def) {

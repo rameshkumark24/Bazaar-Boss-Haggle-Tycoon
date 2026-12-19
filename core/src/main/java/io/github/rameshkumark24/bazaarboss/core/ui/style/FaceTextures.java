@@ -7,20 +7,15 @@ import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.art.CanvasTextureData;
 import io.github.rameshkumark24.bazaarboss.core.art.FaceKit;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * A customer's five faces, one per mood, as textures (TRD §4.10): drawn on a worker thread when the customer
+ * A customer's five faces, one per mood, as textures (TRD §4.10): drawn on the art worker when the customer
  * arrives, never mid-haggle, then uploaded on the render thread, so a mood change is only a crossfade. It holds
  * one customer's faces, and the last customer's while theirs may still be fading out. Each face draws itself
  * again after a lost GL context (K15). Made with the styles, for their density, and disposed with them.
  */
 public final class FaceTextures implements Disposable {
-
-    /** The faces' worker, one for the process: a daemon thread drawing plain Java canvases, never GL. */
-    private static ExecutorService worker;
 
     /** Told on the render thread once a customer's faces are uploaded, indexed by {@link FaceKit.Mood}. */
     public interface Ready {
@@ -38,7 +33,7 @@ public final class FaceTextures implements Disposable {
     private boolean disposed;
 
     public FaceTextures(float density) {
-        this(density, worker());
+        this(density, ArtWorker.get());
     }
 
     /** With this executor for the drawing: a test's runs it at once. */
@@ -129,17 +124,6 @@ public final class FaceTextures implements Disposable {
                 texture.dispose();
             }
         }
-    }
-
-    private static synchronized ExecutorService worker() {
-        if (worker == null) {
-            worker = Executors.newSingleThreadExecutor(task -> {
-                Thread thread = new Thread(task, "faces");
-                thread.setDaemon(true);
-                return thread;
-            });
-        }
-        return worker;
     }
 
     /** Which faces: whose, and at how many pixels. */

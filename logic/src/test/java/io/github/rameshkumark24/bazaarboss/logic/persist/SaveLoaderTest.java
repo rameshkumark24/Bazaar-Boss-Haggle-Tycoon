@@ -33,9 +33,9 @@ class SaveLoaderTest {
     void aGoodSaveLoads() {
         LoadOutcome outcome = load(SaveCodecTest.richSave(), 1);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind());
-        // ₹2,500 less the walk-in seller's opening price: since Phase 14 the day's plan is drawn first, so seed 42's
-        // seller brings a steel tiffin box in condition 1, and the draw fixes his price at ₹280 (DR6).
-        assertEquals(2_220, outcome.state().player().cash());
+        // ₹2,500 less the walk-in seller's opening price: since Phase 15 a new game's first seller always brings the
+        // brass lamp, genuine (F1), and seed 42's draws fix his price at ₹535 (DR6).
+        assertEquals(1_965, outcome.state().player().cash());
     }
 
     @Test

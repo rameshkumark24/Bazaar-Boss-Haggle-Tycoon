@@ -190,6 +190,11 @@ abstract class BasePersonality implements Personality {
     }
 
     @Override
+    public boolean sellsFakes() {
+        return false;
+    }
+
+    @Override
     public boolean leavesAt(int mood) {
         return mood <= walkAtMood;
     }

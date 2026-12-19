@@ -6,9 +6,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * What the game remembers across days (TRD §4.5). records only listens. The slice keeps the fresh values: the
- * best deal ever, the found counter and the regulars' memories arrive with their features, and the save
- * writes the regulars as an empty map until then.
+ * What the game remembers across days (TRD §4.5). records only listens: to the day's deals for the best deal
+ * ever, and to each haggle that opens for the found counter (PRD F4 AC4; Phase 15). The regulars' memories
+ * arrive with their feature, and the save writes the regulars as an empty map until then.
  */
 public final class Records {
 
@@ -25,7 +25,7 @@ public final class Records {
         List<String> sorted = new ArrayList<>(discovered);
         Collections.sort(sorted);
         this.bestDealEver = bestDealEver;
-        this.discovered = Collections.unmodifiableList(sorted);
+        this.discovered = sorted;
         this.lastSpecialEpochDay = lastSpecialEpochDay;
         this.maxEpochDaySeen = maxEpochDaySeen;
         this.lastWelcomeBackEpochDay = lastWelcomeBackEpochDay;
@@ -58,9 +58,24 @@ public final class Records {
         }
     }
 
-    /** The kinds of item found, sorted by id. */
+    /** The kinds of item found, sorted by id: "Found X of 40" counts them (F4 AC4). */
     public List<String> discovered() {
-        return discovered;
+        return Collections.unmodifiableList(discovered);
+    }
+
+    /**
+     * The player has seen this kind of item, in a haggle: the first time, the found counter goes up by one; after
+     * that, never again (F4 AC4).
+     *
+     * @return whether it was new
+     */
+    public boolean discover(String itemDefId) {
+        int at = Collections.binarySearch(discovered, itemDefId);
+        if (at >= 0) {
+            return false;
+        }
+        discovered.add(-at - 1, itemDefId);
+        return true;
     }
 
     public long lastSpecialEpochDay() {

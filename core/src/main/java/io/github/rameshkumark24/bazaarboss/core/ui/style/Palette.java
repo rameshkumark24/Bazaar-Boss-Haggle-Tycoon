@@ -34,6 +34,13 @@ public final class Palette {
     public static final Color SKIN_4 = rgb(0x996341); // skin-4
     public static final Color SKIN_5 = rgb(0x754932); // skin-5
     public static final Color HAIR = rgb(0x291f18); // hair
+    public static final Color SCENE_COPPER = rgb(0xc67f4d); // scene-copper
+    public static final Color SCENE_STEEL = rgb(0xbcc6cd); // scene-steel
+    public static final Color SCENE_WOOD = rgb(0xa8855d); // scene-wood
+    public static final Color SCENE_DARK = rgb(0x1b150f); // scene-dark
+    public static final Color SCENE_GLASS = rgb(0xacdcdb); // scene-glass
+    public static final Color SCENE_INDIGO = rgb(0x7284cc); // scene-indigo
+    public static final Color SCENE_GREEN = rgb(0x5dad70); // scene-green
     public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {

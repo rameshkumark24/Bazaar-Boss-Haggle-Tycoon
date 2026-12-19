@@ -40,7 +40,8 @@ import java.util.Objects;
 
 /**
  * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash (the goal bar is the stall's since Phase
- * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item with its worth and price tag,
+ * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item's drawing
+ * with its name, worth and price tag and Inspect (Phase 15),
  * what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
  * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
  * text on a small phone), and the controls stay inside the safe insets. It renders what {@link HaggleFlow} hands
@@ -360,11 +361,14 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
             chipButtons.get(i).setDisabled(!open || !view.quick().get(i).enabled());
         }
         lastPrice.setDisabled(!open || !view.lastPriceAvailable());
+        // Opening Inspect is free, so it stays open to the player with every clue found: they can read them again.
+        content.inspectButton().setDisabled(!open);
     }
 
     private List<GameButton> controls() {
         List<GameButton> all = new ArrayList<>(chipButtons);
         all.add(lastPrice);
+        all.add(content.inspectButton());
         all.add(pause);
         all.add(walk);
         all.add(accept);

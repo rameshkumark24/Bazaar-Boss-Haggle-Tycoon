@@ -7,8 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * What the stall shows now (PRD F6; TRD §5.2's StallView): the top bar, the goal bar, the display, and, by the
- * day's phase, "Open the stall", the customers waiting, or "Day N done". It carries the turn it answers (IN-1).
+ * What the stall shows now (PRD F6; TRD §5.2's StallView): the top bar, the goal bar, "Found X of 40" (F4 AC4),
+ * the display, and, by the day's phase, "Open the stall", the customers waiting, or "Day N done". It carries the turn it answers (IN-1).
  * Never a customer's prices (DR7).
  */
 public final class StallStep {
@@ -24,9 +24,12 @@ public final class StallStep {
     private final List<Waiting> waiting;
     private final boolean haggling;
     private final String noticeLineId;
+    private final int found;
+    private final int foundOf;
 
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, List<Slot> slots,
-            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId) {
+            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId, int found,
+            int foundOf) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -38,6 +41,8 @@ public final class StallStep {
         this.waiting = Collections.unmodifiableList(waiting);
         this.haggling = haggling;
         this.noticeLineId = noticeLineId;
+        this.found = found;
+        this.foundOf = foundOf;
     }
 
     public TurnRef turn() {
@@ -110,6 +115,16 @@ public final class StallStep {
         return noticeLineId;
     }
 
+    /** How many kinds of item the player has seen: the X of "Found X of 40" (F4 AC4). */
+    public int found() {
+        return found;
+    }
+
+    /** How many kinds there are: the 40 (F4). */
+    public int foundOf() {
+        return foundOf;
+    }
+
     /** One display slot. */
     public static final class Slot {
         private final int slot;
@@ -135,13 +150,15 @@ public final class StallStep {
         private final long itemId;
         private final String itemDefId;
         private final String itemLineId;
+        private final String artKit;
         private final int condition;
         private final boolean spokenFor;
 
-        Item(long itemId, String itemDefId, String itemLineId, int condition, boolean spokenFor) {
+        Item(long itemId, String itemDefId, String itemLineId, String artKit, int condition, boolean spokenFor) {
             this.itemId = itemId;
             this.itemDefId = itemDefId;
             this.itemLineId = itemLineId;
+            this.artKit = artKit;
             this.condition = condition;
             this.spokenFor = spokenFor;
         }
@@ -157,6 +174,11 @@ public final class StallStep {
         /** Its name, as a line ID. */
         public String itemLineId() {
             return itemLineId;
+        }
+
+        /** How it's drawn, {@code shape:material} (DESIGN §2.7, 14). */
+        public String artKit() {
+            return artKit;
         }
 
         public int condition() {
@@ -175,12 +197,14 @@ public final class StallStep {
         private final NextCustomerView who;
         private final String itemDefId;
         private final String itemLineId;
+        private final String artKit;
 
-        Waiting(long visitId, NextCustomerView who, String itemDefId, String itemLineId) {
+        Waiting(long visitId, NextCustomerView who, String itemDefId, String itemLineId, String artKit) {
             this.visitId = visitId;
             this.who = who;
             this.itemDefId = itemDefId;
             this.itemLineId = itemLineId;
+            this.artKit = artKit;
         }
 
         public long visitId() {
@@ -199,6 +223,11 @@ public final class StallStep {
         /** That item's name, as a line ID; null if what they wanted has gone (HE-7, settled as they're served). */
         public String itemLineId() {
             return itemLineId;
+        }
+
+        /** How that item is drawn, {@code shape:material}; null with {@link #itemLineId()}. */
+        public String artKit() {
+            return artKit;
         }
     }
 }

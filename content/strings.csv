@@ -49,6 +49,8 @@ lesson_you_walked.m,"Lesson: walking away keeps your cash, but the deal is gone.
 lesson_you_walked.f,"Lesson: walking away keeps your cash, but the deal is gone.","Lesson: walk away panna cash micham, aana deal poachu.","Lesson: walk away karne se cash bacha, par deal gayi.",120,Lesson card: the player walked away
 lesson_you_walked_selling.m,"Lesson: walking away keeps your item, but the sale is gone.","Lesson: walk away panna porul micham, aana sale poachu.","Lesson: walk away karne se cheez bachi, par sale gayi.",120,"Lesson card: selling, the player walked away"
 lesson_you_walked_selling.f,"Lesson: walking away keeps your item, but the sale is gone.","Lesson: walk away panna porul micham, aana sale poachu.","Lesson: walk away karne se cheez bachi, par sale gayi.",120,"Lesson card: selling, the player walked away"
+lesson_inspected.m,Lesson: looking closer used up his patience. Inspect while he has some to spare.,Lesson: nalla paathadhula avar patience theernthuduchu. Patience irukkumbodhe inspect pannunga.,Lesson: gaur se dekhne mein uska patience khatam ho gaya. Patience bacha ho tab inspect karo.,120,"Lesson card: the last of the customer's patience went on an Inspect (HE-12)"
+lesson_inspected.f,Lesson: looking closer used up her patience. Inspect while she has some to spare.,Lesson: nalla paathadhula avanga patience theernthuduchu. Patience irukkumbodhe inspect pannunga.,Lesson: gaur se dekhne mein uska patience khatam ho gaya. Patience bacha ho tab inspect karo.,120,"Lesson card: the last of the customer's patience went on an Inspect (HE-12)"
 verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Deal card verdict: the seller’s walk-away price
 verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Deal card verdict: the seller’s walk-away price
 verdict_sell.m,He’d have gone to {price}.,{price} varaikkum kuduthiruppaaru.,Woh {price} tak de deta.,40,Deal card verdict: the buyer’s walk-away price
@@ -64,9 +66,98 @@ item_spice_box,Wooden spice box,,,24,Item name
 item_copper_pot,Copper water pot,,,24,Item name
 item_wall_clock,Wind-up wall clock,,,24,Item name
 item_table_radio,Old table radio,,,24,Item name
+item_brass_kettle,Brass kettle,,,24,Item name
+item_brass_padlock,Brass padlock,,,24,Item name
+item_brass_inkwell,Brass inkwell,,,24,Item name
+item_door_knocker,Brass door knocker,,,24,Item name
+item_brass_tray,Brass tray,,,24,Item name
+item_brass_scale,Brass scale,,,24,Item name
+item_ship_compass,Ship’s compass,,,24,Item name
+item_stone_mortar,Stone mortar,,,24,Item name
+item_coffee_filter,Coffee filter,,,24,Item name
+item_copper_tumblers,Copper tumblers,,,24,Item name
+item_butter_churn,Butter churn,,,24,Item name
+item_table_fan,Table fan,,,24,Item name
+item_hurricane_lantern,Hurricane lantern,,,24,Item name
+item_carved_mirror,Carved mirror,,,24,Item name
+item_gramophone,Gramophone,,,24,Item name
+item_hanging_lamp,Glass hanging lamp,,,24,Item name
+item_silk_saree,Silk saree,,,24,Item name
+item_cushion_cover,Cushion cover,,,24,Item name
+item_printed_bedspread,Printed bedspread,,,24,Item name
+item_woollen_shawl,Woollen shawl,,,24,Item name
+item_table_runner,Zari table runner,,,24,Item name
+item_cotton_rug,Cotton rug,,,24,Item name
+item_spinning_top,Spinning top,,,24,Item name
+item_tin_car,Tin toy car,,,24,Item name
+item_carrom_board,Carrom board,,,24,Item name
+item_painted_dolls,Painted dolls,,,24,Item name
+item_ludo_board,Wooden ludo board,,,24,Item name
+item_tin_robot,Wind-up tin robot,,,24,Item name
+item_box_camera,Box camera,,,24,Item name
+item_fountain_pen,Fountain pen,,,24,Item name
+item_pocket_watch,Pocket watch,,,24,Item name
+item_typewriter,Typewriter,,,24,Item name
+item_botany_print,Old botany print,,,24,Item name
+item_jewellery_box,Jewellery box,,,24,Item name
 category_brass,Brass,,,24,Category name
 category_kitchen,Kitchen,,,24,Category name
 category_home,Home,,,24,Category name
+category_cloth,Cloth,,,24,Category name
+category_toys,Toys,,,24,Category name
+category_curios,Curios,,,24,Category name
+clue_brass_weight_real,Heavy for its size: solid brass.,,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_brass_weight_fake,Light for its size: brass plating over tin.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_brass_marks_real,The maker’s stamp is cut deep and crisp.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_brass_marks_fake,"The stamp is shallow and blurred, pressed in.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_brass_wear_real,A soft old patina that won’t rub off.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_brass_wear_fake,The ‘old’ patina rubs off on your thumb.,,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_copper_weight_real,"Thick copper, heavy all through.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_copper_weight_fake,Light: copper paint over steel.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_copper_marks_real,"Hammer marks, each one a little different.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_copper_marks_fake,"The hammer marks are a pressed pattern, all alike.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_copper_wear_real,Green tarnish deep in the seams.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_copper_wear_fake,"Bright in the seams, with no tarnish at all.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_steel_weight_real,Thick steel that doesn’t flex.,,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_steel_weight_fake,Thin steel that flexes when pressed.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_steel_marks_real,The maker’s name is stamped into the base.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_steel_marks_fake,"The maker’s name is a sticker, peeling off.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_stone_weight_real,"Dense, cool stone.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_stone_weight_fake,"Light and warm: cast resin, not stone.",,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_stone_wear_real,Ground smooth inside by years of use.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_stone_wear_fake,"Cut sharp inside, never ground in.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_wood_weight_real,"Solid wood, heavy in the hand.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_wood_weight_fake,Light: board under a wood-print skin.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_wood_marks_real,"Hand-cut joints, each a little different.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_wood_marks_fake,"Machine joints, glued and stapled.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_hand_wear_real,Worn smooth where hands held it for years.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_hand_wear_fake,"Evenly ‘aged’ all over, even where no hand reaches.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_works_marks_real,The works inside are signed and numbered.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_works_marks_fake,"The works inside are plastic, newer than the case.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_works_wear_real,Its screws are worn from years of opening.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_works_wear_fake,Its screws are bright and never turned.,,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_glass_marks_real,"Old glass, with tiny bubbles and ripples.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_glass_marks_fake,"Flat, perfect new glass.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_tin_marks_real,"Printed tin, its colours faded evenly.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_tin_marks_fake,New paint sprayed over a plain tin shell.,,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_tin_wear_real,"Rust in the seams, as old tin gets.",,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_tin_wear_fake,"Clean seams with no rust, under fresh paint.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_silk_weight_real,"Soft, heavy silk that pools in the hand.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_silk_weight_fake,Light and slippery: art silk.,,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_cloth_marks_real,Handwoven: small unevenness in every row.,,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_cloth_marks_fake,Too even: woven by machine.,,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_cloth_wear_real,Faded softly along the folds.,,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_cloth_wear_fake,"Sharp, bright folds, as if new from a shop.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_zari_marks_real,"Real zari: the thread is metal, cool and stiff.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_zari_marks_fake,"The zari is plastic thread, light and shiny.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_wool_weight_real,"Warm, fine wool.",,,64,"Inspect: what a genuine item’s weight shows (F4, Phase 15)"
+clue_wool_weight_fake,"Squeaky acrylic, not wool.",,,64,"Inspect: the weight that gives a fake away (DR21, Phase 15)"
+clue_paper_marks_real,"Printed on rag paper, yellowed at the edges.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_paper_marks_fake,"Bright white paper, printed last year.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
+clue_paper_wear_real,"Foxed with small brown spots, as old paper gets.",,,64,"Inspect: what a genuine item’s wear shows (F4, Phase 15)"
+clue_paper_wear_fake,"Spotless, with brown stains printed on.",,,64,"Inspect: the wear that gives a fake away (DR21, Phase 15)"
+clue_pen_marks_real,"A gold nib, stamped with its maker’s mark.",,,64,"Inspect: what a genuine item’s marks shows (F4, Phase 15)"
+clue_pen_marks_fake,"A steel nib, painted gold.",,,64,"Inspect: the marks that gives a fake away (DR21, Phase 15)"
 ui_offer,Offer {price},,,24,Button: make the offer on the slider
 ui_offer_plain,Offer,,,24,Button: the offer when no price on the slider is within reach
 ui_accept,Accept {price},,,24,Button: take the customer’s price
@@ -134,6 +225,7 @@ ui_no_browser_title,No browser,,,24,Card title: no app on the phone could open a
 ui_no_browser,"No browser on this phone could open it. To read it, visit this address on another phone or computer:",,,120,Card body above the page’s address (F16)
 reputation_fair_deal,{n} reputation: a fair deal.,{n} reputation: nermaiyaana deal.,{n} reputation: imaandaar sauda.,60,"Result line: reputation after a fair deal (F8 AC1); {n} is the signed change, such as +1"
 reputation_lowballed_collector,{n} reputation: lowballed a collector.,{n} reputation: collector-kitta romba kammiya kettinga.,{n} reputation: collector ko bahut kam bola.,60,"Result line: reputation after an insulting lowball on something a collector loves (DR22; F8 AC1); {n} is the signed change, such as −3"
+reputation_sold_known_fake,{n} reputation: sold a fake as genuine.,{n} reputation: fake-a original-nu vitheenga.,{n} reputation: nakli ko asli bata ke becha.,60,"Result line: reputation after selling a fake the player had found out, above its scrap value (DR22); {n} is the signed change, such as −3"
 hint_buying,"Buy below the market price, sell above it: the difference is your profit. All ₹ here is game money.","Market price-ku kammiya vaangi, adhigama vikkunga: andha vithiyaasam dhaan profit. Inga ellaa ₹-um game money.","Market price se kam mein khareedo, zyada mein becho: wahi farak aapka profit hai. Yahan ka saara ₹ game money hai.",120,"Hint, the first haggle, buying: what a profit is. The first hint, so it says the ₹ is game money (PRD F1, CR1)"
 hint_patience,"Each round uses some patience, and an insulting offer uses more. At zero, the customer walks away.","Ovvoru round-um konjam patience edukkum, avamaanamaana offer innum adhigama. Zero aanaa customer poyiduvaanga.","Har round mein thoda patience jaata hai, aur insult wale offer mein zyada. Zero pe customer chale jaate hain.",120,"Hint, the first haggle: what ends a haggle badly (PRD F2)"
 hint_selling,Selling: start above the market price and come down slowly. Anything above what you paid is profit.,"Vikkum bodhu: market price-ku mela start panni, medhuva kammi pannunga. Neenga kuduthadhukku mela ellaam profit.","Bechte waqt: market price se upar shuru karo, dheere dheere neeche aao. Jo diya usse upar sab profit hai.",120,"Hint, the first haggle selling: ask above the market price (PRD F2)"
@@ -176,3 +268,23 @@ ui_leave_body,Your stall is saved. It’ll be here when you come back.,,,80,"Lea
 ui_leave_unsaved,"Your last move isn’t saved yet, so it may be lost if you leave.",,,80,"Leave card’s body while the last save failed (F15 AC4, AC6, Phase 14)"
 ui_stay,Stay,,,16,"Leave card’s safe choice, and back’s (F15 AC6, Phase 14)"
 ui_leave_game,Leave game,,,16,"Leave card’s button: the game closes (F15 AC6, Phase 14)"
+ui_found,Found {n} of {total} items,,,32,"The stall, under the reputation: the kinds of item seen, each counted once (F4 AC4, Phase 15)"
+ui_inspect,Inspect,,,24,"The haggle’s button that opens Inspect, and Inspect’s title (F4, Phase 15)"
+ui_clues,Clues,,,24,"Inspect: the heading over the item’s clues (F4 AC1, Phase 15)"
+ui_clue_weight,Weight,,,24,"Inspect: a clue’s kind, over what it showed (F4 AC1, Phase 15)"
+ui_clue_marks,Marks,,,24,"Inspect: a clue’s kind, over what it showed (F4 AC1, Phase 15)"
+ui_clue_wear,Wear,,,24,"Inspect: a clue’s kind, over what it showed (F4 AC1, Phase 15)"
+ui_not_checked,Not checked yet,,,32,"Inspect: a clue not yet found; Look closer finds the next (APP-FLOW row 4, Phase 15)"
+ui_gives_away,This gives it away: it’s a fake.,,,48,"Inspect: under a found clue that proves the item a fake (DR21, Phase 15)"
+ui_look_closer,Look closer,,,24,"Inspect’s button: find the next clue, for a point of patience mid-haggle (Q4, Phase 15)"
+ui_look_costs.m,Each look costs him a point of patience.,,,64,"Inspect’s panel: what Look closer costs mid-haggle (Q4, Phase 15)"
+ui_look_costs.f,Each look costs her a point of patience.,,,64,"Inspect’s panel: what Look closer costs mid-haggle (Q4, Phase 15)"
+ui_look_last.m,He’ll leave if you look again: it’s his last point of patience.,,,80,"Inspect’s panel: the next look takes the customer’s last point, and they walk away (HE-12, Phase 15)"
+ui_look_last.f,She’ll leave if you look again: it’s her last point of patience.,,,80,"Inspect’s panel: the next look takes the customer’s last point, and they walk away (HE-12, Phase 15)"
+ui_all_checked,Every clue is checked.,,,40,"Inspect’s panel: no clue is left to find (APP-FLOW row 4, Phase 15)"
+ui_back_to_haggle,Back to the haggle,,,24,"Inspect’s button once every clue is found (APP-FLOW row 4, Phase 15)"
+ui_worth_fake,"{condition}, but fake: worth {price} as scrap",,,64,"The haggle, under the item’s name, once the player has found it a fake: its scrap value (F4, Phase 15)"
+ui_fake,Fake: worth {price} as scrap,,,48,"Inspect, under the item’s condition, once the player has found it a fake (F4, Phase 15)"
+ui_below_scrap,{price} below its scrap value: it’s a fake,,,64,"Deal card: a found-out fake’s price against its scrap value (F4, Phase 15)"
+ui_above_scrap,{price} above its scrap value: it’s a fake,,,64,"Deal card: a found-out fake’s price against its scrap value (F4, Phase 15)"
+ui_at_scrap,At its scrap value: it’s a fake,,,64,"Deal card: a found-out fake sold or bought at its scrap value (F4, Phase 15)"

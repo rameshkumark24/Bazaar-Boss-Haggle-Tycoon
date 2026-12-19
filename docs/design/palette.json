@@ -24,5 +24,12 @@
   "skin-4": "#996341",
   "skin-5": "#754932",
   "hair": "#291f18",
+  "scene-copper": "#c67f4d",
+  "scene-steel": "#bcc6cd",
+  "scene-wood": "#a8855d",
+  "scene-dark": "#1b150f",
+  "scene-glass": "#acdcdb",
+  "scene-indigo": "#7284cc",
+  "scene-green": "#5dad70",
   "shadow": "#000000"
 }

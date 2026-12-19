@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
+import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -95,17 +96,19 @@ public final class HaggleView {
     private final boolean lastPriceAvailable;
     private final long firmPrice;
     private final boolean calledBack;
+    private final InspectView inspect;
 
     private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
-            int condition, long marketPrice, String moodWordId, int patienceMax, List<Quick> quick, long offerMin,
-            long offerMax, long maxAffordable) {
+            InspectView inspect, long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
+            long offerMin, long offerMax, long maxAffordable) {
         this.visitId = visit.id();
         this.side = Side.of(visit.direction());
         this.customerLineId = customerLineId;
         this.customerGender = customerGender;
         this.itemDefId = item.id();
         this.itemLineId = item.nameLineId();
-        this.condition = condition;
+        this.condition = inspect.condition();
+        this.inspect = inspect;
         this.marketPrice = marketPrice;
         this.priceOnTable = haggle.tablePrice();
         this.mood = visit.mood();
@@ -133,14 +136,25 @@ public final class HaggleView {
     }
 
     /**
-     * The view of a haggle in progress over this item, in this condition, at this market price (its worth in that
-     * condition: PRD F2, Phase 12a), for a player holding this much cash.
+     * The same, for an item in this condition with nothing inspected yet: the haggle lab's and the rule tests',
+     * whose customers play no Inspect.
+     */
+    public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
+            ItemDef item, int condition, long marketPrice, BazaarSteps steps, long cash) {
+        return of(visit, haggle, type, personality, item, InspectView.of(item, condition, null,
+                Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice, steps, cash);
+    }
+
+    /**
+     * The view of a haggle in progress over this item, as Inspect shows it (its condition and the clues found), at
+     * this market price (its worth in that condition, PRD F2, Phase 12a; a found-out fake's scrap value, Phase 15),
+     * for a player holding this much cash.
      * Buying, the slider runs from the player's last offer to a step below the table, within their cash, down
      * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the player's last price, or before their first, to
      * {@link #FIRST_ASK_MAX_BP} of the table.
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
-            ItemDef item, int condition, long marketPrice, BazaarSteps steps, long cash) {
+            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash) {
         Side side = Side.of(visit.direction());
         long table = haggle.tablePrice();
         long last = haggle.lastPlayerOffer();
@@ -154,7 +168,7 @@ public final class HaggleView {
             offerMax = last >= 0 ? last : steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP));
         }
         List<Quick> quick = QuickButtons.of(side, table, last, cash, steps);
-        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, condition, marketPrice,
+        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, inspect, marketPrice,
                 HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
                 offerMax, cash);
     }
@@ -202,6 +216,11 @@ public final class HaggleView {
         return itemLineId;
     }
 
+    /** How the item is drawn, {@code shape:material} (DESIGN §2.7, 14). */
+    public String artKit() {
+        return inspect.artKit();
+    }
+
     /** The item's condition, 1 to 5, which the screen names in words (PRD F2). */
     public int condition() {
         return condition;
@@ -210,10 +229,31 @@ public final class HaggleView {
     /**
      * What the item is worth in its condition, ₹ (PRD F2, Phase 12a): buying below it, or selling above it, is a
      * profit. Never the customer's walk-away price, which is drawn either side of their usual share of it (DR6,
-     * DR7).
+     * DR7). A genuine one's until the player finds a fake's giveaway; then its scrap value (Phase 15).
      */
     public long marketPrice() {
         return marketPrice;
+    }
+
+    /**
+     * Whether the player has found the item a fake (PRD F4): the haggle marks it "Fake", and its market price is
+     * its scrap value. Never true before a found clue gives it away.
+     */
+    public boolean knownFake() {
+        return inspect.knownFake();
+    }
+
+    /** What Inspect shows of the item: its condition, and its clues found so far (F4 AC1). */
+    public InspectView inspect() {
+        return inspect;
+    }
+
+    /**
+     * Whether "Inspect"'s "Look closer" can find another clue (Q4). It costs a point of patience, so the last
+     * point makes the customer leave (HE-12): the screen says what it costs, and how much is left.
+     */
+    public boolean inspectAvailable() {
+        return inspect.moreToFind() && patience > 0;
     }
 
     public long priceOnTable() {

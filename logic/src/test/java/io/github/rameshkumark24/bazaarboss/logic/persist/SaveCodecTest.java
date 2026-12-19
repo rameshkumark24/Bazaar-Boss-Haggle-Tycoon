@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,8 +28,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The save codec (TRD §4.5; SV-1): an exact round trip, literal keys read strictly, and a damaged file refused
- * before it's parsed. The v1 fixture is a real save from this build. Until the first closed test (Phase 30), the
- * build that adds a field makes it again (TRD §4.5); from then, every later build must read each released one.
+ * before it's parsed. The v1 fixture began as a real save (Phase 12a) and changes in place as v1 gains a field:
+ * Phase 14's {@code toCome}; Phase 15's {@code giveawayClueId} in place of {@code fake}, each deal's
+ * {@code knownFake}, and the kind its haggles found. Until the first closed test (Phase 30), the build that adds a
+ * field makes it again (TRD §4.5); from then, every later build must read each released one.
  */
 class SaveCodecTest {
 
@@ -67,8 +70,8 @@ class SaveCodecTest {
     /**
      * The v1 fixture, value by value: a real save from this build, written with a deal's result still showing and
      * the next customer, a buyer, already waiting and holding the item they want. Its deals carry their market
-     * prices, Periyappa's head start is given, the goal holds the gift and the one sale at a profit, and the four
-     * hints are seen. Written back, it's the same bytes.
+     * prices, none of a found-out fake; Periyappa's head start is given, the goal holds the gift and the one sale at
+     * a profit, the four hints are seen, and the lamp is the one kind found. Written back, it's the same bytes.
      */
     @Test
     void theV1FixtureStillReads_valueByValue() throws Exception {
@@ -91,6 +94,8 @@ class SaveCodecTest {
         assertEquals(58, lamp.id());
         assertEquals("brass_lamp", lamp.itemDefId());
         assertEquals(2, lamp.condition());
+        assertNull(lamp.giveawayClueId(), "genuine");
+        assertTrue(lamp.cluesSeen().isEmpty());
         assertEquals(570, lamp.paid());
         assertEquals(1, lamp.acquiredDay());
         assertNull(lamp.displaySlot());
@@ -102,6 +107,7 @@ class SaveCodecTest {
         assertNull(first.profit());
         assertEquals(425, first.walkAway());
         assertEquals(700, first.marketPrice());
+        assertFalse(first.knownFake());
         DealRecord sale = state.day().deals().get(17);
         assertEquals(50, sale.seq());
         assertEquals(49, sale.visitId());
@@ -123,6 +129,8 @@ class SaveCodecTest {
         assertNull(state.day().haggle());
         assertEquals(2, state.day().visits().size());
         assertEquals(VisitStatus.DONE, state.day().visits().get(0).status());
+        assertNull(state.day().visits().get(0).brings().giveawayClueId());
+        assertEquals(Arrays.asList("brass_lamp"), state.records().discovered());
         Visit next = state.day().visits().get(1);
         assertEquals(60, next.id());
         assertEquals(VisitStatus.WAITING, next.status());
@@ -195,6 +203,39 @@ class SaveCodecTest {
         renamed[5] = 'X';
         assertTrue(refusedBytes(renamed).getMessage().contains("header"));
         assertTrue(refused("{\"formatVersion\":").getMessage().contains("doesn't parse"));
+    }
+
+    /**
+     * DR20: a fake stays the same fake through a save, its giveaway clue with it: the con artist's item while he
+     * haggles, then in the godown once it's bought. Every customer comes each day (DR40), so he comes on Day 1.
+     */
+    @Test
+    void aFakesGiveawaySurvivesTheSave_offeredAndBought() throws SaveFormatException {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(42, sink);
+        for (int customer = 0; customer < 40; customer++) {
+            Visit visit = Play.haggling(sink);
+            if (visit != null && "smooth_talker".equals(visit.customerTypeId())) {
+                byte[] save = sink.last();
+                String giveaway = visit.brings().giveawayClueId();
+                assertNotNull(giveaway, "the con artist's item is a fake");
+                assertNotNull(Saves.pack().item(visit.itemDefId()).clue(giveaway), "one of its own clues");
+                assertArrayEquals(save, codec.encode(codec.decode(save)));
+                assertTrue(game.haggle().current().haggle().acceptAvailable(), "the cash covers his price");
+                Play.accept(game);
+                GameState bought = codec.decode(sink.last());
+                OwnedItem fake = bought.godown().items().get(bought.godown().items().size() - 1);
+                assertEquals(visit.itemDefId(), fake.itemDefId());
+                assertEquals(giveaway, fake.giveawayClueId(), "the same giveaway, fixed when it was made");
+                assertArrayEquals(sink.last(), codec.encode(bought));
+                return;
+            }
+            if (visit != null) {
+                Play.leave(game);
+            }
+            Play.next(game);
+        }
+        throw new AssertionError("the con artist never came in 40 customers");
     }
 
     @Test

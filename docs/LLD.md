@@ -222,9 +222,9 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen, and so does `game.HaggleCommands.continueToNext` for a result's hint, in Continue's one commit | The words are content's: `LineId.HINT_*`, voiced |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
-| DR20 fake or genuine, fixed at creation | `stock.ItemFactory`; `fake` is final | — |
-| DR21 clues never lie | `stock.Clues.lineFor`; every fake has a giveaway clue: `tools` validator | — |
-| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends | — |
+| DR20 fake or genuine, fixed at creation | `stock.ItemFactory.make` draws it, and with it the fake's giveaway clue; `giveawayClueId` is final on `OfferedItem` and `OwnedItem` (null: genuine; *Phase 15*) | — |
+| DR21 clues never lie | `stock.Clues.lineFor`: a clue's line is its fake line only when it is the item's giveaway. `stock.ItemFactory` gives every fake a giveaway from its own item's clues, and the content checks the `tools` validator runs give every item 2–3 clues, each with its fake line (*Phase 15*). `stock.InspectView` holds only what was found, so nothing before the giveaway says fake | — |
+| DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends. **The fake half (*Phase 15*):** `BadFaith.soldKnownFake(knownFake, scrapValue, price)`, a fake the player had found out, sold for more than its scrap value; at or below is fair. `settle` applies it with its own line, `reputation_sold_known_fake`. Selling a fake not yet found out is Q5's, at the day's end (Phase 19) | — |
 | DR23 reputation from the next customer | `player.Reputation` changes the meter when a haggle ends (`game.HaggleCommands.settle`); `haggle.VisitFactory` reads it only as a customer arrives, into `Visit.patienceMax`, `patience` and `openingPrice`. Nothing in `HaggleRules` takes reputation, so the haggle in progress can't change (decided in Phase 9: simpler than a pending change, with the same effect) | — |
 | DR24 content rules | `tools.ContentValidator`, plus the human read | Build time only |
 | DR25 time moves only when the player acts | Structural: no timers in `logic`; only `day`, `records` and `ads` read the `Clock` | `DependencyRulesTest` |
@@ -242,7 +242,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 The rest of PRD §7 is placed the same way:
 - **§7.6, the maximums:** fixed rules in `kernel.Limits`, each citing its DR; tunable numbers in content (`MarketDef`, `tuning.json`).
 - **§7.7, conflicts:** back goes to `core.app.BackDispatcher`'s one policy table (APP-FLOW §1.7), from Phase 7; until then, `core.haggle.HaggleFlow.back()` holds the slice's rows. The rest go to the rules above.
-- **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `LaunchRouter` arrives with Phase 22's first launch; until then `BazaarBossGame` chooses the first screen.
+- **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own; from Phase 14 the stall at the bottom, and from Phase 15 Inspect over the haggle) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `LaunchRouter` arrives with Phase 22's first launch; until then `BazaarBossGame` chooses the first screen.
+- **Inspect shares the haggle's flow (Phase 15):** `core.haggle.InspectScreen` is a second `HaggleDisplay` over the haggle. `HaggleFlow` keeps whether it's open (UI state, so a rebuilt stack opens it again and a restart doesn't), sends each "Look closer" through the same TapGuard, and closes it when a look takes the customer's last point, so the haggle under it shows the Lesson (HE-12). Back on it closes it, unless a look is saving.
 - **§7.10, never twice:** `game` (one commit per command, the turn check, owed results), plus the named rule for each item: the special in `Specials`, the found counter in `Records.discover`, hints in `records.Hints`, saved as seen by `RecordsCommands.dismissHint` (*Phase 12a*).
 
 ---
@@ -296,12 +297,13 @@ public final class HaggleCommands {
     public Outcome<HaggleView> askLastPrice(TurnRef t);
     public Outcome<HaggleStep> accept(TurnRef t);
     public Outcome<HaggleStep> walkAway(TurnRef t);
+    public Outcome<HaggleStep> inspect(TurnRef t);                   // Phase 15: one clue more on the item on the table, for a point of patience (Q4; HE-12)
     public Outcome<HaggleStep> continueToNext(TurnRef t);            // the slice only: dismiss the result, next seller
 }
 // HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
 // and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
 // AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
-// StockCommands:   inspect(t, itemRef) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
+// StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
 // DayCommands:     startDay · endDay · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)
 
@@ -376,7 +378,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 **Threads** (TRD §8):
 - The render thread owns `GameState`.
 - The writer thread only ever sees bytes.
-- The faces worker (*Phase 11*) only draws canvases from a look, a mood and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL.
+- The art worker (*Phase 11*; `core.ui.style.ArtWorker`, named for the faces until Phase 15 drew items on it too) only draws canvases from a look, a mood and a size, or an art kit and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL.
 - Android's main thread (intents, billing and ad callbacks) and the save writer hand work over with `PlatformServices.post`, never `Gdx.app.postRunnable`: a duplicate launcher repoints `Gdx.app` at itself, and its queue never runs (LC-1).
 - Nothing is shared and mutable across threads.
 
@@ -501,7 +503,8 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |
 | Faces | `core.art.FaceKit` (Phase 11): a `Look` from a visit's seed and the customer's gender, and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10). The dev screens draw their own (`devtools.DevFaces`), never the styles', which hold the haggle screen's customer | — | `MoodFace`; the lab's face sheet |
-| Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces |
+| Items' drawings | `core.art.ItemKit` and `ItemShapes` (Phase 15): an art kit, `shape:material`, drawn as one of 14 silhouettes in its material's colour (DESIGN §2.7, component 14). `core.ui.style.ItemTextures`, held by `Styles`, draws each kind and size once on the art worker, uploads it on the render thread, and keeps it for the styles' life: at most 40 kinds at the screens' sizes, about 4 MB at density 2. The dev tools' item sheet draws its own | — | `core.ui.ItemPicture`; the item sheet |
+| Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces, the items |
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.

@@ -12,6 +12,7 @@ import java.util.Map;
  *   <li><b>Stall:</b> "Leave the game?", Stay · Leave game; back on it is Stay (F15 AC6; Phase 14).</li>
  *   <li><b>Haggle:</b> Pause, never a walk-away (PRD §7.7, F15 AC6). While a step is saving, back waits, like
  *       any tap.</li>
+ *   <li><b>Inspect:</b> back to the haggle (Phase 15). While a look is saving, back waits, like any tap.</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
  *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
  *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>
@@ -34,14 +35,16 @@ public final class BackDispatcher {
     /**
      * @param askLeave the stall's row: "Leave the game?"
      * @param pauseHaggle the haggle's row: pause it, unless a step is saving
+     * @param closeInspect Inspect's row: back to the haggle, unless a look is saving
      * @param leaveApp the newer-save block's row: its card's safe choice, which leaves the app from the block
      */
     public BackDispatcher(ScreenRouter router, Cards cards, Runnable askLeave, Runnable pauseHaggle,
-            Runnable leaveApp) {
+            Runnable closeInspect, Runnable leaveApp) {
         this.router = router;
         this.cards = cards;
         rows.put(ScreenRouter.Kind.STALL, askLeave);
         rows.put(ScreenRouter.Kind.HAGGLE, pauseHaggle);
+        rows.put(ScreenRouter.Kind.INSPECT, closeInspect);
         rows.put(ScreenRouter.Kind.SETTINGS, router::pop);
         rows.put(ScreenRouter.Kind.NEWER_SAVE, leaveApp);
     }
