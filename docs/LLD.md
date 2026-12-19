@@ -61,7 +61,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | **player** | `PlayerState`: cash, the loan, reputation, the tier, goal progress · Low cash, Tier-up · `TakeLoan`, `CheapSellerDay`, `Upgrade` | `Wallet`, `Loan`, `Floor`, `Goal`, `Reputation`, `TierUpView` | Items, visits, auctions |
 | **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `NextCustomerView` (*Phase 12a*), `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
 | **auction** | `Lot`, `Auction`, `RivalState`, `Reveal`, sort decisions · Auction, Reveal, Sort · `OpenAuction`, `SkipAuction`, `PlaceBid`, `AuctionTick`, `LeaveAuction`, `RevealNext`, `RevealAll`, `DecideSort` | `LotFactory`, `PeekView`, `AuctionView`, `AuctionResult`, `RevealView` | Visits; the calendar |
-| **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `MorningView`, `KanakkuView`, `StallView` (composed from the others' views) | Another feature's state, except through its exposed API |
+| **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `MorningView`, `KanakkuView`, `StallView` (composed from the others' views; built in Phase 14 as `game.StallStep`, with the stall's commands in `game.StallCommands`, §3.1) | Another feature's state, except through its exposed API |
 | **records** | `Stats`, `Records`, regulars' memory, hints seen · — · `DismissHint`, `ShareStats` (no commit) | `Records.noteDeal`, `discover`, `StatsText` | Everything else: it's a sink |
 | **game** (use cases) | `GameState` (the root), `TurnRef`, owed results, save health · — · Dispatches every command | The `Game` façade, views, `Outcome`, `SaveSink` (a port it declares) | libGDX; files; Android |
 | **persist** (data access) | The file format, `SaveCodec`, `SaveMigrator`, `Invariants`, `Repairs`, `SaveLoader`, `ContentPackReader` · — · — | `SaveLoader.load`, `SaveCodec.encode`, `LoadOutcome`, the `SaveFiles` port | Screens; the rules (it stores state, never decides) |
@@ -91,7 +91,8 @@ c:\Bazaar Boss Haggle Tycoon\
 │                        content/pack.json · strings/{en,tanglish,hinglish}.json · fonts/<face>.{fnt,png} (one atlas per face, TD-36) · sfx/*.ogg
 ├─ logic/src/main/java/…/logic/
 │  ├─ kernel/  content/  stock/  player/  haggle/  auction/  day/  records/
-│  ├─ game/              Game · GameState · TurnRef · HaggleCommands … · OwedResults · SaveSink · SaveHealth · NewGame
+│  ├─ game/              Game · GameState · TurnRef · HaggleCommands · HaggleStep · RecordsCommands · OwedResult · SaveSink · SaveHealth · SaveProblem · NewGame
+│  │                     the stall (Phase 14): StallCommands · StallStep · Customers (the line: arrivals, serving, HE-7)
 │  │                     the habits and the lab (Phase 11): Habit · Habits · HabitTable · HabitMatch · HaggleLab · Replay
 │  ├─ persist/           SaveFormat · SaveCodec · SaveLoader · SaveFiles · LoadOutcome · Invariants · Repairs · ContentPackReader
 │  │  └─ migrate/        V1ToV2 … one class per step; released steps are never edited
@@ -102,10 +103,11 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, router, back, dev hook) · Launch (Phase 13a: the load, the launch cards, the loading marker) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
-│  ├─ ui/                the 13 DESIGN components · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · FaceTextures · Styles)
-│  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · TagArt)  audio/  persist/  platform/
+│  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
+│  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
-│                        stall/ (Phase 14): StallScreen (the hub; under the haggle in the router) · StallMiddle · SlotTile · Scenery (the awning and the counter) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
+│                        haggle/: HaggleScreen · HaggleMiddle · GoodsRow (the item, its worth and the tag; Phase 15) · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle)
+│                        stall/ (Phase 14): StallScreen (the hub; under the haggle in the router) · StallDisplay · StallMiddle · SlotTile · Scenery (the awning and the counter) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
@@ -138,7 +140,7 @@ flowchart TB
   end
   subgraph COREM["core: libGDX"]
     SCR["Screens per feature<br/>core.haggle, core.auction and more"]
-    UIK["core.ui<br/>the 13 DESIGN components"]
+    UIK["core.ui<br/>the 14 DESIGN components"]
     CPER["core.persist<br/>SaveWriter thread, files, settings"]
     PORTS["core.platform<br/>PlatformServices, Haptics, Sfx"]
   end
@@ -209,7 +211,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR6, DR9 the walk-away price: fixed at creation, from the item, condition and personality, never below scrap; up to 10% of the worth either side of the usual share, drawn from the game's randomness (*Phase 12a*) | `haggle.VisitFactory`; `Visit.walkAway` is final | — |
 | DR7 hidden until the deal | `HaggleView` has no walk-away field; `DealResult.verdictPrice`; `WalkedAway` carries only a lesson | The type *is* the rule |
 | DR8, DR10, DR12 respond, explain, count rounds | `haggle.HaggleRules.respond`, both ways through `haggle.Side`: which price is better for the player, which side of the line is the customer's, which way to round (Phase 9) | Each personality is its own class over `BasePersonality` (§9), its numbers in content |
-| DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities`, playing `game.Habits` through `game.HabitMatch`, which calls `HaggleRules` as `game.HaggleCommands` does (*Phase 11*); `sim.TournamentResult` scores and judges | A gate, not runtime code: `sim.Dr11NoHabitWinsTest` in `check`, and `./gradlew sim:run` writes `sim/reports/bot-tournament.csv`. Seven bots (HE-3). A bot loses to a personality when another makes at least 500 bp of the item's worth more per customer there (PRD DR11, the owner, 2026-12-06) |
+| DR11 no single habit wins | `sim.BotTournament`, over `haggle.Personalities`, playing `game.Habits` through `game.HabitMatch`, which calls `HaggleRules` as `game.HaggleCommands` does (*Phase 11*); `sim.TournamentResult` scores and judges | A gate, not runtime code: `sim.Dr11NoHabitWinsTest` in `check`, and `./gradlew sim:run` writes `sim/reports/bot-tournament.csv`. Seven bots (HE-3). A bot loses to a personality when another makes at least 500 bp of the item's worth more per customer there (PRD DR11, the owner, 2026-12-06). The bots never inspect, and a deal scores against a genuine one's worth, fake or not (*decided while building Phase 15; written here by doc check 6; accepted by the owner 2026-12-19*) |
 | DR11a careless play can lose the deal (*Phase 12a*) | The same tournament: no bot but `honest` and `last-price-first` closes every deal with every personality | A gate, not runtime code: `sim.Dr11aCarelessPlayCanLoseTest`, beside `sim.Dr11NoHabitWinsTest`, in `check`; `sim:run` prints it and exits 1 if it fails |
 | DR13 "Last price?" | `haggle.HaggleRules.lastPrice` and `refuseLastPrice`: once, on the customer's side of the line (HE-10); the counters after it hold there (`respond`) | Once is the save's `Haggle.lastPriceUsed`, so `kernel.Limits` isn't needed for it |
 | DR14 one call-back | `haggle.HaggleRules.playerWalksAway`: once a visit (`Visit.calledBack`), its chance from `callBackChanceBp` (HE-3), drawn from the game's `Rng` | — |
@@ -218,7 +220,7 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | F2's "what it's worth" and the deal against it (*Phase 12a*) | `haggle.VisitFactory.worth`, the one formula for an item's worth in its condition: the haggle view's `marketPrice`, and each `DealRecord.marketPrice` as the deal is made; `DealResult.marketGain` says which side of it the price fell | Never the walk-away price (DR7) |
 | F2's who's next (*Phase 12a*; the stall's line since Phase 14) | `game.Customers.arrive` fills the line as a haggle ends (in `game.HaggleCommands.settle`) and at Continue; `HaggleStep.next` names the first waiting, or null after the day's last | — |
 | DR40 the day's customers (*Phase 14*) | `day.DayPlanner` plans 5–8, every type each day; `game.Customers` brings them (a buyer holds an item on display from arrival) and serves one, checking the item again (HE-7); `game.StallCommands`: open, serve, Close for the day, Start Day N+1, display; the day ends at Continue after its last result (`StallCommands.endIfOver`) | `persist.Invariants`: no more wait than the line holds; outside trading, no visits, deals, plan or result; while trading at the stall, someone waits; a customer haggles exactly when their haggle is open; at most one result is owed |
-| F7's goal bar, until the stall (*Phase 12a*) | `player.Goal`: Periyappa's head start once, at a new game; only a sale's profit fills it (`addSaleProfit`, from `settle`); `GoalView` caps it at the target | — |
+| F7's goal bar (*Phase 12a*; on the stall since Phase 14) | `player.Goal`: Periyappa's head start once, at a new game; only a sale's profit fills it (`addSaleProfit`, from `settle`); `GoalView` caps it at the target | — |
 | F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen, and so does `game.HaggleCommands.continueToNext` for a result's hint, in Continue's one commit | The words are content's: `LineId.HINT_*`, voiced |
 | DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
 | DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
@@ -281,30 +283,40 @@ public final class Game {
     public TurnRef turn();                          // changes with every applied command (IN-1); in memory only
     public HaggleCommands  haggle();   public AuctionCommands auction();  public StockCommands stock();
     public DayCommands     day();      public PlayerCommands  player();   public RecordsCommands records();
-    public StallView  stall();                      // queries never commit
-    public OwedResult nextOwed();                   // LC-3: a result not yet dismissed, or null
+    public StallCommands   stall();                 // Phase 14: the stall's commands, and current(), its StallStep (a query)
+    public boolean    atStall();                    // no haggle open and no result owed: the router shows the stall
+    // LC-3: an owed result comes back through haggle().current(), first, until it's dismissed (Phase 12a–14);
+    // a separate nextOwed() waits for a second kind of owed result (the auction's, Phase 17)
     public void committed(long seqUpTo);            // from the writer, on the render thread
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
 }
 public interface SaveSink { void commit(long seq, byte[] document); }   // core.persist.SaveWriter.sinkFor(listener, poster) gives each game one; results come back through that game's own poster (LC-1)
 
+public final class StallCommands {                                   // Phase 14 (doc check 6 wrote it here)
+    public StallStep current();                                      // a query: the stall as it stands
+    public Outcome<StallStep> openStall(TurnRef t);                  // morning → trading
+    public Outcome<StallStep> serve(TurnRef t, long visitId);        // opens that customer's haggle (ServeVisit; HE-7)
+    public Outcome<StallStep> putOnDisplay(TurnRef t, long itemId, int slot);
+    public Outcome<StallStep> takeOffDisplay(TurnRef t, long itemId);
+    public Outcome<StallStep> closeForTheDay(TurnRef t);             // trading → evening; anyone waiting leaves quietly (DR40)
+    public Outcome<StallStep> startNextDay(TurnRef t);               // evening → the next morning
+}
 public final class HaggleCommands {
     public HaggleStep current();                                     // a query: what the screen shows now
-    public Outcome<HaggleView> serve(TurnRef t, long visitId);
     public Outcome<HaggleStep> offer(TurnRef t, long rupees);
     public Outcome<HaggleStep> quick(TurnRef t, HaggleView.Quick chip);   // HE-1: always in the player's favour
     public Outcome<HaggleView> askLastPrice(TurnRef t);
     public Outcome<HaggleStep> accept(TurnRef t);
     public Outcome<HaggleStep> walkAway(TurnRef t);
     public Outcome<HaggleStep> inspect(TurnRef t);                   // Phase 15: one clue more on the item on the table, for a point of patience (Q4; HE-12)
-    public Outcome<HaggleStep> continueToNext(TurnRef t);            // the slice only: dismiss the result, next seller
+    public Outcome<StallStep> continueToNext(TurnRef t);             // dismiss the result; back to the stall, whose day may end here (Phase 14)
 }
 // HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
 // and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
 // AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
-// StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · putOnDisplay(t, itemId, slot) · takeOffDisplay(t, itemId) · scrap(t, itemIds)
-// DayCommands:     startDay · endDay · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
+// StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · scrap(t, itemIds)   (display is the stall's since Phase 14)
+// DayCommands:     startDay (the auction's morning, Phase 17) · endDay (the kanakku, Phase 19) · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)
 
 // logic.persist ───────────────────────────────────────────────────────────────
@@ -508,7 +520,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.
-- **The exception:** the 13 components and the styles exist from slice 1, because DESIGN defines them before any screen does.
+- **The exception:** the components and the styles exist from slice 1, because DESIGN defines them before any screen does (13 then; the 14th, the item drawing, came with the item kit in Phase 15).
 - **No `utils` or `helpers` package.** A shared thing is named for what it holds.
 
 ---
