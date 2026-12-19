@@ -33,20 +33,19 @@ public final class Clues {
 
     /** A seller's item is inspected: its next clue is found. Null, changing nothing, when every one is. */
     public static ClueDef inspect(ItemDef item, OfferedItem offered) {
-        Check.arg(item.id().equals(offered.itemDefId()), "the item's own kind");
-        ClueDef clue = next(item, offered.cluesSeen());
-        if (clue != null) {
-            offered.see(clue.id());
-        }
-        return clue;
+        return inspect(item, offered.itemDefId(), offered.clues());
     }
 
     /** The player's own item is inspected: its next clue is found. Null, changing nothing, when every one is. */
     public static ClueDef inspect(ItemDef item, OwnedItem owned) {
-        Check.arg(item.id().equals(owned.itemDefId()), "the item's own kind");
-        ClueDef clue = next(item, owned.cluesSeen());
+        return inspect(item, owned.itemDefId(), owned.clues());
+    }
+
+    private static ClueDef inspect(ItemDef item, String itemDefId, ItemClues clues) {
+        Check.arg(item.id().equals(itemDefId), "the item's own kind");
+        ClueDef clue = next(item, clues.seen());
         if (clue != null) {
-            owned.see(clue.id());
+            clues.see(clue.id());
         }
         return clue;
     }
