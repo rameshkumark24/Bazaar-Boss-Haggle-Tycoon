@@ -6,13 +6,10 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
-import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
@@ -23,7 +20,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
-import io.github.rameshkumark24.bazaarboss.core.ui.Panel;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -44,18 +41,16 @@ import java.util.Objects;
  * with its name, worth and price tag and Inspect (Phase 15),
  * what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
  * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
- * text on a small phone), and the controls stay inside the safe insets. It renders what {@link HaggleFlow} hands
- * it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
+ * text on a small phone), and the controls stay inside the safe insets: the frame is {@link ScreenFrame}'s. It
+ * renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
  * BackDispatcher's (APP-FLOW §1.7).
  */
-public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, ScreenRouter.Screen {
+public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, ScreenRouter.Screen {
 
-    private final Styles styles;
     private final HaggleFlow flow;
     private final PlatformServices platform;
     private final BazaarSteps steps;
 
-    private final Table top = new Table();
     private final Table purse = new Table();
     private final DfLabel cash;
     private final GameButton pause;
@@ -65,9 +60,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private String hintShown;
 
     private final HaggleMiddle content;
-    private final ScrollPane scroll;
 
-    private final Panel panel;
     /** The quick chips and "Last price?": a row that wraps when it doesn't fit (XL text on a small phone). */
     private final HorizontalGroup chips = new HorizontalGroup();
     private final List<GameButton> chipButtons = new ArrayList<>();
@@ -86,19 +79,17 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     private boolean haggleDrawn;
     /** The visit whose haggle is drawn: a new customer's starts at the top of the middle, with their face. */
     private long visitDrawn = Long.MIN_VALUE;
-    private Insets insets = Insets.NONE;
     private final Rectangle excluded = new Rectangle();
 
     /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
     public HaggleScreen(Styles styles, HaggleFlow flow, PlatformServices platform, BazaarSteps steps,
             ModalQueue modals, Runnable onSettings) {
-        this.styles = styles;
+        super(styles);
         this.modals = modals;
         this.onSettings = onSettings;
         this.flow = flow;
         this.platform = platform;
         this.steps = steps;
-        setFillParent(true);
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
         cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
@@ -109,12 +100,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         top.add(purse).right();
 
         content = new HaggleMiddle(styles, flow, platform);
-        scroll = new ScrollPane(content);
-        // Never sideways: the content takes the screen's width, so a row too wide wraps instead of widening
-        // everything, and a speech line wraps at the screen's edge (DESIGN §6; DV-2).
-        scroll.setScrollingDisabled(true, false);
-        scroll.setOverscroll(false, true);
-        scroll.setupOverscroll(Space.S32, 30, 200);
+        middle(content);
 
         slider = new OfferSlider(styles).onChange(value -> {
             flow.choose(value);
@@ -129,14 +115,9 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         walk.onTap(() -> flow.walkAway(walk));
         accept.onTap(() -> flow.accept(accept));
         offer.onTap(() -> flow.offer(offer));
-        panel = new Panel(styles, true);
         panel.add(chips).growX().left().row();
         panel.add(slider).growX().padTop(Space.S16).row();
         panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
-
-        addActor(top);
-        addActor(scroll);
-        addActor(panel);
         flow.attach(this);
     }
 
@@ -150,14 +131,6 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
                 return true;
             }
         });
-    }
-
-    /** The bars and cutout, in screen pixels (DV-3; TD-35). */
-    public void setInsets(Insets next) {
-        if (!next.equals(insets)) {
-            insets = next;
-            invalidate();
-        }
     }
 
     @Override
@@ -237,8 +210,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
             String words = Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED);
             errorBanner = new Banner(styles, Banner.Kind.ERROR, words);
             // At the top of the middle, scrolled to: below a scrolled-down history it would appear out of sight.
-            scroll.setScrollY(0);
-            scroll.updateVisualScroll();
+            scrollToTop();
         }
         content.showError(errorBanner);
         if (pauseCard != null) {
@@ -250,30 +222,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
     }
 
     @Override
-    public void layout() {
-        float d = styles.density;
-        float left = insets.left / d;
-        float right = insets.right / d;
-        float topInset = insets.top / d;
-        float bottom = insets.bottom / d;
-        float width = getWidth();
-        float inner = width - left - right - 2 * Space.SIDE;
-        panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
-        panel.setWidth(width);
-        panel.invalidate();
-        panel.validate();
-        panel.invalidate();
-        float panelHeight = panel.getPrefHeight();
-        panel.setBounds(0, 0, width, panelHeight);
-        float topHeight = top.getPrefHeight();
-        top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);
-        float scrollTop = top.getY() - Space.S8;
-        // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
-        scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, scrollTop - panelHeight));
-        // Laid out here, inside this group's own validate, so wrapped lines settle in the same frame.
-        top.validate();
-        scroll.validate();
-        panel.validate();
+    protected void laidOut() {
         // DV-2: once the lines have settled, a middle that can't hold every round keeps the last two under
         // "Earlier offers". Until they have, the game draws another frame (RenderOnDemand.needsAnotherFrame).
         if (!needsLayout() && content.history().canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
@@ -305,8 +254,7 @@ public final class HaggleScreen extends WidgetGroup implements HaggleDisplay, Sc
         haggleDrawn = true;
         if (haggle.visitId() != visitDrawn) {
             visitDrawn = haggle.visitId();
-            scroll.setScrollY(0);
-            scroll.updateVisualScroll();
+            scrollToTop();
         }
         content.show(haggle);
         chips.clearChildren();

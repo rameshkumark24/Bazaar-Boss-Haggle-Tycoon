@@ -2182,6 +2182,8 @@ PROGRESS:
   6. **`rules/Dr20…Test`, `Dr21…Test` and `Dr40…Test`**, from `ItemFactoryTest`, `CluesTest`, `DayPlannerTest` and `StallCommandsTest`, none weaker.
   7. **Gradle 8.14.9:** the wrapper's URL and SHA-256; TRD §1.2's row and its source.
   8. **The proof:** `check`; `wc -l` and the greps; the emulator at M and XL with the banner, beside Phase 14's and 15's shots; `--version`.
+- **Item 1, done:** `core.ui.ScreenFrame` (117 lines) lays out the top bar, the stall's goal under it, the middle and the panel, and sets the insets; its `layout()` is final, and the haggle's DV-2 collapse and gesture exclusion run in its `laidOut()` hook. The three screens extend it: `HaggleScreen` 394 → 342 lines, `InspectScreen` 307 → 256, `StallScreen` 318 → 258. The frame's layout is the three's, line for line, so nothing moves. LLD §1.2's tree and §5's table have it. `core`'s 169 tests pass.
+- **Left:** items 2–8.
 
 ## Phase 16 — Spike: the auction on a cheap phone
 

@@ -2,13 +2,10 @@ package io.github.rameshkumark24.bazaarboss.core.haggle;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
-import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
@@ -18,9 +15,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
-import io.github.rameshkumark24.bazaarboss.core.ui.Panel;
 import io.github.rameshkumark24.bazaarboss.core.ui.PatienceMeter;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -36,21 +33,19 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
  * arrow and "Inspect", as Settings has. The middle scrolls: any error banner; the item's drawing beside its name and
  * condition, a found-out fake's scrap value, and the price on the table ({@link GoodsRow}); then its clues in the item's order, each in words once found and
  * "Not checked yet" until then. The bottom panel: the customer's patience, what a look costs, and "Look closer",
- * the one marigold button, or "Back to the haggle" once every clue is found (DESIGN §2.7, "Items and Inspect").
+ * the one marigold button, or "Back to the haggle" once every clue is found (DESIGN §2.7, "Items and Inspect"),
+ * in the frame every screen has ({@link ScreenFrame}).
  * It renders the haggle's step, as the haggle does, and decides nothing: {@link HaggleFlow} sends each look, and
  * closes Inspect when one takes the customer's last point of patience (HE-12).
  */
-public final class InspectScreen extends WidgetGroup implements HaggleDisplay, ScreenRouter.Screen {
+public final class InspectScreen extends ScreenFrame implements HaggleDisplay, ScreenRouter.Screen {
 
-    private final Styles styles;
     private final HaggleFlow flow;
     private final ModalQueue modals;
     private final Runnable onSettings;
 
-    private final Table top = new Table();
     private final GameButton up;
     private final Table middle = new Table();
-    private final ScrollPane scroll;
     private final Cell<Actor> errorRow;
     private final ItemPicture picture;
     private final DfLabel name;
@@ -61,7 +56,6 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
     private final GoodsRow item;
     private final Table clues = new Table();
 
-    private final Panel panel;
     private final PatienceMeter patience;
     private final DfLabel cost;
     /** "Look closer", or "Back to the haggle" once every clue is found. */
@@ -70,16 +64,14 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
     private HaggleView view;
     private SaveProblem errorShown;
     private ModalCard pauseCard;
-    private Insets insets = Insets.NONE;
 
     /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
     public InspectScreen(Styles styles, HaggleFlow flow, PlatformServices platform, ModalQueue modals,
             Runnable onSettings) {
-        this.styles = styles;
+        super(styles);
         this.flow = flow;
         this.modals = modals;
         this.onSettings = onSettings;
-        setFillParent(true);
 
         up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(flow::closeInspect);
         top.add(up).left();
@@ -104,24 +96,15 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
         middle.add(new DfLabel(styles, Strings.text(Strings.CLUES), Type.LABEL, Palette.TEXT)).left()
                 .padTop(Space.BETWEEN).row();
         middle.add(clues).growX().padTop(Space.S12).padBottom(Space.S16).row();
-        scroll = new ScrollPane(middle);
-        // Never sideways: a line too long wraps at the screen's edge (DESIGN §6).
-        scroll.setScrollingDisabled(true, false);
-        scroll.setOverscroll(false, true);
-        scroll.setupOverscroll(Space.S32, 30, 200);
+        middle(middle);
 
         patience = new PatienceMeter(styles);
         cost = wrapped(new DfLabel(styles, "", Type.BODY, Palette.TEXT));
         look = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LOOK_CLOSER));
         look.onTap(this::lookOrBack);
-        panel = new Panel(styles, true);
         panel.add(patience).growX().left().row();
         panel.add(cost).growX().left().padTop(Space.S8).row();
         panel.add(new ActionRow(false).button(look)).growX().padTop(Space.S16);
-
-        addActor(top);
-        addActor(scroll);
-        addActor(panel);
     }
 
     private static DfLabel wrapped(DfLabel label) {
@@ -144,14 +127,6 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
     public void shown() {
         pauseCard = null;
         flow.attach(this);
-    }
-
-    @Override
-    public void setInsets(Insets next) {
-        if (!next.equals(insets)) {
-            insets = next;
-            invalidate();
-        }
     }
 
     @Override
@@ -262,8 +237,7 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
             errorRow.setActor(new Banner(styles, Banner.Kind.ERROR, words));
             errorRow.padBottom(Space.BETWEEN);
             // At the top of the middle, scrolled to, so it's never out of sight.
-            scroll.setScrollY(0);
-            scroll.updateVisualScroll();
+            scrollToTop();
         }
         if (pauseCard != null) {
             // Its line says whether the haggle is saved, and a commit still running when Pause opened can fail.
@@ -278,30 +252,5 @@ public final class InspectScreen extends WidgetGroup implements HaggleDisplay, S
         boolean open = view != null && !modals.isShowing();
         up.setDisabled(!open);
         look.setDisabled(!open);
-    }
-
-    @Override
-    public void layout() {
-        float d = styles.density;
-        float left = insets.left / d;
-        float right = insets.right / d;
-        float topInset = insets.top / d;
-        float bottom = insets.bottom / d;
-        float width = getWidth();
-        float inner = width - left - right - 2 * Space.SIDE;
-        panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
-        panel.setWidth(width);
-        panel.invalidate();
-        panel.validate();
-        panel.invalidate();
-        float panelHeight = panel.getPrefHeight();
-        panel.setBounds(0, 0, width, panelHeight);
-        float topHeight = top.getPrefHeight();
-        top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);
-        // What doesn't fit between the top and the panel scrolls: it reflows, and never clips (DESIGN §6).
-        scroll.setBounds(left + Space.SIDE, panelHeight, inner, Math.max(0, top.getY() - Space.S8 - panelHeight));
-        top.validate();
-        scroll.validate();
-        panel.validate();
     }
 }
