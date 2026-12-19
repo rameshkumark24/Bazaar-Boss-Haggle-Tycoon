@@ -156,15 +156,13 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
     /**
      * What the panel says a look costs (Q4): a point of the customer's patience; when it's their last, that they'll
-     * leave (HE-12); with nothing left to find, that every clue is checked.
+     * leave (HE-12), as the view says; with nothing left to find, that every clue is checked.
      */
     static String costLineId(HaggleView haggle) {
-        InspectView inspect = haggle.inspect();
-        if (!inspect.moreToFind()) {
+        if (!haggle.inspect().moreToFind()) {
             return Strings.ALL_CHECKED;
         }
-        boolean last = haggle.patience() <= inspect.patienceCost();
-        return haggle.aboutCustomer(last ? Strings.LOOK_LAST : Strings.LOOK_COSTS);
+        return haggle.aboutCustomer(haggle.lookEndsHaggle() ? Strings.LOOK_LAST : Strings.LOOK_COSTS);
     }
 
     /** One row a clue, in the item's order: its kind, then what it showed, or "Not checked yet" (F4 AC1). */
