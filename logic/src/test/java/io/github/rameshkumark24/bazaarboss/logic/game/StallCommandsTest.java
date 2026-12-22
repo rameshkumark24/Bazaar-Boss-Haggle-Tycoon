@@ -118,6 +118,40 @@ class StallCommandsTest {
     }
 
     /**
+     * An empty slot offers only what it can take. The customer the kanakku teased may hold an item that's off
+     * display (DR27), and that one can't be put on (HE-7).
+     */
+    @Test
+    void anEmptySlot_neverOffersAnItemACustomerHolds() {
+        for (long seed = 1; seed <= 80; seed++) {
+            RecordingSink saves = new RecordingSink();
+            Game game = Play.toTheEvening(seed, saves, 20);
+            if (!Saves.pack().teaser(Play.state(saves).records().pendingTeaserId()).wants()) {
+                continue;
+            }
+            game.day().close(game.turn());
+            for (StallStep.Slot slot : game.stall().current().slots()) {
+                if (slot.item() != null) {
+                    assertTrue(game.stall().takeOffDisplay(game.turn(), slot.item().itemId()).isOk());
+                }
+            }
+            game.stall().startNextDay(game.turn());
+            StallStep open = game.stall().openStall(game.turn()).view();
+            int held = 0;
+            for (StallStep.Item item : open.offDisplay()) {
+                held += item.spokenFor() ? 1 : 0;
+            }
+            assertEquals(1, held, "seed " + seed + ": the teased customer holds one, off display");
+            assertEquals(open.offDisplay().size() - 1, open.canPutOn().size(), "seed " + seed);
+            for (StallStep.Item item : open.canPutOn()) {
+                assertFalse(item.spokenFor(), "seed " + seed);
+            }
+            return;
+        }
+        throw new AssertionError("no evening in 80 said someone wants something");
+    }
+
+    /**
      * Items move on and off display from the stall (F6 AC2; Phase 14's owner decision): a taken-off item waits in
      * the godown, an empty slot takes it, and an occupied slot doesn't. An item a waiting buyer holds stays.
      */

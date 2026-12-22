@@ -149,7 +149,7 @@ final class StallMiddle extends Table {
 
     private void showSlots(StallStep step) {
         slots.clearChildren();
-        boolean somethingToPut = !step.offDisplay().isEmpty();
+        boolean somethingToPut = !step.canPutOn().isEmpty();
         int column = 0;
         for (StallStep.Slot slot : step.slots()) {
             StallStep.Item item = slot.item();

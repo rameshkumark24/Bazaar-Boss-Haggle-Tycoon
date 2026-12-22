@@ -76,7 +76,7 @@ final class KanakkuMiddle extends Table {
         if (best == null) {
             boolean none = day.deals().isEmpty();
             part(text(Strings.text(none ? Strings.NO_DEALS : Strings.NO_PROFIT), Type.TITLE, Palette.TEXT), Space.S4);
-            if (none || boughtSomething(day)) {
+            if (none || day.onlyBought()) {
                 part(text(Strings.text(none ? Strings.NO_DEALS_BODY : Strings.NO_PROFIT_BODY), Type.BODY,
                         Palette.TEXT_MUTED), Space.S4);
             }
@@ -160,15 +160,6 @@ final class KanakkuMiddle extends Table {
             row.note(Strings.text(Strings.FOUND_OUT));
         }
         return row;
-    }
-
-    private static boolean boughtSomething(KanakkuView day) {
-        for (KanakkuView.Deal deal : day.deals()) {
-            if (deal.bought()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void part(Actor actor, float above) {

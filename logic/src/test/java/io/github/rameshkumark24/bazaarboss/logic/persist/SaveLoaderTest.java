@@ -169,6 +169,27 @@ class SaveLoaderTest {
         assertNewer(Saves.withJson(unknownItem), 1);
     }
 
+    /** A teaser, or a best deal's item, this content doesn't have: the kanakku looks both up, and would crash. */
+    @Test
+    void aTeaserOrABestDealThisContentDoesntHave_isNewer() {
+        String json = Saves.json(SaveCodecTest.richSave());
+        String teaser = json.replaceFirst("\"pendingTeaserId\":(null|\"[a-z0-9_]+\")",
+                "\"pendingTeaserId\":\"teaser_from_later\"");
+        assertNotEquals(json, teaser);
+        assertNewer(Saves.withJson(teaser), 1);
+        // A played day whose best deal is set; its own deals keep their items, so only the best deal's is unknown.
+        RecordingSink sink = new RecordingSink();
+        long seed = 1;
+        do {
+            Play.toTheEvening(seed, sink, 20);
+        } while (Play.state(sink).records().bestDealEver() == null && ++seed <= 40);
+        String played = Saves.json(sink.last());
+        String best = played.replaceFirst("(\"bestDealEver\":\\{[^}]*\"itemDefId\":)\"[a-z0-9_]+\"",
+                "$1\"silver_lamp\"");
+        assertNotEquals(played, best, "a day with a sale sets the best deal ever");
+        assertNewer(Saves.withJson(best), 1);
+    }
+
     private void assertNewer(byte[] document, int thisVersionCode) {
         MemorySaveFiles files = new MemorySaveFiles().put(SaveFiles.Slot.GAME, document);
         LoadOutcome outcome = loader.load(files, Saves.pack(), thisVersionCode);

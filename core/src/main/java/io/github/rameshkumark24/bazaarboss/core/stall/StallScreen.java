@@ -157,11 +157,11 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         showCard(card.onBack(this::hideCard).done());
     }
 
-    /** An empty slot: the items off display, to choose one for it (F6 AC2). Close is back's. */
+    /** An empty slot: the items it can take, to choose one for it (F6 AC2, HE-7). Close is back's. */
     @Override
     public void emptySlot(int slot) {
         Table items = new Table();
-        for (StallStep.Item item : step.offDisplay()) {
+        for (StallStep.Item item : step.canPutOn()) {
             long id = item.itemId();
             ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit());
             items.add(new ListRow(styles, picture, Strings.text(item.itemLineId()), Strings.condition(item.condition()),
