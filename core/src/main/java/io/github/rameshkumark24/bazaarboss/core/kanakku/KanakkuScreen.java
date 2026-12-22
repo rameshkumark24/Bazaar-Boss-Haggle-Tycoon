@@ -99,7 +99,8 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     public void render(DayStep step) {
         purse.show(step.cash());
         day.show(step);
-        teaser.setText(Strings.text(step.kanakku().teaserLineId()));
+        String promise = step.kanakku().teaserLineId();
+        teaser.setText(promise == null ? "" : Strings.text(promise));
         actions.clearChildren();
         if (step.canUpgrade()) {
             actions.add(new ActionRow(true).button(later).button(upgrade)).growX();

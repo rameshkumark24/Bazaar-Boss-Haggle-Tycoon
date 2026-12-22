@@ -87,6 +87,50 @@ class Dr27TheTeaserIsAPromiseTest {
         throw new AssertionError("no evening in 80 said someone wants something");
     }
 
+    /**
+     * Inspecting never breaks it: when all the player has in the category turns out to be fake that evening, the
+     * customer still comes for it, and what to ask for it is the player's choice (DR22).
+     */
+    @Test
+    void dr27_withTheItemFoundOutSince_theyStillComeForIt() {
+        // Ten such evenings, not one: an ordinary customer of that type can want the same thing by chance.
+        int promised = 0;
+        for (long seed = 1; seed <= 600 && promised < 10; seed++) {
+            RecordingSink sink = new RecordingSink();
+            Game game = Play.toTheEvening(seed, sink, 20);
+            TeaserDef teaser = pending(sink);
+            if (!teaser.wants()) {
+                continue;
+            }
+            game.day().close(game.turn());
+            boolean allFake = true;
+            for (OwnedItem item : Play.state(sink).godown().items()) {
+                if (fits(teaser, item)) {
+                    while (game.stock().inspect(game.turn(), item.id()).isOk()) {
+                        // Every clue: free for the player's own.
+                    }
+                    allFake &= Play.state(sink).godown().item(item.id()).knownFake();
+                }
+            }
+            if (!allFake) {
+                continue;
+            }
+            game.stall().startNextDay(game.turn());
+            game.stall().openStall(game.turn());
+            GameState opened = Play.state(sink);
+            Visit first = opened.day().waiting().get(0);
+            assertEquals(teaser.customerTypeId(), first.customerTypeId(), "seed " + seed);
+            assertEquals(Direction.BUYS, first.direction(), "seed " + seed + ": they want something, as promised");
+            assertTrue(fits(teaser, opened.godown().item(first.wantsItemId())), "seed " + seed);
+            promised++;
+        }
+        assertEquals(10, promised, "evenings that promised someone a fake the player then found out");
+    }
+
+    private static boolean fits(TeaserDef teaser, OwnedItem item) {
+        return Packs.slice().item(item.itemDefId()).categoryId().equals(teaser.wantsCategoryId());
+    }
+
     private static TeaserDef pending(RecordingSink sink) {
         TeaserDef teaser = Packs.slice().teaser(Play.state(sink).records().pendingTeaserId());
         assertNotNull(teaser, "every evening has a teaser");

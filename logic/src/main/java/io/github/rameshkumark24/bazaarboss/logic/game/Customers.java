@@ -101,8 +101,9 @@ final class Customers {
     /**
      * The customer the last kanakku teased, first in the line (DR27): a seller with the item it named, or a buyer who
      * wants one of the player's in its category: on display if there is one, or else from the godown, since they were
-     * promised it. If the player has scrapped the last of it since, nothing is left to want, and that type comes as
-     * on any day.
+     * promised it. When all of those are fakes the player has found out since, they still want one: inspecting never
+     * breaks a promise, and what to ask for it is the player's choice (DR22). If the player has scrapped the last of
+     * it, nothing is left to want, and that type comes as on any day.
      */
     static void arriveTeased(GameState state, ContentPack pack, TeaserDef teaser) {
         CustomerTypeDef type = pack.customerType(teaser.customerTypeId());
@@ -115,8 +116,9 @@ final class Customers {
         }
         OwnedItem wanted = null;
         for (OwnedItem item : state.godown().items()) {
-            boolean fits = sellable(item) && pack.item(item.itemDefId()).categoryId().equals(teaser.wantsCategoryId());
-            if (fits && (wanted == null || (wanted.displaySlot() == null && item.displaySlot() != null))) {
+            boolean fits = !item.reserved()
+                    && pack.item(item.itemDefId()).categoryId().equals(teaser.wantsCategoryId());
+            if (fits && (wanted == null || promisedBefore(item, wanted))) {
                 wanted = item;
             }
         }
@@ -124,6 +126,14 @@ final class Customers {
             state.day().takeNextToCome();
             state.day().queue(buyerFor(state, pack, type, wanted));
         }
+    }
+
+    /** Whether a teased buyer asks for this one rather than that: not a known fake first, then one on display. */
+    private static boolean promisedBefore(OwnedItem item, OwnedItem other) {
+        if (item.knownFake() != other.knownFake()) {
+            return !item.knownFake();
+        }
+        return item.displaySlot() != null && other.displaySlot() == null;
     }
 
     /** The categories the player could sell from tomorrow: what a teaser may say someone wants (DR27). */

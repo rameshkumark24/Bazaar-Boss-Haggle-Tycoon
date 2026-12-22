@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -101,6 +102,17 @@ public final class StallStep {
     /** The items in the godown and not on display, oldest first: what an empty slot can take (F6 AC2). */
     public List<Item> offDisplay() {
         return stock.offDisplay;
+    }
+
+    /** Those of them an empty slot can take: not one a waiting customer has asked for (HE-7). */
+    public List<Item> canPutOn() {
+        List<Item> free = new ArrayList<>();
+        for (Item item : stock.offDisplay) {
+            if (!item.spokenFor()) {
+                free.add(item);
+            }
+        }
+        return free;
     }
 
     /** The customers waiting, in the order they came. */

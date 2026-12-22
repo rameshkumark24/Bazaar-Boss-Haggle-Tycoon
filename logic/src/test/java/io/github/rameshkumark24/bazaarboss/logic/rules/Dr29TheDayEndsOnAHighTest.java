@@ -54,6 +54,14 @@ class Dr29TheDayEndsOnAHighTest {
         assertTrue(day.soldBefore());
     }
 
+    /** "What you bought can sell tomorrow." is true only when nothing was sold: a lamp resold at a loss is gone. */
+    @Test
+    void whatWasBought_canSellTomorrow_onlyIfNothingWasSold() {
+        assertTrue(view(Arrays.asList(bought(1, 400), bought(2, 300)), null).onlyBought());
+        assertFalse(view(Arrays.asList(bought(1, 600), sold(2, 600, 500)), null).onlyBought());
+        assertFalse(view(Collections.<DealRecord>emptyList(), null).onlyBought(), "no deals has its own words");
+    }
+
     /** "No deals today", still followed by the teaser; and before any sale, no best deal ever (F10). */
     @Test
     void aDayWithNoDeals_stillEndsOnTheTeaser() {

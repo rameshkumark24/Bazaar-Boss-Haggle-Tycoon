@@ -171,6 +171,14 @@ public final class SaveLoader {
                 return "unknown item " + item.itemDefId();
             }
         }
+        DealRecord best = state.records().bestDealEver();
+        if (best != null && !pack.hasItem(best.itemDefId())) {
+            return "unknown item " + best.itemDefId() + ", in the best deal ever";
+        }
+        String teaserId = state.records().pendingTeaserId();
+        if (teaserId != null && pack.teaser(teaserId) == null) {
+            return "unknown teaser " + teaserId;
+        }
         return null;
     }
 

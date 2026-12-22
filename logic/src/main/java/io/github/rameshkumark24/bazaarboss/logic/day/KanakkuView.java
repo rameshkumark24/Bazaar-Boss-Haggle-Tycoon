@@ -120,6 +120,17 @@ public final class KanakkuView {
         return best != null && bestEver != null && best.seq == bestEver.seq;
     }
 
+    /** Whether today's deals were all purchases: only then is what was bought still there to sell tomorrow. */
+    public boolean onlyBought() {
+        for (Deal deal : deals) {
+            if (!deal.bought()) {
+                return false;
+            }
+        }
+        return !deals.isEmpty();
+    }
+
+    /** Tomorrow's teaser, or null: this evening's save has none, and the day ends without one. */
     public String teaserLineId() {
         return teaserLineId;
     }
