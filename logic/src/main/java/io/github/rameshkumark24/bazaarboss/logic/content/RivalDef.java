@@ -34,6 +34,8 @@ public final class RivalDef {
     public RivalDef(String id, String nameLineId, Gender gender, long budgetMin, long budgetMax, int riskBp,
             List<String> favouriteCategoryIds) {
         Check.arg(ContentPack.isValidId(id), "a content id is lowercase, 2–40 characters: " + id);
+        Check.arg(!"none".equals(id) && !"player".equals(id),
+                id + ": an auction's leader is none, player or a rival's id, so a rival can't be called that");
         Check.arg(nameLineId != null, id + ": a rival has a name line");
         Check.arg(gender != null, id + ": a rival has a gender, for their face");
         Check.arg(budgetMin >= 1 && budgetMin <= budgetMax,
