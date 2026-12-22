@@ -12,7 +12,10 @@ public final class TapGuard {
 
     /** What the guard tells the screen. */
     public interface Display {
-        /** Busy while a commit runs; {@code tapped} is the control that started it, or null. */
+        /**
+         * Busy while a commit runs: every control ignores taps. {@code tapped}, the control that started it or null,
+         * says "Saving…" after 400 ms.
+         */
         void busy(boolean busy, Object tapped);
     }
 

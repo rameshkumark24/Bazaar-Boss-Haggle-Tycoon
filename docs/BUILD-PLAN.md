@@ -2355,7 +2355,8 @@ PROGRESS:
   4. **The proof:** `check`, the greps and `wc -l`, then the emulator at M against Phase 15a's and 17's screenshots; the docs (LLD §1.2, §2.4, §5, §9; EDGE-CASES LC-6, HE-6).
 - **Item 1 done (2026-12-22), K27:** both tests failed first, on their own assertions ("a result outranks Pause" and "it comes up paused"), then passed; the 8 `AuctionFlowTest` cases and the other flow tests pass, no existing assertion touched. Seen on the emulator at M: the peek, Pause, Settings and back to Pause, "Leave the auction?" and Stay, the shade, a bid, the result and Continue, with nothing in the crash buffer.
 - **Found while fixing it:** a result that lands while Settings covers the haggle opens its card over Settings, and its Continue then takes Settings away instead of the haggle (by reading; it needs Settings tapped within one save). The auction doesn't do it, since item 1 holds its cards back while it's covered. The haggle's is outside this phase: K28.
-- **Left:** items 2–4.
+- **Item 2 done (2026-12-22):** `core.app.ScreenFlow` holds `saved`, `saveFailed`, the busy check and what the screen is told, once; `HaggleFlow` (351 → 322 lines), `StallFlow` and `AuctionFlow` extend it, and their displays share `ScreenFlow.Display`. `core`'s 177 tests pass, no existing assertion touched. On the emulator, 15 shots of the stall, the haggle, Inspect and Settings match item 1's build to the pixel, and the auction's 11 differ only in its moving time bar and countdown.
+- **Left:** items 3 and 4.
 
 ## Phase 18 — The Reveal, Sort and the godown
 

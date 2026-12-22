@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
-import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
-import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
+import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -9,15 +8,12 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 
 /**
  * The stall screen's side of the game (PRD F6; Phase 14), as {@code HaggleFlow} is the haggle's: each command goes
- * with the turn it last showed (IN-1), and its step shows once it's saved (TapGuard). Serving a customer opens
- * their haggle over the stall; the haggle's Continue brings the stall back ({@link #backAtStall}). It outlives its
- * screen, so a rebuilt screen shows exactly this (LC-2).
+ * with the turn it last showed (IN-1), and its step shows once it's saved ({@link ScreenFlow}). Serving a customer
+ * opens their haggle over the stall; the haggle's Continue brings the stall back ({@link #backAtStall}). It outlives
+ * its screen, so a rebuilt screen shows exactly this (LC-2).
  */
-public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
+public final class StallFlow extends ScreenFlow<StallDisplay> {
 
-    private final Game game;
-    private final TapGuard guard = new TapGuard(this);
-    private StallDisplay display;
     private StallStep shown;
     /** Opens the haggle of the customer just served: the app pushes its screen. */
     private Runnable toHaggle = () -> { };
@@ -27,7 +23,7 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
     private Runnable toAuction = () -> { };
 
     public StallFlow(Game game) {
-        this.game = game;
+        super(game);
         this.shown = game.stall().current();
     }
 
@@ -50,7 +46,7 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
     public void attach(StallDisplay screen) {
         display = screen;
         screen.render(shown);
-        screen.busy(guard.isBusy(), null);
+        screen.busy(isBusy(), null);
         screen.saveHealth(game.saveHealth());
     }
 
@@ -72,7 +68,7 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
         }
         Outcome<AuctionStep> outcome = game.auction().open(shown.turn());
         if (outcome.isOk()) {
-            guard.hold(outcome.view().turn(), toAuction, tapped);
+            hold(outcome.view().turn(), toAuction, tapped);
         } else {
             show(game.stall().current());
         }
@@ -118,43 +114,14 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
         show(step);
     }
 
-    /** From the writer, through {@link SaveResults}, once the game knows. */
-    @Override
-    public void saved(long seqUpTo) {
-        guard.committed(seqUpTo);
-        if (display != null) {
-            display.saveHealth(game.saveHealth());
-        }
-    }
-
-    /** From the writer, through {@link SaveResults}, once the game knows: play goes on, and the banner says why. */
-    @Override
-    public void saveFailed(long seq) {
-        guard.failed(seq);
-        if (display != null) {
-            display.saveHealth(game.saveHealth());
-        }
-    }
-
-    public boolean isBusy() {
-        return guard.isBusy();
-    }
-
-    @Override
-    public void busy(boolean busy, Object tapped) {
-        if (display != null) {
-            display.busy(busy, tapped);
-        }
-    }
-
     private boolean canAct() {
-        return !guard.isBusy();
+        return !isBusy();
     }
 
     private void submit(Outcome<StallStep> outcome, Object tapped) {
         if (outcome.isOk()) {
             StallStep step = outcome.view();
-            guard.hold(step.turn(), () -> show(step), tapped);
+            hold(step.turn(), () -> show(step), tapped);
         } else {
             // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
             show(game.stall().current());
