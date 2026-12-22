@@ -2250,7 +2250,7 @@ PROGRESS:
 
 ## Phase 17 — The auction
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Each morning: a 10-second peek, then live bidding against two rivals. The hammer, and the result with every rival's estimate. Leaving costs nothing. A won lot goes into stock.
 
@@ -2288,6 +2288,16 @@ DEPENDS ON: Phases 14, 15, 15a and 16 (*15a: doc check 6, accepted by the owner 
 PLAN MODE: No.
 
 PROGRESS:
+- **Branch** `phase-17-auction`, cut from `main` at `6495336` (PR #31's merge, after #30: Phases 15a and 16), 2026-12-22.
+- **Read against the docs, before building:** DESIGN has no auction screen yet, so it's built from §2.7's components and written into DESIGN as it's decided. The numbers PRD and TRD leave to tuning are assumed here, each [A], and go into TRD's tuning table. F5 AC7's "walk-in sellers come instead" is read as: the day's customers come as on any day (DR40 brings a walk-in seller every day), and the cash is as it was. `StateReader`'s refusal of an auction still says "Phase 15".
+- **The assumptions [A]**, tuning, not rules: a lot of 4–6 items drawn as sellers' are (`ItemFactory`, rarity and fakes as F4); the peek shows 2 of them; bids rise by ₹50 or ₹100 (APP-FLOW §2.2), from an opening price of a third of the peek's worth; the countdown is 5 s, starting again at every bid; each rival values the lot at the peek's worth times the lot's size over the peek's (it sees nothing more, DR16), moved by its own error, more for its favourite categories, and stops past its estimate or its budget; a rival answers a bid after 0.8–2.5 s; the godown's soft limit is 60 (PRD §7.6). The auction's own tuning goes in `tuning.json`, the rivals in a new `content/rivals.json`.
+- **The plan** (PLAN MODE No; a commit after each item):
+  1. **Content:** `rivals.json` (2 rivals: name, budget range, risk, favourite categories, face kit), the auction's tuning, the `ui_` lines (English in every voice, F13); `ContentPack.rivals()` and `Tuning.Auction`; the validator checks them. TRD §4.4 and the tuning table.
+  2. **`logic.auction`:** `Lot` and `LotFactory` (fixed before the peek, DR15); `RivalState`; `Auction`; `AuctionRules` (the peek, the rivals' step from the peek only, DR16; a bid must beat the last, never over the cash, never while leading, never with a full godown, DR17, HE-4, HE-8; leaving pays nothing, DR18; the estimates after, DR19; a tick moves at most 100 ms, HE-5; a resumed auction starts its countdown again in full, HE-6); `PeekView`, `AuctionView`, `AuctionResult`. Tests `rules/Dr15…Dr19`, `He04…He06`.
+  3. **`game.AuctionCommands` and the morning:** one auction a morning; open, skip, bid, tick, leave, pause and continue; a won lot into the godown, the price paid once (F5 AC5), each item's cost its share of the price by worth; the owed auction result (LC-3); a commit at the auction's every change but the countdown's (TRD §4.5: at every bid), so a tick between bids commits nothing. LLD §3.1.
+  4. **The save:** the auction written and read, its invariants (only in the morning; the leader, the bids, the budgets and the peek hold), the v1 fixture made again (`SaveFormat`'s rule).
+  5. **`core.auction`:** `AuctionFlow` (the frame's tick, clamped; taps before the tick in a frame, HE-6; a pause on focus loss, LC-6, and in the background, F5 AC8); `AuctionScreen` on `ScreenFrame`: the rivals' faces, the peek and the hidden items, the price and who leads, the countdown, the bid buttons ("You lead", "Not enough cash", "Godown full"); Pause hides the peek (HE-11); back asks "Leave the auction?" (DR18, DESIGN §6); the result card with every rival's estimate; a won lot's one-line card. The stall's morning: "Go to the auction" and "Open the stall"; once done, "Next auction: tomorrow morning". DESIGN gets the screen.
+  6. **The proof:** `check`; the kill in the last second; every state at M and XL; the shade for 5 s; F5's ACs.
 
 ## Phase 18 — The Reveal, Sort and the godown
 
