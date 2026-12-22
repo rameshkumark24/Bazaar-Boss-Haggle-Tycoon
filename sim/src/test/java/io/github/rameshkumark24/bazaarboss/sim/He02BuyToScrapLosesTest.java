@@ -23,7 +23,8 @@ class He02BuyToScrapLosesTest {
     @BeforeAll
     static void buyAndScrap() throws IOException, ContentFormatException {
         ContentPack pack = ContentPackReader.fromSources(read("content/items.json"), read("content/customers.json"),
-                read("content/rivals.json"), read("content/market.json"), read("content/tuning.json"));
+                read("content/rivals.json"), read("content/teasers.json"),
+                read("content/market.json"), read("content/tuning.json"));
         result = BuyToScrap.run(pack, BotTournament.SEEDS);
     }
 

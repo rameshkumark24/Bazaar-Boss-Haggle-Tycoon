@@ -128,7 +128,7 @@ final class Cards {
 
     /** "+₹80 profit" or "−₹365 loss": the word always comes with the colour (DESIGN §2.3, rule 2). */
     static String profitLine(long profit) {
-        return profit < 0 ? Strings.price(Strings.LOSS, -profit) : Strings.price(Strings.PROFIT, profit);
+        return Strings.profit(profit);
     }
 
     /** "−3 reputation: lowballed a collector.", or null when reputation didn't move (F8 AC1). */

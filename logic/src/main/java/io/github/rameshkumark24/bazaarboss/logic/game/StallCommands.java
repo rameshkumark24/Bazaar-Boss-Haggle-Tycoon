@@ -2,15 +2,19 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPlanner;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.day.Teasers;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 
@@ -41,10 +45,16 @@ public final class StallCommands {
         }
         GameState state = game.state();
         Tuning.Stall stall = game.pack().tuning().stall();
+        // What the last kanakku promised comes first, so it happens whatever the player does next (DR27).
+        TeaserDef teaser = game.pack().teaser(state.records().pendingTeaserId());
+        state.records().keepTeaser();
         state.day().open(DayPlanner.plan(state.rng(), Customers.typeIds(game.pack()), stall.customersMin(),
-                stall.customersMax(), null));
+                stall.customersMax(), teaser == null ? null : teaser.customerTypeId()));
+        if (teaser != null) {
+            Customers.arriveTeased(state, game.pack(), teaser);
+        }
         Customers.arrive(state, game.pack());
-        endIfOver(state);
+        endIfOver(state, game.pack());
         return commit(null);
     }
 
@@ -66,7 +76,7 @@ public final class StallCommands {
             return commit(null);
         }
         Customers.arrive(state, game.pack());
-        endIfOver(state);
+        endIfOver(state, game.pack());
         return commit(LineId.STALL_CUSTOMER_LEFT);
     }
 
@@ -97,7 +107,7 @@ public final class StallCommands {
         if (refused != null) {
             return Outcome.rejected(refused);
         }
-        endDay(game.state());
+        endDay(game.state(), game.pack());
         return commit(null);
     }
 
@@ -115,19 +125,20 @@ public final class StallCommands {
     }
 
     /** The day ends when its last customer has gone: nobody waits, and nobody else is to come (DR40). */
-    static void endIfOver(GameState state) {
+    static void endIfOver(GameState state, ContentPack pack) {
         DayState day = state.day();
         if (day.phase() == DayPhase.TRADING && day.haggle() == null && state.owed().isEmpty()
                 && day.waiting().isEmpty() && day.toCome().isEmpty()) {
-            endDay(state);
+            endDay(state, pack);
         }
     }
 
     /**
      * The day ends (F6 AC5; TRD §4.8): anyone waiting leaves quietly and lets go of their item, the day's deals
-     * feed the best deal ever, and today is cleared. The backups rotate once this commit is on disk (core's).
+     * feed the best deal ever, the buyers of fakes the player missed find out (Q5), and tomorrow's teaser is drawn
+     * (DR27). Today is cleared, and its kanakku opens (F10). The backups rotate once this commit is on disk (core's).
      */
-    static void endDay(GameState state) {
+    private static void endDay(GameState state, ContentPack pack) {
         DayState day = state.day();
         for (Visit visit : day.waiting()) {
             if (visit.direction() == Direction.BUYS) {
@@ -139,7 +150,14 @@ public final class StallCommands {
             visit.leaveQuietly();
         }
         state.records().noteDayDeals(day.deals());
-        day.end();
+        int foundOut = 0;
+        for (DealRecord deal : day.deals()) {
+            if (deal.unknownFake()) {
+                foundOut += Reputation.change(state.player(), pack.tuning().reputation().foundOut());
+            }
+        }
+        day.end(foundOut);
+        state.records().tease(Teasers.pick(pack.teasers(), Customers.sellableCategories(state, pack), state.rng()).id());
         state.stats().noteDayFinished();
     }
 
@@ -157,7 +175,7 @@ public final class StallCommands {
 
     private Display display() {
         ContentPack pack = game.pack();
-        return new Display(game.state().godown(), pack.tuning().stall().displaySlots());
+        return new Display(game.state().godown(), game.state().displaySlots(pack));
     }
 
     private Outcome<StallStep> commit(String noticeLineId) {

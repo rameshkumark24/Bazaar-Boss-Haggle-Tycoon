@@ -22,6 +22,7 @@ public final class StallStep {
     private final List<Waiting> waiting;
     private final boolean haggling;
     private final boolean covered;
+    private final boolean kanakkuOpen;
     private final String noticeLineId;
     private final Stock stock;
     private final boolean auctionAvailable;
@@ -29,8 +30,8 @@ public final class StallStep {
 
     /** @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18) */
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, Stock stock,
-            List<Waiting> waiting, boolean haggling, boolean covered, String noticeLineId, boolean auctionAvailable,
-            boolean auctionDone) {
+            List<Waiting> waiting, boolean haggling, boolean covered, boolean kanakkuOpen, String noticeLineId,
+            boolean auctionAvailable, boolean auctionDone) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -41,6 +42,7 @@ public final class StallStep {
         this.waiting = Collections.unmodifiableList(waiting);
         this.haggling = haggling;
         this.covered = covered;
+        this.kanakkuOpen = kanakkuOpen;
         this.noticeLineId = noticeLineId;
         this.auctionAvailable = auctionAvailable;
         this.auctionDone = auctionDone;
@@ -86,6 +88,11 @@ public final class StallStep {
         return goal;
     }
 
+    /** Whether the stall is a shop now (F7 AC3): its next goal is no longer the shop. */
+    public boolean shop() {
+        return goal.kind() != GoalView.Kind.SHOP;
+    }
+
     /** Each display slot, in order: its item, or empty. */
     public List<Slot> slots() {
         return stock.slots;
@@ -104,6 +111,11 @@ public final class StallStep {
     /** Whether a haggle is open or its result is owed: the game is on the haggle screen, not the stall. */
     public boolean haggling() {
         return haggling;
+    }
+
+    /** The day has just ended, or a restart came back to it: the kanakku shows over the stall (F10; Phase 19). */
+    public boolean kanakkuOpen() {
+        return kanakkuOpen;
     }
 
     /** The morning's auction is still to come: "Go to the auction" beside "Open the stall" (PRD F5; Phase 17). */

@@ -12,39 +12,76 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 
 /**
  * DESIGN §2.7's goal bar (a Meter): "Shop: ₹5,000 of ₹25,000" in caption, over an 8 dp divider track with a text
- * fill (PRD F7). The words carry the numbers, so the fill is never read alone (DESIGN §6). Values change
- * instantly. It sits on the stall, under the top bar (Phase 14); Phase 12a put it on the haggle screen until the
- * stall existed.
+ * fill (PRD F7). The words carry the numbers, so the fill is never read alone (DESIGN §6). Values change instantly.
+ * It sits on the stall, under the top bar (Phase 14), and on the kanakku, under the day's profit (Phase 19). After
+ * the shop it counts the items found, then names the best deal to beat, and a second line says what an update brings
+ * (Q7): a goal with nothing to fill has no track.
  */
 public final class GoalBar extends Table {
-
     /** The track's height, dp. */
     public static final float TRACK = 8;
 
     private final DfLabel words;
     private final Track track;
+    /** After the shop: what isn't in the game yet. */
+    private final DfLabel note;
+    private GoalView.Kind laid;
 
     public GoalBar(Styles styles) {
         words = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         words.setWrap(true, Align.left);
+        note = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
+        note.setWrap(true, Align.left);
         track = new Track(styles.drawables.rounded(Radius.R4, Palette.DIVIDER),
                 styles.drawables.rounded(Radius.R4, Palette.TEXT));
-        add(words).growX().left().row();
-        add(track).growX().height(TRACK).padTop(Space.S4);
     }
 
-    /** @param progress never past {@code target}; the view holds it there */
-    public void show(long progress, long target) {
-        words.setText(words(progress, target));
-        track.filled = target <= 0 ? 0 : Math.min(1f, (float) progress / target);
+    public void show(GoalView goal) {
+        words.setText(words(goal));
+        track.filled = goal.target() <= 0 ? 0 : Math.min(1f, (float) goal.progress() / goal.target());
+        if (goal.kind() != laid) {
+            laid = goal.kind();
+            build();
+        }
+    }
+
+    private void build() {
+        clearChildren();
+        add(words).growX().left().row();
+        if (laid != GoalView.Kind.BEST_DEAL) {
+            add(track).growX().height(TRACK).padTop(Space.S4).row();
+        }
+        if (laid != GoalView.Kind.SHOP) {
+            note.setText(Strings.text(laid == GoalView.Kind.FIND_ALL ? Strings.SHOWROOM : Strings.MORE_UPDATES));
+            add(note).growX().left().padTop(Space.S4).row();
+        }
+        invalidateHierarchy();
+    }
+
+    /** The goal in words: the shop's bar, every item to find, or the best deal to beat (F7; Q7). */
+    public static String words(GoalView goal) {
+        switch (goal.kind()) {
+            case SHOP:
+                return goal.giftOnly() ? money(Strings.GOAL_GIFT, goal.progress(), goal.target())
+                        : words(goal.progress(), goal.target());
+            case FIND_ALL:
+                return Strings.of(Strings.GOAL_ALL, goal.progress(), goal.target());
+            default:
+                return Strings.price(Strings.GOAL_BEST, goal.progress());
+        }
     }
 
     /** "Shop: ₹5,000 of ₹25,000": ₹ and Indian grouping (TRD §4.2). */
     public static String words(long progress, long target) {
-        String text = Strings.fill(Strings.text(Strings.GOAL), "progress", IndianNumberFormat.rupees(progress));
+        return money(Strings.GOAL, progress, target);
+    }
+
+    private static String money(String id, long progress, long target) {
+        String text = Strings.fill(Strings.text(id), "progress", IndianNumberFormat.rupees(progress));
         return Strings.fill(text, "target", IndianNumberFormat.rupees(target));
     }
 

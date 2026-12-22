@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.day.Kanakku;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
@@ -58,7 +59,7 @@ final class StateWriter {
                     json.set("dealSeq", owed.dealSeq());
                 } else if (owed.kind() == OwedResult.Kind.AUCTION) {
                     json.set("lotSeq", owed.lotSeq());
-                } else {
+                } else if (owed.kind() == OwedResult.Kind.LESSON) {
                     json.set("visitId", owed.visitId());
                     json.set("lessonLineId", owed.lessonLineId());
                     json.set("reputationDelta", owed.reputationDelta());
@@ -106,6 +107,7 @@ final class StateWriter {
         nullableString(json, "specialId", day.specialId());
         json.set("bohniDone", day.bohniDone());
         strings(json, "toCome", day.toCome());
+        kanakku(json, day.kanakku());
         json.pop();
     }
 
@@ -184,6 +186,23 @@ final class StateWriter {
         json.pop();
     }
 
+    /** The finished day's accounts (TRD §4.5; Phase 19), or null outside the evening. */
+    private static void kanakku(JsonWriter json, Kanakku kanakku) throws IOException {
+        if (kanakku == null) {
+            json.json("kanakku", "null");
+            return;
+        }
+        json.object("kanakku");
+        json.set("open", kanakku.isOpen());
+        json.set("foundOutChange", kanakku.foundOutChange());
+        json.array("deals");
+        for (DealRecord deal : kanakku.deals()) {
+            deal(json, null, deal);
+        }
+        json.pop();
+        json.pop();
+    }
+
     /** The won lot coming out of its bag (TRD §4.5; Phase 18), or null. */
     private static void reveal(JsonWriter json, Reveal reveal) throws IOException {
         if (reveal == null) {
@@ -259,6 +278,7 @@ final class StateWriter {
         json.set("walkAway", deal.walkAway());
         json.set("marketPrice", deal.marketPrice());
         json.set("knownFake", deal.knownFake());
+        json.set("unknownFake", deal.unknownFake());
         json.set("day", deal.day());
         json.pop();
     }

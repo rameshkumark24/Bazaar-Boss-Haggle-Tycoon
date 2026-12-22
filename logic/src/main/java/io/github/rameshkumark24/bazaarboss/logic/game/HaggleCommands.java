@@ -156,7 +156,7 @@ public final class HaggleCommands {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
         }
-        if (game.state().owed().isEmpty()) {
+        if (!game.haggleResultOwed()) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         String hint = game.step().hintId();
@@ -165,7 +165,7 @@ public final class HaggleCommands {
         }
         game.state().dismissOwed();
         Customers.arrive(game.state(), game.pack());
-        StallCommands.endIfOver(game.state());
+        StallCommands.endIfOver(game.state(), game.pack());
         game.commit();
         return Outcome.ok(game.stallStep(null));
     }
@@ -253,9 +253,9 @@ public final class HaggleCommands {
                 knownFake, game.pack().tuning());
         OwnedItem item = OwnedItem.bought(state.takeId(), visit.brings(), price, day);
         state.godown().add(item);
-        new Display(state.godown(), game.pack().tuning().stall().displaySlots()).autoDisplay(item.id());
+        new Display(state.godown(), state.displaySlots(game.pack())).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
-                change, reason, visit.walkAway(), market, knownFake, day);
+                change, reason, visit.walkAway(), market, knownFake, false, day);
     }
 
     /**
@@ -270,9 +270,11 @@ public final class HaggleCommands {
         state.day().noteSale();
         long profit = Money.subtract(price, item.paid());
         Goal.addSaleProfit(state.player(), profit);
-        long market = VisitFactory.knownWorth(game.pack().item(item.itemDefId()), item.condition(), item.knownFake(),
-                game.pack().tuning());
+        ItemDef def = game.pack().item(item.itemDefId());
+        long market = VisitFactory.knownWorth(def, item.condition(), item.knownFake(), game.pack().tuning());
+        boolean unknownFake = BadFaith.soldUnknownFake(item.fake(), item.knownFake(), def.scrapValue(), price);
         return new DealRecord(state.takeId(), visit.id(), item.itemDefId(), Direction.BUYS, price, item.paid(),
-                profit, change, reason, visit.walkAway(), market, item.knownFake(), state.player().dayNumber());
+                profit, change, reason, visit.walkAway(), market, item.knownFake(), unknownFake,
+                state.player().dayNumber());
     }
 }

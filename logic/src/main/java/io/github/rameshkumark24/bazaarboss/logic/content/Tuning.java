@@ -175,29 +175,39 @@ public final class Tuning {
     }
 
     /**
-     * The stall and its day (PRD F6, DR40), all [A]: its display slots, until the tiers bring their own (Phase 19),
-     * how many customers a day plans, and how many wait at the stall at once.
+     * The stall and its day (PRD F6, DR40), all [A]: its display slots, and how many it has as a shop (F7; Phase
+     * 19), how many customers a day plans, and how many wait at the stall at once.
      */
     public static final class Stall {
 
         private final int displaySlots;
+        private final int shopDisplaySlots;
         private final int customersMin;
         private final int customersMax;
         private final int waitingAtOnce;
 
-        public Stall(int displaySlots, int customersMin, int customersMax, int waitingAtOnce) {
+        public Stall(int displaySlots, int shopDisplaySlots, int customersMin, int customersMax, int waitingAtOnce) {
             Check.arg(displaySlots >= 1, "the stall has at least one display slot");
+            Check.arg(shopDisplaySlots > displaySlots, "the shop shows more items than the stall, not "
+                    + shopDisplaySlots + " against " + displaySlots);
             Check.arg(customersMin >= 1 && customersMin <= customersMax,
                     "a day plans at least one customer, and its fewest is no more than its most");
             Check.arg(waitingAtOnce >= 1, "at least one customer can wait at the stall");
             this.displaySlots = displaySlots;
+            this.shopDisplaySlots = shopDisplaySlots;
             this.customersMin = customersMin;
             this.customersMax = customersMax;
             this.waitingAtOnce = waitingAtOnce;
         }
 
+        /** The stall's own. What the player has now is their tier's: {@code player.Tier}. */
         public int displaySlots() {
             return displaySlots;
+        }
+
+        /** The shop's (F7). */
+        public int shopDisplaySlots() {
+            return shopDisplaySlots;
         }
 
         /** The fewest customers a day plans (DR40). */
@@ -217,7 +227,7 @@ public final class Tuning {
 
         @Override
         public String toString() {
-            return "stall{slots " + displaySlots + ", customers " + customersMin + "–" + customersMax + ", waiting "
+            return "stall{slots " + displaySlots + ", the shop's " + shopDisplaySlots + ", customers " + customersMin + "–" + customersMax + ", waiting "
                     + waitingAtOnce + "}";
         }
     }
@@ -375,6 +385,14 @@ public final class Tuning {
 
         public int badFaith() {
             return badFaith;
+        }
+
+        /**
+         * What each fake a buyer finds out costs, when the player hadn't found it out either: a third of bad faith's,
+         * and at least 1 (DR22; Q5).
+         */
+        public int foundOut() {
+            return Math.min(-1, badFaith / 3);
         }
 
         public int patienceStep() {

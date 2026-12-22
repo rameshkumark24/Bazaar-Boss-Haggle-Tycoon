@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
 /**
@@ -27,10 +28,38 @@ public final class Goal {
         }
     }
 
-    /** The bar as a screen shows it. */
+    /** The shop's bar, as a screen shows it. */
     public static GoalView view(PlayerState player, Tuning.Goal numbers) {
-        return new GoalView(player.goalProgress, numbers.shopTarget(),
+        return GoalView.shop(player.goalProgress, numbers.shopTarget(),
                 player.goalProgress <= giftHeadStart(numbers));
+    }
+
+    /**
+     * The player's one next goal (F7): the shop's bar at the stall; after the shop, every item found; then the best
+     * deal to beat (Q7).
+     *
+     * @param bestProfit the best deal ever's profit, ₹, or 0 before one
+     */
+    public static GoalView next(PlayerState player, Tuning.Goal numbers, int found, int items, long bestProfit) {
+        if (player.tier == Tier.STALL) {
+            return view(player, numbers);
+        }
+        return found < items ? GoalView.findAll(found, items) : GoalView.bestDeal(Math.max(0, bestProfit));
+    }
+
+    /** Whether the bar is full and the shop still to come: the day's end offers the upgrade (F7 AC3; F10 AC4). */
+    public static boolean canUpgrade(PlayerState player, Tuning.Goal numbers) {
+        return player.tier == Tier.STALL && player.goalProgress >= numbers.shopTarget();
+    }
+
+    /**
+     * The stall becomes a shop, once (F7 AC3). No cash is taken: it's earned. The bar counts the profit since the
+     * last tier (Q6), so it starts again from ₹0, for the showroom an update brings.
+     */
+    public static void upgrade(PlayerState player, Tuning.Goal numbers) {
+        Check.state(canUpgrade(player, numbers), "the upgrade comes with a full bar, once per tier");
+        player.tier = Tier.SHOP;
+        player.goalProgress = 0;
     }
 
     /** A sale's profit fills the bar; a loss or a break-even leaves it where it was. Returns what it added. */

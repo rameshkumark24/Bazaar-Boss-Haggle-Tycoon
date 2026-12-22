@@ -36,7 +36,7 @@ public final class StockCommands {
         GameState state = game.state();
         return new GodownStep(game.turn(), state.player().cash(), GodownView.of(state.godown(), game.pack(),
                 categoryId, order, state.records().discovered().size()),
-                new Display(state.godown(), game.pack().tuning().stall().displaySlots()).firstEmpty());
+                new Display(state.godown(), state.displaySlots(game.pack())).firstEmpty());
     }
 
     /** What Inspect shows of this item, or null: it's gone (APP-FLOW §1.8, 4). A query: it commits nothing. */

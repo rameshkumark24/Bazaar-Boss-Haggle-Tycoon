@@ -18,6 +18,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import java.util.Collections;
 import java.util.List;
 
@@ -56,6 +57,8 @@ final class StallMiddle extends Table {
     private final DfLabel reputation;
     /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
     private final DfLabel found;
+    /** Its row: no height once the goal bar counts the same thing, after the shop (Phase 19). */
+    private final Cell<Actor> foundRow;
     private final Table slots = new Table();
     private final DfLabel nothingToDisplay;
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
@@ -87,7 +90,8 @@ final class StallMiddle extends Table {
         add(new Scenery.Awning(styles)).growX().row();
         add(day).left().padTop(Space.S16).row();
         add(reputation).growX().left().padTop(Space.S4).row();
-        add(found).growX().left().padTop(Space.S4).row();
+        foundRow = add((Actor) null).growX().left();
+        row();
         add(new ActionRow(true).button(heading(Strings.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
@@ -115,9 +119,15 @@ final class StallMiddle extends Table {
     }
 
     void show(StallStep step) {
-        day.setText(Strings.count(Strings.DAY, step.dayNumber()));
+        day.setText(Strings.count(step.shop() ? Strings.SHOP_DAY : Strings.DAY, step.dayNumber()));
         reputation.setText(Strings.count(Strings.REPUTATION, step.reputation()));
         found.setText(Strings.found(step.found(), step.foundOf()));
+        if (step.goal().kind() == GoalView.Kind.FIND_ALL) {
+            foundRow.clearActor();
+            foundRow.padTop(0);
+        } else {
+            foundRow.setActor(found).padTop(Space.S4);
+        }
         showSlots(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {

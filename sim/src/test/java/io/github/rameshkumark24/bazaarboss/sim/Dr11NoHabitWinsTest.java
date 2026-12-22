@@ -28,7 +28,7 @@ class Dr11NoHabitWinsTest {
     @BeforeAll
     static void playTheCommittedTournament() throws IOException, ContentFormatException {
         pack = ContentPackReader.fromSources(read("content/items.json"), read("content/customers.json"),
-                read("content/rivals.json"),
+                read("content/rivals.json"), read("content/teasers.json"),
                 read("content/market.json"), read("content/tuning.json"));
         full = BotTournament.run(pack, BotTournament.SEEDS);
     }

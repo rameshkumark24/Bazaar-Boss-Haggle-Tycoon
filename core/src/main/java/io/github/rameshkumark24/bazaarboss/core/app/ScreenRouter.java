@@ -29,6 +29,8 @@ public final class ScreenRouter {
         GODOWN,
         /** Inspect of one of the player's own items, over Sort or the godown (Phase 18). */
         ITEM,
+        /** The day's end (Phase 19). */
+        KANAKKU,
         SETTINGS,
         NEWER_SAVE
     }

@@ -29,7 +29,8 @@ public final class Content {
         if (pack == null) {
             try {
                 pack = ContentPackReader.fromSources(text("content/items.json"), text("content/customers.json"),
-                        text("content/rivals.json"), text("content/market.json"), text("content/tuning.json"));
+                        text("content/rivals.json"), text("content/teasers.json"),
+                        text("content/market.json"), text("content/tuning.json"));
             } catch (ContentFormatException e) {
                 throw new IllegalStateException("content/ doesn't read: " + e.getMessage(), e);
             }

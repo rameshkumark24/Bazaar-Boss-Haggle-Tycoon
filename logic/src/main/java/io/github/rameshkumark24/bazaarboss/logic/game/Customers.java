@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
@@ -13,7 +14,9 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Today's customers at the stall (PRD F6, DR40): who arrives, and serving one. Each arrives from the day's plan
@@ -44,7 +47,7 @@ final class Customers {
     static void arrive(GameState state, ContentPack pack) {
         DayState day = state.day();
         Tuning.Stall stall = pack.tuning().stall();
-        Display display = new Display(state.godown(), stall.displaySlots());
+        Display display = new Display(state.godown(), state.displaySlots(pack));
         int skipped = 0;
         while (day.waiting().size() < stall.waitingAtOnce() && !day.toCome().isEmpty()) {
             if (skipped == day.toCome().size()) {
@@ -95,6 +98,50 @@ final class Customers {
         return true;
     }
 
+    /**
+     * The customer the last kanakku teased, first in the line (DR27): a seller with the item it named, or a buyer who
+     * wants one of the player's in its category: on display if there is one, or else from the godown, since they were
+     * promised it. If the player has scrapped the last of it since, nothing is left to want, and that type comes as
+     * on any day.
+     */
+    static void arriveTeased(GameState state, ContentPack pack, TeaserDef teaser) {
+        CustomerTypeDef type = pack.customerType(teaser.customerTypeId());
+        if (!teaser.wants()) {
+            state.day().takeNextToCome();
+            state.day().queue(VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()),
+                    pack.item(teaser.bringsItemId()), pack.tuning(), pack.steps(), state.rng(),
+                    state.player().reputation()));
+            return;
+        }
+        OwnedItem wanted = null;
+        for (OwnedItem item : state.godown().items()) {
+            boolean fits = sellable(item) && pack.item(item.itemDefId()).categoryId().equals(teaser.wantsCategoryId());
+            if (fits && (wanted == null || (wanted.displaySlot() == null && item.displaySlot() != null))) {
+                wanted = item;
+            }
+        }
+        if (wanted != null) {
+            state.day().takeNextToCome();
+            state.day().queue(buyerFor(state, pack, type, wanted));
+        }
+    }
+
+    /** The categories the player could sell from tomorrow: what a teaser may say someone wants (DR27). */
+    static Set<String> sellableCategories(GameState state, ContentPack pack) {
+        Set<String> categories = new HashSet<>();
+        for (OwnedItem item : state.godown().items()) {
+            if (sellable(item)) {
+                categories.add(pack.item(item.itemDefId()).categoryId());
+            }
+        }
+        return categories;
+    }
+
+    /** Free to sell, and not a fake the player has found out: a promise never tempts them into bad faith (DR22). */
+    private static boolean sellable(OwnedItem item) {
+        return !item.reserved() && !item.knownFake();
+    }
+
     /** This seller, with an item drawn from the game's own randomness: by rarity, then evenly (PRD F4). */
     static Visit sellerFor(GameState state, ContentPack pack, CustomerTypeDef type) {
         ItemDef item = ItemFactory.draw(pack.items(), pack.tuning(), state.rng());
@@ -128,7 +175,7 @@ final class Customers {
             return null;
         }
         String category = pack.item(wanted.itemDefId()).categoryId();
-        for (OwnedItem other : new Display(state.godown(), pack.tuning().stall().displaySlots()).forBuyers()) {
+        for (OwnedItem other : new Display(state.godown(), state.displaySlots(pack)).forBuyers()) {
             if (pack.item(other.itemDefId()).categoryId().equals(category)) {
                 return buyerFor(state, pack, pack.customerType(buyer.customerTypeId()), other, buyer.id());
             }

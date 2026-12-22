@@ -92,7 +92,7 @@ public final class SaveLoader {
             if (unknown != null) {
                 return LoadOutcome.newerSave(name(slot) + ": " + unknown);
             }
-            Repairs repairs = Repairs.of(state, pack.tuning().stall().displaySlots());
+            Repairs repairs = Repairs.of(state, state.player().tier().displaySlots(pack.tuning().stall()));
             Invariants.check(repairs.state(), pack.tuning().stall());
             return repairs.any() ? LoadOutcome.repaired(repairs.state(), repairs.notes())
                     : LoadOutcome.loaded(repairs.state());
@@ -157,6 +157,13 @@ public final class SaveLoader {
         for (DealRecord deal : state.day().deals()) {
             if (!pack.hasItem(deal.itemDefId())) {
                 return "unknown item " + deal.itemDefId();
+            }
+        }
+        if (state.day().kanakku() != null) {
+            for (DealRecord deal : state.day().kanakku().deals()) {
+                if (!pack.hasItem(deal.itemDefId())) {
+                    return "unknown item " + deal.itemDefId() + ", in the kanakku";
+                }
             }
         }
         for (OwnedItem item : state.godown().items()) {

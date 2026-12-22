@@ -102,6 +102,7 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("scene-ink", "scene-paper", 4.5), ("accent", "surface", 3.0), ("text-muted", "divider", 3.0),
     ("text-muted", "surface-tonal-pressed", 4.5),  # a display slot's caption while pressed (Phase 14)
     ("loss", "surface", 4.5),  # a found-out fake's line, on the haggle and Inspect (Phase 15)
+    ("profit", "surface", 4.5),  # the day's profit and each deal's, on the kanakku (Phase 19)
 ]
 # An item stands on a surface-tonal disc, as a face does. Every material but dark reads against it at 3:1,
 # and its ink details against it. A dark item is a near-black body (1.7:1, like the faces' hair) whose

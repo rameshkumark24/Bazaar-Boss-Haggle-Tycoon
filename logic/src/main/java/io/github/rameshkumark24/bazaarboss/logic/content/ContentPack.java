@@ -28,6 +28,7 @@ public final class ContentPack {
     private final List<PersonalityDef> personalities;
     private final List<CustomerTypeDef> customerTypes;
     private final List<RivalDef> rivals;
+    private final List<TeaserDef> teasers;
     private final BazaarSteps steps;
     private final Tuning tuning;
     private final Map<String, CategoryDef> categoriesById = new HashMap<>();
@@ -35,10 +36,11 @@ public final class ContentPack {
     private final Map<String, PersonalityDef> personalitiesById = new HashMap<>();
     private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
     private final Map<String, RivalDef> rivalsById = new HashMap<>();
+    private final Map<String, TeaserDef> teasersById = new HashMap<>();
 
     public ContentPack(int contentVersion, List<CategoryDef> categories, List<ClueDef> clues, List<ItemDef> items,
             List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, List<RivalDef> rivals,
-            BazaarSteps steps, Tuning tuning) {
+            List<TeaserDef> teasers, BazaarSteps steps, Tuning tuning) {
         Check.arg(contentVersion >= 1, "the content version starts at 1");
         Check.arg(!categories.isEmpty() && !items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(),
                 "a pack's lists are never empty");
@@ -51,6 +53,7 @@ public final class ContentPack {
         this.personalities = Collections.unmodifiableList(new ArrayList<>(personalities));
         this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
         this.rivals = Collections.unmodifiableList(new ArrayList<>(rivals));
+        this.teasers = Collections.unmodifiableList(new ArrayList<>(teasers));
         this.steps = steps;
         this.tuning = tuning;
         for (CategoryDef category : categories) {
@@ -91,6 +94,31 @@ public final class ContentPack {
         }
         Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
                 + " give one \"sells\": true");
+        checkTeasers();
+    }
+
+    /**
+     * Each teaser can come true (DR27): its customer trades the way it says, and what it names is in the pack. One at
+     * least brings something, since a player with nothing to sell can be promised only a seller.
+     */
+    private void checkTeasers() {
+        boolean brings = false;
+        for (TeaserDef teaser : teasers) {
+            Check.arg(teasersById.put(teaser.id(), teaser) == null, "two teasers share the id " + teaser.id());
+            CustomerTypeDef type = customerTypesById.get(teaser.customerTypeId());
+            Check.arg(type != null, "teaser " + teaser.id() + " names no known customer type, " + teaser.customerTypeId());
+            if (teaser.wants()) {
+                Check.arg(type.buys(), "teaser " + teaser.id() + " has " + type.id() + " buying, and they only sell");
+                Check.arg(categoriesById.containsKey(teaser.wantsCategoryId()), "teaser " + teaser.id()
+                        + " wants no known category, " + teaser.wantsCategoryId());
+            } else {
+                Check.arg(type.sells(), "teaser " + teaser.id() + " has " + type.id() + " selling, and they only buy");
+                Check.arg(itemsById.containsKey(teaser.bringsItemId()), "teaser " + teaser.id()
+                        + " brings no known item, " + teaser.bringsItemId());
+                brings = true;
+            }
+        }
+        Check.arg(brings, "no teaser brings an item, and the first evening may have nothing to sell (DR27)");
     }
 
     /** A permanent content id: lowercase, 2–40 characters (TRD §4.2). */
@@ -136,6 +164,16 @@ public final class ContentPack {
 
     public boolean hasRival(String id) {
         return rivalsById.containsKey(id);
+    }
+
+    /** Tomorrow's teasers, in content order (DR27). */
+    public List<TeaserDef> teasers() {
+        return teasers;
+    }
+
+    /** The teaser with this id, or null: none is pending, or this pack no longer has it. */
+    public TeaserDef teaser(String id) {
+        return id == null ? null : teasersById.get(id);
     }
 
     public BazaarSteps steps() {

@@ -29,9 +29,17 @@ public final class BadFaith {
 
     /**
      * Whether a sale is of a known fake at a genuine price (DR22): the player had seen its giveaway clue, and the
-     * price is above its scrap value. Selling it unknowingly is Q5's, at day end (Phase 19).
+     * price is above its scrap value. Unknowingly is {@link #soldUnknownFake}'s.
      */
     public static boolean soldKnownFake(boolean knownFake, long scrapValue, long price) {
         return knownFake && price > scrapValue;
+    }
+
+    /**
+     * Whether a sale is of a fake the player hadn't found out, at a genuine price (Q5): its buyer finds out by the
+     * day's end, which costs a third as much. At or below its scrap value, the price was fair either way.
+     */
+    public static boolean soldUnknownFake(boolean fake, boolean knownFake, long scrapValue, long price) {
+        return fake && !knownFake && price > scrapValue;
     }
 }

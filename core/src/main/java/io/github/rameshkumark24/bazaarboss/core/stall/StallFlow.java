@@ -19,6 +19,8 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     private Runnable toHaggle = () -> { };
     /** The day ended: the app rotates the backups after its last commit (TRD §4.10; SV-8). */
     private Runnable dayEnded = () -> { };
+    /** Opens the day's kanakku, when the stall itself ended the day (Phase 19). */
+    private Runnable toKanakku = () -> { };
     /** Opens the morning's auction, once its opening is saved: the app pushes its screen (Phase 17). */
     private Runnable toAuction = () -> { };
     /** Opens the godown: nothing to save, so at once (Phase 18). */
@@ -42,6 +44,14 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     /** What going to the godown does (Phase 18). */
     public void onGodown(Runnable action) {
         toGodown = action;
+    }
+
+    /**
+     * What the stall's own day end opens, once saved: the kanakku (F6 AC7; Phase 19). A day a haggle's Continue ended
+     * comes through {@link #backAtStall}, and the app opens the kanakku once that screen has gone.
+     */
+    public void onKanakku(Runnable action) {
+        toKanakku = action;
     }
 
     /** What runs when a day ends, once its last commit is saved. */
@@ -135,7 +145,12 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     private void submit(Outcome<StallStep> outcome, Object tapped) {
         if (outcome.isOk()) {
             StallStep step = outcome.view();
-            hold(step.turn(), () -> show(step), tapped);
+            hold(step.turn(), () -> {
+                show(step);
+                if (step.kanakkuOpen()) {
+                    toKanakku.run();
+                }
+            }, tapped);
         } else {
             // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
             show(game.stall().current());

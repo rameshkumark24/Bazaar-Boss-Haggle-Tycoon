@@ -75,7 +75,7 @@ public final class RevealCommands {
         if (!scrapIds.isEmpty()) {
             game.stock().scrapNow(scrapIds);
         }
-        Display display = new Display(state.godown(), game.pack().tuning().stall().displaySlots());
+        Display display = new Display(state.godown(), state.displaySlots(game.pack()));
         for (long id : reveal().itemIds()) {
             if (!scrapIds.contains(id)) {
                 display.autoDisplay(id);

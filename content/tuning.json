@@ -20,6 +20,7 @@
     },
     "stall": {
       "displaySlots": 4,
+      "shopDisplaySlots": 6,
       "customersMin": 5,
       "customersMax": 8,
       "waitingAtOnce": 3

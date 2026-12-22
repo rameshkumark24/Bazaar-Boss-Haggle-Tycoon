@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
 import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
+import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuFlow;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
@@ -48,6 +49,7 @@ final class Launch {
     private SortFlow sort;
     private GodownFlow godown;
     private ItemFlow item;
+    private KanakkuFlow kanakku;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
     /** The launch cards not yet dismissed, in order. */
@@ -113,7 +115,8 @@ final class Launch {
         sort = new SortFlow(game);
         godown = new GodownFlow(game);
         item = new ItemFlow(game);
-        results.connect(game, flow, stall, auction, reveal, sort, godown, item);
+        kanakku = new KanakkuFlow(game);
+        results.connect(game, flow, stall, auction, reveal, sort, godown, item, kanakku);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
@@ -154,6 +157,11 @@ final class Launch {
     /** Inspect of one of the player's own items (Phase 18). */
     ItemFlow item() {
         return item;
+    }
+
+    /** The day's end (Phase 19). */
+    KanakkuFlow kanakku() {
+        return kanakku;
     }
 
     /** What the loader found in a newer save; null otherwise. */

@@ -52,6 +52,7 @@ public final class Game {
     private final RevealCommands reveal;
     private final StallCommands stall;
     private final StockCommands stock;
+    private final DayCommands day;
     private final RecordsCommands records;
     private long turn;
     private long lastCommitted;
@@ -67,6 +68,7 @@ public final class Game {
         this.reveal = new RevealCommands(this);
         this.stall = new StallCommands(this);
         this.stock = new StockCommands(this);
+        this.day = new DayCommands(this);
         this.records = new RecordsCommands(this);
     }
 
@@ -142,6 +144,11 @@ public final class Game {
         return stock;
     }
 
+    /** The day's end: the kanakku and its upgrade (Phase 19). */
+    public DayCommands day() {
+        return day;
+    }
+
     /** The morning auction's commands (Phase 17). */
     public AuctionCommands auction() {
         return auction;
@@ -154,10 +161,16 @@ public final class Game {
 
     /**
      * Whether the game is at the stall: no haggle, no auction and no won lot on screen over it. A result owed is
-     * shown before anything else, on its own screen (LC-3).
+     * shown before anything else, on its own screen (LC-3). The kanakku only shows the finished day, so nothing at
+     * the stall waits for it but the screen; its tier-up card, once owed, is seen first.
      */
     public boolean atStall() {
-        return !haggling() && !inAuction() && !revealing();
+        return !haggling() && !inAuction() && !revealing() && !owes(OwedResult.Kind.TIER_UP);
+    }
+
+    /** Whether the kanakku shows: the day has ended, and the player isn't done with it (F10; APP-FLOW §1.3). */
+    public boolean kanakkuOpen() {
+        return state.day().kanakku() != null && state.day().kanakku().isOpen();
     }
 
     /** Whether the haggle screen shows: a haggle open, or a haggle's result owed (LC-3). */
@@ -176,17 +189,24 @@ public final class Game {
         return state.day().reveal() != null && !auctionResultOwed();
     }
 
+    /** Whether the morning auction's result waits to be seen. */
     boolean auctionResultOwed() {
+        return owes(OwedResult.Kind.AUCTION);
+    }
+
+    /** Whether a haggle's deal result or Lesson waits to be seen. */
+    boolean haggleResultOwed() {
+        return owes(OwedResult.Kind.DEAL) || owes(OwedResult.Kind.LESSON);
+    }
+
+    /** Whether a result of this kind waits to be seen (LC-3). */
+    boolean owes(OwedResult.Kind kind) {
         for (OwedResult owed : state.owed()) {
-            if (owed.kind() == OwedResult.Kind.AUCTION) {
+            if (owed.kind() == kind) {
                 return true;
             }
         }
         return false;
-    }
-
-    private boolean haggleResultOwed() {
-        return !state.owed().isEmpty() && !auctionResultOwed();
     }
 
     public RecordsCommands records() {
@@ -255,7 +275,7 @@ public final class Game {
     HaggleStep step() {
         TurnRef now = turn();
         long cash = state.player().cash();
-        GoalView goal = Goal.view(state.player(), pack.tuning().goal());
+        GoalView goal = goal();
         DayState day = state.day();
         if (haggleResultOwed()) {
             OwedResult owed = state.owed().get(0);
@@ -288,6 +308,13 @@ public final class Game {
         return HaggleStep.ofHaggle(shared, view);
     }
 
+    /** The player's one next goal (F7): the shop, then every item found, then the best deal. */
+    GoalView goal() {
+        DealRecord best = state.records().bestDealEver();
+        return Goal.next(state.player(), pack.tuning().goal(), state.records().discovered().size(),
+                pack.items().size(), best == null ? 0 : best.profit());
+    }
+
     /** The hint to show at this moment, if one is still to show (F1). */
     private String hint(Hints.Moment moment) {
         return Hints.next(state.hintsSeen(), moment);
@@ -301,7 +328,7 @@ public final class Game {
 
     /** What the stall shows now (PRD F6), with a line to show once, or null. */
     StallStep stallStep(String noticeLineId) {
-        Display display = new Display(state.godown(), pack.tuning().stall().displaySlots());
+        Display display = new Display(state.godown(), state.displaySlots(pack));
         List<StallStep.Slot> slots = new ArrayList<>();
         List<OwnedItem> bySlot = display.slots();
         for (int i = 0; i < bySlot.size(); i++) {
@@ -327,7 +354,7 @@ public final class Game {
         StallStep.Stock stock = new StallStep.Stock(slots, offDisplay, state.godown().items().size(),
                 pack.tuning().godownLimit(), state.records().discovered().size(), pack.items().size());
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
-                Goal.view(player, pack.tuning().goal()), stock, waiting, haggling(), !atStall(), noticeLineId,
+                goal(), stock, waiting, haggling(), !atStall(), kanakkuOpen(), noticeLineId,
                 morning && state.day().auction() == null,
                 morning && state.day().auction() != null && !inAuction());
     }

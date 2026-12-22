@@ -46,6 +46,11 @@ public final class LineId {
     public static final String REPUTATION_LOWBALLED_COLLECTOR = "reputation_lowballed_collector";
     /** Sold a fake the player had found out for more than its worth, its scrap value (DR22; Phase 15). */
     public static final String REPUTATION_SOLD_KNOWN_FAKE = "reputation_sold_known_fake";
+    /** The kanakku: a buyer found out a fake the player had missed (Q5; Phase 19). */
+    public static final String REPUTATION_FOUND_OUT = "reputation_found_out";
+    /** The kanakku's Lessons (F10 AC2; Q5): a sale at a loss, and a fake a buyer found out. */
+    public static final String EVENING_LOSS = "evening_loss";
+    public static final String EVENING_FOUND_OUT = "evening_found_out";
 
     // What went wrong, after a walk-away, without the walk-away price (F2 AC8; DR7).
     public static final String LESSON_INSULTED = "lesson_insulted";
