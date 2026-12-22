@@ -21,6 +21,8 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     private Runnable dayEnded = () -> { };
     /** Opens the morning's auction, once its opening is saved: the app pushes its screen (Phase 17). */
     private Runnable toAuction = () -> { };
+    /** Opens the godown: nothing to save, so at once (Phase 18). */
+    private Runnable toGodown = () -> { };
 
     public StallFlow(Game game) {
         super(game);
@@ -35,6 +37,11 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     /** What going to the auction does once it's saved: the auction, over the stall (Phase 17). */
     public void onAuction(Runnable action) {
         toAuction = action;
+    }
+
+    /** What going to the godown does (Phase 18). */
+    public void onGodown(Runnable action) {
+        toGodown = action;
     }
 
     /** What runs when a day ends, once its last commit is saved. */
@@ -71,6 +78,13 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
             hold(outcome.view().turn(), toAuction, tapped);
         } else {
             show(game.stall().current());
+        }
+    }
+
+    /** The godown's row (F9): the list, over the stall. While a step is saving, it waits. */
+    public void goToGodown() {
+        if (canAct()) {
+            toGodown.run();
         }
     }
 

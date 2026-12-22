@@ -69,10 +69,13 @@ public final class BotTournament {
         return result;
     }
 
-    /** {@code <content dir> <report.csv>}: runs the tournament, writes the report, and says whether DR11 and DR11a hold. */
+    /**
+     * {@code <content dir> <report.csv> <scrap report.csv>}: runs the tournament and the buy-to-scrap bot, writes both
+     * reports, and says whether DR11, DR11a and HE-2 hold.
+     */
     public static void main(String[] args) throws IOException, ContentFormatException {
-        if (args.length != 2) {
-            throw new IllegalArgumentException("usage: BotTournament <content dir> <report.csv>");
+        if (args.length != 3) {
+            throw new IllegalArgumentException("usage: BotTournament <content dir> <report.csv> <scrap report.csv>");
         }
         File content = new File(args[0]);
         ContentPack pack = ContentPackReader.fromSources(read(content, "items.json"), read(content, "customers.json"),
@@ -99,6 +102,12 @@ public final class BotTournament {
             System.out.println("DR11a holds: only honest and last-price-first close every deal.");
         } else {
             System.out.println("DR11a FAILS. Close every deal: " + alwaysCloses + ".");
+            System.exit(1);
+        }
+        BuyToScrap scrap = BuyToScrap.run(pack, SEEDS);
+        Files.write(new File(args[2]).toPath(), scrap.csv().getBytes(StandardCharsets.UTF_8));
+        System.out.println(scrap.verdict());
+        if (!scrap.loses()) {
             System.exit(1);
         }
     }

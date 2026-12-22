@@ -340,6 +340,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a seller's walk-away price is never below the scrap value plus a margin, and only haggled sales fill the goal bar (§5, F-2).
 - **Fix in:** `logic` (the price model), `content` (the validator compares `scrapValue` with the lowest walk-away price possible), `sim` (a "buy and scrap" bot must lose money).
 - **Reproduce:** the simulator with that bot, and a property test over many seeds: walk-away ≥ scrap value.
+- **Phase 18, done:** `sim.BuyToScrap` buys the way each of the seven habits haggles, and once at every seller's own walk-away price, the best any player could do. It loses on every single item, not only on average (best: −₹40); `sim.He02BuyToScrapLosesTest` holds it in `check`, and `./gradlew sim:run` exits 1 if it ever pays. Scrap money goes through `Wallet.receiveForScrap`, which the goal bar never sees (`SortTest`, `StockCommandsTest`). Lots at the auction have no loop either: a throwaway bidder that bought only what scraps for more than the bid won 0 of 5,000 lots, because a rival always paid more (Phase 18, item 3).
 
 #### HE-3 · A habit the five bots never try wins everywhere — 12 · v1 · 5
 - **Trigger:** DR11's bots are the lowballer, creeper, splitter, impatient and honest. None tries "walk away first and wait for the call-back" (DR14), or "ask Last price? first" (DR13).
@@ -378,7 +379,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Trigger:** two waiting customers want the same displayed item, and the player sells it to one. Or, before serving the other, the player scraps it from the godown or takes it off display.
 - **Unhandled:** `ServeVisit` opens a haggle over an item that's gone: a crash, or a deal that sells nothing.
 - **Should:** `ServeVisit` checks again. The customer asks for another displayed item in the same category, or leaves quietly with a line and no reputation change.
-- **Phase 14:** the trigger can't happen in play: a buyer holds their item from the moment they arrive, so two never want the same one, and a held item can't be taken off display (Phase 18's scrapping must refuse it too). `Customers.serve` still checks, for a save that arrives otherwise: a buyer whose item another holds asks for another on display in the same category, and holds it; one whose item has gone leaves quietly, with "The customer left: what they wanted has gone." and no reputation change. A buyer keeps only the item's id, so once it's gone its category is unknown, and they leave. Tested by `StallCommandsTest`'s two `he7_` cases.
+- **Phase 14:** the trigger can't happen in play: a buyer holds their item from the moment they arrive, so two never want the same one, and a held item can't be taken off display (Phase 18's scrapping must refuse it too). `Customers.serve` still checks, for a save that arrives otherwise: a buyer whose item another holds asks for another on display in the same category, and holds it; one whose item has gone leaves quietly, with "The customer left: what they wanted has gone." and no reputation change. A buyer keeps only the item's id, so once it's gone its category is unknown, and they leave. Tested by `StallCommandsTest`'s two `he7_` cases. **Phase 18:** scrapping refuses a held item, and the godown's card for it offers only Inspect: "A customer waiting wants it. It stays put until they've gone."
 - **Fix in:** `logic`.
 - **Reproduce:** a unit test: two visits want item X; serve and close the first; serve the second.
 
@@ -388,7 +389,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a soft limit (§5, F-4). A won lot may push the godown past 60. At or over the limit, the bid button and walk-in purchases say "Godown full" until the player sells or scraps.
 - **Fix in:** `logic`, `core`.
 - **Reproduce:** a unit test from a state holding 58 items.
-- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. Buying from sellers waits for Phase 18, and reads the same number (`tuning.json`'s `auction.godownLimit` today).
+- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. **Phase 18, the buying half, done:** at the limit a seller's haggle says "Godown full"; no offer, chip or Accept works, and Walk away does. The godown's own count says "60 of 60 items: full" and how to make room. Both halves ask `Tuning.godownFull` (`tuning.json`'s `godownLimit`). Selling is never stopped, since it makes room.
 
 #### HE-9 · The loan never clears — 8 · v1 · 10
 - **Trigger:** the repayment share (DR3) of a small sale rounds to ₹0: 10% of ₹4 is 40 paise.
@@ -482,6 +483,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Unhandled:** the tap marks a Sort row as Scrap: the accident the two-screen split was meant to prevent (APP-FLOW §4). Sort's confirmation still lists the item, so nothing is lost silently.
 - **Should:** Sort ignores taps for its first 400 ms [A].
 - **Fix in:** `core`.
+- **Done** (*Phase 18*): `SortFlow` takes no tap, and no back, for its first 400 ms (`Motion.SORT_DEAF`); `SortFlowTest.theFirst400ms_takeNoTapAndNoBack`. A tap that lands then does nothing at all.
 - **Reproduce:** by hand: tap fast through a reveal.
 
 ### 3.6 DV · Device
@@ -552,7 +554,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the reply shows at the later of two moments: the animation's end, and "committed".
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell settings put global animator_duration_scale 0` (verified; reset with `1`), with the dev switch "slow commit 500 ms".
-- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
+- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
 
 DV-9 (TalkBack) is in §4.
 
@@ -901,7 +903,7 @@ The waitlist's bots are MS-1.
 | GT-2 | 4 | The Play account on the phone changes → owned cosmetics differ from the cached list | Re-query at every launch; owned is whatever Play says (TRD §4.6) | `core` | Switch accounts in the Play Store | Purchases |
 | MN-6 | 4 | A refunded theme is still equipped → a crash on the missing item, or the theme stays | Re-lock it at launch and fall back to the default theme (DR38) | `core` | A refunded test purchase | Purchases |
 | DV-9 | 3 | TalkBack is on. The game is one view, and a double tap presses its centre (from memory) → whatever sits there, such as Accept | No irreversible button at the exact centre; the one announcement (DESIGN §6) | `core` | Settings → Accessibility → TalkBack | v1 · 12 |
-| EF-2 | 2 | The last item is scrapped while a godown filter is on → "Nothing matches this filter" on an empty godown | "Empty" wins over "filtered" | `core` | Scrap the last item with a filter on | v1 · 9 |
+| EF-2 | 2 | The last item is scrapped while a godown filter is on → "Nothing matches this filter" on an empty godown | "Empty" wins over "filtered" | `core`. **Done (Phase 18):** `GodownView.empty` and `filteredToNothing` can't both be true; `GodownViewTest`, `GodownFlowTest`, and by hand on the emulator | Scrap the last item with a filter on | v1 · 9 |
 | TC-3 | 2 | Flying west moves the calendar day back by one → Today's special reads "back tomorrow" | Designed (DR26); nothing to build | — | `cmd alarm set-timezone America/Los_Angeles` (§7) | Designed |
 | AB-6 | 2 | Someone asks to remove an email address that isn't theirs | Reply to that address to confirm before deleting | owner | — | Owner |
 

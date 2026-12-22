@@ -1,13 +1,8 @@
-package io.github.rameshkumark24.bazaarboss.core.haggle;
+package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import io.github.rameshkumark24.bazaarboss.core.text.Strings;
-import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
-import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
-import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
-import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 
 /**
  * The item and its price on the table (DESIGN §2.7, "Items and Inspect"): the item's drawing, its name and the
@@ -15,9 +10,10 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
  * name's column still holds the name on one line and every word of the lines under it. When it can't, as at XL
  * text on a 316 dp phone, the tag moves under the drawing and the name, as the action row stacks, so no word
  * breaks in two (DESIGN §6). Found on the emulator in Phase 15: the 72 dp drawing and a ₹2,170 tag left "table
- * radio" a 35 dp column; a ₹655 tag left "Brass lamp" one word a line. The haggle and Inspect both use it.
+ * radio" a 35 dp column; a ₹655 tag left "Brass lamp" one word a line. The haggle and both Inspects use it (the
+ * player's own item's from Phase 18, when it moved here from core.haggle).
  */
-final class GoodsRow extends Table {
+public final class GoodsRow extends Table {
 
     private final Actor picture;
     private final Table named;
@@ -33,7 +29,7 @@ final class GoodsRow extends Table {
      * @param name the item's name in that column, kept on one line beside the tag
      * @param lines the other labels in that column, each kept from breaking a word
      */
-    GoodsRow(Actor picture, Table named, PriceTag tag, Actor under, DfLabel name, DfLabel... lines) {
+    public GoodsRow(Actor picture, Table named, PriceTag tag, Actor under, DfLabel name, DfLabel... lines) {
         this.picture = picture;
         this.named = named;
         this.name = name;
@@ -43,10 +39,10 @@ final class GoodsRow extends Table {
         build();
     }
 
-    /** The price on the table, their price both ways: "He asks" from a seller, "She offers" from a buyer. */
-    void showPrice(HaggleView haggle) {
-        tag.setCaption(Strings.text(haggle.aboutCustomer(haggle.buying() ? Strings.ASKS : Strings.OFFERS)));
-        tag.setAmount(haggle.priceOnTable());
+    /** The tag's words over its amount: "He asks" from a seller, "Market price" on the player's own item. */
+    public void showPrice(CharSequence caption, long amount) {
+        tag.setCaption(caption);
+        tag.setAmount(amount);
     }
 
     /**

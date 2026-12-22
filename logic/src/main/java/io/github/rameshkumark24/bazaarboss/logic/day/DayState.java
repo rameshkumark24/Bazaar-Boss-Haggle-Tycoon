@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.day;
 
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
@@ -14,13 +15,14 @@ import java.util.List;
  * Today (TRD §4.5; PRD F6, DR40): the morning, then trading, then the evening. While trading, the customers
  * planned for today arrive a few at a time and wait at the stall; the player serves one at a time. The day's
  * visits and deals stay until it ends (TRD §4.8). The morning's auction stays until the stall opens: it says the
- * morning's auction is done (Phase 17). The reveal and Today's special are absent until their phases, and the save
- * writes them as null.
+ * morning's auction is done (Phase 17). A lot the player won there is revealed and sorted before anything else
+ * (Phase 18). Today's special is absent until its phase, and the save writes it as null.
  */
 public final class DayState {
 
     private DayPhase phase;
     private Auction auction;
+    private Reveal reveal;
     private final List<Visit> visits;
     private Haggle haggle;
     private final List<DealRecord> deals;
@@ -30,14 +32,16 @@ public final class DayState {
 
     /**
      * @param auction this morning's auction, running or over, or null: none yet, or the stall has opened
+     * @param reveal the lot won there, coming out of its bag or waiting to be sorted, or null
      * @param haggle the haggle in progress, or null
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
      * @param toCome the customer types still to arrive today, in the order they come (DR40)
      */
-    public DayState(DayPhase phase, Auction auction, List<Visit> visits, Haggle haggle, List<DealRecord> deals,
-            String specialId, boolean bohniDone, List<String> toCome) {
+    public DayState(DayPhase phase, Auction auction, Reveal reveal, List<Visit> visits, Haggle haggle,
+            List<DealRecord> deals, String specialId, boolean bohniDone, List<String> toCome) {
         this.phase = phase;
         this.auction = auction;
+        this.reveal = reveal;
         this.visits = new ArrayList<>(visits);
         this.haggle = haggle;
         this.deals = new ArrayList<>(deals);
@@ -46,6 +50,8 @@ public final class DayState {
         this.toCome = new ArrayList<>(toCome);
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
         Check.arg(auction == null || phase == DayPhase.MORNING, "an auction is the morning's");
+        Check.arg(reveal == null || (auction != null && auction.lotSeq() == reveal.lotSeq()),
+                "a reveal is of this morning's lot");
     }
 
     public DayPhase phase() {
@@ -67,6 +73,23 @@ public final class DayState {
         Check.state(phase == DayPhase.MORNING, "the auction is the morning's, not the " + phase.id() + "'s");
         Check.state(auction == null, "one auction a morning");
         auction = opened;
+    }
+
+    /** The won lot, coming out of its bag or waiting to be sorted, or null (F5 AC5, AC6). */
+    public Reveal reveal() {
+        return reveal;
+    }
+
+    /** The hammer fell to the player: their lot waits in its bag (F5 AC5). */
+    public void startReveal() {
+        Check.state(auction != null && reveal == null, "one lot a morning, revealed once");
+        reveal = Reveal.of(auction);
+    }
+
+    /** The lot is out and sorted: the morning goes on. */
+    public void endReveal() {
+        Check.state(reveal != null && reveal.allOut(auction.lot()), "a lot is sorted once every item is out");
+        reveal = null;
     }
 
     /** The haggle in progress, or null. */
@@ -124,6 +147,7 @@ public final class DayState {
     public void open(List<String> plan) {
         Check.state(phase == DayPhase.MORNING, "the stall opens in the morning, not the " + phase.id());
         Check.state(auction == null || !auction.status().running(), "the stall opens once the auction is over");
+        Check.state(reveal == null, "a won lot is sorted before the stall opens");
         // Opening the stall skips the auction, or follows it: either way the morning's is done with (Phase 17).
         auction = null;
         phase = DayPhase.TRADING;

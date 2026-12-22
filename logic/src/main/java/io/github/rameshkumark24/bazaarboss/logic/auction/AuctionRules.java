@@ -97,14 +97,15 @@ public final class AuctionRules {
      * they lead, nothing (HE-4); at the godown's limit, nothing (HE-8); never past their cash, never below the next
      * bid, and only in whole steps (DR17).
      */
-    public static Rejected refusal(Auction auction, long rupees, long cash, int godownCount, Tuning.Auction tuning) {
+    static Rejected refusal(Auction auction, long rupees, long cash, int godownCount, Tuning numbers) {
+        Tuning.Auction tuning = numbers.auction();
         if (auction.status() != AuctionStatus.BIDDING || auction.paused()) {
             return Rejected.NOT_AVAILABLE;
         }
         if (auction.playerLeads()) {
             return Rejected.LEADING;
         }
-        if (godownCount >= tuning.godownLimit()) {
+        if (numbers.godownFull(godownCount)) {
             return Rejected.GODOWN_FULL;
         }
         if (rupees > cash) {
@@ -126,7 +127,7 @@ public final class AuctionRules {
     public static Rejected placeBid(Auction auction, long rupees, long cash, int godownCount, ContentPack pack,
             Rng rng) {
         Tuning.Auction tuning = pack.tuning().auction();
-        Rejected refused = refusal(auction, rupees, cash, godownCount, tuning);
+        Rejected refused = refusal(auction, rupees, cash, godownCount, pack.tuning());
         if (refused != null) {
             return refused;
         }

@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GoodsRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
 import io.github.rameshkumark24.bazaarboss.core.ui.PatienceMeter;
@@ -142,6 +143,11 @@ final class HaggleMiddle extends Table {
         return Strings.fill(Strings.price(Strings.WORTH_FAKE, scrapValue), "condition", Strings.condition(condition));
     }
 
+    /** Whose price is on the table, their price both ways: "He asks" from a seller, "She offers" from a buyer. */
+    static String priceCaption(HaggleView haggle) {
+        return Strings.text(haggle.aboutCustomer(haggle.buying() ? Strings.ASKS : Strings.OFFERS));
+    }
+
     /**
      * "Shrewd trader, selling to you": who's here, and which way the deal goes, from the customer's side (F2;
      * Phase 12a). The player buying means the customer is selling.
@@ -183,7 +189,7 @@ final class HaggleMiddle extends Table {
             worth.setText(worthLine(haggle.condition(), haggle.marketPrice()));
             worth.setTextColor(Palette.TEXT_MUTED);
         }
-        goods.showPrice(haggle);
+        goods.showPrice(priceCaption(haggle), haggle.priceOnTable());
         history.show(haggle);
     }
 }

@@ -15,6 +15,10 @@ import java.util.Map;
  *   <li><b>Inspect:</b> back to the haggle (Phase 15). While a look is saving, back waits, like any tap.</li>
  *   <li><b>Auction:</b> while it runs, "Leave the auction?", the auction paused under it; on its result, Continue
  *       (DR18; Phase 17). While a bid is saving, back waits, like any tap.</li>
+ *   <li><b>Reveal:</b> every item left comes out at once: "hurry", never a decision (F5 AC10; Phase 18).</li>
+ *   <li><b>Sort:</b> keeps everything, and goes back to the stall; on its card, Cancel (Phase 18).</li>
+ *   <li><b>Godown:</b> back to the stall; on one of its cards, Close or Cancel (Phase 18).</li>
+ *   <li><b>Inspect of the player's own item:</b> back to where it was opened (Phase 18).</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
  *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
  *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>

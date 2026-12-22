@@ -49,7 +49,9 @@ public final class Game {
     private final SaveCodec codec = new SaveCodec();
     private final HaggleCommands haggle;
     private final AuctionCommands auction;
+    private final RevealCommands reveal;
     private final StallCommands stall;
+    private final StockCommands stock;
     private final RecordsCommands records;
     private long turn;
     private long lastCommitted;
@@ -62,7 +64,9 @@ public final class Game {
         this.sink = sink;
         this.haggle = new HaggleCommands(this);
         this.auction = new AuctionCommands(this);
+        this.reveal = new RevealCommands(this);
         this.stall = new StallCommands(this);
+        this.stock = new StockCommands(this);
         this.records = new RecordsCommands(this);
     }
 
@@ -133,17 +137,27 @@ public final class Game {
         return stall;
     }
 
+    /** The godown's commands (Phase 18). */
+    public StockCommands stock() {
+        return stock;
+    }
+
     /** The morning auction's commands (Phase 17). */
     public AuctionCommands auction() {
         return auction;
     }
 
+    /** The won lot's commands, the Reveal and Sort (Phase 18). */
+    public RevealCommands reveal() {
+        return reveal;
+    }
+
     /**
-     * Whether the game is at the stall: no haggle and no auction on screen over it. A result owed is shown before
-     * anything else, on its own screen (LC-3).
+     * Whether the game is at the stall: no haggle, no auction and no won lot on screen over it. A result owed is
+     * shown before anything else, on its own screen (LC-3).
      */
     public boolean atStall() {
-        return !haggling() && !inAuction();
+        return !haggling() && !inAuction() && !revealing();
     }
 
     /** Whether the haggle screen shows: a haggle open, or a haggle's result owed (LC-3). */
@@ -155,6 +169,11 @@ public final class Game {
     public boolean inAuction() {
         Auction morning = state.day().auction();
         return morning != null && (morning.status().running() || auctionResultOwed());
+    }
+
+    /** Whether a won lot is coming out of its bag, or waits to be sorted: its result, still owed, shows first. */
+    public boolean revealing() {
+        return state.day().reveal() != null && !auctionResultOwed();
     }
 
     boolean auctionResultOwed() {
@@ -263,7 +282,7 @@ public final class Game {
         InspectView inspect = inspectOf(visit, item);
         HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, inspect,
                 VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()), pack.steps(),
-                cash);
+                cash, pack.tuning().godownFull(state.godown().items().size()));
         HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
                 hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
         return HaggleStep.ofHaggle(shared, view);
@@ -305,9 +324,11 @@ public final class Game {
         }
         PlayerState player = state.player();
         boolean morning = state.day().phase() == DayPhase.MORNING;
+        StallStep.Stock stock = new StallStep.Stock(slots, offDisplay, state.godown().items().size(),
+                pack.tuning().godownLimit(), state.records().discovered().size(), pack.items().size());
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
-                Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId,
-                state.records().discovered().size(), pack.items().size(), morning && state.day().auction() == null,
+                Goal.view(player, pack.tuning().goal()), stock, waiting, haggling(), !atStall(), noticeLineId,
+                morning && state.day().auction() == null,
                 morning && state.day().auction() != null && !inAuction());
     }
 

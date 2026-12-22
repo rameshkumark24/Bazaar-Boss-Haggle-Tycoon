@@ -5,6 +5,14 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
+import io.github.rameshkumark24.bazaarboss.core.auction.RevealFlow;
+import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
+import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
+import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
+import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
+import io.github.rameshkumark24.bazaarboss.core.godown.GodownScreen;
+import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
+import io.github.rameshkumark24.bazaarboss.core.godown.ItemScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
@@ -14,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -33,10 +42,14 @@ final class Screens {
     private final Launch launch;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
-    /** Null, all three, while a newer save blocks the game. */
+    /** Null, all of them, while a newer save blocks the game. */
     private final HaggleFlow haggle;
     private final StallFlow stall;
     private final AuctionFlow auction;
+    private final RevealFlow reveal;
+    private final SortFlow sort;
+    private final GodownFlow godown;
+    private final ItemFlow item;
     private Styles styles;
     private ScreenRouter router;
     private ModalQueue modals;
@@ -53,6 +66,10 @@ final class Screens {
         haggle = launch.flow();
         stall = launch.stall();
         auction = launch.auction();
+        reveal = launch.reveal();
+        sort = launch.sort();
+        godown = launch.godown();
+        item = launch.item();
         if (!blocked()) {
             connect();
         }
@@ -73,7 +90,42 @@ final class Screens {
         auction.onBackAtStall(step -> {
             stall.backAtStall(step);
             close();
+            if (reveal.begin()) {
+                openReveal();
+            }
         });
+        // A won lot comes out of its bag, then waits to be sorted, then the stall's morning goes on (Phase 18).
+        reveal.onAllOut(() -> {
+            close();
+            if (sort.begin()) {
+                openSort();
+            }
+        });
+        sort.onBackAtStall(step -> {
+            stall.backAtStall(step);
+            close();
+        });
+        // One of the player's own items, close up, over the screen it was opened from.
+        sort.onInspect(id -> {
+            if (item.open(id, Strings.BACK_TO_LOT)) {
+                openItem();
+            }
+        });
+        // The godown over the stall; back brings the stall, its display as the godown left it.
+        stall.onGodown(() -> {
+            godown.begin();
+            openGodown();
+        });
+        godown.onInspect(id -> {
+            if (item.open(id, Strings.BACK_TO_GODOWN)) {
+                openItem();
+            }
+        });
+        godown.onBackAtStall(step -> {
+            stall.backAtStall(step);
+            close();
+        });
+        item.onClose(this::close);
         // Serving a customer opens their haggle over the stall; its Continue brings the stall back (F6 AC3).
         stall.onServe(() -> {
             haggle.begin();
@@ -114,7 +166,11 @@ final class Screens {
         }
         dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(), () -> haggle.backFromHaggle(),
                 () -> haggle.closeInspect(), () -> newerSave.back())
-                .row(ScreenRouter.Kind.AUCTION, () -> auction.back());
+                .row(ScreenRouter.Kind.AUCTION, () -> auction.back())
+                .row(ScreenRouter.Kind.REVEAL, () -> reveal.back())
+                .row(ScreenRouter.Kind.SORT, () -> sort.keepAll(null))
+                .row(ScreenRouter.Kind.GODOWN, () -> godown.close())
+                .row(ScreenRouter.Kind.ITEM, () -> item.close());
     }
 
     /** The stall, under everything else (F6). */
@@ -127,8 +183,9 @@ final class Screens {
     }
 
     /**
-     * Over the stall, where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed; or the morning's
-     * auction, paused as it comes back (F5 AC8), or its result (Phase 17).
+     * Over the stall, where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed; the morning's
+     * auction, paused as it comes back (F5 AC8), or its result (Phase 17); or a won lot, still coming out of its bag
+     * or waiting to be sorted (Phase 18). A rebuild opens the godown and Inspect again; a restart doesn't.
      */
     private void openWhereTheSaveSays() {
         if (haggle.active()) {
@@ -138,6 +195,15 @@ final class Screens {
             }
         } else if (auction.active()) {
             openAuction();
+        } else if (reveal.active()) {
+            openReveal();
+        } else if (sort.active()) {
+            openSort();
+        } else if (godown.active()) {
+            openGodown();
+        }
+        if (item.active()) {
+            openItem();
         }
     }
 
@@ -154,6 +220,26 @@ final class Screens {
     /** The morning's auction over the stall (APP-FLOW row 5). */
     private void openAuction() {
         open(new AuctionScreen(styles, auction, platform, modals, this::openSettings));
+    }
+
+    /** A won lot coming out of its bag (APP-FLOW row 6a). */
+    private void openReveal() {
+        open(new RevealScreen(styles, reveal, platform, modals));
+    }
+
+    /** The lot to sort: keep or scrap (APP-FLOW row 6b). */
+    private void openSort() {
+        open(new SortScreen(styles, sort, platform, modals));
+    }
+
+    /** Everything the player holds, over the stall (APP-FLOW row 7; Phase 18). */
+    private void openGodown() {
+        open(new GodownScreen(styles, godown, platform, modals));
+    }
+
+    /** Inspect of one of the player's own items (APP-FLOW row 4; Phase 18). */
+    private void openItem() {
+        open(new ItemScreen(styles, item, platform));
     }
 
     /** Inspect over the haggle, showing the haggle's item (APP-FLOW row 4; Phase 15). */
@@ -187,7 +273,7 @@ final class Screens {
 
     /** The bars and cutout, in screen pixels, at this density: the top screen and the cards stay inside them. */
     void setInsets(Insets insets, float density) {
-        router.top().setInsets(insets);
+        router.setInsets(insets);
         modals.setSafeArea(insets.left / density, insets.bottom / density, insets.right / density,
                 insets.top / density);
     }

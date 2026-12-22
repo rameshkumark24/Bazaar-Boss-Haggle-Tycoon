@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
@@ -13,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.HashSet;
 import java.util.Set;
@@ -44,6 +46,9 @@ final class Invariants {
         if (day.auction() != null) {
             highest = Math.max(highest, claim(ids, day.auction().lotSeq(), "lot"));
             auction(state);
+        }
+        if (day.reveal() != null) {
+            reveal(state);
         }
         reservations(state);
         display(state, stall.displaySlots());
@@ -174,6 +179,32 @@ final class Invariants {
         RivalState leading = auction.rival(leader);
         if (leading != null && auction.currentBid() > leading.budget()) {
             throw new SaveFormatException(leader + " leads past their budget");
+        }
+    }
+
+    /**
+     * A won lot coming out of its bag (PRD F5; Phase 18): the hammer fell to the player, and each item out is in the
+     * godown, once, as the lot's next in order. Nothing takes an item away before the lot is sorted.
+     */
+    private static void reveal(GameState state) throws SaveFormatException {
+        Auction auction = state.day().auction();
+        Reveal reveal = state.day().reveal();
+        if (auction.status() != AuctionStatus.SOLD || !auction.playerLeads()) {
+            throw new SaveFormatException("lot " + reveal.lotSeq() + " is being revealed, but the player didn't win it");
+        }
+        if (reveal.outCount() > auction.lot().size()) {
+            throw new SaveFormatException(reveal.outCount() + " items are out of a lot of " + auction.lot().size());
+        }
+        Set<Long> out = new HashSet<>();
+        for (int i = 0; i < reveal.outCount(); i++) {
+            long id = reveal.itemIds().get(i);
+            OwnedItem item = state.godown().find(id);
+            OfferedItem inLot = auction.lot().items().get(i);
+            if (!out.add(id) || item == null || !item.itemDefId().equals(inLot.itemDefId())
+                    || item.condition() != inLot.condition()) {
+                throw new SaveFormatException("item " + id + ", out of the bag, isn't the lot's item " + (i + 1)
+                        + " in the godown");
+            }
         }
     }
 

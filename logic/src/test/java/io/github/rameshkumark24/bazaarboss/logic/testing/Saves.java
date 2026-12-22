@@ -2,10 +2,15 @@ package io.github.rameshkumark24.bazaarboss.logic.testing;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.zip.CRC32;
 
 /** Helpers for tests that play the slice and read its saves. */
@@ -33,6 +38,18 @@ public final class Saves {
     /** A restart: the game as the next launch would resume it from this document. */
     public static Game resume(byte[] document, RecordingSink sink) {
         return Game.resume(load(document), pack(), sink, VERSION_CODE);
+    }
+
+    /** The same save, with brass lamps bought until the godown holds this many. */
+    public static byte[] withStockOf(byte[] document, int items) {
+        GameState state = load(document).state();
+        long id = state.nextId();
+        while (state.godown().items().size() < items) {
+            // Past the counter: the load's repairs raise it above every id in use.
+            state.godown().add(OwnedItem.bought(id++, new OfferedItem(Packs.BRASS_LAMP, 3, null,
+                    Collections.<String>emptyList()), 400, 1));
+        }
+        return new SaveCodec().encode(state);
     }
 
     /** The JSON line of a save. */

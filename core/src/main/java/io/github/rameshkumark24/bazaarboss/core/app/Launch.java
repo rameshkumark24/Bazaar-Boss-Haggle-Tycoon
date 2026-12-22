@@ -2,6 +2,10 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
+import io.github.rameshkumark24.bazaarboss.core.auction.RevealFlow;
+import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
+import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
+import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
@@ -36,10 +40,14 @@ final class Launch {
     private final SaveWriter writer;
     private FileSaveFiles files;
     private ContentPack pack;
-    /** Null while a newer save blocks the game; the haggle's, the stall's and the auction's flows share the game. */
+    /** Every screen's flow, all sharing the game; null, all of them, while a newer save blocks it. */
     private HaggleFlow flow;
     private StallFlow stall;
     private AuctionFlow auction;
+    private RevealFlow reveal;
+    private SortFlow sort;
+    private GodownFlow godown;
+    private ItemFlow item;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
     /** The launch cards not yet dismissed, in order. */
@@ -101,7 +109,11 @@ final class Launch {
         flow = new HaggleFlow(game);
         stall = new StallFlow(game);
         auction = new AuctionFlow(game);
-        results.connect(game, flow, stall, auction);
+        reveal = new RevealFlow(game);
+        sort = new SortFlow(game);
+        godown = new GodownFlow(game);
+        item = new ItemFlow(game);
+        results.connect(game, flow, stall, auction, reveal, sort, godown, item);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
@@ -123,6 +135,25 @@ final class Launch {
     /** The morning auction's flow (Phase 17); null while a newer save blocks the game. */
     AuctionFlow auction() {
         return auction;
+    }
+
+    /** A won lot's flows (Phase 18): coming out of its bag, then to sort. */
+    RevealFlow reveal() {
+        return reveal;
+    }
+
+    SortFlow sort() {
+        return sort;
+    }
+
+    /** The godown's list, or null with no game (Phase 18). */
+    GodownFlow godown() {
+        return godown;
+    }
+
+    /** Inspect of one of the player's own items (Phase 18). */
+    ItemFlow item() {
+        return item;
     }
 
     /** What the loader found in a newer save; null otherwise. */

@@ -55,6 +55,14 @@ public final class HaggleRules {
     }
 
     /**
+     * Null if the player has room to buy what a seller brings; otherwise {@link Rejected#GODOWN_FULL} (HE-8). Selling
+     * makes room, so it's never refused.
+     */
+    public static Rejected refuseBuying(Visit visit, boolean godownFull) {
+        return Side.of(visit.direction()) == Side.BUYING && godownFull ? Rejected.GODOWN_FULL : null;
+    }
+
+    /**
      * The customer's answer to an offer {@link #refuseOffer} allowed (DR8, DR10, DR12). The round costs
      * patience, moves mood with the line that says why, and ends in a counter, a deal or a walk-away:
      * <ul>

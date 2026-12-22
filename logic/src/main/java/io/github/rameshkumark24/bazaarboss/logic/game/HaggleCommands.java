@@ -77,7 +77,10 @@ public final class HaggleCommands {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         Visit visit = game.state().day().visit(haggle.visitId());
-        Rejected refused = HaggleRules.refuseAccept(visit, haggle, game.wallet().cash());
+        Rejected refused = refuseBuying(visit);
+        if (refused == null) {
+            refused = HaggleRules.refuseAccept(visit, haggle, game.wallet().cash());
+        }
         if (refused != null) {
             return Outcome.rejected(refused);
         }
@@ -170,13 +173,21 @@ public final class HaggleCommands {
     private Outcome<HaggleStep> offerNow(Haggle haggle, long rupees) {
         Visit visit = game.state().day().visit(haggle.visitId());
         ContentPack pack = game.pack();
-        Rejected refused = HaggleRules.refuseOffer(visit, haggle, pack.steps(), rupees, game.wallet().cash());
+        Rejected refused = refuseBuying(visit);
+        if (refused == null) {
+            refused = HaggleRules.refuseOffer(visit, haggle, pack.steps(), rupees, game.wallet().cash());
+        }
         if (refused != null) {
             return Outcome.rejected(refused);
         }
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         boolean loved = type.loves(game.itemOf(visit).categoryId());
         return settle(visit, HaggleRules.respond(visit, haggle, personalityOf(visit), loved, pack.steps(), rupees));
+    }
+
+    /** Buying needs room in the godown (HE-8): every price offered might be taken. */
+    private Rejected refuseBuying(Visit visit) {
+        return HaggleRules.refuseBuying(visit, game.pack().tuning().godownFull(game.state().godown().items().size()));
     }
 
     private PersonalityDef personalityOf(Visit visit) {

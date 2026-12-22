@@ -24,6 +24,7 @@ public final class Tuning {
     private final int bohniBp;
     private final int walkAwaySpreadBp;
     private final int[] rarityWeights;
+    private final int godownLimit;
     private final Reputation reputation;
     private final Goal goal;
     private final Stall stall;
@@ -37,9 +38,10 @@ public final class Tuning {
      *     customer's walk-away price is drawn, as a share of that worth (DR6; Phase 12a)
      * @param rarityWeights how often a common, an uncommon and a rare item is drawn for a seller, as weights
      *     (PRD F4; Phase 15)
+     * @param godownLimit how many items the godown takes: a soft limit, for bids and buying (PRD §7.6; HE-8)
      */
     public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
-            int[] rarityWeights, Reputation reputation, Goal goal, Stall stall, Auction auction) {
+            int[] rarityWeights, int godownLimit, Reputation reputation, Goal goal, Stall stall, Auction auction) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -60,12 +62,14 @@ public final class Tuning {
         Check.arg(goal != null, "tuning has its goal numbers");
         Check.arg(stall != null, "tuning has its stall numbers");
         Check.arg(auction != null, "tuning has its auction numbers");
+        Check.arg(godownLimit >= auction.lotMax(), "the godown takes at least one lot");
         this.startingCash = startingCash;
         this.conditionBp = conditionBp.clone();
         this.scrapMarginBp = scrapMarginBp;
         this.bohniBp = bohniBp;
         this.walkAwaySpreadBp = walkAwaySpreadBp;
         this.rarityWeights = rarityWeights.clone();
+        this.godownLimit = godownLimit;
         this.reputation = reputation;
         this.goal = goal;
         this.stall = stall;
@@ -99,6 +103,19 @@ public final class Tuning {
         return walkAwaySpreadBp;
     }
 
+    /** The godown's soft limit (PRD §7.6): what its list counts against. */
+    public int godownLimit() {
+        return godownLimit;
+    }
+
+    /**
+     * "Godown full" (HE-8): holding this many, the player can't bid at an auction or buy from a seller until they
+     * sell or scrap. A won lot may push past it, since a lot is never scrapped for the player.
+     */
+    public boolean godownFull(int held) {
+        return held >= godownLimit;
+    }
+
     public Reputation reputation() {
         return reputation;
     }
@@ -118,7 +135,7 @@ public final class Tuning {
     @Override
     public String toString() {
         return "Tuning{cash " + startingCash + ", condition " + Arrays.toString(conditionBp) + ", scrap margin "
-                + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", " + reputation + ", "
+                + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", godown " + godownLimit + ", " + reputation + ", "
                 + goal + ", " + stall + ", " + auction + "}";
     }
 
@@ -208,8 +225,8 @@ public final class Tuning {
     /**
      * The morning auction (PRD F5, §7.6; Phase 17), all [A] but the peek's 10 s: how long the peek and the
      * countdown run, how big a lot is and how much of it the peek shows, the bid buttons' steps, where bidding
-     * opens, how far a rival's estimate strays and how much more a favourite category is worth to them, how long a
-     * rival takes to answer a bid, and the godown's soft limit (§7.6: at or over it, no bids).
+     * opens, how far a rival's estimate strays and how much more a favourite category is worth to them, and how
+     * long a rival takes to answer a bid.
      */
     public static final class Auction {
         private final int peekMs;
@@ -223,7 +240,6 @@ public final class Tuning {
         private final int favouriteBp;
         private final int rivalWaitMinMs;
         private final int rivalWaitMaxMs;
-        private final int godownLimit;
 
         /**
          * @param bidSteps what the bid buttons add to the price, smallest first; a rival raises by the smallest
@@ -232,8 +248,7 @@ public final class Tuning {
          * @param favouriteBp how much more a peeked item of a favourite category is worth to a rival
          */
         public Auction(int peekMs, int countdownMs, int lotMin, int lotMax, int peekShown, long[] bidSteps,
-                int openingBp, int estimateErrorBp, int favouriteBp, int rivalWaitMinMs, int rivalWaitMaxMs,
-                int godownLimit) {
+                int openingBp, int estimateErrorBp, int favouriteBp, int rivalWaitMinMs, int rivalWaitMaxMs) {
             Check.arg(peekMs >= 1_000 && countdownMs >= 1_000, "the peek and the countdown run at least a second");
             Check.arg(peekShown >= 1 && peekShown < lotMin && lotMin <= lotMax && lotMax <= 12,
                     "a lot holds 2–12 items, its fewest no more than its most, and the peek shows some, never all");
@@ -247,7 +262,6 @@ public final class Tuning {
             Check.arg(favouriteBp >= 0 && favouriteBp <= 10_000, "a favourite adds 0–10,000 bp to a rival's worth");
             Check.arg(rivalWaitMinMs >= 100 && rivalWaitMinMs <= rivalWaitMaxMs && rivalWaitMaxMs < countdownMs,
                     "a rival answers in 100 ms or more, its quickest no slower than its slowest, inside the countdown");
-            Check.arg(godownLimit >= lotMax, "the godown takes at least one lot");
             this.peekMs = peekMs;
             this.countdownMs = countdownMs;
             this.lotMin = lotMin;
@@ -259,7 +273,6 @@ public final class Tuning {
             this.favouriteBp = favouriteBp;
             this.rivalWaitMinMs = rivalWaitMinMs;
             this.rivalWaitMaxMs = rivalWaitMaxMs;
-            this.godownLimit = godownLimit;
         }
 
         public int peekMs() {
@@ -312,15 +325,10 @@ public final class Tuning {
             return rivalWaitMaxMs;
         }
 
-        /** The godown's soft limit (PRD §7.6; HE-8): at or over it, no bids; a won lot may push past it. */
-        public int godownLimit() {
-            return godownLimit;
-        }
-
         @Override
         public String toString() {
             return "auction{peek " + peekMs + ", countdown " + countdownMs + ", lot " + lotMin + "–" + lotMax
-                    + ", shown " + peekShown + ", steps " + Arrays.toString(bidSteps) + ", godown " + godownLimit + "}";
+                    + ", shown " + peekShown + ", steps " + Arrays.toString(bidSteps) + "}";
         }
     }
 

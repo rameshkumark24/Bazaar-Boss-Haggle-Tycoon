@@ -47,4 +47,11 @@ public final class Wallet {
         player.cash = Money.add(player.cash, price);
         return player.cash;
     }
+
+    /** The scrap dealer pays for what the player scrapped (DR4). It isn't a sale: the goal bar never sees it (HE-2). */
+    public long receiveForScrap(long total) {
+        Check.arg(total >= 1, "scrap brings at least ₹1, not " + total);
+        player.cash = Money.add(player.cash, total);
+        return player.cash;
+    }
 }

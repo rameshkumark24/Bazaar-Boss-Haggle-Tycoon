@@ -8,14 +8,9 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
 import io.github.rameshkumark24.bazaarboss.logic.auction.LotFactory;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
-import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
-import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
-import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
-import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
-import java.util.List;
 
 /**
  * The morning auction's commands (PRD F5; TRD §5.2; Phase 17): open it, bid, let the clock run, pause and resume it,
@@ -79,8 +74,8 @@ public final class AuctionCommands {
 
     /**
      * The clock moves {@code elapsedMs}, at most 100 (HE-5). The peek's end, a rival's bid and the hammer are each
-     * committed; a tick that only moves the clock isn't. At the hammer, a lot the player won is paid for once and
-     * goes into the godown (F5 AC5), and the result is owed until it's dismissed (LC-3).
+     * committed; a tick that only moves the clock isn't. At the hammer, a lot the player won is paid for once
+     * (F5 AC5), and the result is owed until it's dismissed (LC-3).
      */
     public Outcome<AuctionStep> tick(TurnRef turn, int elapsedMs) {
         Rejected refused = refuse(turn);
@@ -168,7 +163,10 @@ public final class AuctionCommands {
         return Outcome.ok(game.stall().current());
     }
 
-    /** Continue on the result (LC-3): it's dismissed, and the stall's morning shows, the auction done for today. */
+    /**
+     * Continue on the result (LC-3): it's dismissed, and the stall's morning shows, the auction done for today. A won
+     * lot's Reveal comes first, over it ({@link Game#revealing}).
+     */
     public Outcome<StallStep> continueToStall(TurnRef turn) {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
@@ -211,37 +209,17 @@ public final class AuctionCommands {
     }
 
     /**
-     * The hammer fell (F5 AC4, AC5). A lot the player won is paid for once, and each item goes into the godown, on
-     * display where a slot is free (F6 AC8), found if it's new (F4), and costing its share of the price by its worth,
-     * so a later sale's profit is fair. The result is owed until it's dismissed (LC-3). A lot the player didn't win
-     * leaves the cash as it was (F5 AC7).
+     * The hammer fell (F5 AC4, AC5). A lot the player won is paid for once, here, and waits in its bag for the Reveal
+     * ({@link RevealCommands}). The result is owed until it's dismissed (LC-3), and shows first. A lot the player
+     * didn't win leaves the cash as it was (F5 AC7).
      */
     private void settle(Auction auction) {
         Check.state(auction.status() == AuctionStatus.SOLD, "the hammer has fallen");
         GameState state = game.state();
         if (auction.playerLeads()) {
-            long price = auction.currentBid();
-            Check.state(game.wallet().payForPurchase(price).isOk(), "the bid was checked against cash (DR2)");
-            List<OfferedItem> items = auction.lot().items();
-            long[] worths = new long[items.size()];
-            long total = 0;
-            for (int i = 0; i < items.size(); i++) {
-                OfferedItem item = items.get(i);
-                worths[i] = VisitFactory.worth(game.pack().item(item.itemDefId()), item.condition(),
-                        game.pack().tuning());
-                total = Math.addExact(total, worths[i]);
-            }
-            Display display = new Display(state.godown(), game.pack().tuning().stall().displaySlots());
-            int day = state.player().dayNumber();
-            long left = price;
-            for (int i = 0; i < items.size(); i++) {
-                long cost = i == items.size() - 1 ? left : Math.multiplyExact(price, worths[i]) / total;
-                left -= cost;
-                OwnedItem owned = OwnedItem.bought(state.takeId(), items.get(i), cost, day);
-                state.godown().add(owned);
-                display.autoDisplay(owned.id());
-                state.records().discover(owned.itemDefId());
-            }
+            Check.state(game.wallet().payForPurchase(auction.currentBid()).isOk(),
+                    "the bid was checked against cash (DR2)");
+            state.day().startReveal();
         }
         state.owe(OwedResult.auction(auction.lotSeq()));
     }

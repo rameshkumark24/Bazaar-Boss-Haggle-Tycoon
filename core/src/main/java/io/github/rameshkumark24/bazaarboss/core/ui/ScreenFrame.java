@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -24,6 +25,8 @@ public abstract class ScreenFrame extends WidgetGroup {
 
     protected final Styles styles;
     /** The top bar: Pause, back or the gear on the left; the cash or the title. */
+    private static final float NOWHERE = -1;
+
     protected final Table top = new Table();
     /** The middle, scrolled up and down only. */
     protected final ScrollPane scroll;
@@ -32,6 +35,8 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The bar under the top one, outside the scroll, or null. */
     private WidgetGroup under;
     private Insets insets = Insets.NONE;
+    /** Where the middle goes back to once its new content has laid out, or {@link #NOWHERE}. */
+    private float kept = NOWHERE;
     /** The save's problem the banner shows, or null while saving works. */
     private SaveProblem saveShown;
     private Banner saveBanner;
@@ -93,6 +98,18 @@ public abstract class ScreenFrame extends WidgetGroup {
         return saveBanner;
     }
 
+    /** The save's error banner in this row at the top of the middle, or, while saving works, no row at all. */
+    protected final void showSaveBanner(Cell<Actor> row) {
+        if (saveBanner == null) {
+            row.clearActor();
+            row.padBottom(0);
+        } else {
+            row.setActor(saveBanner);
+            row.padBottom(Space.BETWEEN);
+        }
+        invalidateHierarchy();
+    }
+
     /** Whether the last save worked: Pause and "Leave the game?" say so. */
     protected final boolean saved() {
         return saveShown == null;
@@ -100,8 +117,25 @@ public abstract class ScreenFrame extends WidgetGroup {
 
     /** The middle at its top at once, not eased there: a new customer, or a banner put there, is in sight. */
     protected final void scrollToTop() {
+        kept = NOWHERE;
         scroll.setScrollY(0);
         scroll.updateVisualScroll();
+    }
+
+    /**
+     * The middle where it is now, through the layout of content just rebuilt. A wrapped line is one line high until
+     * it knows its width, so a middle scrolled to its end was pulled up by the lines still to come.
+     */
+    protected final void keepScroll() {
+        kept = scroll.getScrollY();
+    }
+
+    @Override
+    public void validate() {
+        super.validate();
+        if (!needsLayout()) {
+            kept = NOWHERE;
+        }
     }
 
     @Override
@@ -114,7 +148,8 @@ public abstract class ScreenFrame extends WidgetGroup {
         float width = getWidth();
         float inner = width - left - right - 2 * Space.SIDE;
         panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
-        float panelHeight = heightAt(panel, width);
+        // A screen with nothing to put in its panel hides it, and the middle runs down to the bar's inset.
+        float panelHeight = panel.isVisible() ? heightAt(panel, width) : bottom;
         panel.setBounds(0, 0, width, panelHeight);
         float topHeight = top.getPrefHeight();
         top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);
@@ -132,6 +167,10 @@ public abstract class ScreenFrame extends WidgetGroup {
             under.validate();
         }
         scroll.validate();
+        if (kept != NOWHERE) {
+            scroll.setScrollY(kept);
+            scroll.updateVisualScroll();
+        }
         panel.validate();
         laidOut();
     }

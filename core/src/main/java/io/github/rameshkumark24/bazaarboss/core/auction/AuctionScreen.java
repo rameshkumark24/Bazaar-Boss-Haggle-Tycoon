@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -21,7 +22,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +38,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     private final AuctionFlow flow;
     private final ModalQueue modals;
     private final Runnable onSettings;
-    private final DfLabel cash;
+    private final Purse purse;
     private final GameButton pause;
     private final AuctionMiddle content;
     private final DfLabel panelLine;
@@ -58,10 +58,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         this.modals = modals;
         this.onSettings = onSettings;
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
-        cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        Table purse = new Table();
-        purse.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
-        purse.add(cash);
+        purse = new Purse(styles);
         top.add(pause).left();
         top.add().expandX();
         top.add(purse).right();
@@ -110,7 +107,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     @Override
     public void render(AuctionStep now) {
         step = now;
-        cash.setText(IndianNumberFormat.rupees(now.cash()));
+        purse.show(now.cash());
         if (now.result() != null) {
             if (card == null) {
                 showCard(AuctionCards.result(styles, now.result(), () -> flow.next(cardButton())));

@@ -1,12 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -24,7 +23,7 @@ final class SlotTile extends Table {
     static final float MIN_HEIGHT = Space.S48;
 
     private final Styles styles;
-    private final ClickListener click;
+    private final TapListener click;
 
     /** @param onTap what a tap does, or null when it can do nothing */
     SlotTile(Styles styles, CharSequence name, CharSequence caption, Runnable onTap) {
@@ -41,12 +40,7 @@ final class SlotTile extends Table {
             click = null;
             setTouchable(Touchable.disabled);
         } else {
-            click = new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    onTap.run();
-                }
-            };
+            click = new TapListener(onTap);
             addListener(click);
             setTouchable(Touchable.enabled);
         }
