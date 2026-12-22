@@ -2571,7 +2571,7 @@ PROGRESS:
 
 ## Phase 20 — The floor: low cash, the loan and the simulator
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (from 2026-12-22)
 
 GOAL: A player who goes broke always has a way out, and the simulator proves it.
 
@@ -2606,6 +2606,21 @@ DEPENDS ON: Phases 19, 19a, 17 and 18.
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Branch:** `phase-20-floor`, cut from `main` once Phase 19a merged (PR #40).
+- **The docs, checked before building.** One gap: DR3 allows one open loan, DR4 promises there's always a way forward, and K10 is where they meet: no stock, a loan open, and less cash than any seller could take. Settled below, in the narrowest way (decision 5).
+- **What the docs leave to tuning, set here** (all [A], Q9; in `tuning.json` and TRD's tuning table):
+  1. **Broke:** the cash and what the stock is worth, as the player knows it, come to under ₹500 together. Both numbers are on the player's own screens, so neither the card nor its button can give away a walk-away price (DR7).
+  2. **The loan:** ₹1,000, and ₹1 in every ₹5 of a sale repays it, at least ₹1 (HE-9). Scrap isn't a sale, so it repays nothing.
+  3. **A cheap-seller day** is the next day to open: today while it's still morning, tomorrow otherwise. Every seller that day asks a price the player can pay. They may ask less than usual, never less than scrap and its margin (DR9), so buying to scrap still never pays (HE-2).
+  4. **Every other day,** if no seller so far has asked a price the player can pay, the next one does (DR4).
+  5. **K10:** with a loan open, no stock, and less cash than the cheapest seller could ever take (₹12 with today's items), Periyappa adds ₹1,000 to the same loan. It stays one loan.
+- **The low-cash card** opens by itself once each time the player goes broke, on the stall, after any result or kanakku; then "Periyappa can help" stays on the stall. Nothing is saved for that, so a restart while broke shows it once more.
+- **The plan:**
+  1. **The floor in the rules and the save:** `player.Loan`, `player.Floor`, the wallet's lending and repaying, `haggle.AffordableSeller`, `game.PlayerCommands`; the loan and the cheap-seller day in the save; a repaid loan repaired (SV-3).
+  2. **The simulator plays whole days** through the game's own commands, the auction included: every habit, a careful and a wasteful player. It stops on a dead end. Then K26's first pass, with its numbers.
+  3. **The screens:** the low-cash card, the loan's terms, "Periyappa can help", what's still owed, and the deal card's repayment line.
+  4. **The proof,** the docs, CURRENT STATE.
 
 ## Phase 20a — Reasons to come back: Today's special, welcome back and regulars
 
