@@ -236,6 +236,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** after the card, a small line, "Not saved: phone storage is full", stays on every screen until a commit succeeds. Every commit retries. Backups are never deleted to make room.
 - **Fix in:** `core`.
 - **Reproduce:** the storage fill in §7, mid-haggle. Make two deals, `am kill`, free the space, relaunch. The line must have been showing, and the game must be at the last good save.
+- **Phase 19:** the banner could still end up out of sight: a fling going as it appeared carried the middle down again. `ScreenFrame.toTop` stops the fling first, on every screen (`ScreenFrameTest`). To reproduce: XL text, storage full, fling the kanakku and tap Upgrade at once.
 
 #### SV-6 · A crash while loading becomes a crash at every launch — 10 · v1 · 3, 15
 - **Trigger:** a save that the loader or a migration crashes on: an update's bug, a rare state.
@@ -299,6 +300,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Fix in:** `logic` (one field in `DayState`), `core` (each result screen).
 - **Reproduce:** on each result: Home, `"$ADB" shell am kill $PKG`, relaunch (**verified**: the process goes, the task stays in Recents).
 - **Phase 17:** the auction's result is owed too (`OwedResult.AUCTION`), in the morning only, and shows first after a restart, with every rival's estimate (DR19; `AuctionCommandsTest`).
+- **Phase 19, done:** the tier-up is owed (`OwedResult.TIER_UP`), in the evening only, at an open kanakku. Killed with the card up, it shows again after a relaunch; dismissed and killed again, it doesn't (`DayCommandsTest.theTierUpCard_isOwedAcrossARestart_once`, `KanakkuFlowTest`; by hand, `shots/p19-kill-1.png` to `-5.png`). The kanakku itself comes back too, until Continue.
 - **Phase 14:** the day ends only at Continue, once the day's last result is dismissed, so a result owed never crosses the day's end; the save refuses a result outside trading.
 
 #### LC-4 · Start over races a queued save — 8 · v1 · 15
@@ -629,6 +631,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Should:** the bar shows 100% at most, a loss adds nothing, and reputation is clamped.
 - **Fix in:** `logic`.
 - **Reproduce:** unit tests.
+- **Phase 19, done:** `GoalView.progress` stops at the target; only a sale's profit adds, so a loss leaves the bar where it was; `Reputation.change` clamps to 0–100, and returns what really changed (`GoalTest`; seen on the emulator with a ₹56 loss at ₹24,990). The upgrade starts the next bar from ₹0.
 
 DC-3 (two phones on one account) is in §4.
 

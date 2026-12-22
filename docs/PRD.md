@@ -356,6 +356,8 @@ Each feature lists four things:
 
 **After the shop** (*Q7, decided by the owner 2026-12-22*): v1 has no showroom to reach, so the showroom shows as "Coming in an update", never as a bar that fills to nothing. The next goal is "Find all 40 items", the found counter. Once all 40 are found, it's "Beat your best deal (₹X)", with a line saying more of the bazaar arrives in updates. AC4's "the next goal shows the showroom" means that line.
 
+*Phase 19, as built:* the shop shows 6 items to buyers at once, the stall 4 [A, Q9]. Until the first sale at a profit, the bar's words are "Shop: ₹5,000 of ₹25,000, Periyappa's gift" (AC1). An upgrade not taken isn't lost: the bar stays full, and every day end offers it again.
+
 ### F8 · Reputation
 **Does:**
 - One reputation meter.
@@ -373,7 +375,7 @@ Each feature lists four things:
 
 **Does not:** block play; punish absence; get bought or sold.
 
-Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's drop, shown at day end: decided by the owner 2026-12-15, built in Phase 19 (DR22).
+Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's drop, −1 a fake, shown at day end: decided by the owner 2026-12-15, built in Phase 19 (DR22).
 
 ### F9 · The godown
 **Does:**
@@ -415,7 +417,13 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 - No deals today: "No deals today", still followed by tomorrow's teaser.
 - No best deal ever yet: "Your first deal will show here."
 
-**When it fails:** nothing to fail.
+*Phase 19, as built:*
+- **The best deal is always a sale at a profit,** the day's and ever: a day with only losses, or only purchases, opens with "No sale at a profit today" instead (DR29).
+- **The teaser stays in view,** above the buttons, while the day above it scrolls: on a day of 8 deals it would have been below the fold.
+- **The way out is Continue,** to the stall's evening. "Close for the day" is the trading stall's button (DR40).
+- **A fake a buyer found out** (Q5) is marked on its deal, "Its buyer found out it was fake", with the reputation it cost and its Lesson.
+
+**When it fails:** the storage is full: the day, the upgrade and its card show as usual under the save's error banner, and the next save that fits keeps them (F15 AC4).
 
 **Does not:** show an ad, ever — including after ads arrive; blame the player.
 
@@ -795,7 +803,7 @@ The next launch is a first launch.
 | 6a | Reveal | The gunny bag empties itself, item by item; tap to speed up. No decisions — back reveals the rest at once | A lot is never empty [A] |
 | 6b | Sort | Every item listed as Keep, with its condition and scrap value; mark the junk, confirm once | An all-junk lot offers "Scrap all for ₹X" |
 | 7 | Godown | All items, filter and sort, "Found X of 40" | Never had items: "Your godown is empty. Buy at the morning auction or from walk-in sellers." Filtered to nothing: "Nothing matches this filter" and a Clear button |
-| 8 | Day end (kanakku) | Best deal first, profit, reputation, today's deals, best deal ever, tomorrow's teaser, upgrade. It opens automatically after the last customer. "Close for the day" leads to the stall's evening state | No deals: "No deals today", then tomorrow's teaser. No best deal ever yet: "Your first deal will show here." |
+| 8 | Day end (kanakku) | Best deal first, profit, reputation, today's deals, best deal ever, tomorrow's teaser, upgrade. It opens automatically after the last customer. **Continue** leads to the stall's evening state (*Phase 19; "Close for the day" is the trading stall's, DR40*) | No deals: "No deals today", then tomorrow's teaser. No best deal ever yet: "Your first deal will show here." |
 | 9 | Settings | Voice, sound, vibration, text size, privacy policy, credits & licences, versions, Share my stats, Report a problem, Start over | Share my stats shows zeros before any play |
 
 **v1 overlays and messages**
@@ -902,7 +910,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - lowballing a collector on something they love
   - selling a known fake at a genuine price: a fake you've found out (you've seen its giveaway clue), sold for more than its worth, its scrap value. Selling it at or below its worth is fair (*decided by the owner 2026-12-15; built in Phase 15*)
 
-  An unknowing sale costs a third of that, when the buyer finds out (Q5, decided by the owner 2026-12-15; built in Phase 19). Buying a fake you've found out, for more than its scrap value, isn't bad faith: DR22 names selling, and the deal card already shows the overpayment in the loss colour, so the purchase counts as a fair deal (+1) like any other (*the owner, 2026-12-19, doc check 6*). *Decided while building Phase 9 (2026-12-06), for the owner's review:* only the lowball counts. Asking a collector far too much for something they love annoys them ("An insult."), but costs no reputation. The change applies when the haggle ends, and shows on the deal result or the Lesson (F8 AC1).
+  An unknowing sale costs a third of that, −1, when the buyer finds out (Q5, decided by the owner 2026-12-15). *Phase 19, as built:* the buyer finds out by the end of the same day, and only a fake sold for more than its scrap value counts, as for a knowing sale. Buying a fake you've found out, for more than its scrap value, isn't bad faith: DR22 names selling, and the deal card already shows the overpayment in the loss colour, so the purchase counts as a fair deal (+1) like any other (*the owner, 2026-12-19, doc check 6*). *Decided while building Phase 9 (2026-12-06), for the owner's review:* only the lowball counts. Asking a collector far too much for something they love annoys them ("An insult."), but costs no reputation. The change applies when the haggle ends, and shows on the deal result or the Lesson (F8 AC1).
 - **DR23 · Reputation touches future customers only.** It never changes the haggle in progress. It can always be rebuilt, and at its lowest, customers still come.
 - **DR24 · The content rules hold in every line and every item:**
   - no real brands, people, shops, films, coins, stamps, banknotes, idols or temple artefacts
@@ -919,9 +927,9 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - Missing a day costs nothing.
   - If the date goes back by 1–2 days, nothing new appears until it passes the last date seen.
   - A jump back of **more than 2 days** counts as a clock correction: the special resets to today. *Why:* a phone whose date was wrong by a year mustn't lose specials for a year. Gaming this only changes the cheater's own game (H5-1). *(Decided 2026-11-24.)*
-- **DR27 · A teaser is a promise.** What tomorrow's teaser names happens the next in-game day [A].
+- **DR27 · A teaser is a promise.** What tomorrow's teaser names happens the next in-game day [A]. *Phase 19, as built:* a teaser names a customer, and what they want to buy or bring to sell. The evening picks only one that can come true, so someone "wants something in brass" only if the player holds brass that isn't a fake they've found out. That customer is the next day's first. *The one exception:* the player scraps the last such item before opening the stall; then that customer type comes as on any day.
 - **DR28 · Returning is welcomed, never punished.** After a gap, one "Welcome back. Here's a cheap starter lot." [A — the gap's length is a tuning number]. Never a guilt message.
-- **DR29 · The day ends on a high.** The kanakku leads with the best deal and ends on tomorrow's teaser. A loss is a "Lesson: …", never the last word.
+- **DR29 · The day ends on a high.** The kanakku leads with the best deal and ends on tomorrow's teaser. A loss is a "Lesson: …", never the last word, and never the "best deal".
 - **DR40 · The day's customers.** A day plans 5–8 customers [A], and every customer type comes at least once each day, so every week meets every personality, women and men (F3 AC3). Up to 3 wait at the stall at once [A]; as each haggle ends, the next of the day arrive to fill the line. A buyer asks for an item on display that nobody else has asked for, and holds it from then until they're served or leave, so it's never promised twice; a customer who only buys, with nothing on display for them, comes later in the day, or not that day. The player chooses whom to serve (F6 AC3). The day ends at Continue after the last customer's result, or when the player taps **"Close for the day"**: anyone still waiting leaves quietly, with no reputation change, and nobody else comes that day. Bohni comes back each morning. *Why:* AC3's "not served by the end of the day" needs a way to end a day early; without one, a player who wants to stop has to serve everyone. Every type each day fixes K16, where a week could miss the rushed buyer. *(Decided by the owner, 2026-12-14, Phase 14; when customers arrive, every type each day and the buyer's hold were worked out in item 4.)*
 
 ### 7.6 The maximums
@@ -1259,7 +1267,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Visitors' IP address and browser details | Serve the page and the form; security | GitHub's and Google's servers; we never see them | GitHub (hosts the page and logs IPs "for security purposes"); Google (Forms) | Their own retention | Their terms | — |
 | Requests log: who asked (email), what, when, what was done | Keep the promises (7 days; 48 h / 1 month; DPDP 90 days) and show they were kept | A private Google Sheet | Google | 12 months after closing | Legal duty | — |
 | **v1 — the game** | | | | | | |
-| Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*), stats, the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
+| Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*), stats, the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the second in a folder Android never backs up | Nobody | Until uninstall | Contract | No: nothing about the player |
 | Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
@@ -1552,3 +1560,5 @@ How each part is measured:
 | 2026-12-19 | Doc check 6 (after Phases 13a, 14 and 15). **F3 AC1 and DR11:** the simulator runs seven bots, not five (HE-3 added two in Phase 9; the gate has run seven since). **F3:** the con artist sells only fakes, as built in Phase 15 (it described him until Inspect). **F4:** finding a fake out doesn't move the customer's walk-away price (DR6), decided while building Phase 15. **DR22:** buying a found-out fake above its scrap value stays a fair deal. Both accepted by the owner the same day, with the rest of the doc check. **F8:** Q5 is decided, not open. The data table holds: no new SDK, field or form since Phase 15's line. |
 | 2026-12-22 | Doc check 7 (after Phases 15a, 16 and 17). **F5,** as built in Phase 17: a lot nobody bids on isn't sold ("No sale"); a won item's price paid is its share of the lot's price by worth; a fake looks genuine in the peek; after a lost or skipped auction the day's customers come as on any day. **The data table:** game progress also keeps the morning's auction. It stays on the phone, like the rest of the save, and it holds nothing about the player beyond the game. |
 | 2026-12-22 | Phase 18, as built. **F5 AC6:** what's marked on Sort isn't saved, and with every item marked the button says "Scrap all for ₹X": the game never calls a lot junk, which would give away a fake nobody has inspected. **F9 AC4:** an item a waiting customer wants can only be inspected until they've gone (HE-7). **The data table:** game progress also keeps a won lot's items as they come out of the bag. It stays on the phone, like the rest of the save. |
+| 2026-12-22 | **Q7, decided by the owner, as recommended:** after the shop, the showroom reads "Coming in an update", with no bar; the goal is "Find all 40 items", then "Beat your best deal" (F7, §10). |
+| 2026-12-22 | Phase 19, as built. **F7:** the shop shows 6 items, the stall 4 [A]. **F10:** the best deal is always a sale at a profit; the teaser stays in view above the buttons; the way out is Continue (§6 row 8). **DR22, Q5:** a buyer finds a fake out by the end of the same day, −1 each. **DR27:** the evening promises only what can come true, and that customer comes first; its one exception is an item scrapped before the stall opens. **The data table:** game progress also keeps the finished day's accounts and tomorrow's teaser. They stay on the phone, like the rest of the save. |

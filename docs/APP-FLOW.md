@@ -55,7 +55,7 @@ Stall  (hub — morning, trading or evening state)
 │     └─ back ─► Pause (modal: Resume · Settings)
 ├─ Godown (*Phase 18:* the button on the "On display" line) ─► an item's card: Inspect · put on or take off display · Scrap (confirmation)
 ├─ While broke: "Periyappa can help" ─► Low cash (modal: loan · scrap · cheap-seller day)
-├─ The last customer leaves ─► Day end (kanakku; *a "Day N done" card until Phase 19*) ─► [Upgrade ─► Tier-up (modal)] ─► Stall (evening) ─► "Start Day N+1" ─► Stall (morning)
+├─ The last customer leaves ─► Day end (kanakku) ─► [Upgrade ─► Tier-up (modal) ─► back to the kanakku] ─► Continue ─► Stall (evening) ─► "Start Day N+1" ─► Stall (morning)
 ├─ Gear ─► Settings
 │     ├─ Voice · Sound · Vibration · Text size
 │     ├─ Privacy policy ─► browser (hand-off)
@@ -159,11 +159,11 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | 6a | **Reveal** *(split from "Lot reveal & sort")* | none | Push: after winning an auction | L: no (after a restart the bag waits for its drawing) · E: a lot is never empty [A] · Er: the save's error banner; killed mid-reveal → resumes (F5) · O: n/a | — | 9 |
 | 6b | **Sort** *(split)* | none | Push: after the Reveal | L: no · E: with every item marked, the button reads "Scrap all for ₹X" (*Phase 18:* the player's call, since calling a lot junk would give away a fake nobody has inspected) · Er: the save's error banner · O: n/a | — | 9 |
 | 7 | Godown | none | Push: from the stall, in the morning, while trading and in the evening | L: no (a drawing not yet made fades in) · **E: two kinds** — nothing held / filtered to nothing (F9); nothing held wins (EF-2) · Er: the save's error banner, as on the stall (*Phase 18; it said none*) · O: n/a | Sold or scrapped items simply aren't listed | 9 |
-| 8 | Day end (kanakku) | none | Automatic, after the last customer | L: no · E: "No deals today", still followed by tomorrow's teaser (F10) · Er: — · O: n/a | Deals are stored as copies (TRD §4.5), so they always show | 11 |
+| 8 | Day end (kanakku) | none | Automatic, after the last customer | L: no · E: "No deals today", still followed by tomorrow's teaser (F10); nothing sold at a profit: "No sale at a profit today" · Er: the save's error banner at the top of its middle, as on every screen (*Phase 19*) · O: n/a | Deals are stored as copies (TRD §4.5), so they always show | 11 |
 | 9 | Settings | none | Gear, from every screen. **Phase 7's v1:** the Pause card's Settings button, during a haggle; back returns to the haggle, still paused | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy's or the terms' address is shown (F16) · O: the privacy and terms pages need the internet in the *browser*; the game itself doesn't | — | 12; a minimal one in Phase 7 (Privacy policy, Terms, the app and save versions) |
 | — | Credits & licences | none | Push: Settings | static | — | 12 |
 | — | Deal result | none | Modal: a deal closes | never empty | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
-| — | Tier-up | none | Modal: Upgrade on the kanakku | — | — | 10 |
+| — | Tier-up | none | Modal: Upgrade on the kanakku; back on it is Continue. Shown again after a restart until it's dismissed (LC-3; *Phase 19*) | — | — | 10 |
 | — | Low cash | none | Modal: when broke; and **"Periyappa can help" on the stall while broke** | — | — | 10 |
 | — | Pause | none | Modal: back in the haggle or auction | — | — | 12 |
 | — | Leave the game? / Leave the auction? | none | Modal: back | — | — | 12 |
