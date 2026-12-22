@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
@@ -10,12 +11,9 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionResult;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
-import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
-import java.util.HashSet;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -77,34 +75,38 @@ class AuctionCommandsTest {
         assertEquals(AuctionStatus.BIDDING, Play.state(sink).day().auction().status());
     }
 
-    /** F5 AC5: the price is paid once, and the lot's items go into the godown, costing the price between them. */
+    /** F5 AC5: the price is paid once, at the hammer, and the lot waits in its bag until the result is dismissed. */
     @Test
-    void aWonLot_isPaidForOnce_andGoesIntoTheGodown() {
+    void aWonLot_isPaidForOnce_andWaitsInItsBag() {
+        Game game = Play.wonAuction(1, sink);
+        AuctionResult result = game.auction().current().result();
+        GameState state = Play.state(sink);
+        long cash = state.player().cash();
+        int stock = state.godown().items().size();
+        assertFalse(game.revealing(), "the result shows first (LC-3)");
+        assertNull(game.reveal().current());
+        assertEquals(Rejected.NOT_AVAILABLE, game.reveal().next(game.turn()).reason(), "and nothing comes out under it");
+        assertTrue(game.auction().continueToStall(game.turn()).isOk());
+        assertEquals(cash, Play.state(sink).player().cash(), "paid at the hammer, and never again");
+        assertEquals(stock, Play.state(sink).godown().items().size(), "nothing is out yet");
+        assertTrue(game.revealing());
+        assertFalse(game.atStall(), "the lot comes out before anything else");
+        assertEquals(result.lotSize(), game.reveal().current().left());
+        assertEquals(Rejected.NOT_AVAILABLE, game.stall().openStall(game.turn()).reason(), "not over a full bag");
+    }
+
+    /** F5 AC5: what the player pays at the hammer is the last bid. */
+    @Test
+    void theHammer_takesThePrice() {
         for (long seed = 1; seed <= 60; seed++) {
             sink = new RecordingSink();
             Game game = toMorning(seed);
             long cashBefore = Play.state(sink).player().cash();
-            Set<Long> before = ids(Play.state(sink));
             AuctionResult result = playToHammer(game, true);
-            if (!result.playerWon()) {
-                continue;
+            if (result.playerWon()) {
+                assertEquals(cashBefore - result.price(), Play.state(sink).player().cash());
+                return;
             }
-            GameState state = Play.state(sink);
-            assertEquals(cashBefore - result.price(), state.player().cash(), "paid once");
-            Set<Long> after = ids(state);
-            after.removeAll(before);
-            assertEquals(result.lotSize(), after.size(), "every item of the lot is in the godown");
-            long paid = 0;
-            for (long id : after) {
-                OwnedItem item = state.godown().item(id);
-                paid += item.paid();
-                assertTrue(state.records().discovered().contains(item.itemDefId()), "a won item is found (F4)");
-            }
-            assertEquals(result.price(), paid, "the items cost the price between them");
-            assertTrue(game.auction().continueToStall(game.turn()).isOk());
-            assertEquals(cashBefore - result.price(), Play.state(sink).player().cash(), "and never again");
-            assertTrue(game.atStall());
-            return;
         }
         throw new AssertionError("no seed from 1 to 60 let the player win");
     }
@@ -230,13 +232,5 @@ class AuctionCommandsTest {
             game.auction().tick(game.turn(), TICK);
         }
         throw new AssertionError("the hammer never fell");
-    }
-
-    private static Set<Long> ids(GameState state) {
-        Set<Long> ids = new HashSet<>();
-        for (OwnedItem item : state.godown().items()) {
-            ids.add(item.id());
-        }
-        return ids;
     }
 }

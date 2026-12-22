@@ -4,6 +4,7 @@ import com.badlogic.gdx.utils.JsonValue;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
@@ -69,8 +70,8 @@ final class StateReader {
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
                 "specialId", "bohniDone", "toCome");
-        f.requireNull("reveal", "the reveal arrives in Phase 18");
         JsonValue auction = f.nullableObject("auction");
+        JsonValue reveal = f.nullableObject("reveal");
         List<Visit> visits = new ArrayList<>();
         for (JsonValue visit = f.array("visits").child(); visit != null; visit = visit.next()) {
             visits.add(visit(visit));
@@ -84,8 +85,8 @@ final class StateReader {
         if (phase == null) {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
-        return new DayState(phase, auction == null ? null : auction(auction), visits,
-                haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
+        return new DayState(phase, auction == null ? null : auction(auction), reveal == null ? null : reveal(reveal),
+                visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
                 JsonFields.strings(f.array("toCome"), "day.toCome"));
     }
 
@@ -132,6 +133,19 @@ final class StateReader {
         return new Auction(f.longValue("lotSeq"), new Lot(items, peek), rivals, f.longValue("openingBid"),
                 f.longValue("currentBid"), f.string("leader"), f.intValue("peekRemainingMs"),
                 f.intValue("countdownMs"), status, f.bool("paused"));
+    }
+
+    /** A won lot coming out of its bag (TRD §4.5; Phase 18): the items out so far, by their godown ids. */
+    private static Reveal reveal(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "day.reveal", "lotSeq", "itemIds");
+        List<Long> ids = new ArrayList<>();
+        for (JsonValue id = f.array("itemIds").child(); id != null; id = id.next()) {
+            if (!id.isLong()) {
+                throw new SaveFormatException("day.reveal.itemIds holds something that isn't a whole number");
+            }
+            ids.add(id.asLong());
+        }
+        return new Reveal(f.longValue("lotSeq"), ids);
     }
 
     private static OfferedItem offeredItem(JsonValue value) throws SaveFormatException {

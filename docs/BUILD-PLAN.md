@@ -2420,7 +2420,8 @@ PROGRESS:
   4. **The Reveal and Sort screens,** with the gunny bag drawn in code.
   5. **The godown screen,** Inspect for the player's own items, the stall's way in, "Godown full" on the haggle, and K28.
   6. **The proof,** the docs, CURRENT STATE.
-- **Done:** nothing yet. **Left:** 1–6.
+- **Item 1 done (2026-12-22), the Reveal in the rules and the save:** `auction.Reveal` and `RevealRules` (each item's share of the price, moved from the hammer), `game.RevealCommands` (next, all) and `RevealStep`, `stock.OwnedItemView` and `ScrapRules`, `Game.revealing`, the save's `reveal` and its invariants. `RevealCommandsTest` (6) and `RevealSaveTest` (5) are new; `AuctionCommandsTest`'s won-lot case now stops at the full bag, and `SaveCodecTest`'s feature still to come is the loan. **Until item 4 the app has no Reveal screen,** so a won lot stops at the stall on this branch.
+- **Left:** 2–6.
 
 ## Phase 19 — The kanakku, the goal and the tier-up
 

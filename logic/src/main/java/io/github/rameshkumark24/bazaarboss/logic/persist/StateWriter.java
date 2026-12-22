@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import com.badlogic.gdx.utils.JsonWriter;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
@@ -90,7 +91,7 @@ final class StateWriter {
         json.object("day");
         json.set("phase", day.phase().id());
         auction(json, day.auction());
-        json.json("reveal", "null");
+        reveal(json, day.reveal());
         json.array("visits");
         for (Visit visit : day.visits()) {
             visit(json, visit);
@@ -180,6 +181,22 @@ final class StateWriter {
         json.set("countdownMs", auction.countdownMs());
         json.set("status", auction.status().id());
         json.set("paused", auction.paused());
+        json.pop();
+    }
+
+    /** The won lot coming out of its bag (TRD §4.5; Phase 18), or null. */
+    private static void reveal(JsonWriter json, Reveal reveal) throws IOException {
+        if (reveal == null) {
+            json.json("reveal", "null");
+            return;
+        }
+        json.object("reveal");
+        json.set("lotSeq", reveal.lotSeq());
+        json.array("itemIds");
+        for (long id : reveal.itemIds()) {
+            json.value(id);
+        }
+        json.pop();
         json.pop();
     }
 

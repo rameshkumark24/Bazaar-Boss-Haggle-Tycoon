@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.testing;
 
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.game.AuctionCommands;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
@@ -73,6 +75,37 @@ public final class Play {
             throw new AssertionError("seed " + seed + ": back at the stall after the first customer");
         }
         return game;
+    }
+
+    /** A new game on this seed, its first day played out, and the next morning at the stall, the auction waiting. */
+    public static Game toTheMorning(long seed, RecordingSink sink) {
+        Game game = atTheStall(seed, sink);
+        if (!game.stall().closeForTheDay(game.turn()).isOk() || !game.stall().startNextDay(game.turn()).isOk()) {
+            throw new AssertionError("seed " + seed + ": the first day ends, and the next morning comes");
+        }
+        return game;
+    }
+
+    /**
+     * A game whose morning auction the player has just won, bidding the least whenever they could: the result is
+     * owed, and the lot is still in its bag. Seeds are tried from this one until the player wins.
+     */
+    public static Game wonAuction(long fromSeed, RecordingSink sink) {
+        for (long seed = fromSeed; seed < fromSeed + 60; seed++) {
+            Game game = toTheMorning(seed, sink);
+            game.auction().open(game.turn());
+            for (int i = 0; i < 100_000 && game.auction().current().result() == null; i++) {
+                AuctionView view = game.auction().current().auction();
+                if (!view.peeking() && view.bids().get(0).refusal() == null) {
+                    game.auction().bid(game.turn(), view.bids().get(0).amount());
+                }
+                game.auction().tick(game.turn(), AuctionCommands.MAX_TICK_MS);
+            }
+            if (game.auction().current().result().playerWon()) {
+                return game;
+            }
+        }
+        throw new AssertionError("no seed from " + fromSeed + " let the player win in 60");
     }
 
     /** The first buyer waiting at the stall, or null. */

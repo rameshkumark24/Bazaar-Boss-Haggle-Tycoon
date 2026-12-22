@@ -49,6 +49,7 @@ public final class Game {
     private final SaveCodec codec = new SaveCodec();
     private final HaggleCommands haggle;
     private final AuctionCommands auction;
+    private final RevealCommands reveal;
     private final StallCommands stall;
     private final RecordsCommands records;
     private long turn;
@@ -62,6 +63,7 @@ public final class Game {
         this.sink = sink;
         this.haggle = new HaggleCommands(this);
         this.auction = new AuctionCommands(this);
+        this.reveal = new RevealCommands(this);
         this.stall = new StallCommands(this);
         this.records = new RecordsCommands(this);
     }
@@ -138,12 +140,17 @@ public final class Game {
         return auction;
     }
 
+    /** The won lot's commands, the Reveal and Sort (Phase 18). */
+    public RevealCommands reveal() {
+        return reveal;
+    }
+
     /**
-     * Whether the game is at the stall: no haggle and no auction on screen over it. A result owed is shown before
-     * anything else, on its own screen (LC-3).
+     * Whether the game is at the stall: no haggle, no auction and no won lot on screen over it. A result owed is
+     * shown before anything else, on its own screen (LC-3).
      */
     public boolean atStall() {
-        return !haggling() && !inAuction();
+        return !haggling() && !inAuction() && !revealing();
     }
 
     /** Whether the haggle screen shows: a haggle open, or a haggle's result owed (LC-3). */
@@ -155,6 +162,11 @@ public final class Game {
     public boolean inAuction() {
         Auction morning = state.day().auction();
         return morning != null && (morning.status().running() || auctionResultOwed());
+    }
+
+    /** Whether a won lot is coming out of its bag, or waits to be sorted: its result, still owed, shows first. */
+    public boolean revealing() {
+        return state.day().reveal() != null && !auctionResultOwed();
     }
 
     boolean auctionResultOwed() {
