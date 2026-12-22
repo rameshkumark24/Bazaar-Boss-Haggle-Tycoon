@@ -323,7 +323,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** losing window focus pauses the peek and the auction, the same as going to the background (F5 AC8).
 - **Fix in:** `android` passes `onWindowFocusChanged(false)` to `core`, which pauses.
 - **Reproduce:** by hand: during bidding, pull down the shade for 5 seconds. The countdown must not move.
-- **Phase 17, done:** losing focus pauses the auction itself, and saves it paused. With the shade down for 5 s the save read 3,887 ms both times (BUILD-PLAN Phase 17, DONE WHEN 4). One gap, by reading the code: focus lost in the moment the auction is opening isn't kept, so the peek would run under the shade (BUILD-PLAN K27, Phase 17a).
+- **Phase 17, done:** losing focus pauses the auction itself, and saves it paused. With the shade down for 5 s the save read 3,887 ms both times (BUILD-PLAN Phase 17, DONE WHEN 4). **Phase 17a** closed the one gap: focus lost while the auction is still opening brings the peek up paused (`AuctionFlowTest`; with the shade pulled down straight after the tap, the save read 9,900 ms twice, 3 s apart).
 
 ### 3.3 HE · Haggle and auction rules
 
@@ -372,7 +372,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Fix in:** `core` (frame order), `logic` (the resume rule).
 - **Reproduce:** (a) a unit test: `PlaceBid`, then `AuctionTick` to zero, in one step. (b) `am kill` in the last second (§7), then relaunch.
 - **Phase 17, done:** taps come before the frame's tick, and Resume starts the countdown again in full (`He06TheHammersFrameTest`). Killed with 730 ms left, it came back paused, then full (`shots/p17-side-kill-m.png`).
-- **Left open, found by doc check 7:** a pause while the hammer's own save is in flight hides the result card (BUILD-PLAN K27, Phase 17a).
+- **Phase 17a, done:** a pause while the hammer's own save is in flight ends on the result, with Pause gone (`AuctionFlowTest`). Until then the result card stayed hidden (BUILD-PLAN K27, found by doc check 7).
 
 #### HE-7 · A waiting customer's item disappears — 9 · v1 · 10
 - **Trigger:** two waiting customers want the same displayed item, and the player sells it to one. Or, before serving the other, the player scraps it from the godown or takes it off display.

@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.haggle;
 
-import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
-import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
+import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -11,21 +10,18 @@ import java.util.function.Consumer;
 
 /**
  * The haggle screen's side of the game: it sends each command with the turn it last showed (IN-1), holds the
- * result until it's saved (TapGuard), and keeps what's only the UI's (LLD §2.1): the offer chosen on the
+ * result until it's saved ({@link ScreenFlow}), and keeps what's only the UI's (LLD §2.1): the offer chosen on the
  * slider and whether Pause is up. It outlives its screen, so a rebuilt screen shows exactly this (LC-2). The
  * stall serves a customer ({@link #begin}), and Continue on their result goes back to it (Phase 14): between
  * customers it shows nothing. Inspect (Phase 15) is a second display over the haggle, sharing this flow: whether
  * it's open is the UI's, kept here so a rebuilt stack opens it again, and the look that takes the customer's
  * last point of patience closes it, so the haggle shows its Lesson (HE-12).
  */
-public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
+public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
 
     /** The bigger quick offer's size, in percent: where the slider starts before your first price. */
     private static final int BIGGER_QUICK = 25;
 
-    private final Game game;
-    private final TapGuard guard = new TapGuard(this);
-    private HaggleDisplay display;
     /** The haggle or result showing; null at the stall, between customers. */
     private HaggleStep shown;
     /** The last haggle shown: a rebuilt screen draws it behind the result it ended in. */
@@ -43,7 +39,7 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
 
     /** A game in a haggle, or owed a result, shows it; one at the stall waits for {@link #begin}. */
     public HaggleFlow(Game game) {
-        this.game = game;
+        super(game);
         if (game.haggling()) {
             show(game.haggle().current());
         }
@@ -92,7 +88,7 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
             screen.render(lastHaggle, startingOffer(lastHaggle));
         }
         screen.render(shown, chosen);
-        screen.busy(guard.isBusy(), null);
+        screen.busy(isBusy(), null);
         screen.showPause(paused);
         screen.saveHealth(game.saveHealth());
     }
@@ -175,7 +171,7 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
      * saving, it waits, like any tap.
      */
     public void closeInspect() {
-        if (inspecting && !guard.isBusy() && !paused) {
+        if (inspecting && !isBusy() && !paused) {
             inspecting = false;
             fromInspect.run();
         }
@@ -197,7 +193,7 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
             Outcome<StallStep> outcome = game.haggle().continueToNext(shown.turn());
             if (outcome.isOk()) {
                 StallStep stall = outcome.view();
-                guard.hold(stall.turn(), () -> leave(stall), tapped);
+                hold(stall.turn(), () -> leave(stall), tapped);
             } else {
                 refresh();
             }
@@ -225,33 +221,8 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
      * result's (Continue) are their cards' safe choices.
      */
     public void backFromHaggle() {
-        if (!guard.isBusy()) {
+        if (!isBusy()) {
             pause();
-        }
-    }
-
-    /** From the writer, through {@link SaveResults}, once the game knows. */
-    @Override
-    public void saved(long seqUpTo) {
-        guard.committed(seqUpTo);
-        if (display != null) {
-            display.saveHealth(game.saveHealth());
-        }
-    }
-
-    /** From the writer, through {@link SaveResults}, once the game knows: play goes on, and the banner says why. */
-    @Override
-    public void saveFailed(long seq) {
-        guard.failed(seq);
-        if (display != null) {
-            display.saveHealth(game.saveHealth());
-        }
-    }
-
-    @Override
-    public void busy(boolean busy, Object tapped) {
-        if (display != null) {
-            display.busy(busy, tapped);
         }
     }
 
@@ -281,13 +252,13 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
     }
 
     private boolean canAct() {
-        return shown != null && !guard.isBusy() && !paused;
+        return shown != null && !isBusy() && !paused;
     }
 
     private void submit(Outcome<HaggleStep> outcome, Object tapped) {
         if (outcome.isOk()) {
             HaggleStep step = outcome.view();
-            guard.hold(step.turn(), () -> show(step), tapped);
+            hold(step.turn(), () -> show(step), tapped);
         } else {
             refresh();
         }
