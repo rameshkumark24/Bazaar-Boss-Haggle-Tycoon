@@ -409,6 +409,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** Inspect closes, and the walk-away shows with its Lesson line (F2 AC8). APP-FLOW §1.8's "That item's gone, then back" is this case.
 - **Phase 15, item 5 (`logic`):** `HaggleRules.inspected` takes the point, and the look that takes the last one ends the haggle in the same commit: the customer walks with their own Lesson, "Lesson: looking closer used up his patience. Inspect while he has some to spare.", and no reputation change. A buyer who walks no longer holds their item. Tested by `InspectRulesTest` and `InspectTest`'s two `he12_` cases. The screen half (Inspect closes, the walk-away shows) is item 7.
 - **Phase 15, item 7 (`core`), done:** `HaggleFlow` closes Inspect when a look's step is a walk-away, so the haggle under it shows the Lesson; before that look, Inspect's panel warns "He'll leave if you look again." Proven on the emulator at M and at XL on 316 dp (`shots/p15-inspect-last-*.png`, `p15-he12-*.png`).
+- **Phase 15a, item 3 (`logic`), done:** the warning comes from the view, never worked out on the screen (LLD §2.4): `HaggleView.lookEndsHaggle()`, decided by `HaggleRules.inspectEndsHaggle`, which `inspected` uses too. `InspectRulesTest` checks the view against what a look does at every patience a customer can start with.
 - **Fix in:** `core`.
 - **Reproduce:** a unit test with patience 1; then by hand.
 

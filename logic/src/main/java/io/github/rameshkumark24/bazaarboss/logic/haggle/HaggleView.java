@@ -97,6 +97,7 @@ public final class HaggleView {
     private final long firmPrice;
     private final boolean calledBack;
     private final InspectView inspect;
+    private final boolean lookEndsHaggle;
 
     private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
             InspectView inspect, long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
@@ -133,6 +134,7 @@ public final class HaggleView {
         }
         this.firmPrice = firm;
         this.calledBack = visit.calledBack();
+        this.lookEndsHaggle = HaggleRules.inspectEndsHaggle(visit.patience());
     }
 
     /**
@@ -254,6 +256,14 @@ public final class HaggleView {
      */
     public boolean inspectAvailable() {
         return inspect.moreToFind() && patience > 0;
+    }
+
+    /**
+     * Whether the next look takes the customer's last point of patience, so they leave (HE-12): Inspect says so
+     * before the tap. {@link HaggleRules#inspectEndsHaggle} decides it, as it does the look.
+     */
+    public boolean lookEndsHaggle() {
+        return lookEndsHaggle;
     }
 
     public long priceOnTable() {

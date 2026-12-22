@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
@@ -24,44 +23,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The items sellers bring (PRD F4; LLD §2.4): drawn by rarity, fake at the item's chance or always from the con
- * artist (F3), and a fake's giveaway clue fixed when it's made (DR20), one of its own clues, not always the first
- * (DR21; Q4). Over the real pack's 40 items.
+ * The items sellers bring (PRD F4; LLD §2.4): drawn by rarity, and fake at the item's chance or always from the con
+ * artist (F3). Over the real pack's 40 items. A fake's giveaway, fixed when it's made, is DR20's and DR21's: their
+ * tests are {@code rules/Dr20…Test} and {@code rules/Dr21…Test}.
  */
 class ItemFactoryTest {
 
     private static final ContentPack PACK = Packs.slice();
-
-    @Test
-    void theSameDrawsMakeTheSameItem_fakeOrGenuineIsFixedWhenItsMade() {
-        for (ItemDef item : PACK.items()) {
-            for (long seed = 0; seed < 50; seed++) {
-                OfferedItem once = ItemFactory.make(item, false, Rng.seeded(seed));
-                OfferedItem again = ItemFactory.make(item, false, Rng.seeded(seed));
-                assertEquals(once.itemDefId(), again.itemDefId());
-                assertEquals(once.condition(), again.condition());
-                assertEquals(once.giveawayClueId(), again.giveawayClueId(), item.id() + ", seed " + seed);
-                assertTrue(once.cluesSeen().isEmpty(), "nothing is seen before an Inspect");
-                assertTrue(once.condition() >= item.conditionMin() && once.condition() <= item.conditionMax());
-            }
-        }
-    }
-
-    @Test
-    void everyFakeHasAGiveaway_oneOfItsOwnClues_andNotAlwaysTheFirst() {
-        for (ItemDef item : PACK.items()) {
-            Set<String> giveaways = new HashSet<>();
-            for (long seed = 0; seed < 200; seed++) {
-                OfferedItem fake = ItemFactory.make(item, true, Rng.seeded(seed));
-                assertTrue(fake.fake());
-                assertFalse(fake.knownFake(), "a fake isn't known until its giveaway is seen");
-                ClueDef giveaway = item.clue(fake.giveawayClueId());
-                assertNotNull(giveaway, item.id() + ": " + fake.giveawayClueId() + " is one of its clues");
-                giveaways.add(giveaway.id());
-            }
-            assertEquals(item.clues().size(), giveaways.size(), item.id() + ": each of its clues gives a fake away");
-        }
-    }
 
     @Test
     void fakesComeAtTheItemsChance() {

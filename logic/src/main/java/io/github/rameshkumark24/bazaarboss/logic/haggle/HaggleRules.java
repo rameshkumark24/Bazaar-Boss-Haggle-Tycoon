@@ -114,11 +114,20 @@ public final class HaggleRules {
      */
     public static Response inspected(Visit visit, Haggle haggle) {
         Check.state(visit.patience >= INSPECT_PATIENCE, "a customer still haggling has patience left");
+        boolean last = inspectEndsHaggle(visit.patience);
         visit.patience -= INSPECT_PATIENCE;
-        if (visit.patience == 0) {
+        if (last) {
             return walk(visit, LineId.LESSON_INSPECTED);
         }
         return Response.counter(haggle.tablePrice());
+    }
+
+    /**
+     * Whether an Inspect, with this much patience left, takes the customer's last point, so they leave (HE-12): what
+     * {@link #inspected} does, and what Inspect warns of before the tap, through the view.
+     */
+    public static boolean inspectEndsHaggle(int patience) {
+        return patience <= INSPECT_PATIENCE;
     }
 
     /** Null if the player may ask "Last price?" now; otherwise why not: it's once per haggle (DR13). */

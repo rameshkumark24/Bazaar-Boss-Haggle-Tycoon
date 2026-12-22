@@ -67,19 +67,9 @@ final class Launch {
         }
         SeenSaveMarker seen = new SeenSaveMarker(platform.noBackupDir());
         cards.addAll(LaunchRouter.cards(loaded.kind(), seen.present()));
-        SaveSink sink = writer.sinkFor(new SaveWriter.Listener() {
-            @Override
-            public void committed(long seqUpTo) {
-                flow.committed(seqUpTo);
-                stall.committed(seqUpTo);
-            }
-
-            @Override
-            public void commitFailed(long seq, SaveProblem problem) {
-                flow.commitFailed(seq, problem);
-                stall.commitFailed(seq, problem);
-            }
-        }, platform::post);
+        // The writer's answers reach the game once, then each flow (Phase 15a), connected below once they exist.
+        SaveResults results = new SaveResults();
+        SaveSink sink = writer.sinkFor(results, platform::post);
         SystemClock clock = new SystemClock();
         Game game;
         switch (loaded.kind()) {
@@ -108,6 +98,7 @@ final class Launch {
         game.warmUp();
         flow = new HaggleFlow(game);
         stall = new StallFlow(game);
+        results.connect(game, flow, stall);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }

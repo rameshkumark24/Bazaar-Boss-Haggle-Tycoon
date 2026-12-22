@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
+import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
@@ -34,6 +35,8 @@ class HaggleFlowTest {
 
     private final List<Long> commits = new ArrayList<>();
     private final FakeDisplay display = new FakeDisplay();
+    /** The writer's answers, as the launch wires them: to the game once, then each flow. */
+    private final SaveResults saves = new SaveResults();
     private HaggleFlow flow;
     private StallFlow stall;
     /** The step Continue handed the stall, once saved. */
@@ -44,6 +47,7 @@ class HaggleFlowTest {
         Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> commits.add(seq), 42L, 1);
         flow = new HaggleFlow(game);
         stall = new StallFlow(game);
+        saves.connect(game, flow, stall);
         // As the app wires them (BazaarBossGame): serving opens a haggle, and Continue brings the stall back.
         stall.onServe(flow::begin);
         flow.onBackAtStall(step -> {
@@ -51,7 +55,7 @@ class HaggleFlowTest {
             stall.backAtStall(step);
         });
         flow.attach(display);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
     }
 
     @Test
@@ -61,7 +65,7 @@ class HaggleFlowTest {
         assertTrue(display.busy);
         assertEquals("offer", display.tapped);
         assertSame(before, display.rendered, "nothing new shows before the commit");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertFalse(display.busy);
         assertTrue(display.rendered.haggle().offers().size() > before.haggle().offers().size());
     }
@@ -72,7 +76,7 @@ class HaggleFlowTest {
         flow.accept("accept");
         flow.accept("accept");
         assertEquals(before + 1, commits.size(), "the second tap waits for the first's commit, then is gone");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertNotNull(display.rendered.deal());
         flow.accept("accept");
         assertEquals(before + 1, commits.size(), "a deal shown is no longer a haggle to accept");
@@ -81,12 +85,12 @@ class HaggleFlowTest {
     @Test
     void aFailedCommitStillShowsItsStepAndTheBannerClearsOnTheNextSave() {
         flow.accept("accept");
-        flow.commitFailed(lastCommit(), SaveProblem.STORAGE_FULL);
+        saves.commitFailed(lastCommit(), SaveProblem.STORAGE_FULL);
         assertNotNull(display.rendered.deal(), "play goes on (F15 AC4)");
         assertFalse(display.health.isOk());
         assertEquals(SaveProblem.STORAGE_FULL, display.health.problem());
         flow.next("continue");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertTrue(display.health.isOk());
         toTheNextHaggle();
         assertNotNull(display.rendered.haggle(), "the next customer, served at the stall");
@@ -113,7 +117,7 @@ class HaggleFlowTest {
         flow.offer("offer");
         flow.backFromHaggle();
         assertFalse(display.paused);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         flow.backFromHaggle();
         assertTrue(display.paused);
     }
@@ -125,14 +129,14 @@ class HaggleFlowTest {
     @Test
     void aResultsContinue_goesBackToTheStall_onceSaved_whereTheNextIsServed() {
         flow.accept("accept");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertNotNull(display.rendered.deal());
         flow.backFromHaggle();
         assertFalse(display.paused, "no Pause over a result");
         flow.next("continue");
         assertTrue(flow.active(), "nothing changes before the commit");
         assertNull(backAtStall);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertFalse(flow.active(), "at the stall, the haggle shows nothing");
         assertNotNull(backAtStall);
         assertSame(backAtStall, stall.shown());
@@ -150,11 +154,11 @@ class HaggleFlowTest {
     @Test
     void walkingAwayEndsInALesson() {
         flow.walkAway("walk");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         if (display.rendered.haggle() != null) {
             assertTrue(display.rendered.haggle().calledBack(), "still haggling only after a call-back");
             flow.walkAway("walk again");
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
         }
         assertNull(display.rendered.haggle());
         assertTrue(display.rendered.walkedAway().lessonLineId().startsWith("lesson_"));
@@ -165,7 +169,7 @@ class HaggleFlowTest {
         flow.accept("accept");
         flow.pause();
         assertTrue(display.paused);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertFalse(display.paused, "never two cards");
         assertNotNull(display.rendered.deal());
     }
@@ -181,7 +185,7 @@ class HaggleFlowTest {
         assertEquals(minus25, display.chosen);
         flow.choose(minus25);
         flow.offer("offer");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertEquals(minus25, display.chosen, "offers only rise, so the slider starts at your last one");
     }
 
@@ -205,9 +209,9 @@ class HaggleFlowTest {
             } else {
                 flow.walkAway("walk");
             }
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
             flow.next("continue");
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
             toTheNextHaggle();
         }
         fail("cash never ran short in 10 sellers: the test needs another seed");
@@ -225,7 +229,7 @@ class HaggleFlowTest {
         assertEquals(Math.max(view.offerMin(), Math.min(view.offerMax(), plus25)), display.chosen);
         long asked = display.chosen;
         flow.offer("offer");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         if (display.rendered.haggle() != null) {
             assertEquals(asked, display.chosen, "your price only comes down, so the slider starts at your last");
             assertEquals(asked, display.rendered.haggle().offerMax());
@@ -237,7 +241,7 @@ class HaggleFlowTest {
     void lastPriceIsAskedOnce_thenItsChipRests() {
         assertTrue(display.rendered.haggle().lastPriceAvailable());
         flow.lastPrice("chip");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         HaggleView view = display.rendered.haggle();
         assertNotNull(view, "asking costs no patience, so the haggle goes on");
         assertFalse(view.lastPriceAvailable());
@@ -263,10 +267,10 @@ class HaggleFlowTest {
             } else {
                 flow.walkAway("walk");
             }
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
             if (display.rendered.haggle() == null) {
                 flow.next("continue");
-                flow.committed(lastCommit());
+                saves.committed(lastCommit());
                 toTheNextHaggle();
             }
         }
@@ -293,7 +297,7 @@ class HaggleFlowTest {
         HaggleView view = display.rendered.haggle();
         assertEquals(view.buying() ? view.offerMax() : view.offerMin(), display.chosen);
         flow.offer("offer");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertNull(display.rendered.haggle(), "their one offer ends the haggle");
         assertNotNull(display.rendered.deal(), "and it's a deal, at the offer");
         assertEquals(view.buying() ? view.offerMax() : view.offerMin(), display.rendered.deal().price());
@@ -306,11 +310,11 @@ class HaggleFlowTest {
         assertNotNull(first, "the first haggle has a hint");
         flow.dismissHint("got it");
         assertTrue(display.busy, "it waits for its commit, as every command does");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertNotEquals(first, display.rendered.hintId());
         while (display.rendered.hintId() != null) {
             flow.dismissHint("got it");
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
         }
         int before = commits.size();
         flow.dismissHint("got it");
@@ -330,10 +334,10 @@ class HaggleFlowTest {
             } else {
                 flow.walkAway("walk");
             }
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
             if (display.rendered.haggle() == null) {
                 flow.next("continue");
-                flow.committed(lastCommit());
+                saves.committed(lastCommit());
                 toTheNextHaggle();
             }
         }
@@ -363,8 +367,7 @@ class HaggleFlowTest {
             } else {
                 stall.serve(at.waiting().get(0).visitId(), "serve");
             }
-            stall.committed(lastCommit());
-            flow.committed(lastCommit());
+            saves.committed(lastCommit());
         }
         assertTrue(flow.active(), "a customer is served");
     }

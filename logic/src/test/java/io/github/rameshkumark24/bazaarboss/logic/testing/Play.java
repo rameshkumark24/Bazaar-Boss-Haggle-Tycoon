@@ -61,6 +61,30 @@ public final class Play {
         }
     }
 
+    /** A new game on this seed, its first customer bought from, and back at the stall. */
+    public static Game atTheStall(long seed, RecordingSink sink) {
+        Game game = Saves.newGame(seed, sink);
+        if (game.haggle().current().haggle().acceptAvailable()) {
+            accept(game);
+        } else {
+            leave(game);
+        }
+        if (!game.haggle().continueToNext(game.turn()).isOk() || !game.atStall()) {
+            throw new AssertionError("seed " + seed + ": back at the stall after the first customer");
+        }
+        return game;
+    }
+
+    /** The first buyer waiting at the stall, or null. */
+    public static Visit waitingBuyer(GameState state) {
+        for (Visit visit : state.day().waiting()) {
+            if (visit.direction() == Direction.BUYS) {
+                return visit;
+            }
+        }
+        return null;
+    }
+
     /** Takes the price on the table: a deal. */
     public static void accept(Game game) {
         game.haggle().accept(game.turn());
