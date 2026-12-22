@@ -23,12 +23,12 @@ public final class RecordsCommands {
         if (!game.isCurrent(turn)) {
             return Outcome.rejected(Rejected.STALE_TURN);
         }
-        String showing = game.step().hintId();
+        String showing = game.steps().haggle().hintId();
         if (showing == null || !showing.equals(hintId)) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         game.state().noteHintSeen(hintId);
         game.commit();
-        return Outcome.ok(game.step());
+        return Outcome.ok(game.steps().haggle());
     }
 }

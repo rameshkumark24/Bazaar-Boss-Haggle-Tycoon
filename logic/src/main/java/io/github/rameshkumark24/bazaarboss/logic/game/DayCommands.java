@@ -32,7 +32,7 @@ public final class DayCommands {
         TeaserDef teaser = game.pack().teaser(state.records().pendingTeaserId());
         KanakkuView kanakku = KanakkuView.of(state.day().kanakku(), state.records().bestDealEver(),
                 teaser == null ? null : teaser.lineId(), game.pack());
-        return new DayStep(game.turn(), player.cash(), player.reputation(), player.dayNumber(), game.goal(), kanakku,
+        return new DayStep(game.turn(), player.cash(), player.reputation(), player.dayNumber(), game.steps().goal(), kanakku,
                 Goal.canUpgrade(player, numbers.goal()),
                 game.owes(OwedResult.Kind.TIER_UP) ? TierUpView.toShop(numbers.stall()) : null);
     }
@@ -78,7 +78,7 @@ public final class DayCommands {
         }
         game.state().day().kanakku().close();
         game.commit();
-        return Outcome.ok(game.stallStep(null));
+        return Outcome.ok(game.steps().stall(null));
     }
 
     private Rejected refuse(TurnRef turn) {

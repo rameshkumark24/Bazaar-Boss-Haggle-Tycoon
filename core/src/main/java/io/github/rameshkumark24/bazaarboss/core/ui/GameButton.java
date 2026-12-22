@@ -3,9 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.ui;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
@@ -42,6 +40,8 @@ public final class GameButton extends Button {
     private final Kind kind;
     private final DfLabel label;
     private final String accessibleName;
+    /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
+    private final TapListener tap;
     private CharSequence text;
     private Runnable onTap;
     private boolean busy;
@@ -66,14 +66,14 @@ public final class GameButton extends Button {
             pad(0, Space.S16, 0, Space.S16);
         }
         setTransform(true);
-        addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (!isDisabled() && !busy && onTap != null) {
-                    onTap.run();
-                }
-            }
-        });
+        tap = new TapListener(this::tapped);
+        addListener(tap);
+    }
+
+    private void tapped() {
+        if (!isDisabled() && !busy && onTap != null) {
+            onTap.run();
+        }
     }
 
     /** A button with a label: primary, secondary or text. */
@@ -133,10 +133,14 @@ public final class GameButton extends Button {
         return accessibleName != null ? accessibleName : text.toString();
     }
 
-    /** Busy and disabled buttons show no press: the tap does nothing. */
+    /**
+     * Busy and disabled buttons show no press: the tap does nothing. The look is {@link TapListener}'s, not libGDX's
+     * button's: that one asks for the next frame only after drawing, too late for a look that ended meanwhile, which
+     * then stayed until something else drew (K24).
+     */
     @Override
     public boolean isPressed() {
-        return !busy && !isDisabled() && super.isPressed();
+        return tap != null && !busy && !isDisabled() && tap.isVisualPressed();
     }
 
     @Override
@@ -161,7 +165,7 @@ public final class GameButton extends Button {
         super.draw(batch, parentAlpha);
     }
 
-    // Button's constructor asks for these before this class has set its kind: hence the null checks.
+    // Button's constructor asks for these, and for isPressed, before this class has set its own: hence the null checks.
 
     @Override
     public float getPrefHeight() {
