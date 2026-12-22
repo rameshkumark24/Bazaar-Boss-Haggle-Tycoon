@@ -340,6 +340,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a seller's walk-away price is never below the scrap value plus a margin, and only haggled sales fill the goal bar (§5, F-2).
 - **Fix in:** `logic` (the price model), `content` (the validator compares `scrapValue` with the lowest walk-away price possible), `sim` (a "buy and scrap" bot must lose money).
 - **Reproduce:** the simulator with that bot, and a property test over many seeds: walk-away ≥ scrap value.
+- **Phase 18, done:** `sim.BuyToScrap` buys the way each of the seven habits haggles, and once at every seller's own walk-away price, the best any player could do. It loses on every single item, not only on average (best: −₹40); `sim.He02BuyToScrapLosesTest` holds it in `check`, and `./gradlew sim:run` exits 1 if it ever pays. Scrap money goes through `Wallet.receiveForScrap`, which the goal bar never sees (`SortTest`, `StockCommandsTest`). Lots at the auction have no loop either: a throwaway bidder that bought only what scraps for more than the bid won 0 of 5,000 lots, because a rival always paid more (Phase 18, item 3).
 
 #### HE-3 · A habit the five bots never try wins everywhere — 12 · v1 · 5
 - **Trigger:** DR11's bots are the lowballer, creeper, splitter, impatient and honest. None tries "walk away first and wait for the call-back" (DR14), or "ask Last price? first" (DR13).

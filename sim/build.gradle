@@ -1,6 +1,6 @@
 // sim: the simulator and the bots (DR11, F11 AC4, Check 3; TRD §2.3). Development only, never shipped:
 // it runs the real logic on the PC and writes its reports as CSV. `./gradlew sim:run` runs the bot
-// tournament and writes sim/reports/bot-tournament.csv, which is committed.
+// tournament and the buy-to-scrap bot (HE-2), and writes sim/reports/*.csv, which are committed.
 plugins {
     // Gradle's own plugin for a runnable Java program: nothing to download.
     id 'application'
@@ -20,7 +20,8 @@ application {
 
 tasks.named('run', JavaExec) {
     defaultCharacterEncoding = 'UTF-8'
-    args = [rootProject.file('content').absolutePath, rootProject.file('sim/reports/bot-tournament.csv').absolutePath]
+    args = [rootProject.file('content').absolutePath, rootProject.file('sim/reports/bot-tournament.csv').absolutePath,
+            rootProject.file('sim/reports/buy-to-scrap.csv').absolutePath]
 }
 
 tasks.named('test') {
@@ -30,6 +31,8 @@ tasks.named('test') {
     inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
     // ...and the committed report, which the gate compares with a fresh run.
     inputs.file(rootProject.file('sim/reports/bot-tournament.csv')).withPropertyName('report')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(rootProject.file('sim/reports/buy-to-scrap.csv')).withPropertyName('scrapReport')
             .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'passed', 'skipped', 'failed'

@@ -2422,7 +2422,8 @@ PROGRESS:
   6. **The proof,** the docs, CURRENT STATE.
 - **Item 1 done (2026-12-22), the Reveal in the rules and the save:** `auction.Reveal` and `RevealRules` (each item's share of the price, moved from the hammer), `game.RevealCommands` (next, all) and `RevealStep`, `stock.OwnedItemView` and `ScrapRules`, `Game.revealing`, the save's `reveal` and its invariants. `RevealCommandsTest` (6) and `RevealSaveTest` (5) are new; `AuctionCommandsTest`'s won-lot case now stops at the full bag, and `SaveCodecTest`'s feature still to come is the loan. **Until item 4 the app has no Reveal screen,** so a won lot stops at the stall on this branch.
 - **Item 2 done (2026-12-22), Sort, scrap and the godown in the rules:** `RevealCommands.sort`; `game.StockCommands` (the list, a free Inspect, scrap) with `GodownStep` and `ItemStep`; `stock.GodownView` and `ScrapRules`; `Wallet.receiveForScrap`, which the goal bar never sees; `Tuning.godownFull`, which bids and buying both ask (`godownLimit` is `tuning.json`'s own now). `SortTest` (6), `StockCommandsTest` (6) and `GodownViewTest` (5) are new, and `He08TheGodownLimitTest` gains the buying half (2).
-- **Left:** 3–6.
+- **Item 3 done (2026-12-22), the buy-to-scrap bot:** `sim.BuyToScrap`, its report `sim/reports/buy-to-scrap.csv`, and its gate `He02BuyToScrapLosesTest` (3). `./gradlew sim:run` → `HE-2 holds: buying to scrap loses on every item. Bought at each seller's lowest price, 8000 items cost Rs 9010325 and scrap for Rs 1148000; the best single item made Rs -40.` The tournament's own report is unchanged. **Auctions checked too, by a throwaway run (not kept):** of 5,000 lots, 316 opened below their scrap value, and a bidder who bought only to scrap won none of them.
+- **Left:** 4–6.
 
 ## Phase 19 — The kanakku, the goal and the tier-up
 
