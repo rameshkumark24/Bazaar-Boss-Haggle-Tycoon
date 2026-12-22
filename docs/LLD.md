@@ -46,7 +46,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | `android` | Yes | `AndroidLauncher`, the port implementations, FileProvider, the crash handler, the manifest and backup rules | `core`, AndroidX Core |
 | `lwjgl3` | No | The desktop window, with stub ports that log | `core`, `devtools` |
 | `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the golden replays, the text test, the fixture loader (not built yet). **New:** a module, so release builds can't contain them (PRD §6) | `core` |
-| `sim` | No | The simulator: the bot tournament (DR11), playing `logic.game`'s habits since Phase 11; later F11 AC4 and Check 3 | `logic` |
+| `sim` | No | The simulator: the bot tournament (DR11), playing `logic.game`'s habits since Phase 11; the buy-to-scrap bot (Phase 18); whole market days through `Game`'s commands, for F11 AC4, and the lots' prices (`MarketDays`, `LotPrices`; Phase 20); later Check 3 | `logic` |
 | `tools` | No | The content validator and builder, the font baker, and the repo-wide guard tests (§7) | `logic` (to parse content exactly as the game will), gdx-freetype |
 
 ### 1.1 The features
@@ -58,7 +58,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | **kernel** (shared) | `Money`, `Bp`, `BazaarSteps`, `IndianNumberFormat`, `Dates`, `Clock`, `Rng`, `Outcome`, `Rejected`, `Check` · — · — (*doc check 7: `Ids` and `Limits` were planned and never needed; `GameState.takeId` gives ids, and each fixed limit lives with its rule, §2.4*) | Everything in it | Any other package |
 | **content** | The read-only pack: `ContentPack`, `ItemDef`, `ClueDef`, `PersonalityDef`, `CustomerTypeDef`, `RegularDef`, `RivalDef`, `TierDef`, `MarketDef`, `TeaserDef`, `SpecialDef`, `LineId`, `Voice` · — · — | Lookups by permanent ID; `LineId`s | Game state; text (the words live in `core.text`) |
 | **stock** | `OwnedItem`, `OfferedItem`, `Godown`, `Display`, clues and inspection, scrap · Inspect, Godown · `Inspect`, `PutOnDisplay`, `TakeOffDisplay`, `Scrap` | `ItemFactory`, `Godown`'s add, remove and reserve, `ScrapRules` (`priceOf`, `canScrap`, `scrap`), `InspectView`, `GodownView`, `OwnedItemView` | Cash (asks `player`); visits and haggles |
-| **player** | `PlayerState`: cash, the loan, reputation, the tier, goal progress · Low cash, Tier-up · `TakeLoan`, `CheapSellerDay`, `Upgrade` | `Wallet`, `Loan`, `Floor`, `Goal` and its `GoalView`, `Reputation`, `Tier`, `TierUpView` | Items, visits, auctions |
+| **player** | `PlayerState`: cash, the loan, reputation, the tier, goal progress · Low cash, Tier-up · `TakeLoan`, `CheapSellerDay`, `Upgrade` | `Wallet`, `Loan`, `Floor`, `LowCashView`, `Goal` and its `GoalView`, `Reputation`, `Tier`, `TierUpView` | Items, visits, auctions |
 | **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `NextCustomerView` (*Phase 12a*), `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
 | **auction** | `Lot`, `Auction`, `RivalState`, `Reveal`, sort decisions · Auction, Reveal, Sort · `OpenAuction`, `PlaceBid`, `AuctionTick`, pause and resume, `LeaveAuction` (Phase 17, as `game.AuctionCommands`; skipping it is the stall's `openStall`), `RevealNext`, `RevealAll`, `DecideSort` (Phase 18, as `game.RevealCommands`) | `LotFactory`, `AuctionView` (the peek too), `AuctionResult`, `RevealRules.costs` (*Phase 18; the Reveal and Sort show `stock.OwnedItemView`s, in `game.RevealStep`, so there's no `RevealView`*) | Visits; the calendar |
 | **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `MorningView`, `KanakkuView`, `StallView` (composed from the others' views; built in Phase 14 as `game.StallStep`, with the stall's commands in `game.StallCommands`, §3.1) | Another feature's state, except through its exposed API |
@@ -111,7 +111,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │                        godown/ (Phase 18): GodownScreen (the list) · GodownCards (its filter, order and item cards) · GodownDisplay · GodownFlow, the filter, the order and each command · ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
 │                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle)
 │                        kanakku/ (Phase 19): KanakkuScreen (the teaser and the buttons in its panel, and the tier-up card) · KanakkuMiddle (the day, in `KanakkuView.PARTS`' order) · KanakkuDisplay · KanakkuFlow, the upgrade, its card and Continue
-│                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · SlotTile · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
+│                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · SlotTile · LowCashCards (Phase 20: the ways out and the loan's terms; `StallFlow` keeps which is up) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
@@ -209,8 +209,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 |---|---|---|
 | DR1 one currency, earned only by playing | `player.Wallet`: the only class that changes cash; its credit methods are named for game events | `shop` and `ads` can't import it (§2.3) |
 | DR2 cash never below ₹0 | `player.Wallet`: every payment refuses more than the cash (`payForPurchase` in Phase 6), and `maxAffordable` | Views carry `maxAffordable`; sliders read it |
-| DR3 the loan | `player.Loan`: take, repay on each sale (at least ₹1), one open | — |
-| DR4 a way forward | `player.Floor`: `isBroke`, the cheap-seller day; `day.DayPlanner` asks it for an affordable seller | No dead end: `sim` proves it (F11 AC4) |
+| DR3 the loan | `player.Loan`: take, repay on each sale (at least ₹1), one open, and Periyappa's addition to it when nothing else is left (*Phase 20*); `game.PlayerCommands` takes it, `player.Wallet` receives and repays | — |
+| DR4 a way forward | `player.Floor`: what's broke, when the loan is refused, and a repaid loan dropped; `haggle.AffordableSeller`: the least any seller could take, and it brings a seller down to a price the player can pay, never below DR9's floor; `game.Customers` asks for one on a cheap-seller day, or when none so far that day was affordable (*Phase 20*) | No dead end: `sim` proves it (F11 AC4) |
 | DR5 nothing depends on spend or ads | Structural: `haggle`, `auction` and `day` can't import `shop` or `ads` | `DependencyRulesTest` |
 | DR6, DR9 the walk-away price: fixed at creation, from the item, condition and personality, never below scrap; up to 10% of the worth either side of the usual share, drawn from the game's randomness (*Phase 12a*) | `haggle.VisitFactory`; `Visit.walkAway` is final | — |
 | DR7 hidden until the deal | `HaggleView` has no walk-away field; `DealResult.verdictPrice`; `WalkedAway` carries only a lesson | The type *is* the rule |
@@ -326,7 +326,8 @@ public final class HaggleCommands {
 // RevealCommands (Phase 18): current() · next(t) · all(t) → RevealStep (the items out so far) · sort(t, scrapIds) → StallStep: the marked items go for scrap, the rest are kept and displayed, in one commit
 // StockCommands (Phase 18): current(categoryId, order) → GodownStep (the GodownView) · item(itemId) → ItemStep, or null once it's gone · inspect(t, itemId) → ItemStep, free, from the godown or the Sort list · scrap(t, itemIds) → StallStep   (display is the stall's since Phase 14)
 // DayCommands (Phase 19): current() · upgrade(t) · dismissTierUp(t) → DayStep (the KanakkuView, the goal, the owed TierUpView) · close(t) → StallStep. The day itself ends in StallCommands.endDay, in the commit of its last Continue or "Close for the day"; the next morning is the stall's startNextDay
-//   still to come: claimSpecial        PlayerCommands: takeLoan · cheapSellerDay
+// PlayerCommands (Phase 20): takeLoan(t) · cheapSellerDay(t) → StallStep. Whether the player is broke is on every StallStep: lowCash() is the LowCashView, or null; not before a won lot is sorted
+//   still to come: claimSpecial
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)
 
 // logic.persist ───────────────────────────────────────────────────────────────

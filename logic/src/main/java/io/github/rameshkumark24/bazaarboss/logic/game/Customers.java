@@ -6,9 +6,11 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
@@ -152,11 +154,36 @@ final class Customers {
         return !item.reserved() && !item.knownFake();
     }
 
-    /** This seller, with an item drawn from the game's own randomness: by rarity, then evenly (PRD F4). */
+    /**
+     * This seller, with an item drawn from the game's own randomness: by rarity, then evenly (PRD F4). When the player
+     * needs a seller they can pay and can't pay this one, they bring something else ({@link AffordableSeller}).
+     */
     static Visit sellerFor(GameState state, ContentPack pack, CustomerTypeDef type) {
         ItemDef item = ItemFactory.draw(pack.items(), pack.tuning(), state.rng());
-        return VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item,
+        Visit usual = VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item,
                 pack.tuning(), pack.steps(), state.rng(), state.player().reputation());
+        long cash = state.player().cash();
+        if (usual.openingPrice() <= cash || cash < AffordableSeller.leastPrice(pack) || !needsAffordable(state)) {
+            return usual;
+        }
+        return AffordableSeller.make(usual.id(), type, pack, state.rng(), state.player().reputation(), cash);
+    }
+
+    /**
+     * Whether the next seller must ask what the player can pay: every one on a cheap-seller day (F11 AC3); on any
+     * other, one a day does (DR4), so the next, unless one who came today already has.
+     */
+    private static boolean needsAffordable(GameState state) {
+        if (state.day().cheapSellersToday()) {
+            return true;
+        }
+        for (Visit visit : state.day().visits()) {
+            if (visit.direction() == Direction.SELLS && (visit.status() == VisitStatus.DONE
+                    || visit.openingPrice() <= state.player().cash())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

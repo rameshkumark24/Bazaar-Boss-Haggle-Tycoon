@@ -14,7 +14,18 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
  */
 public final class StallFlow extends ScreenFlow<StallDisplay> {
 
+    /** The cards over the stall when cash is low (F11; Phase 20), one at a time. */
+    public enum Card {
+        /** The three ways out: Periyappa's loan, scrap, or a cheap-seller day. */
+        WAYS_OUT,
+        /** The loan's terms, read before it's taken. */
+        LOAN_TERMS
+    }
+
     private StallStep shown;
+    private Card card;
+    /** Whether the ways out were already shown since the player went broke: they open by themselves once (F11 AC1). */
+    private boolean helpShown;
     /** Opens the haggle of the customer just served: the app pushes its screen. */
     private Runnable toHaggle = () -> { };
     /** The day ended: the app rotates the backups after its last commit (TRD §4.10; SV-8). */
@@ -29,6 +40,7 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     public StallFlow(Game game) {
         super(game);
         this.shown = game.stall().current();
+        lowCash();
     }
 
     /** What serving a customer does once it's saved: their haggle, over the stall. */
@@ -63,6 +75,7 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     public void attach(StallDisplay screen) {
         display = screen;
         screen.render(shown);
+        screen.showCard(card);
         screen.busy(isBusy(), null);
         screen.saveHealth(game.saveHealth());
     }
@@ -133,6 +146,50 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
     }
 
+    /** "Periyappa can help": the ways out again (F11 AC5). */
+    public void help() {
+        if (canAct() && shown.lowCash() != null) {
+            open(Card.WAYS_OUT);
+        }
+    }
+
+    /** The loan's row: its terms, before anything is borrowed (F11 AC2). */
+    public void loanTerms() {
+        if (canAct() && card == Card.WAYS_OUT) {
+            open(Card.LOAN_TERMS);
+        }
+    }
+
+    /** "Take the loan": the cash arrives at once (F11 AC2). */
+    public void takeLoan(Object tapped) {
+        if (canAct() && card == Card.LOAN_TERMS) {
+            submit(game.player().takeLoan(shown.turn()), tapped);
+        }
+    }
+
+    /** The scrap row: the godown, where what to scrap is chosen. */
+    public void scrapSomething() {
+        if (canAct() && card == Card.WAYS_OUT) {
+            open(null);
+            goToGodown();
+        }
+    }
+
+    /** The cheap-seller row: the next day to open brings sellers the player can pay (F11 AC3). */
+    public void cheapSellerDay() {
+        if (canAct() && card == Card.WAYS_OUT) {
+            open(null);
+            submit(game.player().cheapSellerDay(shown.turn()), null);
+        }
+    }
+
+    /** A card's safe choice, back's too: the terms go back to the ways out, and those close. Nothing changes. */
+    public void closeCard() {
+        if (canAct() && card != null) {
+            open(card == Card.LOAN_TERMS ? Card.WAYS_OUT : null);
+        }
+    }
+
     /** The haggle's Continue, once saved: the stall as it now stands, perhaps in its evening. */
     public void backAtStall(StallStep step) {
         show(step);
@@ -160,14 +217,36 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     private void show(StallStep step) {
         boolean ended = step.evening() && !shown.evening();
         shown = step;
+        lowCash();
         if (display != null) {
             display.render(step);
+            display.showCard(card);
         }
         if (ended) {
             dayEnded.run();
         }
         if (step.haggling()) {
             toHaggle.run();
+        }
+    }
+
+    /** Going broke opens the ways out, once; being broke no longer closes them (F11 AC1). */
+    private void lowCash() {
+        if (shown.lowCash() == null) {
+            card = null;
+            helpShown = false;
+        } else if (!helpShown && !shown.haggling()) {
+            card = Card.WAYS_OUT;
+            helpShown = true;
+        } else if (card == Card.LOAN_TERMS && !shown.lowCash().canBorrow()) {
+            card = Card.WAYS_OUT;
+        }
+    }
+
+    private void open(Card next) {
+        card = next;
+        if (display != null) {
+            display.showCard(card);
         }
     }
 }

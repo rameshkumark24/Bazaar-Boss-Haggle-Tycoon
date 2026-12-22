@@ -22,8 +22,10 @@ public final class DealResult {
     private final String verdictLineId;
     private final long marketPrice;
     private final boolean knownFake;
+    private final long loanRepaid;
+    private final long loanLeft;
 
-    private DealResult(DealRecord deal, String itemLineId, String verdictLineId) {
+    private DealResult(DealRecord deal, String itemLineId, String verdictLineId, long loanLeft) {
         this.itemDefId = deal.itemDefId();
         this.itemLineId = itemLineId;
         this.bought = deal.direction() == Direction.SELLS;
@@ -36,16 +38,20 @@ public final class DealResult {
         this.verdictLineId = verdictLineId;
         this.marketPrice = deal.marketPrice();
         this.knownFake = deal.knownFake();
+        this.loanRepaid = deal.loanRepaid();
+        this.loanLeft = loanLeft;
     }
 
     /**
      * The verdict is the customer's own row of their line pair, as the screen shows it (CL-1): "He'd have taken"
      * after the player bought, "He'd have gone to" after they sold.
+     *
+     * @param loanLeft what's still to pay back of Periyappa's loan, ₹, or 0: none is open
      */
-    public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef customer) {
+    public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef customer, long loanLeft) {
         String verdict = deal.direction() == Direction.SELLS ? customer.verdictBuyLineId()
                 : customer.verdictSellLineId();
-        return new DealResult(deal, item.nameLineId(), customer.gender().variant(verdict));
+        return new DealResult(deal, item.nameLineId(), customer.gender().variant(verdict), loanLeft);
     }
 
     public String itemDefId() {
@@ -116,6 +122,16 @@ public final class DealResult {
      */
     public long marketGain() {
         return bought ? Money.subtract(marketPrice, price) : Money.subtract(price, marketPrice);
+    }
+
+    /** What of the price went back to Periyappa, ₹ (DR3): the card says so, since the cash rose by less. Or 0. */
+    public long loanRepaid() {
+        return loanRepaid;
+    }
+
+    /** What's still to pay back after it, ₹: 0 once this sale cleared the loan. */
+    public long loanLeft() {
+        return loanLeft;
     }
 
     /** The deal card arrives in Phase 21. */

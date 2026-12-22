@@ -19,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Party;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
+import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
@@ -63,14 +64,21 @@ final class StateReader {
     private static PlayerState player(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "player", "cash", "reputation", "tierId", "dayNumber", "goalProgress",
                 "loan", "periyappaGiftGiven");
-        f.requireNull("loan", "Periyappa's loan arrives in Phase 10");
+        JsonValue loan = f.nullableObject("loan");
         return new PlayerState(f.longValue("cash"), f.intValue("reputation"), f.string("tierId"), f.intValue("dayNumber"),
-                f.longValue("goalProgress"), f.bool("periyappaGiftGiven"));
+                f.longValue("goalProgress"), f.bool("periyappaGiftGiven"), loan == null ? null : loan(loan));
+    }
+
+    /** Periyappa's loan (DR3; Phase 20). */
+    private static Loan loan(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "player.loan", "principal", "repaid", "repayShareBp", "takenOnDay");
+        return new Loan(f.longValue("principal"), f.longValue("repaid"), f.intValue("repayShareBp"),
+                f.intValue("takenOnDay"));
     }
 
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
-                "specialId", "bohniDone", "toCome", "kanakku");
+                "specialId", "bohniDone", "toCome", "kanakku", "cheapSellersToday", "cheapSellersNext");
         JsonValue auction = f.nullableObject("auction");
         JsonValue reveal = f.nullableObject("reveal");
         List<Visit> visits = new ArrayList<>();
@@ -85,7 +93,8 @@ final class StateReader {
         }
         return new DayState(phase, auction == null ? null : auction(auction), reveal == null ? null : reveal(reveal),
                 visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
-                JsonFields.strings(f.array("toCome"), "day.toCome"), kanakku(f.nullableObject("kanakku")));
+                JsonFields.strings(f.array("toCome"), "day.toCome"), kanakku(f.nullableObject("kanakku")),
+                f.bool("cheapSellersToday"), f.bool("cheapSellersNext"));
     }
 
     private static List<DealRecord> deals(JsonValue list, String where) throws SaveFormatException {
@@ -212,7 +221,7 @@ final class StateReader {
     private static DealRecord deal(JsonValue value, String where) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, where, "seq", "visitId", "itemDefId", "direction", "price", "costBasis",
                 "profit", "reputationDelta", "reputationReasonId", "walkAway", "marketPrice", "knownFake", "unknownFake",
-                "day");
+                "loanRepaid", "day");
         Direction direction = Direction.fromId(f.string("direction"));
         if (direction == null) {
             throw new SaveFormatException(where + ": the direction is unknown");
@@ -220,7 +229,7 @@ final class StateReader {
         return new DealRecord(f.longValue("seq"), f.longValue("visitId"), f.string("itemDefId"), direction,
                 f.longValue("price"), f.longValue("costBasis"), f.nullableLong("profit"), f.intValue("reputationDelta"),
                 f.nullableString("reputationReasonId"), f.longValue("walkAway"), f.longValue("marketPrice"),
-                f.bool("knownFake"), f.bool("unknownFake"), f.intValue("day"));
+                f.bool("knownFake"), f.bool("unknownFake"), f.longValue("loanRepaid"), f.intValue("day"));
     }
 
     private static Records records(JsonValue value) throws SaveFormatException {

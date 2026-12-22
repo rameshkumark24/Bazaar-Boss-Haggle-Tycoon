@@ -29,8 +29,8 @@ final class Cards {
     }
 
     /**
-     * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss; the price against the market
-     * price (Phase 12a); any reputation change, with its reason (F8 AC1); the verdict, the price they'd have gone
+     * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss, and what of it paid back
+     * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its reason (F8 AC1); the verdict, the price they'd have gone
      * to (DR7); who comes next (F2 AC13); and last, any first-time hint, which Continue dismisses (F1).
      *
      * @param hintId the hint to show on the card, or null
@@ -42,6 +42,9 @@ final class Cards {
         if (!deal.bought()) {
             long profit = deal.profit();
             card.line(profitLine(profit), Type.BODY, profit < 0 ? Palette.LOSS : Palette.PROFIT);
+        }
+        if (deal.loanRepaid() > 0) {
+            card.line(loanLine(deal.loanRepaid(), deal.loanLeft()), Type.BODY, Palette.TEXT);
         }
         long gain = deal.marketGain();
         card.line(marketLine(deal.bought(), gain, deal.knownFake()), Type.BODY, gain > 0 ? Palette.PROFIT
@@ -129,6 +132,12 @@ final class Cards {
     /** "+₹80 profit" or "−₹365 loss": the word always comes with the colour (DESIGN §2.3, rule 2). */
     static String profitLine(long profit) {
         return Strings.profit(profit);
+    }
+
+    /** "₹84 went to Periyappa's loan. ₹556 still to pay back.", or that it's all paid back (DR3; Phase 20). */
+    static String loanLine(long repaid, long left) {
+        return Strings.price(Strings.LOAN_REPAID, repaid) + " "
+                + (left > 0 ? Strings.price(Strings.LOAN_STILL, left) : Strings.text(Strings.LOAN_CLEARED));
     }
 
     /** "−3 reputation: lowballed a collector.", or null when reputation didn't move (F8 AC1). */

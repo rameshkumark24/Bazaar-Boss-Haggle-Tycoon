@@ -284,7 +284,8 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction");
+                "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction", "floor");
+        JsonFields floor = JsonFields.of(tuning.object("floor"), "tuning.floor", "brokeBelow", "loan", "repayShareBp");
         JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "shopDisplaySlots",
                 "customersMin", "customersMax", "waitingAtOnce");
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
@@ -314,7 +315,9 @@ public final class ContentPackReader {
                         auction.intValue("lotMin"), auction.intValue("lotMax"), auction.intValue("peekShown"), bidSteps,
                         auction.intValue("openingBp"), auction.intValue("estimateErrorBp"),
                         auction.intValue("favouriteBp"), auction.intValue("rivalWaitMinMs"),
-                        auction.intValue("rivalWaitMaxMs"))));
+                        auction.intValue("rivalWaitMaxMs")),
+                new Tuning.Floor(floor.longValue("brokeBelow"), floor.longValue("loan"),
+                        floor.intValue("repayShareBp"))));
     }
 
     /** A tuning list of whole numbers, such as conditionBp. */

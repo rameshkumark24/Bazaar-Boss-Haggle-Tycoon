@@ -88,11 +88,11 @@ class Dr29TheDayEndsOnAHighTest {
 
     private static DealRecord bought(long seq, long price) {
         return new DealRecord(seq, seq, Packs.BRASS_LAMP, Direction.SELLS, price, price, null, 1,
-                LineId.REPUTATION_FAIR_DEAL, price, 700, false, false, 3);
+                LineId.REPUTATION_FAIR_DEAL, price, 700, false, false, 0, 3);
     }
 
     private static DealRecord sold(long seq, long cost, long price) {
         return new DealRecord(seq, seq, Packs.BRASS_LAMP, Direction.BUYS, price, cost, price - cost, 1,
-                LineId.REPUTATION_FAIR_DEAL, price, 700, false, false, 3);
+                LineId.REPUTATION_FAIR_DEAL, price, 700, false, false, 0, 3);
     }
 }

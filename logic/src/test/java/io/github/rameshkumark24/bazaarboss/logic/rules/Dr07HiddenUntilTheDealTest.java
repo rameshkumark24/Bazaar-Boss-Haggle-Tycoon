@@ -66,8 +66,8 @@ class Dr07HiddenUntilTheDealTest {
     void dr07_aSaleShowsTheBuyersVerdict() {
         CustomerTypeDef trader = Haggles.PACK.customerType("shrewd_trader");
         DealRecord sale = new DealRecord(1, 1, Packs.BRASS_LAMP, Direction.BUYS, 900, 500, 400L, 0, null, 1_050,
-                700L, false, false, 1);
-        DealResult result = DealResult.of(sale, Haggles.PACK.item(Packs.BRASS_LAMP), trader);
+                700L, false, false, 0, 1);
+        DealResult result = DealResult.of(sale, Haggles.PACK.item(Packs.BRASS_LAMP), trader, 0);
         assertFalse(result.bought());
         assertEquals(1_050, result.verdictPrice());
         assertEquals("verdict_sell.f", result.verdictLineId());

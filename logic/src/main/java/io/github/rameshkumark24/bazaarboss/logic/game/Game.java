@@ -29,6 +29,7 @@ public final class Game {
     private final StallCommands stall;
     private final StockCommands stock;
     private final DayCommands day;
+    private final PlayerCommands player;
     private final RecordsCommands records;
     private final Steps steps;
     private long turn;
@@ -46,6 +47,7 @@ public final class Game {
         this.stall = new StallCommands(this);
         this.stock = new StockCommands(this);
         this.day = new DayCommands(this);
+        this.player = new PlayerCommands(this);
         this.records = new RecordsCommands(this);
         this.steps = new Steps(this);
     }
@@ -125,6 +127,11 @@ public final class Game {
     /** The day's end: the kanakku and its upgrade (Phase 19). */
     public DayCommands day() {
         return day;
+    }
+
+    /** The ways out when broke: Periyappa's loan and a cheap-seller day (Phase 20). */
+    public PlayerCommands player() {
+        return player;
     }
 
     /** The morning auction's commands (Phase 17). */

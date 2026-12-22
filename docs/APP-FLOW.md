@@ -164,7 +164,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Credits & licences | none | Push: Settings | static | — | 12 |
 | — | Deal result | none | Modal: a deal closes | never empty | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
 | — | Tier-up | none | Modal: Upgrade on the kanakku; back on it is Continue. Shown again after a restart until it's dismissed (LC-3; *Phase 19*) | — | — | 10 |
-| — | Low cash | none | Modal: when broke; and **"Periyappa can help" on the stall while broke** | — | — | 10 |
+| — | Low cash | none | Modal: on the stall, by itself once each time the player goes broke; and **"Periyappa can help" on the stall while broke**. Its loan row opens the loan's terms, whose back returns here; its scrap row, the godown (*Phase 20*) | L: no · E: a way out that can't be taken rests and says why · Er: the stall's save banner · O: n/a | — | 10 |
 | — | Pause | none | Modal: back in the haggle or auction | — | — | 12 |
 | — | Leave the game? / Leave the auction? | none | Modal: back | — | — | 12 |
 | — | Hints | none | Inline, the first time each thing appears | — | — | 12 |

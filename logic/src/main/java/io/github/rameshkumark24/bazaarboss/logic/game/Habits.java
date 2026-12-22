@@ -1,5 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -27,6 +29,16 @@ public final class Habits {
             }
         }
         throw new IllegalArgumentException("no habit " + id);
+    }
+
+    /**
+     * The habit's next move at the haggle that's open in this game, seeing only what a player sees ({@link HabitTable}):
+     * for the simulator's whole days (F11 AC4; Phase 20). Its cash may not cover the move, which the command refuses.
+     */
+    public static Habit.Move nextIn(Game game, Habit habit) {
+        Haggle haggle = game.state().day().haggle();
+        Check.arg(haggle != null, "a habit moves at an open haggle");
+        return habit.next(new HabitTable(game.state().day().visit(haggle.visitId()), haggle, game.pack().steps()));
     }
 
     /** Opens with an insult, 60% past the customer's price, then gives up a tenth of the gap a round. */

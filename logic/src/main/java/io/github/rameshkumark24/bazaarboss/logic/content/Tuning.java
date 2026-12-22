@@ -29,6 +29,7 @@ public final class Tuning {
     private final Goal goal;
     private final Stall stall;
     private final Auction auction;
+    private final Floor floor;
 
     /**
      * @param conditionBp what condition 1 to 5 leaves of an item's value, in basis points
@@ -41,7 +42,8 @@ public final class Tuning {
      * @param godownLimit how many items the godown takes: a soft limit, for bids and buying (PRD §7.6; HE-8)
      */
     public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
-            int[] rarityWeights, int godownLimit, Reputation reputation, Goal goal, Stall stall, Auction auction) {
+            int[] rarityWeights, int godownLimit, Reputation reputation, Goal goal, Stall stall, Auction auction,
+            Floor floor) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -62,6 +64,7 @@ public final class Tuning {
         Check.arg(goal != null, "tuning has its goal numbers");
         Check.arg(stall != null, "tuning has its stall numbers");
         Check.arg(auction != null, "tuning has its auction numbers");
+        Check.arg(floor != null, "tuning has its floor numbers");
         Check.arg(godownLimit >= auction.lotMax(), "the godown takes at least one lot");
         this.startingCash = startingCash;
         this.conditionBp = conditionBp.clone();
@@ -74,6 +77,7 @@ public final class Tuning {
         this.goal = goal;
         this.stall = stall;
         this.auction = auction;
+        this.floor = floor;
     }
 
     public long startingCash() {
@@ -132,11 +136,15 @@ public final class Tuning {
         return auction;
     }
 
+    public Floor floor() {
+        return floor;
+    }
+
     @Override
     public String toString() {
         return "Tuning{cash " + startingCash + ", condition " + Arrays.toString(conditionBp) + ", scrap margin "
                 + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", godown " + godownLimit + ", " + reputation + ", "
-                + goal + ", " + stall + ", " + auction + "}";
+                + goal + ", " + stall + ", " + auction + ", " + floor + "}";
     }
 
     /**
@@ -407,6 +415,48 @@ public final class Tuning {
         public String toString() {
             return "reputation{start " + start + ", fair " + fairDeal + ", bad faith " + badFaith + ", patience step "
                     + patienceStep + ", markup swing " + markupSwingBp + "}";
+        }
+    }
+
+    /**
+     * The floor (DR3, DR4; PRD F11; Phase 20), all [A] (Q9): when the player counts as broke, what Periyappa lends, and
+     * the share of each sale that pays it back.
+     */
+    public static final class Floor {
+
+        private final long brokeBelow;
+        private final long loan;
+        private final int repayShareBp;
+
+        /**
+         * @param brokeBelow the player is broke while the cash and the stock's known worth come to less than this, ₹
+         * @param loan what Periyappa lends, ₹: enough to stop being broke
+         * @param repayShareBp the share of each sale's price that goes back to him
+         */
+        public Floor(long brokeBelow, long loan, int repayShareBp) {
+            Check.arg(brokeBelow >= 1, "being broke starts at ₹1 or more");
+            Check.arg(loan >= brokeBelow, "a loan of " + loan + " leaves the player broke, below " + brokeBelow);
+            Check.arg(repayShareBp >= 1 && repayShareBp <= 5_000, "a sale repays 1–5,000 bp of its price");
+            this.brokeBelow = brokeBelow;
+            this.loan = loan;
+            this.repayShareBp = repayShareBp;
+        }
+
+        public long brokeBelow() {
+            return brokeBelow;
+        }
+
+        public long loan() {
+            return loan;
+        }
+
+        public int repayShareBp() {
+            return repayShareBp;
+        }
+
+        @Override
+        public String toString() {
+            return "floor{broke below " + brokeBelow + ", loan " + loan + ", repays " + repayShareBp + "}";
         }
     }
 }

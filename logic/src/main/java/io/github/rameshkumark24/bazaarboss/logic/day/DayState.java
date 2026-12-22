@@ -30,6 +30,8 @@ public final class DayState {
     private boolean bohniDone;
     private final List<String> toCome;
     private Kanakku kanakku;
+    private boolean cheapSellersToday;
+    private boolean cheapSellersNext;
 
     /**
      * @param auction this morning's auction, running or over, or null: none yet, or the stall has opened
@@ -38,10 +40,12 @@ public final class DayState {
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
      * @param toCome the customer types still to arrive today, in the order they come (DR40)
      * @param kanakku the finished day's accounts, in the evening only; null otherwise (F10)
+     * @param cheapSellersToday whether every seller today asks what the player can pay (F11 AC3)
+     * @param cheapSellersNext whether tomorrow's do
      */
     public DayState(DayPhase phase, Auction auction, Reveal reveal, List<Visit> visits, Haggle haggle,
             List<DealRecord> deals, String specialId, boolean bohniDone, List<String> toCome,
-            Kanakku kanakku) {
+            Kanakku kanakku, boolean cheapSellersToday, boolean cheapSellersNext) {
         this.phase = phase;
         this.auction = auction;
         this.reveal = reveal;
@@ -52,6 +56,8 @@ public final class DayState {
         this.bohniDone = bohniDone;
         this.toCome = new ArrayList<>(toCome);
         this.kanakku = kanakku;
+        this.cheapSellersToday = cheapSellersToday;
+        this.cheapSellersNext = cheapSellersNext;
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
         Check.arg(auction == null || phase == DayPhase.MORNING, "an auction is the morning's");
         Check.arg((kanakku != null) == (phase == DayPhase.EVENING), "the evening has its kanakku, and only the evening");
@@ -253,6 +259,7 @@ public final class DayState {
         visits.clear();
         deals.clear();
         toCome.clear();
+        cheapSellersToday = false;
         phase = DayPhase.EVENING;
     }
 
@@ -262,6 +269,33 @@ public final class DayState {
         phase = DayPhase.MORNING;
         kanakku = null;
         bohniDone = false;
+        cheapSellersToday = cheapSellersNext;
+        cheapSellersNext = false;
+    }
+
+    /** A cheap-seller day (F11 AC3): the next day to open, today while it's morning, or else tomorrow. */
+    public void sendCheapSellers() {
+        Check.state(!cheapSellersComing(), "a cheap-seller day is set once");
+        if (phase == DayPhase.MORNING) {
+            cheapSellersToday = true;
+        } else {
+            cheapSellersNext = true;
+        }
+    }
+
+    /** Whether the next day to open is a cheap-seller day already. */
+    public boolean cheapSellersComing() {
+        return phase == DayPhase.MORNING ? cheapSellersToday : cheapSellersNext;
+    }
+
+    /** Whether every seller today asks what the player can pay. */
+    public boolean cheapSellersToday() {
+        return cheapSellersToday;
+    }
+
+    /** Whether tomorrow's do. */
+    public boolean cheapSellersNext() {
+        return cheapSellersNext;
     }
 
     /** The finished day's accounts, in the evening; null otherwise (F10). */

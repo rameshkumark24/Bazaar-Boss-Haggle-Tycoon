@@ -43,6 +43,9 @@ final class StallMiddle extends Table {
 
         /** The godown: everything the player holds (Phase 18). */
         void godown();
+
+        /** "Periyappa can help": the ways out when broke (F11 AC5; Phase 20). */
+        void help();
     }
 
     /** Slots across the counter. */
@@ -59,6 +62,12 @@ final class StallMiddle extends Table {
     private final DfLabel found;
     /** Its row: no height once the goal bar counts the same thing, after the shop (Phase 19). */
     private final Cell<Actor> foundRow;
+    /** What's left of Periyappa's loan; its row has no height without one (DR3; Phase 20). */
+    private final DfLabel loan;
+    private final Cell<Actor> loanRow;
+    /** "Periyappa can help", while the player is broke; no height otherwise (F11 AC5). */
+    private final GameButton help;
+    private final Cell<Actor> helpRow;
     private final Table slots = new Table();
     private final DfLabel nothingToDisplay;
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
@@ -78,6 +87,10 @@ final class StallMiddle extends Table {
         reputation.setWrap(true, Align.left);
         found = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         found.setWrap(true, Align.left);
+        loan = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT);
+        loan.setWrap(true, Align.left);
+        help = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.PERIYAPPA_CAN_HELP))
+                .onTap(taps::help);
         nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
                 Palette.TEXT_MUTED);
         nothingToDisplay.setWrap(true, Align.left);
@@ -92,6 +105,10 @@ final class StallMiddle extends Table {
         add(reputation).growX().left().padTop(Space.S4).row();
         foundRow = add((Actor) null).growX().left();
         row();
+        loanRow = add((Actor) null).growX().left();
+        row();
+        helpRow = add((Actor) null).left();
+        row();
         add(new ActionRow(true).button(heading(Strings.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
@@ -104,6 +121,11 @@ final class StallMiddle extends Table {
     /** It rests while a card is up, and while a step saves. */
     GameButton godownButton() {
         return godown;
+    }
+
+    /** It rests with the others. */
+    GameButton helpButton() {
+        return help;
     }
 
     /** The error banner and the notice, in that order; either may be null. */
@@ -122,29 +144,32 @@ final class StallMiddle extends Table {
         day.setText(Strings.count(step.shop() ? Strings.SHOP_DAY : Strings.DAY, step.dayNumber()));
         reputation.setText(Strings.count(Strings.REPUTATION, step.reputation()));
         found.setText(Strings.found(step.found(), step.foundOf()));
-        if (step.goal().kind() == GoalView.Kind.FIND_ALL) {
-            foundRow.clearActor();
-            foundRow.padTop(0);
-        } else {
-            foundRow.setActor(found).padTop(Space.S4);
-        }
+        showRow(foundRow, step.goal().kind() == GoalView.Kind.FIND_ALL ? null : found, Space.S4);
+        loan.setText(Strings.price(Strings.LOAN_LEFT, step.loanLeft()));
+        showRow(loanRow, step.loanLeft() > 0 ? loan : null, Space.S4);
+        showRow(helpRow, step.lowCash() != null ? help : null, Space.S12);
         showSlots(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
             empty &= slot.item() == null;
         }
         // The empty state (DESIGN §5): what goes here, and how it gets there (F6 AC8).
-        if (empty) {
-            nothingRow.setActor(nothingToDisplay).padTop(Space.S12);
-        } else {
-            nothingRow.clearActor();
-            nothingRow.padTop(0);
-        }
+        showRow(nothingRow, empty ? nothingToDisplay : null, Space.S12);
         List<StallStep.Waiting> line = step.trading() ? step.waiting() : Collections.<StallStep.Waiting>emptyList();
         showWaiting(line);
         waitingRow.padTop(line.isEmpty() ? 0 : Space.BETWEEN);
         godown.setText(Strings.godown(step.held(), step.godownLimit()));
         invalidateHierarchy();
+    }
+
+    /** This in the row, so far below the one above; or nothing, and no height. */
+    private static void showRow(Cell<Actor> row, Actor actor, float padTop) {
+        if (actor == null) {
+            row.clearActor();
+            row.padTop(0);
+        } else {
+            row.setActor(actor).padTop(padTop);
+        }
     }
 
     private void showSlots(StallStep step) {

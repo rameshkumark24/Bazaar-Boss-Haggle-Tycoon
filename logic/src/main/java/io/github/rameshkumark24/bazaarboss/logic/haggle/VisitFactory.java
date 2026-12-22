@@ -42,6 +42,22 @@ public final class VisitFactory {
      */
     public static Visit walkInSeller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
             OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
+        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, Long.MAX_VALUE);
+    }
+
+    /**
+     * A seller who asks no more than {@code cash} (DR4; {@link AffordableSeller}): their usual price when it fits, or
+     * all the cash, with their walk-away price as far below it as their personality keeps it, and never below scrap and
+     * its margin (DR9).
+     */
+    static Visit sellerWithin(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
+            Tuning tuning, BazaarSteps steps, Rng rng, int reputation, long cash) {
+        OfferedItem brings = ItemFactory.make(item, Personalities.of(personalityDef).sellsFakes(), rng);
+        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, cash);
+    }
+
+    private static Visit seller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
+            OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation, long cash) {
         Check.arg(type.sells(), type.id() + " doesn't sell");
         Check.arg(brings.itemDefId().equals(item.id()), "the seller brings a " + item.id() + ", not a "
                 + brings.itemDefId());
@@ -50,8 +66,14 @@ public final class VisitFactory {
         boolean loved = type.loves(item.categoryId());
         int share = personality.walkAwayBp(Direction.SELLS, loved) + spreadBp(rng, tuning);
         long walkAway = sellerWalkAway(item, condition, share, tuning, steps);
-        int gap = Reputation.openingGapBp(personality.openingGapBp(Direction.SELLS), reputation, tuning.reputation());
+        int gap = sellerGapBp(personality, reputation, tuning);
         long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + gap));
+        if (opening > cash) {
+            long floor = sellerFloor(item, tuning, steps);
+            opening = steps.floor(cash);
+            Check.arg(opening >= floor, "a seller of a " + item.id() + " takes at least " + floor + ", not " + cash);
+            walkAway = Math.max(floor, steps.ceil(opening * Bp.WHOLE / (Bp.WHOLE + gap)));
+        }
         int patience = Reputation.patienceStart(personality.patienceStart(), reputation, tuning.reputation());
         return new Visit(id, type.id(), null, Direction.SELLS, null, brings, walkAway, opening, patience, patience,
                 personality.moodStart(), VisitStatus.WAITING, false);
@@ -101,8 +123,18 @@ public final class VisitFactory {
     /** A seller's walk-away price, up on the bazaar grid, and at least ₹1 above scrap (DR9, HE-2). */
     static long sellerWalkAway(ItemDef item, int condition, int walkAwayBp, Tuning tuning, BazaarSteps steps) {
         long fromItem = Money.applyBp(worth(item, condition, tuning), walkAwayBp);
+        return Math.max(steps.ceil(fromItem), sellerFloor(item, tuning, steps));
+    }
+
+    /** The least any seller takes for this item: its scrap value and the margin, at least ₹1 (DR9, HE-2). */
+    static long sellerFloor(ItemDef item, Tuning tuning, BazaarSteps steps) {
         long margin = Math.max(1, Money.applyBp(item.scrapValue(), tuning.scrapMarginBp()));
-        return steps.ceil(Math.max(fromItem, Money.add(item.scrapValue(), margin)));
+        return steps.ceil(Money.add(item.scrapValue(), margin));
+    }
+
+    /** How far past their walk-away price a seller opens: their personality's gap, by the player's name (F8). */
+    static int sellerGapBp(Personality personality, int reputation, Tuning tuning) {
+        return Reputation.openingGapBp(personality.openingGapBp(Direction.SELLS), reputation, tuning.reputation());
     }
 
     /**

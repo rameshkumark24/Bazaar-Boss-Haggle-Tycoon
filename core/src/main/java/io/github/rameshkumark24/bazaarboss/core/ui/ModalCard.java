@@ -2,6 +2,8 @@ package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -12,7 +14,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
  * DESIGN §2.7's modal card: a title, then body lines, then the actions at the bottom right, the primary
  * last; at most 400 dp wide, radius 24 with the one shadow. Its text sits 24 dp in; its actions 16 dp from the
  * sides and bottom, so a button in a corner is concentric with it: 24 = 8 + 16 (DESIGN §2.4; the owner,
- * 2026-12-01). {@link ModalLayer} shows it over the scrim. Its safe action is what back does (APP-FLOW §1.7).
+ * 2026-12-01). On a screen too short for it, what's between its title and its actions scrolls, so neither ever leaves
+ * the card (Phase 20). {@link ModalLayer} shows it over the scrim. Its safe action is what back does (APP-FLOW §1.7).
  */
 public final class ModalCard extends Panel {
 
@@ -25,6 +28,10 @@ public final class ModalCard extends Panel {
 
     private final Styles styles;
     private final ActionRow actions = new ActionRow(false);
+    /** Everything between the title and the actions. */
+    private final Table body = new Table();
+    /** Whether something in the body, a list, scrolls by itself: then the rest of it stays in view, whole. */
+    private boolean listScrolls;
     private Runnable onBack;
 
     public ModalCard(Styles styles, CharSequence title) {
@@ -43,13 +50,14 @@ public final class ModalCard extends Panel {
     public ModalCard line(CharSequence text, Type type, Color color) {
         DfLabel label = new DfLabel(styles, text, type, color);
         label.setWrap(true, Align.left);
-        add(label).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
+        body.add(label).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         return this;
     }
 
-    /** Any other content, between the lines and the actions. */
+    /** Any other content, between the lines and the actions. A list in its own scroll pane is what scrolls. */
     public ModalCard content(Actor actor) {
-        add(actor).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
+        listScrolls |= actor instanceof ScrollPane;
+        body.add(actor).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         return this;
     }
 
@@ -70,8 +78,15 @@ public final class ModalCard extends Panel {
         return onBack;
     }
 
-    /** Puts the actions under the lines; called once the card is complete. */
+    /** Puts the body under the title and the actions under it; called once the card is complete. */
     public ModalCard done() {
+        if (listScrolls) {
+            add(body).grow().row();
+        } else {
+            ScrollPane lines = new ScrollPane(body);
+            lines.setScrollingDisabled(true, false);
+            add(lines).grow().row();
+        }
         add(actions).growX().padTop(Space.BETWEEN);
         return this;
     }

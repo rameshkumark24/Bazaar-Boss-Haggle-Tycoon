@@ -236,6 +236,11 @@ class StallFlowTest {
         }
 
         @Override
+        public void showCard(StallFlow.Card card) {
+            assertNull(card, "nobody in these games is broke");
+        }
+
+        @Override
         public void busy(boolean busy, Object tapped) {
             this.busy = busy;
         }

@@ -198,8 +198,7 @@ class InspectTest {
             Visit visit = Play.haggling(sink);
             if (visit != null) {
                 GameState state = Play.state(sink);
-                seen.add(visit.direction() == Direction.SELLS ? visit.itemDefId()
-                        : state.godown().item(visit.wantsItemId()).itemDefId());
+                seen.add(itemOnTheTable());
                 assertEquals(seen.size(), state.records().discovered().size(), "customer " + customer);
                 if (game.haggle().current().haggle().acceptAvailable()) {
                     Play.accept(game);
@@ -213,9 +212,18 @@ class InspectTest {
             assertEquals(40, stall.foundOf());
             Play.toTheNextHaggle(game);
         }
+        // The last step opened one more haggle, and its item counts too (until Phase 20 this left it out).
+        seen.add(itemOnTheTable());
         assertTrue(seen.size() > 3, "more than a few kinds in 30 customers: " + seen);
         assertEquals(new ArrayList<>(new TreeSet<>(seen)), Play.state(sink).records().discovered(),
                 "the save keeps them, sorted");
+    }
+
+    /** The kind of item the haggle open now is over. */
+    private String itemOnTheTable() {
+        Visit visit = Play.haggling(sink);
+        return visit.direction() == Direction.SELLS ? visit.itemDefId()
+                : Play.state(sink).godown().item(visit.wantsItemId()).itemDefId();
     }
 
     /** A new game played on to the con artist's haggle, walking away from everyone before him. */
