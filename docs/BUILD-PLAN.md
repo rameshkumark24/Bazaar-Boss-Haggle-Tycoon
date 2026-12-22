@@ -45,15 +45,15 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 
 | Kind | Count | What |
 |---|---|---|
-| Build phases | 20 | About one sitting each. They match the Business verdict's 17 build slices, split finer |
+| Build phases | 21 | About one sitting each (*20 until doc check 8 split Phase 20*). They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
-| Refactor phases | 6 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), and Phase 19a, from doc check 8 (2026-12-22, proposed): code health, never fixed in passing inside a feature phase |
+| Refactor phases | 6 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), and Phase 19a, from doc check 8 (2026-12-22): code health, never fixed in passing inside a feature phase |
 
 **What could be cut without breaking the product, in order:**
 1. **The deal card** (half of Phase 21): the PRD names it the first cut (F12).
 2. **The haggle lab's on-phone screen** (part of Phase 11): tune from the simulator's reports instead.
-3. **Today's special** (part of Phase 20): one of seven retention hooks.
+3. **Today's special** (part of Phase 20a): one of seven retention hooks.
 
 **Cutting more would break the product or the law.** The auction is half the stock loop. The kanakku is the day's end. Settings, reports and Start over are compliance (CR15, F17, F19). The three voices are the USP. The spikes guard the save and the screen.
 
@@ -65,7 +65,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 |---|---|---|---|---|
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
-| **M2** — every v1 feature | 13–29, with 13a, 15a and 17a | **About 38**, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14); it includes 13a, 15a and 17a | — | Every v1 screen and feature, on the phone |
+| **M2** — every v1 feature | 13–29, with 13a, 15a, 17a, 19a and 20a | **About 38**, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14); it includes 13a, 15a and 17a | — | Every v1 screen and feature, on the phone |
 | **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
@@ -2517,13 +2517,13 @@ PROGRESS:
 
 STATUS: NOT STARTED
 
-GOAL: Before low cash, the loan and the specials add to them, split the two classes that every new screen and command grows, and fix the button that stays drawn pressed. Nothing else a player sees changes (*added by doc check 8, 2026-12-22; waiting for the owner's yes*).
+GOAL: Before low cash, the loan and the specials add to them, split the two classes that every new screen and command grows, and fix the button that stays drawn pressed. Nothing else a player sees changes (*added by doc check 8, accepted by the owner, 2026-12-22*).
 
 BUILD:
 - **What opens what, out of `core.app.Screens`:** 321 lines, from 209 when Phase 17a made it; its `connect` is 64 lines, past LLD §9's 50. What each flow opens and closes moves to its own class in `core.app`; `Screens` keeps making the screens, the stack, its rebuild and back's table. `Launch.load`, 54 lines, is split too.
 - **What screens are shown, out of `logic.game.Game`:** 389 lines, from 341 at doc check 7. Building the `HaggleStep` and the `StallStep` (`step`, `stallStep` and their helpers, about 130 lines) moves to a package-private class in `logic.game`; `Game` keeps the turn, the commit, the save's health and the way to each command.
 - **K24:** a tapped button asks for one more frame when its pressed look ends, in `GameButton`, the failing test first.
-- **JUnit 5.14.4 → 5.14.5,** a patch, used by tests only (a small download from Maven Central, with the owner's yes).
+- **JUnit 5.14.4 → 5.14.5,** a patch, used by tests only (a small download from Maven Central; *the owner's yes, 2026-12-22*).
 
 OUT OF SCOPE: anything else a player sees; the other classes between 300 and 412 lines (`Tuning`, `Strings`, `HaggleView`, `HaggleLab`, `ContentPackReader`, `StateWriter`, `HaggleFlow`, `HaggleScreen`, `Replay`), each still doing one job.
 
@@ -2546,51 +2546,81 @@ PLAN MODE: No.
 
 PROGRESS:
 
-## Phase 20 — Low cash, Today's special, welcome back and regulars
+## Phase 20 — The floor: low cash, the loan and the simulator
 
 STATUS: NOT STARTED
 
-GOAL: A player who goes broke always has a way out; nothing punishes being away; each calendar day brings one Today's special; regulars remember your last deal.
+GOAL: A player who goes broke always has a way out, and the simulator proves it.
 
-*Doc check 8 (2026-12-22):* teasers left this phase's title, since Phase 19 built them (DR27). **Proposed, waiting for the owner's yes: split this phase in two,** each about one sitting, with nothing added or cut:
-- **Phase 20, the floor:** `player.Floor`, `player.Loan`, a cheap-seller day, the simulator (no dead end, the auction, K26's first pass), and the repaid loan's repair. HE-9; DR3, DR4; F11.
-- **Phase 20a, reasons to come back:** `day.Specials`, `WelcomeBack`, regulars' memory. HE-13, TC-2, TC-3, LC-7; DR26, DR28; F3 AC2, F6 AC4, F8 AC3 and AC4.
-- **Each DONE WHEN check goes to the half it belongs to,** word for word.
+*Split in two by doc check 8, accepted by the owner (2026-12-22):* this phase and Phase 20a were one, too big for a sitting. Nothing was added or cut, and each DONE WHEN check went to its half word for word. Teasers left the title: Phase 19 built them (DR27).
 
 BUILD:
 - **`player.Floor`:** what counts as broke (Q9's placeholder); the low-cash card with its three ways out; "Periyappa can help" on the stall while broke (F11).
 - **`player.Loan`:** the terms shown first; no interest; one at a time; every sale repays at least ₹1 (HE-9).
 - **A cheap-seller day.**
+- **The simulator:** no dead end, including broke with a loan open (F11 AC4). It plays the morning's auction too, which it has never met: a command that touches the economy is one the simulator learns (LLD §9). With that, a first pass at the auction's numbers (K26) (*doc check 7, accepted by the owner, 2026-12-22*).
+- **A fully repaid loan in a save is repaired to null** (SV-3; `persist.Repairs`), not refused (*moved here by Phase 13, 2026-12-14: the save has no loan before this phase*).
+
+OUT OF SCOPE: Today's special, welcome back and regulars (Phase 20a); notifications (after G3); restoration (after G3).
+
+EDGE CASES: HE-9.
+
+TESTS:
+- **CODE:** DR3 (with ₹4 sales), DR4 in the simulator.
+- **USER:** every card.
+
+READS: PRD F11, DR3, DR4, Q9; APP-FLOW §2.2; EDGE-CASES HE-9; KNOWN ISSUES K10, K26.
+
+DONE WHEN:
+1. CODE — `./gradlew check` passes; the simulator reports no dead end in its thousands of days → the output and the report.
+2. USER — the low-cash card; "Periyappa can help"; the loan's terms; a cheap-seller day → screenshots; all 16 answers yes.
+3. PRODUCT — F11 AC1–AC5 → each checked.
+
+ASK FIRST IF: Q9's "broke" threshold needs a decision beyond its recommendation.
+
+DEPENDS ON: Phases 19, 19a, 17 and 18.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+## Phase 20a — Reasons to come back: Today's special, welcome back and regulars
+
+STATUS: NOT STARTED
+
+GOAL: Nothing punishes being away; each calendar day brings one Today's special; regulars remember your last deal.
+
+*Split from Phase 20 by doc check 8, accepted by the owner (2026-12-22).*
+
+BUILD:
 - **`day.Specials`** (DR26):
   - the date going back 1–2 days means "back tomorrow"; more than 2 days is treated as a correction
   - a special lot runs through the auction; leaving it asks "Leave? Today's special lot goes to the rivals." (HE-13)
 - **`WelcomeBack`** after a gap of 3 or more calendar days (DR28). `NewGame` sets its dates (TC-2). The checks also run on resume (LC-7).
 - **Regulars' memory** (F3 AC2).
-- **The simulator:** no dead end, including broke with a loan open (F11 AC4). It plays the morning's auction too, which it has never met: a command that touches the economy is one the simulator learns (LLD §9). With that, a first pass at the auction's numbers (K26) (*doc check 7, accepted by the owner, 2026-12-22*).
-- **A fully repaid loan in a save is repaired to null** (SV-3; `persist.Repairs`), not refused (*moved here by Phase 13, 2026-12-14: the save has no loan before this phase*).
 
 OUT OF SCOPE: Notifications (after G3); restoration (after G3).
 
-EDGE CASES: HE-9, HE-13, TC-2, TC-3, LC-7.
+EDGE CASES: HE-13, TC-2, TC-3, LC-7.
 
 TESTS:
 - **CODE:**
-  - DR3 (with ₹4 sales), DR4 in the simulator, DR26 (back 1, 2 and 3 days, and forward), DR27, DR28
+  - DR26 (back 1, 2 and 3 days, and forward), DR27, DR28
   - TC-2; F3 AC2
 - **INTEGRATION:** clock changes through `FakeClock`.
 - **USER:** every card; clock changes through `cmd alarm set-time`.
 
-READS: PRD F6 AC4, AC6, F8, F11, F3, DR3, DR4, DR25–DR28, Q9; APP-FLOW §2.3; EDGE-CASES HE-9, HE-13, TC-2, TC-3, LC-7, §7 (the clock).
+READS: PRD F6 AC4, AC6, F8, F3, DR25–DR28, Q9; APP-FLOW §2.3; EDGE-CASES HE-13, TC-2, TC-3, LC-7, §7 (the clock); KNOWN ISSUES K20.
 
 DONE WHEN:
-1. CODE — `./gradlew check` passes; the simulator reports no dead end in its thousands of days → the output and the report.
+1. CODE — `./gradlew check` passes → the output.
 2. INTEGRATION — on the emulator, set the clock 3 days ahead while the game is in the background, then bring it back: the welcome-back lot is offered. Set the date back a day: the special reads "back tomorrow" → screenshots, and the commands' output.
-3. USER — the low-cash card; "Periyappa can help"; the loan's terms; a cheap-seller day; Today's special as a visitor and as a lot, with its leave wording; the teased customer; the welcome-back lot → screenshots; all 16 answers yes.
-4. PRODUCT — F6 AC4, AC6; F11 AC1–AC5; F3 AC2; F8 AC3, AC4 → each checked.
+3. USER — Today's special as a visitor and as a lot, with its leave wording; the teased customer; the welcome-back lot → screenshots; all 16 answers yes.
+4. PRODUCT — F6 AC4, AC6; F3 AC2; F8 AC3, AC4 → each checked.
 
-ASK FIRST IF: Q9's "broke" threshold or the welcome-back gap needs a decision beyond its recommendation.
+ASK FIRST IF: The welcome-back gap needs a decision beyond its recommendation.
 
-DEPENDS ON: Phases 19, 19a, 17 and 18 (*19a: doc check 8, proposed*).
+DEPENDS ON: Phases 20, 19, 17 and 18.
 
 PLAN MODE: No.
 
@@ -2652,7 +2682,7 @@ BUILD:
   - privacy policy and terms (from Phase 7)
   - credits and licences, with the OFL and Apache texts
   - the app and save versions
-- **A way to Settings from the screens that have none** (F16 AC1; *found by doc check 8, 2026-12-22*): the Reveal, Sort, the godown, the player's own item and the kanakku. **Proposed, waiting for the owner's yes:** the gear on Sort, the godown and the kanakku. The Reveal and an own item go without, since one tap closes either onto a screen that has it, and F16 AC1 says so.
+- **A way to Settings from the screens that have none** (F16 AC1; *found by doc check 8, 2026-12-22*): the Reveal, Sort, the godown, the player's own item and the kanakku. **Decided by the owner, 2026-12-22:** the gear on Sort, the godown and the kanakku. The Reveal goes without, since it moves on to Sort by itself within seconds; so does an own item, one tap from the screen it was opened from. F16 AC1 says so.
 - **Hints:** one line each, the first time; seen only when dismissed. *Phase 12a (2026-12-14)* builds the haggle's first hints; this phase adds the rest.
 
 OUT OF SCOPE: Report, Start over and the crash note (Phase 25); sound effects (Phase 23).
@@ -2856,7 +2886,7 @@ DONE WHEN:
 
 ASK FIRST IF: The native read changes the game's words (Q2: kanakku, Periyappa).
 
-DEPENDS ON: Phases 26 and 20.
+DEPENDS ON: Phases 26, 20 and 20a.
 
 PLAN MODE: No.
 
@@ -2921,7 +2951,7 @@ DONE WHEN:
 
 ASK FIRST IF: The pacing target can't be reached without changing a DR; the phone misses its targets after fixes.
 
-DEPENDS ON: Phases 20, 23 and 27; Phase 28; Phase 2 (the borrowed phone).
+DEPENDS ON: Phases 20, 20a, 23 and 27; Phase 28; Phase 2 (the borrowed phone).
 
 PLAN MODE: No.
 
@@ -3399,7 +3429,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2026-12-22: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed on `phase-18-review-fix` (PR #36, open). Phase 19, the kanakku, the goal and the tier-up, is DONE on `phase-19-kanakku-goal-tier-up` (PR #37, open), cut from that branch, so it merges second. Doc check 8 is done on `doc-check-8`, and waits for the owner's answers. Next: Phase 19a, a small refactor, if the owner says yes, then Phase 20. The waitlist test is skipped, by the owner's decision.**
+**Updated 2026-12-22: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed on `phase-18-review-fix` (PR #36, open). Phase 19, the kanakku, the goal and the tier-up, is DONE on `phase-19-kanakku-goal-tier-up` (PR #37, open), cut from that branch, so it merges second. Doc check 8 is done on `doc-check-8` and accepted by the owner; it merges third. Next: Phase 19a, a small refactor, then Phase 20. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -3514,12 +3544,12 @@ PROGRESS:
 - **On the phone, for Phase 18:** win a lot and tap **Open the sack**; watch one lot come out by itself, and tap through the next; press back during one. On Sort, inspect an item, mark one, and read the card before scrapping. Open **Godown** from the stall: try a filter and each order, scroll a long list, put something on display and take it off, scrap one. Try XL text, and the phone's "Remove animations".
 - **Phase 19, the kanakku, the goal and the tier-up, is DONE** (2026-12-22), on `phase-19-kanakku-goal-tier-up`: the day ends on one screen, the best deal first and tomorrow's teaser last, in view over the buttons; a full goal bar turns the stall into a shop, once and free, with 6 display slots; then the goal is finding all 40 items (Q7); a teaser comes true with the next day's first customer; a buyer who finds out a fake costs 1 reputation, with its Lesson (Q5). Every DONE WHEN passes, on the emulator only. The proof found and fixed one bug on every screen: a fling could carry the save's error banner out of sight.
 - **On the phone, for Phase 19:** play a day to its last customer and read the kanakku; tap Continue, start the next day, and see whether the teaser came true; sell something at a loss and read its Lesson; sell a smooth talker's item without inspecting it, and look for "a buyer found out"; fill the bar over a few days, tap **Upgrade to a shop**, and swipe the game away while the card shows. Try XL text.
-- **Doc check 8 is done** (2026-12-22, after Phases 17a, 18 and 19), on `doc-check-8`, cut from Phase 19's branch. One real gap: five new screens have no way to Settings (F16 AC1), which Phase 22 now lists. Corrected: APP-FLOW (the haggle's branches hung under "Close for the day"; Inspect opens from Sort too; Q7 is no longer open), PRD §6 (Inspect's and Sort's words), DESIGN (the Reveal stays at its top under an error banner) and CLAUDE.md (a capture on the owner's phone can hold a call's banner). Written down for the first time: a fake whose buyer found out can be the best deal. The data table and the assets table still hold. **Waiting for the owner:**
-  - **Phase 19a** before Phase 20.
-  - **Phase 20 split in two,** 20 and 20a.
-  - **Which screens get the gear,** in Phase 22.
-  - **Phase 19's own choices:** 6 slots in the shop, −1 for a found-out fake, the teaser's one exception, and a found-out fake as the best deal.
-- **Next:** merge `phase-18-review-fix` (PR #36), then `phase-19-kanakku-goal-tier-up` (PR #37), then `doc-check-8`; then Phase 19a, if the owner says yes, and Phase 20.
+- **Doc check 8 is done** (2026-12-22, after Phases 17a, 18 and 19), on `doc-check-8`, cut from Phase 19's branch. One real gap: five new screens have no way to Settings (F16 AC1), which Phase 22 now lists. Corrected: APP-FLOW (the haggle's branches hung under "Close for the day"; Inspect opens from Sort too; Q7 is no longer open), PRD §6 (Inspect's and Sort's words), DESIGN (the Reveal stays at its top under an error banner) and CLAUDE.md (a capture on the owner's phone can hold a call's banner). Written down for the first time: a fake whose buyer found out can be the best deal. The data table and the assets table still hold. **The owner accepted all four (2026-12-22):**
+  - **Phase 19a** comes before Phase 20, with JUnit 5.14.5's download.
+  - **Phase 20 is split in two:** 20, the floor and the simulator; 20a, Today's special, welcome back and regulars.
+  - **The gear goes on Sort, the godown and the kanakku,** in Phase 22. The Reveal and an own item go without (PRD F16 AC1).
+  - **Phase 19's own choices stay:** 6 slots in the shop, −1 for a found-out fake, the teaser's one exception, and a found-out fake as the best deal.
+- **Next:** merge `phase-18-review-fix` (PR #36), then `phase-19-kanakku-goal-tier-up` (PR #37), then `doc-check-8`; then Phase 19a, then Phases 20 and 20a.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
@@ -3557,7 +3587,7 @@ PROGRESS:
 |---|---|---|---|
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
 | M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
-| M2 (Phases 13–29, with 13a, 15a and 17a) | About 38, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses); Phase 13a: under half a session; Phase 14: about 2, a rough count from its commits (2026-12-14 evening into 12-15; *not recorded at the time, added by doc check 6*); Phase 15: about 4, a rough count (2026-12-15 to 2026-12-19, across several usage-limit pauses); Phase 15a: about 1.5, a rough count (2026-12-19 to 2026-12-22, across usage-limit pauses and the owner's decision on item 5); Phase 16: about 0.5 (2026-12-22); Phase 17: about 2.5, a rough count (2026-12-22, one long session); Phase 17a: about 0.5, a rough count (2026-12-22); Phase 18: about 2, a rough count (2026-12-22, across several usage-limit pauses); Phase 19: about 1.5, a rough count, with Phase 18's review fix (2026-12-22) | About 18 for 10 of M2's 20 phases, with 17a, 18 and 19: an even share of 38 is 19. At doc check 7: about 14 for 7 of M2's 19 phases (with 15a), whose even share of 24 is about 8.8: about 1.6 times the estimate. At that pace M2 lands near 38, past the 36 at which a milestone has slipped by half, the plan's signal to re-plan (doc check 6 counted 1.8 times, near 40). The counts are rough, and Phases 13 and 15 were among M2's largest. *The owner, 2026-12-19:* no re-plan yet; re-check at the next doc check, after 15a, 16 and 17. **Re-checked by doc check 7 (2026-12-22):** still about 1.6 times. Counting what's left phase by phase, at what each kind has cost so far, gives about 24 more, so about 38 again. The calendar hasn't slipped the same way: these 14 sessions took nine days (2026-12-14 to 12-22), against the plan's 2.5 sessions a week. *The owner, 2026-12-22:* M2 is about 38 sessions, 17a's one included, and keeps its scope; v1 is then about 70, not 56. **Re-checked by doc check 8 (2026-12-22):** on the estimate, about 18 for half of M2's phases, so no re-plan. Phase 19a would add about one |
+| M2 (Phases 13–29, with 13a, 15a, 17a, 19a and 20a) | About 38, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses); Phase 13a: under half a session; Phase 14: about 2, a rough count from its commits (2026-12-14 evening into 12-15; *not recorded at the time, added by doc check 6*); Phase 15: about 4, a rough count (2026-12-15 to 2026-12-19, across several usage-limit pauses); Phase 15a: about 1.5, a rough count (2026-12-19 to 2026-12-22, across usage-limit pauses and the owner's decision on item 5); Phase 16: about 0.5 (2026-12-22); Phase 17: about 2.5, a rough count (2026-12-22, one long session); Phase 17a: about 0.5, a rough count (2026-12-22); Phase 18: about 2, a rough count (2026-12-22, across several usage-limit pauses); Phase 19: about 1.5, a rough count, with Phase 18's review fix (2026-12-22) | About 18 for 10 of M2's 20 phases, with 17a, 18 and 19: an even share of 38 is 19. At doc check 7: about 14 for 7 of M2's 19 phases (with 15a), whose even share of 24 is about 8.8: about 1.6 times the estimate. At that pace M2 lands near 38, past the 36 at which a milestone has slipped by half, the plan's signal to re-plan (doc check 6 counted 1.8 times, near 40). The counts are rough, and Phases 13 and 15 were among M2's largest. *The owner, 2026-12-19:* no re-plan yet; re-check at the next doc check, after 15a, 16 and 17. **Re-checked by doc check 7 (2026-12-22):** still about 1.6 times. Counting what's left phase by phase, at what each kind has cost so far, gives about 24 more, so about 38 again. The calendar hasn't slipped the same way: these 14 sessions took nine days (2026-12-14 to 12-22), against the plan's 2.5 sessions a week. *The owner, 2026-12-22:* M2 is about 38 sessions, 17a's one included, and keeps its scope; v1 is then about 70, not 56. **Re-checked by doc check 8 (2026-12-22):** on the estimate, about 18 for half of M2's phases, so no re-plan. Phase 19a adds about one session, kept inside the 38 as 17a's was; Phase 20a adds none, since it's half of Phase 20 |
 | M3 (Phases 30–32) | 5 | 0 | — |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
@@ -3596,11 +3626,11 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K17 | ~~`HaggleScreen` is near the size guard's cap~~ **Resolved in Phase 15a (2026-12-22):** it's 316 lines, once the screen frame (`core.ui.ScreenFrame`) and the Pause card (`core.haggle.PauseCard`) took out its layout and its Pause. Was: `HaggleScreen` is 394 lines (*counted by doc check 6, 2026-12-19*; 449 until Phase 12a moved the middle into `HaggleMiddle`; 416 until Phase 13 moved its banner there too; 402 after Phase 13, 390 after Phase 14 moved the goal bar to the stall) against the size guard's 500 (LLD §4.11). Phase 14's stall and Phase 15's Inspect became screens of their own, so neither grew it much | Low | Doc check 3 (2026-12-10) | The guard fails the build before it grows past the cap, and splitting it now would change the G1 build mid-playtest | Phase 15a's shared screen frame takes its layout out; if the auction or a later phase still needs the room, move the panel (chips, slider, actions) into its own class |
 | K18 | The dev menu's render time is the CPU's act and draw only. F20 AC3's whole frame adds the GPU's work and the buffer swap, so Phase 11's p95 of 11.0 ms on `LowEnd_A9` is a lower bound, not the check itself | Medium | Phase 11's code review (2026-12-10), finding 5 | The emulator's GPU is the PC's, so a whole-frame number there wouldn't speak for a cheap phone either. The CPU side was what Phase 10's face costs threatened, and it's well inside | Phase 29, on the cheap phone: measure whole frames (Perfetto's frame timeline, or the interval between frames while an animation runs) and check F20 AC3 against that |
 | K19 | The last customer's five faces stay in memory until the next customer's arrive, about 1 MB, and a lost GL context redraws them too: about 75–150 ms more on `LowEnd_A9`'s resume | Low | Phase 11's code review (2026-12-10), finding 4 | Kept on purpose, so the leaving face can fade out (TRD §4.10). A lost context is rare, and resume redraws everything anyway | Phase 29, if resume is too slow on the cheap phone: release them once the fade ends (`MoodFace` tells `FaceTextures`) |
-| K20 | Every new game shows the same faces in the same order: a look comes from the visit's id, and every new game counts visits from the same start. The first customer is the walk-in seller in every game (PRD F1), so the first face matching is by design; later visits differ in type, but visit N's face is the same | Low, design | Phase 11's code review (2026-12-10), finding 6 | Within a game every visit has its own face, which is what F3 AC4 and DESIGN §2.7 ask; seeing the repeat takes starting over | Phase 20, when regulars get lasting looks: mix a per-game salt, kept in the save, into the look seed. A product decision first |
+| K20 | Every new game shows the same faces in the same order: a look comes from the visit's id, and every new game counts visits from the same start. The first customer is the walk-in seller in every game (PRD F1), so the first face matching is by design; later visits differ in type, but visit N's face is the same | Low, design | Phase 11's code review (2026-12-10), finding 6 | Within a game every visit has its own face, which is what F3 AC4 and DESIGN §2.7 ask; seeing the repeat takes starting over | Phase 20a, when regulars get lasting looks: mix a per-game salt, kept in the save, into the look seed. A product decision first |
 | K21 | After a relaunch at a result, the deal or Lesson card shows over an empty stall: the customer, the item and the panel behind it are gone | Low | Phase 12a, item 4 (2026-12-14), on the emulator (`shots/p12a-m-relaunch-at-result.png`) | The card now says what was traded, the price against the market and who's next, so nothing the player needs is hidden; only the scene behind the scrim is bare. Drawing the last customer there would need the finished haggle kept in the save. Phase 13's launch cards ("Backup restored", "Welcome back") show over the same bare stall when the save owes a result card; over a save mid-haggle the stall shows behind them (`shots/p13-card-restored-m.png`, `shots/p13-card-welcome-back-m.png`) | ~~Phase 14~~ The stall has its own screen since Phase 14, but a result owed at launch still opens the haggle over it, so the card shows over the haggle's empty middle. Revisit when a result card can show over the stall itself: Phase 19, whose kanakku follows the day's last result |
 | K22 | At XL text a launch card's date can wrap inside itself: "26 / Nov 2026", "6:59 / pm." The baked atlas has no non-breaking space to hold it together | Low | Phase 13, item 6 (2026-12-14), at XL on 316 dp (`shots/p13-card-welcome-back-xl-316.png`, `shots/p13-card-restored-xl-316.png`) | Wrapped, not clipped: every word still shows, so DESIGN §10 Q12 holds. Needs the non-breaking space in FontBaker's set and in `Dates` | Phase 23's XL pass |
 | K23 | ~~`BannerColumn` and `Banner.Kind.INFO` have no user~~ **Resolved in Phase 14 (2026-12-15):** `StallMiddle` shows the save's error banner in `BannerColumn`, and HE-7's notice is an info banner (*checked by doc check 6*). **Decided by doc check 5 and accepted by the owner (2026-12-14):** keep both. Phase 14's stall shows the save's error banner under its top bar, in `BannerColumn`; the info kind is four lines of DESIGN's Banner (row 10), for the in-game "Restoration done" banner (APP-FLOW §1.6). Was: `BannerColumn` and `Banner.Kind.INFO` have no user in the game since Phase 13: the haggle's banners moved into its scrolling middle, and the launch cards replaced the info banner | Low | Phase 13, item 6 (2026-12-14) | Both are DESIGN's components, tested, and small; a later screen with a pinned banner or a passing note uses them | The next doc check: keep them if a planned screen uses them, otherwise a refactor phase removes them |
-| K24 | With frames drawn on demand, a button can stay drawn pressed after its tap until something draws again: libGDX keeps a button "visually pressed" for 0.1 s after a click and asks for no frame when that ends (`ClickListener.isVisualPressed`, libGDX 1.14.2). Seen on "Walk away" after a call-back, where nothing else moved, and again in Phase 15 on Inspect's "Back to the haggle" at XL | Low | Phase 14, item 6 (2026-12-15), on the emulator (`shots/p14-k-stale-pressed-before.png`, `-after.png`) | Only the look: the tap was taken and the step shown. The next touch draws it right. The fix is one frame asked for while a button is visually pressed, in `GameButton`, with a test in `RenderOnDemandTest`'s style | Phase 19a (doc check 8, proposed); without it, the next phase that touches `GameButton` |
+| K24 | With frames drawn on demand, a button can stay drawn pressed after its tap until something draws again: libGDX keeps a button "visually pressed" for 0.1 s after a click and asks for no frame when that ends (`ClickListener.isVisualPressed`, libGDX 1.14.2). Seen on "Walk away" after a call-back, where nothing else moved, and again in Phase 15 on Inspect's "Back to the haggle" at XL | Low | Phase 14, item 6 (2026-12-15), on the emulator (`shots/p14-k-stale-pressed-before.png`, `-after.png`) | Only the look: the tap was taken and the step shown. The next touch draws it right. The fix is one frame asked for while a button is visually pressed, in `GameButton`, with a test in `RenderOnDemandTest`'s style | Phase 19a (doc check 8) |
 | K25 | At XL text on a 316 dp phone, the auction's middle doesn't hold everything: the peek's items, and in bidding the leader line and the time bar, sit below the fold; the middle scrolls. The price tag and the countdown stay in view, and who leads shows under the rivals' faces and on the bid buttons | Low | Phase 17 (2026-12-22), its XL screenshots | Nothing is clipped (DESIGN §10, 12), and the numbers that decide a bid are in view | Phase 23, with DV-2's haggle at XL: a smaller face at XL, or the peek's items beside the faces |
 | K26 | The auction's economy is untuned: lots come cheap (a throwaway run of 1,000 lots: about ₹1,850 with only the rivals bidding, against ₹4,210 of worth), because the rivals' budgets bind before their estimates; and a costly lot can open above both rivals' budgets and a new player's cash, so it goes unsold ("No sale", 12% of lots). Seen on the emulator twice in nine mornings | Medium, tuning | Phase 17 (2026-12-22), item 2's run and the proof | Every number is [A] in TRD's tuning table, and Q9 tunes the economy with the simulator against the 30–45 min pacing | The economy's tuning (Q9): the rivals' budgets against the lots' worth, and an opening bid capped below the lower budget. *A first pass in Phase 20, when the simulator learns the auction; Phase 29 finishes it (doc check 7)* |
 | K27 | ~~A pause while the hammer's save is being written hides the auction's result~~ **Resolved in Phase 17a (2026-12-22):** a result closes Pause, and an auction that opens without focus comes up paused. Was: if the game loses focus or goes to the background while the hammer's own save is being written, Pause stays open over the result: the result card never shows, and after Resume every button on the auction is disabled. Back still goes to the stall, and a restart shows the result, since it's owed (LC-3). Nothing is lost: a won lot is paid for once and in stock. Also, by reading the code and not reproduced: focus lost while the auction is opening isn't kept, so the peek runs under the shade | Medium, rare | Doc check 7 (2026-12-22): a throwaway test on `AuctionFlow` left Pause open over the result | The window is one save, 8–20 ms at p95 on the emulators (LLD §6 row 1), and longer on a slow phone | Phase 17a |
