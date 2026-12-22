@@ -169,10 +169,13 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
         return drop;
     }
 
-    /** The item that just fell is in sight, even when the counter is taller than the screen (XL text). */
+    /**
+     * The item that just fell is in sight, even when the counter is taller than the screen (XL text). While the save's
+     * error banner is up the middle stays at its top instead: the banner matters more, and Sort lists every item next.
+     */
     @Override
     protected void laidOut() {
-        if (falling != null && falling.getStage() != null) {
+        if (saved() && falling != null && falling.getStage() != null) {
             float y = falling.localToAscendantCoordinates(scroll.getActor(), new Vector2()).y;
             scroll.scrollTo(0, y, 1, falling.getHeight());
         }
