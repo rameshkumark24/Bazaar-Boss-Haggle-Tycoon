@@ -2198,7 +2198,7 @@ PROGRESS:
 
 ## Phase 16 — Spike: the auction on a cheap phone
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Know whether the auction holds 30 fps on LowEnd_A9 with two rival faces, the countdown, and the tick clamped at 100 ms (LLD U11).
 
@@ -2225,6 +2225,13 @@ DEPENDS ON: Phase 12.
 PLAN MODE: No.
 
 PROGRESS:
+- **Branch** `phase-16-auction-spike`, for the answers, cut from `phase-15a-refactor` at `0103fd4` (Phase 15a DONE, not yet in `main`: CURRENT STATE and KNOWN ISSUES moved there), 2026-12-22. It merges after `phase-15a-refactor`. The throwaway code goes on `spike/auction`, which stays local, as Phases 5 and 10 did.
+- **The plan** (PLAN MODE No):
+  1. **The scene** (`spike/auction`): an auction spike mode behind an intent extra (`--ez auctionSpike true`), over the game, as Phase 10's face spike was. Two rival faces, 96 dp, drawn by `core.art.FaceKit` into textures as the game draws faces, each crossfading to a new mood when its rival bids (150 ms, as `MoodFace` does); the price and who leads; a countdown that starts again at every bid (F5 AC2), in figures and as a bar; two rivals bidding from their budgets each step (O(2), LLD §6 row 3); a new lot when the hammer falls, so a run goes on. While it's open, a frame is asked for every frame. **The step:** each frame's real time, clamped at 100 ms (HE-5).
+  2. **The forced stall:** the render thread sleeps 2 s in one frame, at 20 s and 40 s into a run; the log gives that frame's real time, the clamped step, and the countdown before and after.
+  3. **The numbers**, through `System.out` (a build that isn't debuggable logs nothing through libGDX, Phase 8a): every second, the p95 and the longest of the render's CPU time (`FrameTimes`, act and draw) and of the time between frames (GPU and the buffer swap included), over the last 300 frames, the stalled frame left out and counted on its own.
+  4. **Measure on `LowEnd_A9`:** 3 runs of 60 s each, in the debug build and in one planted with `debuggable = false` and compiled, as Phase 10 did. **The borrowed phone:** the owner's, if it's in hand (TD-23).
+  5. **The answer:** LLD §10's U11 row, dated, with the evidence; TRD §0.4's frame-time row and EDGE-CASES HE-5 if the numbers change them. Then delete nothing: `spike/auction` stays local and unmerged.
 
 ## Phase 17 — The auction
 
