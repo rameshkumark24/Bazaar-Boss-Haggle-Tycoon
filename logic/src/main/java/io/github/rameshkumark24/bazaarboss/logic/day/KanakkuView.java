@@ -37,21 +37,24 @@ public final class KanakkuView {
     private final int foundOutChange;
     private final List<String> lessonLineIds;
     private final Deal bestEver;
+    private final boolean soldBefore;
     private final String teaserLineId;
 
     private KanakkuView(List<Deal> deals, Deal best, long profit, int foundOutChange, List<String> lessonLineIds,
-            Deal bestEver, String teaserLineId) {
+            Deal bestEver, boolean soldBefore, String teaserLineId) {
         this.deals = Collections.unmodifiableList(deals);
         this.best = best;
         this.profit = profit;
         this.foundOutChange = foundOutChange;
         this.lessonLineIds = Collections.unmodifiableList(lessonLineIds);
         this.bestEver = bestEver;
+        this.soldBefore = soldBefore;
         this.teaserLineId = teaserLineId;
     }
 
     /**
-     * @param bestEver the best deal ever, today's included, or null before the first sale
+     * @param bestEver the sale with the highest profit ever, today's included, or null before the first sale; one at a
+     *         loss is no best deal (DR29)
      * @param teaserLineId tomorrow's teaser (DR27)
      */
     public static KanakkuView of(Kanakku day, DealRecord bestEver, String teaserLineId, ContentPack pack) {
@@ -66,8 +69,10 @@ public final class KanakkuView {
         if (day.hasFoundOut()) {
             lessons.add(LineId.EVENING_FOUND_OUT);
         }
+        boolean celebrated = bestEver != null && bestEver.profit() > 0;
         return new KanakkuView(deals, day.best() == null ? null : Deal.of(day.best(), pack), day.profit(),
-                day.foundOutChange(), lessons, bestEver == null ? null : Deal.of(bestEver, pack), teaserLineId);
+                day.foundOutChange(), lessons, celebrated ? Deal.of(bestEver, pack) : null, bestEver != null,
+                teaserLineId);
     }
 
     /** Today's deals, in the order they were made; empty: "No deals today" (F10). */
@@ -90,14 +95,24 @@ public final class KanakkuView {
         return foundOutChange;
     }
 
+    /** Why, as a line ID: a buyer found out a fake; null when reputation didn't move at the day's end. */
+    public String foundOutReasonId() {
+        return foundOutChange == 0 ? null : LineId.REPUTATION_FOUND_OUT;
+    }
+
     /** The day's Lessons, each once however many deals taught it (F10 AC2; Q5). */
     public List<String> lessonLineIds() {
         return lessonLineIds;
     }
 
-    /** The best deal ever, or null: "Your first deal will show here." (F10). */
+    /** The best deal ever, or null: no sale has made a profit yet (F10). */
     public Deal bestEver() {
         return bestEver;
+    }
+
+    /** Whether the player has sold anything yet, at a profit or not: before that, "Your first deal will show here." */
+    public boolean soldBefore() {
+        return soldBefore;
     }
 
     /** Whether today set it. */

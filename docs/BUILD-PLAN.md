@@ -2496,6 +2496,14 @@ PROGRESS:
   - **A bug its own test caught:** `StallCommands` still gave the shop the stall's 4 display slots, so the shop's two new ones couldn't be filled (`DayCommandsTest.theShopsSixthSlot_holdsAnItem_acrossARestart`).
   - **The golden replays were recorded again:** each day's end now draws a teaser and the save has the evening's kanakku, so every hash changed, and every customer from day 2. Day 1's moves are as they were.
   - No existing test's assertion changed. Existing tests that build a save, a deal or the content sources by hand got the new arguments.
+- **Item 3, DONE (2026-12-22):** the screens. `core.kanakku`: `KanakkuScreen`, `KanakkuFlow`, `KanakkuMiddle`; the goal bar's words after the shop and with Periyappa's gift; "Your shop, day N".
+  - `:logic:test` 444 passed, `:core:test` 218, `:tools:test` 197; the validator: 419 lines, 0 errors.
+  - On the emulator: the last customer's deal → Continue → the kanakku → Upgrade → the card → the shop's evening → day 12. Every state at M; XL text at 411 and 316 dp.
+  - **The teaser sits in the panel,** above the buttons, not at the end of the scroll: on a long day it was below the fold, and it's the line that brings a player back (DR29: "ends on").
+  - **Storage full while upgrading:** the card shows, the banner sits on top of the kanakku, and the shop is saved as soon as there's room.
+  - The stall hides "Found X of 40 items" while the goal bar says the same.
+  - `Screens` is now 321 lines, past LLD's 300: for the doc check.
+- **Left:** item 4, the proof and the docs.
 
 ## Phase 20 — Low cash, Today's special, teasers, welcome back and regulars
 

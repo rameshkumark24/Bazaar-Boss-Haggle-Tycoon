@@ -104,6 +104,12 @@ public final class Strings {
     public static final String NEXT_DAY_OVER = "ui_next_day_over";
     /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
     public static final String GOAL = "ui_goal";
+    /** The goal's other words (F7; Q7; Phase 19): the gift named, and what comes after the shop. */
+    public static final String GOAL_GIFT = "ui_goal_gift";
+    public static final String GOAL_ALL = "ui_goal_all";
+    public static final String GOAL_BEST = "ui_goal_best";
+    public static final String SHOWROOM = "ui_showroom";
+    public static final String MORE_UPDATES = "ui_more_updates";
     /** A first-time hint's one action (F1; Phase 12a). */
     public static final String GOT_IT = "ui_got_it";
     /** The stall (F6; Phase 14): its top, its three states, its display and its customers. */
@@ -123,6 +129,30 @@ public final class Strings {
     public static final String SLOT_SPOKEN_FOR = "ui_slot_spoken_for";
     public static final String NOTHING_TO_DISPLAY = "ui_nothing_to_display";
     public static final String PUT_ON_DISPLAY = "ui_put_on_display";
+    /** The day's end (F10; Phase 19): the kanakku, the upgrade and its card. */
+    public static final String KANAKKU = "ui_kanakku";
+    public static final String BEST_TODAY = "ui_best_today";
+    public static final String NO_DEALS = "ui_no_deals";
+    public static final String NO_DEALS_BODY = "ui_no_deals_body";
+    public static final String NO_PROFIT = "ui_no_profit";
+    public static final String NO_PROFIT_BODY = "ui_no_profit_body";
+    public static final String TAG_PROFIT = "ui_tag_profit";
+    public static final String SOLD_FOR = "ui_sold_for";
+    public static final String BOUGHT_FOR = "ui_bought_for";
+    public static final String DAY_PROFIT = "ui_day_profit";
+    public static final String DAY_LOSS = "ui_day_loss";
+    public static final String TODAYS_DEALS = "ui_todays_deals";
+    public static final String FOUND_OUT = "ui_found_out";
+    public static final String BEST_EVER = "ui_best_ever";
+    public static final String BEST_EVER_TODAY = "ui_best_ever_today";
+    public static final String BEST_EVER_NONE = "ui_best_ever_none";
+    public static final String FIRST_DEAL = "ui_first_deal";
+    public static final String UPGRADE_READY = "ui_upgrade_ready";
+    public static final String UPGRADE = "ui_upgrade";
+    public static final String TIER_UP = "ui_tier_up";
+    public static final String TIER_UP_SLOTS = "ui_tier_up_slots";
+    public static final String TIER_UP_GOAL = "ui_tier_up_goal";
+    public static final String SHOP_DAY = "ui_shop_day";
     /** Back at the stall (F15 AC6; Phase 14). */
     public static final String LEAVE_TITLE = "ui_leave_title";
     public static final String LEAVE_BODY = "ui_leave_body";
@@ -279,6 +309,11 @@ public final class Strings {
         return fill(text(id), "price", IndianNumberFormat.rupees(rupees));
     }
 
+    /** "+₹80 profit", or "−₹50 loss" with a true minus sign: money never goes without its word (DESIGN §2.3). */
+    public static String profit(long profit) {
+        return profit < 0 ? price(LOSS, -profit) : price(PROFIT, profit);
+    }
+
     /** The line with {n} filled. */
     public static String count(String id, long n) {
         return fill(text(id), "n", Long.toString(n));
@@ -318,7 +353,12 @@ public final class Strings {
 
     /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
     public static String found(int found, int of) {
-        return fill(count(FOUND, found), "total", Integer.toString(of));
+        return of(FOUND, found, of);
+    }
+
+    /** The line with {n} and {total} filled. */
+    public static String of(String id, long n, long total) {
+        return fill(count(id, n), "total", Long.toString(total));
     }
 
     /** "Godown: 12 of 60", the stall's way in (Phase 18). */

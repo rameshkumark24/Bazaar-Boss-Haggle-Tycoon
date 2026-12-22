@@ -16,6 +16,8 @@ import io.github.rameshkumark24.bazaarboss.core.godown.ItemScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
+import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuFlow;
+import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuScreen;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
@@ -50,6 +52,7 @@ final class Screens {
     private final SortFlow sort;
     private final GodownFlow godown;
     private final ItemFlow item;
+    private final KanakkuFlow kanakku;
     private Styles styles;
     private ScreenRouter router;
     private ModalQueue modals;
@@ -70,6 +73,7 @@ final class Screens {
         sort = launch.sort();
         godown = launch.godown();
         item = launch.item();
+        kanakku = launch.kanakku();
         if (!blocked()) {
             connect();
         }
@@ -134,9 +138,23 @@ final class Screens {
         haggle.onBackAtStall(step -> {
             stall.backAtStall(step);
             close();
+            endTheDay();
+        });
+        // The day's end over the stall, whichever ended it; its Continue brings the stall's evening (Phase 19).
+        stall.onKanakku(this::endTheDay);
+        kanakku.onBackAtStall(step -> {
+            stall.backAtStall(step);
+            close();
         });
         // Inspect over the haggle; closing it brings the haggle back, which takes the display (Phase 15).
         haggle.onInspect(this::openInspect, this::close);
+    }
+
+    /** The kanakku, if the day has just ended. */
+    private void endTheDay() {
+        if (kanakku.begin()) {
+            openKanakku();
+        }
     }
 
     /**
@@ -170,7 +188,8 @@ final class Screens {
                 .row(ScreenRouter.Kind.REVEAL, () -> reveal.back())
                 .row(ScreenRouter.Kind.SORT, () -> sort.keepAll(null))
                 .row(ScreenRouter.Kind.GODOWN, () -> godown.close())
-                .row(ScreenRouter.Kind.ITEM, () -> item.close());
+                .row(ScreenRouter.Kind.ITEM, () -> item.close())
+                .row(ScreenRouter.Kind.KANAKKU, () -> kanakku.next(null));
     }
 
     /** The stall, under everything else (F6). */
@@ -185,7 +204,7 @@ final class Screens {
     /**
      * Over the stall, where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed; the morning's
      * auction, paused as it comes back (F5 AC8), or its result (Phase 17); or a won lot, still coming out of its bag
-     * or waiting to be sorted (Phase 18). A rebuild opens the godown and Inspect again; a restart doesn't.
+     * or waiting to be sorted (Phase 18); or the day's kanakku, its tier-up card too (Phase 19). A rebuild opens the godown and Inspect again; a restart doesn't.
      */
     private void openWhereTheSaveSays() {
         if (haggle.active()) {
@@ -199,6 +218,8 @@ final class Screens {
             openReveal();
         } else if (sort.active()) {
             openSort();
+        } else if (kanakku.active()) {
+            openKanakku();
         } else if (godown.active()) {
             openGodown();
         }
@@ -230,6 +251,11 @@ final class Screens {
     /** The lot to sort: keep or scrap (APP-FLOW row 6b). */
     private void openSort() {
         open(new SortScreen(styles, sort, platform, modals));
+    }
+
+    /** The day's end, over the stall (APP-FLOW row 8; Phase 19). */
+    private void openKanakku() {
+        open(new KanakkuScreen(styles, kanakku, platform, modals));
     }
 
     /** Everything the player holds, over the stall (APP-FLOW row 7; Phase 18). */

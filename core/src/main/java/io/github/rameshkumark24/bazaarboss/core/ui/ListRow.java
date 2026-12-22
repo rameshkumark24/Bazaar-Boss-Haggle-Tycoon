@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -75,7 +76,12 @@ public final class ListRow extends Table {
 
     /** What closes the row on the right: "Paid ₹300". */
     public ListRow end(CharSequence text) {
-        end = new DfLabel(styles, text, Type.LABEL, Palette.TEXT);
+        return end(text, Palette.TEXT);
+    }
+
+    /** The same, a sale's result in its own colour, always with its word: "+₹240 profit" (Phase 19). */
+    public ListRow end(CharSequence text, Color color) {
+        end = new DfLabel(styles, text, Type.LABEL, color);
         build();
         return this;
     }

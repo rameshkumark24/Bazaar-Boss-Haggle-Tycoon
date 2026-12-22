@@ -50,6 +50,8 @@ class Dr29TheDayEndsOnAHighTest {
         assertNull(day.best());
         assertEquals(-120, day.profit());
         assertFalse(day.bestEverIsToday(), "nothing to celebrate");
+        assertNull(day.bestEver(), "nor is it the best ever");
+        assertTrue(day.soldBefore());
     }
 
     /** "No deals today", still followed by the teaser; and before any sale, no best deal ever (F10). */
@@ -59,6 +61,7 @@ class Dr29TheDayEndsOnAHighTest {
         assertTrue(day.deals().isEmpty());
         assertNull(day.best());
         assertNull(day.bestEver());
+        assertFalse(day.soldBefore());
         assertEquals(0, day.profit());
         assertTrue(day.lessonLineIds().isEmpty());
         assertEquals("teaser_wants_brass", day.teaserLineId());

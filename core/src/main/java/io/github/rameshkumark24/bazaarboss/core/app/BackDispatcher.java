@@ -19,6 +19,8 @@ import java.util.Map;
  *   <li><b>Sort:</b> keeps everything, and goes back to the stall; on its card, Cancel (Phase 18).</li>
  *   <li><b>Godown:</b> back to the stall; on one of its cards, Close or Cancel (Phase 18).</li>
  *   <li><b>Inspect of the player's own item:</b> back to where it was opened (Phase 18).</li>
+ *   <li><b>Kanakku:</b> Continue, to the stall's evening: the day stays finished, and an upgrade not taken waits
+ *       for the next one (PRD §7.7; Phase 19). On the tier-up card, its Continue.</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
  *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
  *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>

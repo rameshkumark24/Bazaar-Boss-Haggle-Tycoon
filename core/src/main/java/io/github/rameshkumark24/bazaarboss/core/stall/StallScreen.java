@@ -116,7 +116,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         boolean fresh = next != step;
         step = next;
         purse.show(next.cash());
-        goal.show(next.goal().progress(), next.goal().target());
+        goal.show(next.goal());
         content.show(next);
         if (fresh) {
             // HE-7's notice: an info banner, which leaves by itself after 4 s (DESIGN §2.7, row 10).
@@ -207,7 +207,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
             primary.setText(Strings.text(Strings.OPEN_STALL));
             panel.add(new ActionRow(false).button(primary)).growX().padTop(Space.S16);
         } else if (at.evening()) {
-            // "Day N done": a placeholder for the kanakku until Phase 19 (F6 AC7).
+            // The kanakku has been seen, and the next day waits for the player (F6 AC7; Phase 19).
             panel.add(line(Strings.count(Strings.DAY_DONE, at.dayNumber()), Type.TITLE)).growX().left().row();
             panel.add(line(Strings.text(Strings.EVENING), Type.BODY)).growX().left().padTop(Space.S8).row();
             primary.setText(Strings.count(Strings.START_DAY, at.dayNumber() + 1L));
