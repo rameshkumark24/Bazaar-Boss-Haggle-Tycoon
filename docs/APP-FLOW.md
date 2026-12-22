@@ -30,7 +30,7 @@
 | **Hand-off** — leaves the game | Anything another app does better | Android brings you back to the same screen | Share sheet, email app, browser, Play listing |
 
 **Two always-available controls:**
-- **Settings (gear):** on every screen. Opening it pauses a haggle or an auction (F16).
+- **Settings (gear):** on every screen but the Reveal and the player's own item (F16 AC1). Opening it pauses a haggle or an auction. *As built through Phase 19:* the gear is on the stall, and Settings is on the Pause card of the haggle, Inspect and the auction. Sort, the godown and the kanakku have no way to it yet: Phase 22 gives them the gear (*found by doc check 8; decided by the owner, 2026-12-22*).
 - **Mute:** on the voice picker and the stall (F14).
 
 ### 1.2 The navigation tree — v1
@@ -43,16 +43,16 @@ App icon
 
 Stall  (hub — morning, trading or evening state)
 ├─ Morning: "Go to the auction" ─► Auction: peek (10 s) ─► bidding ─► result with rivals' estimates
-│                                       ├─ won ─► Reveal (bag empties itself; tap to speed up) ─► Sort (all Keep by default) ─► Stall
+│                                       ├─ won ─► Reveal (bag empties itself; tap to speed up) ─► Sort (all Keep by default; Inspect from each item) ─► Stall
 │                                       └─ lost / skipped / left ─► Stall (walk-in sellers come instead)
 ├─ Today's special card ─► a special visitor (─► Haggle) or a special lot (─► Auction)
 ├─ A waiting customer ─► Haggle
-├─ A display slot (*Phase 14; it stays beside the godown screen, one tap from the stall*) ─► "Empty": choose an item (card) · an item: "Take off display" (card)
-├─ Trading: "Close for the day" ─► anyone waiting leaves quietly ─► Day end (DR40)
 │     ├─ Inspect (an item, close up) ─► back to Haggle
 │     ├─ deal ─► Deal result (modal) ─► [Share ─► Android share sheet] ─► Stall
 │     ├─ walk away ─► call-back (back into the Haggle) or Lesson line ─► Stall
 │     └─ back ─► Pause (modal: Resume · Settings)
+├─ A display slot (*Phase 14; it stays beside the godown screen, one tap from the stall*) ─► "Empty": choose an item (card) · an item: "Take off display" (card)
+├─ Trading: "Close for the day" ─► anyone waiting leaves quietly ─► Day end (DR40)
 ├─ Godown (*Phase 18:* the button on the "On display" line) ─► an item's card: Inspect · put on or take off display · Scrap (confirmation)
 ├─ While broke: "Periyappa can help" ─► Low cash (modal: loan · scrap · cheap-seller day)
 ├─ The last customer leaves ─► Day end (kanakku) ─► [Upgrade ─► Tier-up (modal) ─► back to the kanakku] ─► Continue ─► Stall (evening) ─► "Start Day N+1" ─► Stall (morning)
@@ -128,7 +128,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | **First haggle** (before the stall exists) | Pause (Resume · Settings) | Leaving would strand a new player with no hub |
 | Stall | "Leave the game?" — Stay · Leave | F15 AC6 |
 | Haggle | Pause — never a walk-away | PRD §7.7 |
-| Inspect | Back to the haggle or the godown it came from. While a look is being saved, back waits, as every tap does (*Phase 15*) | — |
+| Inspect | Back to the haggle, Sort or the godown, whichever it came from. While a look is being saved, back waits, as every tap does (*Phase 15*) | — |
 | Auction, during the peek or bidding | "Leave the auction?" Leaving means not winning, and nothing is paid. For Today's special: "Leave? Today's special lot goes to the rivals." | DR18 |
 | Auction, after the hammer | Stall | — |
 | **Reveal** | **Reveals everything at once.** No decision is made for the player | Back means "hurry", not "throw away" |
@@ -154,13 +154,13 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | 1 | Voice picker | none — the first-launch gate itself | Launch routing (first launch, after Start over) | L: no (content loads behind the splash) · E: — · Er: a voice line missing → English (F1) · O: n/a | — | 12 |
 | 2 | Stall (hub) — morning, trading, evening; "broke" | none | Launch routing; back from places; after the first deal | L: no · **E:** first visit has no stock and empty display slots marked "Empty" · Er: "Couldn't save. Phone storage is full." as a lasting banner at the top of its middle, as on the haggle (F15 AC4; DESIGN §2.7 row 10; *Phase 14: it said a card, but every screen's save error is a banner*) · O: n/a | A display slot whose item was sold shows "Empty" | 10 (hub, goal bar), 11 (Today's special, teaser) |
 | 3 | Haggle | none | Push: a waiting customer; the first launch; a special visitor | L: no · E: never opens without a customer and an item · Er: "Couldn't save…" as a lasting banner at the top of its middle; play goes on (F15 AC4; DESIGN §2.7 row 10; *doc check 6: it said a card, but it has been a banner since Phase 13*) · O: n/a | The item is reserved while the haggle lasts (TRD §4.8), so it can't go. If the customer left, it returns to the stall | 6 (screen), 4–5 (engine, personalities) |
-| 4 | Inspect (one item, close up) | none | Push: from the haggle's Inspect button (*Phase 15*); from the godown (Phase 18) | L: no (a drawing not yet made fades in) · E: a clue not yet found reads "Not checked yet", and **Look closer** finds the next; with every clue found, the button is **Back to the haggle** (*Phase 15*; it said clues not yet found read "Look closer" [A]) · Er: the save's error banner, as on the haggle · O: n/a. **The last point of patience** (HE-12): the look ends the haggle, so Inspect closes and the haggle shows its Lesson. **After a restart** the haggle reopens, not Inspect: which screen is open is the UI's, and the clues found are saved | Mid-haggle the item is reserved, so it can't go. **The player's own item** (*Phase 18*: from Sort's rows and the godown) has its own screen, `core.godown.ItemScreen`: a look costs nothing, and back goes where it came from. Nothing changes behind the player in v1 (DR25), so the item can't have gone; if it ever has, back goes to the list | 7 |
+| 4 | Inspect (one item, close up) | none | Push: from the haggle's Inspect button (*Phase 15*); from Sort and the godown (*Phase 18*) | L: no (a drawing not yet made fades in) · E: a clue not yet found reads "Not checked yet", and **Look closer** finds the next; with every clue found, the button is **Back to the haggle** (*Phase 15*; it said clues not yet found read "Look closer" [A]) · Er: the save's error banner, as on the haggle · O: n/a. **The last point of patience** (HE-12): the look ends the haggle, so Inspect closes and the haggle shows its Lesson. **After a restart** the haggle reopens, not Inspect: which screen is open is the UI's, and the clues found are saved | Mid-haggle the item is reserved, so it can't go. **The player's own item** (*Phase 18*: from Sort's rows and the godown) has its own screen, `core.godown.ItemScreen`: a look costs nothing, and back goes where it came from. Nothing changes behind the player in v1 (DR25), so the item can't have gone; if it ever has, back goes to the list | 7 |
 | 5 | Auction (peek → bidding → result) | none | Push: the stall's morning card; a special lot | L: no · E: today's auction done → "Next auction: tomorrow morning" · Er: too little cash → peek plays, bid says "Not enough cash", **Leave** stays (F5; *doc check 7: it said Skip, which is the stall's Open the stall*); godown full → bid says "Godown full" (PRD §7.6) · O: n/a | — (a lot is fixed before the peek) | 8 |
 | 6a | **Reveal** *(split from "Lot reveal & sort")* | none | Push: after winning an auction | L: no (after a restart the bag waits for its drawing) · E: a lot is never empty [A] · Er: the save's error banner; killed mid-reveal → resumes (F5) · O: n/a | — | 9 |
 | 6b | **Sort** *(split)* | none | Push: after the Reveal | L: no · E: with every item marked, the button reads "Scrap all for ₹X" (*Phase 18:* the player's call, since calling a lot junk would give away a fake nobody has inspected) · Er: the save's error banner · O: n/a | — | 9 |
 | 7 | Godown | none | Push: from the stall, in the morning, while trading and in the evening | L: no (a drawing not yet made fades in) · **E: two kinds** — nothing held / filtered to nothing (F9); nothing held wins (EF-2) · Er: the save's error banner, as on the stall (*Phase 18; it said none*) · O: n/a | Sold or scrapped items simply aren't listed | 9 |
 | 8 | Day end (kanakku) | none | Automatic, after the last customer | L: no · E: "No deals today", still followed by tomorrow's teaser (F10); nothing sold at a profit: "No sale at a profit today" · Er: the save's error banner at the top of its middle, as on every screen (*Phase 19*) · O: n/a | Deals are stored as copies (TRD §4.5), so they always show | 11 |
-| 9 | Settings | none | Gear, from every screen. **Phase 7's v1:** the Pause card's Settings button, during a haggle; back returns to the haggle, still paused | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy's or the terms' address is shown (F16) · O: the privacy and terms pages need the internet in the *browser*; the game itself doesn't | — | 12; a minimal one in Phase 7 (Privacy policy, Terms, the app and save versions) |
+| 9 | Settings | none | Gear, from every screen but the Reveal and an own item (*Sort, the godown and the kanakku from Phase 22: §1.1*). **Phase 7's v1:** the Pause card's Settings button, during a haggle; back returns to the haggle, still paused | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy's or the terms' address is shown (F16) · O: the privacy and terms pages need the internet in the *browser*; the game itself doesn't | — | 12; a minimal one in Phase 7 (Privacy policy, Terms, the app and save versions) |
 | — | Credits & licences | none | Push: Settings | static | — | 12 |
 | — | Deal result | none | Modal: a deal closes | never empty | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
 | — | Tier-up | none | Modal: Upgrade on the kanakku; back on it is Continue. Shown again after a restart until it's dismissed (LC-3; *Phase 19*) | — | — | 10 |
@@ -335,7 +335,7 @@ The old flow took **5**:
 4. **Dead ends** — a screen with no forward action and no clear way back:
    - **a. Low cash, dismissed while still broke.** The player was stranded on a stall where nothing was affordable. **Fixed:** "Periyappa can help" stays on the stall while broke. *Applied in F11 and §6.*
    - **b. The newer-save block, when no update exists** (a sideloaded old build). The only button led nowhere. **Fixed:** a second button, "Write to us" (Report a problem). *Applied in §6.*
-   - **c. The end of v1's content:** the shop reached, all 40 items found, so the bar has no next goal. It isn't a navigation dead end, but it's a motivation dead end on about day 7. **Recommended:** keep a standing goal after "Find all 40" — "Beat your best deal (₹X)" — and say plainly "More of the bazaar arrives in updates". Open; it ties to Q7.
+   - **c. The end of v1's content:** the shop reached, all 40 items found, so the bar has no next goal. It isn't a navigation dead end, but it's a motivation dead end on about day 7. **Recommended:** keep a standing goal after "Find all 40" — "Beat your best deal (₹X)" — and say plainly "More of the bazaar arrives in updates". **Decided 2026-12-22, by the owner, and built in Phase 19** (PRD F7, Q7).
    - **Checked, and not dead ends:**
      - the auction with too little cash (Leave stays)
      - Report a problem without an email app (the address is shown)
@@ -374,4 +374,4 @@ All applied on 2026-11-24 and logged in the PRD's change log. Anything here can 
 - the age screen's neutral reason line (§4, 3b) → CR19; ADV-1 checks the wording
 - the game-money hint (§4, 3c) → F1
 
-**Still open:** a standing goal after v1's content runs out (§4, 4c) — now part of Q7's recommendation in PRD §10.
+**Nothing is still open here:** the standing goal after v1's content runs out (§4, 4c) was decided on 2026-12-22 (PRD Q7) and built in Phase 19.

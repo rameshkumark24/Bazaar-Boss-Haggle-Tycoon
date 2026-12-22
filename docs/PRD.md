@@ -421,7 +421,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 - **The best deal is always a sale at a profit,** the day's and ever: a day with only losses, or only purchases, opens with "No sale at a profit today" instead (DR29).
 - **The teaser stays in view,** above the buttons, while the day above it scrolls: on a day of 8 deals it would have been below the fold.
 - **The way out is Continue,** to the stall's evening. "Close for the day" is the trading stall's button (DR40).
-- **A fake a buyer found out** (Q5) is marked on its deal, "Its buyer found out it was fake", with the reputation it cost and its Lesson.
+- **A fake a buyer found out** (Q5) is marked on its deal, "Its buyer found out it was fake", with the reputation it cost and its Lesson. **It can still be the best deal of the day:** the money is real, and the same screen shows what it cost (*written down by doc check 8, accepted by the owner, 2026-12-22*).
 
 **When it fails:** the storage is full: the day, the upgrade and its card show as usual under the save's error banner, and the next save that fits keeps them (F15 AC4).
 
@@ -561,7 +561,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 - Start over (F17)
 
 **Acceptance**
-1. Given any screen, then I can open Settings. Opening it mid-haggle or mid-auction pauses that haggle or auction.
+1. Given any screen, then I can open Settings. Opening it mid-haggle or mid-auction pauses that haggle or auction. *Two exceptions, decided by the owner 2026-12-22:* the Reveal, which moves on to Sort by itself within seconds, and Inspect of the player's own item, one tap from the screen it was opened from.
 2. Given I tap Privacy policy, then it opens in the phone's browser at its public URL.
 3. Given Credits & licences, then it lists every font, sound, icon and library, with its licence and any notice that licence requires.
 4. Given Settings, then the app version and the save-format version are shown.
@@ -798,10 +798,10 @@ The next launch is a first launch.
 | 1 | Voice picker | First launch: choose English, Tanglish or Hinglish, with a sample line in each; mute. One tap goes **straight into the first haggle** | It *is* the no-data screen |
 | 2 | Stall (home) | Cash, reputation, day, display slots, next-goal bar, Today's special, mute; the route to everything.<br>Three states:<br>• **morning** — the auction card<br>• **trading** — customers waiting<br>• **evening** — "Day N done", with the button "Start Day N+1"<br><br>While broke: **"Periyappa can help"** | First visit, right after the first deal:<br>• the cash left after that deal<br>• the goal bar at 20% — Periyappa's gift<br>• the first item already on display (F6 AC8); other slots marked "Empty"<br>• the first buyer on the way |
 | 3 | Haggle | Face, mood word, patience, item, slider, quick buttons, offers with reasons | Never opens without a customer and an item |
-| 4 | Inspect | Clues, condition, whether the clues point to a fake. The game's one "item, close up" screen — Item detail merges into it later | Never opens without an item. Clues not yet found read "Look closer" [A] |
+| 4 | Inspect | Clues, condition, whether the clues point to a fake. The game's one "item, close up" screen — Item detail merges into it later | Never opens without an item. A clue not yet found reads "Not checked yet", and the button **Look closer** finds the next (*Phase 15*) |
 | 5 | Auction | Peek → live bidding → result with every rival's estimate | Today's auction done: "Next auction: tomorrow morning". Too little cash: the peek plays and the bid button says "Not enough cash" |
 | 6a | Reveal | The gunny bag empties itself, item by item; tap to speed up. No decisions — back reveals the rest at once | A lot is never empty [A] |
-| 6b | Sort | Every item listed as Keep, with its condition and scrap value; mark the junk, confirm once | An all-junk lot offers "Scrap all for ₹X" |
+| 6b | Sort | Every item listed as Keep, with its condition and scrap value; mark the junk, confirm once | A lot is never empty. With every item marked, the button reads "Scrap all for ₹X" (*Phase 18*: the game never calls a lot junk) |
 | 7 | Godown | All items, filter and sort, "Found X of 40" | Never had items: "Your godown is empty. Buy at the morning auction or from walk-in sellers." Filtered to nothing: "Nothing matches this filter" and a Clear button |
 | 8 | Day end (kanakku) | Best deal first, profit, reputation, today's deals, best deal ever, tomorrow's teaser, upgrade. It opens automatically after the last customer. **Continue** leads to the stall's evening state (*Phase 19; "Close for the day" is the trading stall's, DR40*) | No deals: "No deals today", then tomorrow's teaser. No best deal ever yet: "Your first deal will show here." |
 | 9 | Settings | Voice, sound, vibration, text size, privacy policy, credits & licences, versions, Share my stats, Report a problem, Start over | Share my stats shows zeros before any play |
@@ -1562,3 +1562,4 @@ How each part is measured:
 | 2026-12-22 | Phase 18, as built. **F5 AC6:** what's marked on Sort isn't saved, and with every item marked the button says "Scrap all for ₹X": the game never calls a lot junk, which would give away a fake nobody has inspected. **F9 AC4:** an item a waiting customer wants can only be inspected until they've gone (HE-7). **The data table:** game progress also keeps a won lot's items as they come out of the bag. It stays on the phone, like the rest of the save. |
 | 2026-12-22 | **Q7, decided by the owner, as recommended:** after the shop, the showroom reads "Coming in an update", with no bar; the goal is "Find all 40 items", then "Beat your best deal" (F7, §10). |
 | 2026-12-22 | Phase 19, as built. **F7:** the shop shows 6 items, the stall 4 [A]. **F10:** the best deal is always a sale at a profit; the teaser stays in view above the buttons; the way out is Continue (§6 row 8). **DR22, Q5:** a buyer finds a fake out by the end of the same day, −1 each. **DR27:** the evening promises only what can come true, and that customer comes first; its one exception is an item scrapped before the stall opens. **The data table:** game progress also keeps the finished day's accounts and tomorrow's teaser. They stay on the phone, like the rest of the save. |
+| 2026-12-22 | Doc check 8 (after Phases 17a, 18 and 19). **§6:** Inspect's "Not checked yet" and Sort's "Scrap all for ₹X", as built. **Accepted by the owner:** a fake whose buyer found out can still be the best deal (F10); the shop's 6 slots, −1 for a found-out fake and the teaser's one exception stay (F7, DR22, DR27); Settings opens from every screen but the Reveal and the player's own item (F16 AC1). Sort, the godown and the kanakku get the gear in Phase 22. **The data table** still lists every field, and there is no new SDK or web view. |
