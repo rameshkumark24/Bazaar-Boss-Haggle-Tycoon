@@ -1,0 +1,15 @@
+{
+  "teasers": [
+    {"id": "wants_brass", "lineId": "teaser_wants_brass", "customerTypeId": "antique_collector", "wantsCategoryId": "brass", "bringsItemId": null},
+    {"id": "wants_curios", "lineId": "teaser_wants_curios", "customerTypeId": "antique_collector", "wantsCategoryId": "curios", "bringsItemId": null},
+    {"id": "wants_kitchen", "lineId": "teaser_wants_kitchen", "customerTypeId": "busy_shopper", "wantsCategoryId": "kitchen", "bringsItemId": null},
+    {"id": "wants_toys", "lineId": "teaser_wants_toys", "customerTypeId": "busy_shopper", "wantsCategoryId": "toys", "bringsItemId": null},
+    {"id": "wants_home", "lineId": "teaser_wants_home", "customerTypeId": "shrewd_trader", "wantsCategoryId": "home", "bringsItemId": null},
+    {"id": "wants_cloth", "lineId": "teaser_wants_cloth", "customerTypeId": "shrewd_trader", "wantsCategoryId": "cloth", "bringsItemId": null},
+    {"id": "brings_gramophone", "lineId": "teaser_brings_gramophone", "customerTypeId": "walk_in_seller", "wantsCategoryId": null, "bringsItemId": "gramophone"},
+    {"id": "brings_saree", "lineId": "teaser_brings_saree", "customerTypeId": "walk_in_seller", "wantsCategoryId": null, "bringsItemId": "silk_saree"},
+    {"id": "brings_watch", "lineId": "teaser_brings_watch", "customerTypeId": "smooth_talker", "wantsCategoryId": null, "bringsItemId": "pocket_watch"},
+    {"id": "brings_compass", "lineId": "teaser_brings_compass", "customerTypeId": "antique_collector", "wantsCategoryId": null, "bringsItemId": "ship_compass"},
+    {"id": "brings_robot", "lineId": "teaser_brings_robot", "customerTypeId": "shrewd_trader", "wantsCategoryId": null, "bringsItemId": "tin_robot"}
+  ]
+}

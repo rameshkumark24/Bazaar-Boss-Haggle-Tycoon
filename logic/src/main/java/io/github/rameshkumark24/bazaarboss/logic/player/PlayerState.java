@@ -11,7 +11,7 @@ public final class PlayerState {
 
     long cash;
     int reputation;
-    private final String tierId;
+    Tier tier;
     private int dayNumber;
     long goalProgress;
     boolean periyappaGiftGiven;
@@ -21,10 +21,11 @@ public final class PlayerState {
         Check.arg(cash >= 0, "cash is never below ₹0 (DR2), not " + cash);
         Check.arg(reputation >= 0 && reputation <= 100, "reputation runs 0–100, not " + reputation);
         Check.arg(dayNumber >= 1, "days start at 1");
+        Check.arg(Tier.fromId(tierId) != null, "the player's tier is one v1 has, not " + tierId);
         Check.arg(goalProgress >= 0, "goal progress only rises from 0");
         this.cash = cash;
         this.reputation = reputation;
-        this.tierId = tierId;
+        this.tier = Tier.fromId(tierId);
         this.dayNumber = dayNumber;
         this.goalProgress = goalProgress;
         this.periyappaGiftGiven = periyappaGiftGiven;
@@ -39,7 +40,12 @@ public final class PlayerState {
     }
 
     public String tierId() {
-        return tierId;
+        return tier.id();
+    }
+
+    /** The stall, or the shop: it only moves up, through {@link Goal#upgrade} (F7). */
+    public Tier tier() {
+        return tier;
     }
 
     public int dayNumber() {

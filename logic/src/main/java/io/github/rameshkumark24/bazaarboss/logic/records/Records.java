@@ -17,7 +17,7 @@ public final class Records {
     private final long lastSpecialEpochDay;
     private final long maxEpochDaySeen;
     private final long lastWelcomeBackEpochDay;
-    private final String pendingTeaserId;
+    private String pendingTeaserId;
 
     /** @param bestDealEver null until the first sale */
     public Records(DealRecord bestDealEver, List<String> discovered, long lastSpecialEpochDay, long maxEpochDaySeen,
@@ -91,7 +91,18 @@ public final class Records {
         return lastWelcomeBackEpochDay;
     }
 
+    /** What tomorrow holds, as the last kanakku promised it (DR27), or null: the stall has opened since. */
     public String pendingTeaserId() {
         return pendingTeaserId;
+    }
+
+    /** The day's end promises this for tomorrow (DR27). */
+    public void tease(String teaserId) {
+        pendingTeaserId = teaserId;
+    }
+
+    /** The stall opens, and the promise is kept: nothing is pending until the next day's end. */
+    public void keepTeaser() {
+        pendingTeaserId = null;
     }
 }

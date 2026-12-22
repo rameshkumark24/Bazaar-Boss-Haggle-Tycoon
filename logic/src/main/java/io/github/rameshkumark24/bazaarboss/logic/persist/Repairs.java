@@ -34,7 +34,7 @@ final class Repairs {
         this.notes = Collections.unmodifiableList(notes);
     }
 
-    /** @param displaySlots how many display slots the stall has (the tuning file's) */
+    /** @param displaySlots how many display slots the player's tier has (the tuning file's) */
     static Repairs of(GameState loaded, int displaySlots) {
         List<String> notes = new ArrayList<>();
         List<Visit> buyers = activeBuyers(loaded.day());
@@ -145,6 +145,11 @@ final class Repairs {
         }
         for (DealRecord deal : state.day().deals()) {
             highest = Math.max(highest, deal.seq());
+        }
+        if (state.day().kanakku() != null) {
+            for (DealRecord deal : state.day().kanakku().deals()) {
+                highest = Math.max(highest, deal.seq());
+            }
         }
         for (OwnedItem item : state.godown().items()) {
             highest = Math.max(highest, item.id());

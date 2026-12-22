@@ -4,7 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 
 /**
  * A result the player hasn't dismissed yet (LC-3; F15 AC8). It's saved, so a restart shows it first, once.
- * At most one of each kind. Deal results and Lessons, and the auction's result (Phase 17); the tier-up comes later.
+ * At most one of each kind. Deal results and Lessons, the auction's result (Phase 17), and the tier-up (Phase 19).
  */
 public final class OwedResult {
 
@@ -13,7 +13,9 @@ public final class OwedResult {
         DEAL("deal"),
         LESSON("lesson"),
         /** The morning auction's result, with every rival's estimate (DR19). */
-        AUCTION("auction");
+        AUCTION("auction"),
+        /** The tier-up card, once per tier (F7 AC3; Phase 19). */
+        TIER_UP("tier_up");
 
         private final String id;
 
@@ -75,6 +77,11 @@ public final class OwedResult {
     public static OwedResult auction(long lotSeq) {
         Check.arg(lotSeq >= 1, "lot seqs come from the save's counter, from 1");
         return new OwedResult(Kind.AUCTION, lotSeq, 0, null, 0, null);
+    }
+
+    /** The tier-up card: the stall has just become a shop (F7 AC3; LC-3). */
+    public static OwedResult tierUp() {
+        return new OwedResult(Kind.TIER_UP, 0, 0, null, 0, null);
     }
 
     public Kind kind() {

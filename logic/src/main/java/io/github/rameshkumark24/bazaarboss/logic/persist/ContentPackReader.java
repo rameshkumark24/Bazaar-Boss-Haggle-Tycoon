@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import java.util.ArrayList;
@@ -26,33 +27,35 @@ import java.util.TreeMap;
 /**
  * The one parser for content (LLD §5): the game reads the built pack with it, and the validator checks the
  * sources with it, so they can't disagree. The sources are content/items.json, customers.json, rivals.json
- * (Phase 17), market.json and tuning.json; {@link #assemble} joins their top-level keys into the pack document that tools:buildContent
+ * (Phase 17), teasers.json (Phase 19), market.json and tuning.json; {@link #assemble} joins their top-level keys into the pack document that tools:buildContent
  * writes to assets/content/pack.json, and {@link #read} reads that. Keys are exact, as in the save.
  */
 public final class ContentPackReader {
 
     static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "categories", "clues", "items",
-        "personalities", "customerTypes", "rivals"};
+        "personalities", "customerTypes", "rivals", "teasers"};
 
     private ContentPackReader() {
     }
 
-    /** The pack from its five sources, as the validator and the tests read it. */
-    public static ContentPack fromSources(String items, String customers, String rivals, String market, String tuning)
+    /** The pack from its six sources, as the validator and the tests read it. */
+    public static ContentPack fromSources(String items, String customers, String rivals, String teasers, String market,
+            String tuning)
             throws ContentFormatException {
-        return read(assemble(items, customers, rivals, market, tuning));
+        return read(assemble(items, customers, rivals, teasers, market, tuning));
     }
 
     /**
-     * The pack document: the five sources' top-level keys in one object, in the order {@link #PACK_KEYS} names
+     * The pack document: the six sources' top-level keys in one object, in the order {@link #PACK_KEYS} names
      * them. A key in two sources, or in none, is refused.
      */
-    public static String assemble(String items, String customers, String rivals, String market, String tuning)
+    public static String assemble(String items, String customers, String rivals, String teasers, String market,
+            String tuning)
             throws ContentFormatException {
         JsonValue pack = new JsonValue(JsonValue.ValueType.object);
         JsonValue[] sources = {parse(items, "items.json"), parse(customers, "customers.json"),
-            parse(rivals, "rivals.json"), parse(market, "market.json"), parse(tuning, "tuning.json")};
-        String[] names = {"items.json", "customers.json", "rivals.json", "market.json", "tuning.json"};
+            parse(rivals, "rivals.json"), parse(teasers, "teasers.json"), parse(market, "market.json"), parse(tuning, "tuning.json")};
+        String[] names = {"items.json", "customers.json", "rivals.json", "teasers.json", "market.json", "tuning.json"};
         for (String key : PACK_KEYS) {
             JsonValue found = null;
             for (int i = 0; i < sources.length; i++) {
@@ -112,8 +115,12 @@ public final class ContentPackReader {
             for (JsonValue rival = pack.array("rivals").child(); rival != null; rival = rival.next()) {
                 rivals.add(rival(rival));
             }
+            List<TeaserDef> teasers = new ArrayList<>();
+            for (JsonValue teaser = pack.array("teasers").child(); teaser != null; teaser = teaser.next()) {
+                teasers.add(teaser(teaser));
+            }
             return new ContentPack(pack.intValue("contentVersion"), categories, clues, items, personalities, types,
-                    rivals, steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
+                    rivals, teasers, steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
         } catch (SaveFormatException e) {
             throw new ContentFormatException(e.getMessage(), e);
         } catch (IllegalArgumentException e) {
@@ -233,6 +240,13 @@ public final class ContentPackReader {
                 gender, favourites, type.nullableString("verdictBuyLineId"), type.nullableString("verdictSellLineId")));
     }
 
+    private static TeaserDef teaser(JsonValue value) throws SaveFormatException {
+        JsonFields teaser = JsonFields.of(value, "a teaser", "id", "lineId", "customerTypeId", "wantsCategoryId",
+                "bringsItemId");
+        return new TeaserDef(teaser.string("id"), teaser.string("lineId"), teaser.string("customerTypeId"),
+                teaser.nullableString("wantsCategoryId"), teaser.nullableString("bringsItemId"));
+    }
+
     private static RivalDef rival(JsonValue value) throws SaveFormatException {
         JsonFields rival = JsonFields.of(value, "a rival", "id", "nameLineId", "gender", "budgetMin", "budgetMax",
                 "riskBp", "favouriteCategoryIds");
@@ -271,8 +285,8 @@ public final class ContentPackReader {
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
                 "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction");
-        JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "customersMin",
-                "customersMax", "waitingAtOnce");
+        JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "shopDisplaySlots",
+                "customersMin", "customersMax", "waitingAtOnce");
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields auction = JsonFields.of(tuning.object("auction"), "tuning.auction", "peekMs", "countdownMs",
                 "lotMin", "lotMax", "peekShown", "bidSteps", "openingBp", "estimateErrorBp", "favouriteBp",
@@ -293,7 +307,8 @@ public final class ContentPackReader {
                         reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
                         reputation.intValue("markupSwingBp")),
                 new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp")),
-                new Tuning.Stall(stall.intValue("displaySlots"), stall.intValue("customersMin"),
+                new Tuning.Stall(stall.intValue("displaySlots"), stall.intValue("shopDisplaySlots"),
+                        stall.intValue("customersMin"),
                         stall.intValue("customersMax"), stall.intValue("waitingAtOnce")),
                 new Tuning.Auction(auction.intValue("peekMs"), auction.intValue("countdownMs"),
                         auction.intValue("lotMin"), auction.intValue("lotMax"), auction.intValue("peekShown"), bidSteps,

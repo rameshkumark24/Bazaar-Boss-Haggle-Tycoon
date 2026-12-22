@@ -65,8 +65,8 @@ public final class ContentValidator {
         String pack = null;
         ContentPack parsed = null;
         try {
-            pack = ContentPackReader.assemble(sources.items, sources.customers, sources.rivals, sources.market,
-                    sources.tuning);
+            pack = ContentPackReader.assemble(sources.items, sources.customers, sources.rivals, sources.teasers,
+                    sources.market, sources.tuning);
             parsed = ContentPackReader.read(pack);
         } catch (ContentFormatException e) {
             problems.error("content/*.json", e.getMessage());

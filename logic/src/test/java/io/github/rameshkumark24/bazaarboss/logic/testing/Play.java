@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import java.util.function.UnaryOperator;
 
 /**
  * Plays the game through its public commands, and reads what it saved: for tests of the customer chain. The
@@ -145,5 +146,50 @@ public final class Play {
         }
         Visit visit = haggling(sink);
         return visit != null && visit.direction() == Direction.BUYS;
+    }
+
+    /**
+     * A game on this seed in its first evening: every customer served, taking each price the cash covers and leaving
+     * the rest, or the day closed after {@code customers} of them.
+     */
+    public static Game toTheEvening(long seed, RecordingSink sink, int customers) {
+        Game game = Saves.newGame(seed, sink);
+        for (int served = 0; ; served++) {
+            if (served == customers) {
+                leave(game);
+                game.haggle().continueToNext(game.turn());
+                if (game.stall().current().trading()) {
+                    game.stall().closeForTheDay(game.turn());
+                }
+                return game;
+            }
+            if (game.haggle().current().haggle().acceptAvailable()) {
+                accept(game);
+            } else {
+                leave(game);
+            }
+            game.haggle().continueToNext(game.turn());
+            if (game.stall().current().evening()) {
+                return game;
+            }
+            toTheNextHaggle(game);
+        }
+    }
+
+    /** The game resumed from its last save, with this change made to the save's JSON first. */
+    public static Game edited(RecordingSink sink, RecordingSink after, UnaryOperator<String> change) {
+        String was = Saves.json(sink.last());
+        String now = change.apply(was);
+        if (now.equals(was)) {
+            throw new AssertionError("the change found nothing to change in " + was);
+        }
+        // What the next command starts from, as a test reads it.
+        after.commit(0, Saves.withJson(now));
+        return Saves.resume(Saves.withJson(now), after);
+    }
+
+    /** The same save, its goal bar full: the evening offers the upgrade. */
+    public static Game withTheBarFull(RecordingSink sink, RecordingSink after) {
+        return edited(sink, after, json -> json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":25000"));
     }
 }

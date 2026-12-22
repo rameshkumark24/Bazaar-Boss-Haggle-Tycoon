@@ -29,6 +29,7 @@ public final class DayState {
     private final String specialId;
     private boolean bohniDone;
     private final List<String> toCome;
+    private Kanakku kanakku;
 
     /**
      * @param auction this morning's auction, running or over, or null: none yet, or the stall has opened
@@ -36,9 +37,11 @@ public final class DayState {
      * @param haggle the haggle in progress, or null
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
      * @param toCome the customer types still to arrive today, in the order they come (DR40)
+     * @param kanakku the finished day's accounts, in the evening only; null otherwise (F10)
      */
     public DayState(DayPhase phase, Auction auction, Reveal reveal, List<Visit> visits, Haggle haggle,
-            List<DealRecord> deals, String specialId, boolean bohniDone, List<String> toCome) {
+            List<DealRecord> deals, String specialId, boolean bohniDone, List<String> toCome,
+            Kanakku kanakku) {
         this.phase = phase;
         this.auction = auction;
         this.reveal = reveal;
@@ -48,8 +51,10 @@ public final class DayState {
         this.specialId = specialId;
         this.bohniDone = bohniDone;
         this.toCome = new ArrayList<>(toCome);
+        this.kanakku = kanakku;
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
         Check.arg(auction == null || phase == DayPhase.MORNING, "an auction is the morning's");
+        Check.arg((kanakku != null) == (phase == DayPhase.EVENING), "the evening has its kanakku, and only the evening");
         Check.arg(reveal == null || (auction != null && auction.lotSeq() == reveal.lotSeq()),
                 "a reveal is of this morning's lot");
     }
@@ -233,15 +238,18 @@ public final class DayState {
     }
 
     /**
-     * The day ends (F6 AC5; TRD §4.8): the visits, the haggle and the deals are cleared, and nobody else comes.
-     * The deals were the records' to keep first.
+     * The day ends (F6 AC5; TRD §4.8): its deals become the kanakku, which opens; the visits and the haggle are
+     * cleared, and nobody else comes. The deals were the records' to keep first.
+     *
+     * @param foundOutChange what buyers finding out fakes did to reputation, 0 or below (Q5)
      */
-    public void end() {
+    public void end(int foundOutChange) {
         Check.state(phase == DayPhase.TRADING, "a trading day ends, not the " + phase.id());
         Check.state(haggle == null, "the day ends between customers");
         for (Visit visit : visits) {
             Check.state(visit.status() != VisitStatus.WAITING, "nobody waits as the day ends");
         }
+        kanakku = new Kanakku(deals, foundOutChange, true);
         visits.clear();
         deals.clear();
         toCome.clear();
@@ -252,7 +260,13 @@ public final class DayState {
     public void startNext() {
         Check.state(phase == DayPhase.EVENING, "the next day starts in the evening, not the " + phase.id());
         phase = DayPhase.MORNING;
+        kanakku = null;
         bohniDone = false;
+    }
+
+    /** The finished day's accounts, in the evening; null otherwise (F10). */
+    public Kanakku kanakku() {
+        return kanakku;
     }
 
     private Visit visitOrNull(long id) {

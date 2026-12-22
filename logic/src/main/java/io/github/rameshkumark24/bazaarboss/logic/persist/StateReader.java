@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
+import io.github.rameshkumark24.bazaarboss.logic.day.Kanakku;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
@@ -69,7 +70,7 @@ final class StateReader {
 
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
-                "specialId", "bohniDone", "toCome");
+                "specialId", "bohniDone", "toCome", "kanakku");
         JsonValue auction = f.nullableObject("auction");
         JsonValue reveal = f.nullableObject("reveal");
         List<Visit> visits = new ArrayList<>();
@@ -77,17 +78,31 @@ final class StateReader {
             visits.add(visit(visit));
         }
         JsonValue haggle = f.nullableObject("haggle");
-        List<DealRecord> deals = new ArrayList<>();
-        for (JsonValue deal = f.array("deals").child(); deal != null; deal = deal.next()) {
-            deals.add(deal(deal, "day.deals"));
-        }
+        List<DealRecord> deals = deals(f.array("deals"), "day.deals");
         DayPhase phase = DayPhase.fromId(f.string("phase"));
         if (phase == null) {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
         return new DayState(phase, auction == null ? null : auction(auction), reveal == null ? null : reveal(reveal),
                 visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
-                JsonFields.strings(f.array("toCome"), "day.toCome"));
+                JsonFields.strings(f.array("toCome"), "day.toCome"), kanakku(f.nullableObject("kanakku")));
+    }
+
+    private static List<DealRecord> deals(JsonValue list, String where) throws SaveFormatException {
+        List<DealRecord> deals = new ArrayList<>();
+        for (JsonValue deal = list.child(); deal != null; deal = deal.next()) {
+            deals.add(deal(deal, where));
+        }
+        return deals;
+    }
+
+    /** The finished day's accounts, in the evening (F10; Phase 19), or null. */
+    private static Kanakku kanakku(JsonValue value) throws SaveFormatException {
+        if (value == null) {
+            return null;
+        }
+        JsonFields f = JsonFields.of(value, "day.kanakku", "open", "foundOutChange", "deals");
+        return new Kanakku(deals(f.array("deals"), "day.kanakku.deals"), f.intValue("foundOutChange"), f.bool("open"));
     }
 
     private static Visit visit(JsonValue value) throws SaveFormatException {
@@ -196,7 +211,8 @@ final class StateReader {
 
     private static DealRecord deal(JsonValue value, String where) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, where, "seq", "visitId", "itemDefId", "direction", "price", "costBasis",
-                "profit", "reputationDelta", "reputationReasonId", "walkAway", "marketPrice", "knownFake", "day");
+                "profit", "reputationDelta", "reputationReasonId", "walkAway", "marketPrice", "knownFake", "unknownFake",
+                "day");
         Direction direction = Direction.fromId(f.string("direction"));
         if (direction == null) {
             throw new SaveFormatException(where + ": the direction is unknown");
@@ -204,7 +220,7 @@ final class StateReader {
         return new DealRecord(f.longValue("seq"), f.longValue("visitId"), f.string("itemDefId"), direction,
                 f.longValue("price"), f.longValue("costBasis"), f.nullableLong("profit"), f.intValue("reputationDelta"),
                 f.nullableString("reputationReasonId"), f.longValue("walkAway"), f.longValue("marketPrice"),
-                f.bool("knownFake"), f.intValue("day"));
+                f.bool("knownFake"), f.bool("unknownFake"), f.intValue("day"));
     }
 
     private static Records records(JsonValue value) throws SaveFormatException {
@@ -240,6 +256,9 @@ final class StateReader {
                         "reputationDelta", "reputationReasonId");
                 owed.add(OwedResult.lesson(f.longValue("visitId"), f.string("lessonLineId"),
                         f.intValue("reputationDelta"), f.nullableString("reputationReasonId")));
+            } else if (which == OwedResult.Kind.TIER_UP) {
+                JsonFields.of(value, "an owed tier-up", "kind");
+                owed.add(OwedResult.tierUp());
             } else {
                 throw new SaveFormatException("an owed result of an unknown kind");
             }

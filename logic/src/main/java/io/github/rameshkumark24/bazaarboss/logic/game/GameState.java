@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
@@ -106,6 +107,11 @@ public final class GameState {
         long id = nextId;
         nextId = Math.addExact(nextId, 1);
         return id;
+    }
+
+    /** How many items the player shows to buyers at once: their tier's (F7). */
+    int displaySlots(ContentPack pack) {
+        return player.tier().displaySlots(pack.tuning().stall());
     }
 
     void stampWrittenBy(int versionCode) {

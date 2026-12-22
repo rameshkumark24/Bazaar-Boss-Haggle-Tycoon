@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
+import io.github.rameshkumark24.bazaarboss.logic.player.Tier;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
@@ -20,7 +21,7 @@ import java.util.Collections;
 /** A new game: Day 1, already trading, its first customer the walk-in seller (PRD F1). */
 final class NewGame {
 
-    static final String FIRST_TIER = "stall";
+    static final String FIRST_TIER = Tier.STALL.id();
 
     private NewGame() {
     }
@@ -37,7 +38,7 @@ final class NewGame {
                 FIRST_TIER, 1, 0, false);
         Goal.giveGift(player, pack.tuning().goal());
         DayState day = new DayState(DayPhase.MORNING, null, null, Collections.<Visit>emptyList(), null,
-                Collections.<DealRecord>emptyList(), null, false, Collections.<String>emptyList());
+                Collections.<DealRecord>emptyList(), null, false, Collections.<String>emptyList(), null);
         GameState state = new GameState(versionCode, pack.contentVersion(), now, 1, Rng.seeded(seed), player,
                 Godown.empty(), day, Records.fresh(today), Stats.fresh(today), Collections.<String>emptyList(),
                 Collections.<OwedResult>emptyList());

@@ -2490,6 +2490,12 @@ PROGRESS:
   2. **The kanakku in the rules and the save.** `day.Kanakku`; found-out fakes (Q5); `day.Teasers` with `content/teasers.json`, chosen only when it can come true, and kept as the stall opens (DR27).
   3. **The screens:** the kanakku, the tier-up card, the goal bar after the shop, and where the launch and back lead.
   4. **The proof,** the docs, CURRENT STATE.
+- **Items 1 and 2, DONE (2026-12-22):** the goal, the tier-up, the kanakku, found-out fakes and the teasers, in the rules and the save.
+  - `:logic:test` 444 passed, `:tools:test` 197, `:core:test` 209; the validator: 416 lines, 0 errors; `sim:run`: DR11, DR11a and HE-2 hold, both reports unchanged.
+  - On the emulator: closing day 11 saved an open kanakku and the teaser "a busy shopper wants an old toy"; day 12's first customer was a busy shopper, asking for the tin car.
+  - **A bug its own test caught:** `StallCommands` still gave the shop the stall's 4 display slots, so the shop's two new ones couldn't be filled (`DayCommandsTest.theShopsSixthSlot_holdsAnItem_acrossARestart`).
+  - **The golden replays were recorded again:** each day's end now draws a teaser and the save has the evening's kanakku, so every hash changed, and every customer from day 2. Day 1's moves are as they were.
+  - No existing test's assertion changed. Existing tests that build a save, a deal or the content sources by hand got the new arguments.
 
 ## Phase 20 — Low cash, Today's special, teasers, welcome back and regulars
 

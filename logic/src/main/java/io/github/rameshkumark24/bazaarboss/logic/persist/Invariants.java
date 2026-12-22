@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
+import io.github.rameshkumark24.bazaarboss.logic.player.Tier;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.HashSet;
@@ -40,6 +41,11 @@ final class Invariants {
         for (DealRecord deal : day.deals()) {
             highest = Math.max(highest, claim(ids, deal.seq(), "deal"));
         }
+        if (day.kanakku() != null) {
+            for (DealRecord deal : day.kanakku().deals()) {
+                highest = Math.max(highest, claim(ids, deal.seq(), "deal"));
+            }
+        }
         for (OwnedItem item : state.godown().items()) {
             highest = Math.max(highest, claim(ids, item.id(), "godown item"));
         }
@@ -51,7 +57,7 @@ final class Invariants {
             reveal(state);
         }
         reservations(state);
-        display(state, stall.displaySlots());
+        display(state, state.player().tier().displaySlots(stall));
         if (state.nextId() <= highest) {
             throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
         }
@@ -73,6 +79,11 @@ final class Invariants {
                 DealRecord deal = deal(day, owed.dealSeq());
                 if (deal == null || visit(day, deal.visitId()) == null) {
                     throw new SaveFormatException("an owed deal, " + owed.dealSeq() + ", isn't one of today's with its visit");
+                }
+            } else if (owed.kind() == OwedResult.Kind.TIER_UP) {
+                if (state.player().tier() != Tier.SHOP || !day.kanakku().isOpen()) {
+                    throw new SaveFormatException("a tier-up is owed, but the player isn't at the kanakku with the shop"
+                            + " just reached");
                 }
             } else {
                 Visit ended = visit(day, owed.visitId());
@@ -131,9 +142,9 @@ final class Invariants {
             throw new SaveFormatException("the " + day.phase().id() + " has customers or deals: only trading does");
         }
         for (OwedResult owed : state.owed()) {
-            // The morning owes only its auction's result; trading only a haggle's (Phase 17).
+            // The morning owes only its auction's result, trading a haggle's, and the evening the tier-up (Phase 19).
             if ((owed.kind() == OwedResult.Kind.AUCTION) != (day.phase() == DayPhase.MORNING)
-                    || day.phase() == DayPhase.EVENING) {
+                    || (owed.kind() == OwedResult.Kind.TIER_UP) != (day.phase() == DayPhase.EVENING)) {
                 throw new SaveFormatException("the " + day.phase().id() + " owes a " + owed.kind().id() + " result");
             }
         }
