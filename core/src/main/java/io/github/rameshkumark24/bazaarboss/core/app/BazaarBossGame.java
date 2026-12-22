@@ -10,36 +10,22 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
-import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
-import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
-import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
-import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
-import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
-import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
-import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
-import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
-import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
-import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
-import io.github.rameshkumark24.bazaarboss.logic.game.Game;
-import java.util.Collections;
-import java.util.List;
 
 /**
- * The game: the shell around the screens (LLD §1). The launch loads the save and holds the cards it shows first
- * ({@link Launch}; TRD §4.10). The screens are a stack ({@link ScreenRouter}): the stall, a customer's haggle over
- * it while one is served, and Settings over either (Phase 14), under one layer of cards ({@link ModalQueue}); back
- * goes to one table ({@link BackDispatcher}). Every frame is drawn on demand; a
- * font or display size change rebuilds the styles and the screens, while the game and the flow carry on (LC-2).
+ * The game: the shell around the screens (LLD §1): the lifecycle, the stage, the styles, the frame and the dev
+ * hook. The launch loads the save and holds the cards it shows first ({@link Launch}; TRD §4.10); the screens, what
+ * opens each and what back does are {@link Screens}'s. Every frame is drawn on demand; a font or display size
+ * change rebuilds the styles and the screens, while the game and the flows carry on (LC-2).
  */
 public class BazaarBossGame extends ApplicationAdapter {
 
@@ -52,19 +38,9 @@ public class BazaarBossGame extends ApplicationAdapter {
     private Stage stage;
     private SaveWriter writer;
     private Launch launch;
-    private ContentPack pack;
-    /** Null while a newer save blocks the game. */
-    private HaggleFlow flow;
-    private StallFlow stall;
-    private AuctionFlow auction;
+    private Screens screens;
     /** The screens and their cards; hidden while a devtools overlay takes the whole screen. */
     private WidgetGroup app;
-    private ScreenRouter router;
-    private ModalQueue modals;
-    private BackDispatcher dispatcher;
-    private StallScreen stallScreen;
-    /** The newer-save block, while it stands; null otherwise. */
-    private NewerSaveScreen newerSave;
     /** Debug builds and the desktop window only; null in a release build. */
     private DevTools devTools;
     private Actor devOverlay;
@@ -91,54 +67,19 @@ public class BazaarBossGame extends ApplicationAdapter {
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         launch = new Launch(platform, writer);
         launch.load();
-        pack = launch.pack();
-        flow = launch.flow();
-        stall = launch.stall();
-        auction = launch.auction();
-        if (flow != null) {
-            // The morning's auction over the stall; Leave or its result's Continue brings the stall back (Phase 17).
-            stall.onAuction(() -> {
-                auction.begin();
-                openAuction();
-            });
-            auction.onBackAtStall(step -> {
-                stall.backAtStall(step);
-                router.pop();
-                Gdx.graphics.requestRendering();
-            });
-            // Serving a customer opens their haggle over the stall; its Continue brings the stall back (F6 AC3).
-            stall.onServe(() -> {
-                flow.begin();
-                openHaggle();
-            });
-            flow.onBackAtStall(step -> {
-                stall.backAtStall(step);
-                router.pop();
-            });
-            // Inspect over the haggle; closing it brings the haggle back, which takes the display (Phase 15).
-            flow.onInspect(this::openInspect, () -> {
-                router.pop();
-                Gdx.graphics.requestRendering();
-            });
-        }
+        screens = new Screens(platform, launch, devTools == null ? null : () -> devTools.open(new Dev()));
         rebuild();
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {
-            if (!hasFocus && flow != null) {
-                flow.pause();
-                // The shade down, a dialog, split screen: the auction pauses, so nobody bids meanwhile (LC-6).
-                auction.pause();
+            if (!hasFocus) {
+                screens.focusLost();
             }
         });
         platform.catchBack(true, this::back);
     }
 
-    /**
-     * Styles for the density and font scale now, and the screens built with them from the flow: the stage holds
-     * the screens' layer under the cards' layer, and the router's stack is made again as it stood.
-     */
+    /** Styles for the density and font scale now, and the screens made again with them, on a clean stage. */
     private void rebuild() {
-        List<ScreenRouter.Kind> open = router == null ? Collections.<ScreenRouter.Kind>emptyList() : router.kinds();
         stage.clear();
         devOverlay = null;
         if (styles != null) {
@@ -149,77 +90,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         app = new WidgetGroup();
         app.setFillParent(true);
-        WidgetGroup screens = new WidgetGroup();
-        screens.setFillParent(true);
-        modals = new ModalQueue(new ModalLayer(styles));
-        app.addActor(screens);
-        app.addActor(modals.layer());
         stage.addActor(app);
-        router = new ScreenRouter(screens);
-        router.onChange(modals::clear);
-        if (flow == null) {
-            newerSave = new NewerSaveScreen(styles, platform, launch.newerSaveFound());
-            router.root(newerSave);
-        } else {
-            stallScreen = new StallScreen(styles, stall, platform, modals, this::openSettings);
-            router.root(stallScreen);
-            if (devTools != null) {
-                stallScreen.onCashLongPress(() -> devTools.open(new Dev()));
-            }
-            // Where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed, over the stall; or the
-            // morning's auction, paused as it comes back (F5 AC8), or its result (Phase 17).
-            if (flow.active()) {
-                openHaggle();
-                if (flow.inspecting()) {
-                    openInspect();
-                }
-            } else if (auction.active()) {
-                openAuction();
-            }
-            if (open.contains(ScreenRouter.Kind.SETTINGS)) {
-                openSettings();
-            }
-            launch.showCards(styles, modals, () -> router.top().shown());
-        }
-        dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(), () -> flow.backFromHaggle(),
-                () -> flow.closeInspect(), () -> newerSave.back());
-        if (auction != null) {
-            dispatcher.row(ScreenRouter.Kind.AUCTION, auction::back);
-        }
-        Gdx.graphics.requestRendering();
-    }
-
-    /** The served customer's haggle over the stall, showing its own card, if any, once it's on top. */
-    private void openHaggle() {
-        HaggleScreen haggle = new HaggleScreen(styles, flow, platform, pack.steps(), modals, this::openSettings);
-        if (devTools != null) {
-            haggle.onCashLongPress(() -> devTools.open(new Dev()));
-        }
-        router.push(haggle);
-        haggle.shown();
-        Gdx.graphics.requestRendering();
-    }
-
-    /** The morning's auction over the stall, showing its own card, if any, once it's on top (APP-FLOW row 5). */
-    private void openAuction() {
-        AuctionScreen screen = new AuctionScreen(styles, auction, platform, modals, this::openSettings);
-        router.push(screen);
-        screen.shown();
-        Gdx.graphics.requestRendering();
-    }
-
-    /** Inspect over the haggle, showing the haggle's item once it's on top (APP-FLOW row 4; Phase 15). */
-    private void openInspect() {
-        InspectScreen inspect = new InspectScreen(styles, flow, platform, modals, this::openSettings);
-        router.push(inspect);
-        inspect.shown();
-        Gdx.graphics.requestRendering();
-    }
-
-    /** Settings over the stall, or over the haggle, which stays paused under it (APP-FLOW row 9; F16 AC1). */
-    private void openSettings() {
-        router.push(new SettingsScreen(styles, platform, modals,
-                SettingsRows.of(platform.versions(), Game.saveFormat()), router::pop));
+        screens.build(styles, app);
         Gdx.graphics.requestRendering();
     }
 
@@ -227,7 +99,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         if (devOverlay != null) {
             new Dev().close();
         } else {
-            dispatcher.back();
+            screens.back();
         }
     }
 
@@ -239,10 +111,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     @Override
     public void render() {
         long started = System.nanoTime();
-        Insets insets = platform.safeInsets();
-        router.top().setInsets(insets);
-        float d = styles.density;
-        modals.setSafeArea(insets.left / d, insets.bottom / d, insets.right / d, insets.top / d);
+        screens.setInsets(platform.safeInsets(), styles.density);
         ScreenUtils.clear(Palette.SURFACE);
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
@@ -256,9 +125,8 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Going to the background: what's queued reaches the disk, for at most 2 s (TD-38). */
     @Override
     public void pause() {
-        if (auction != null) {
-            // To the background: the auction pauses, and is saved paused before the drain (F5 AC8).
-            auction.pause();
+        if (screens != null) {
+            screens.toBackground();
         }
         if (writer != null) {
             writer.awaitIdle(DRAIN_MS);
@@ -287,7 +155,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
         @Override
         public ContentPack pack() {
-            return pack;
+            return launch.pack();
         }
 
         @Override
