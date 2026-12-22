@@ -323,6 +323,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** losing window focus pauses the peek and the auction, the same as going to the background (F5 AC8).
 - **Fix in:** `android` passes `onWindowFocusChanged(false)` to `core`, which pauses.
 - **Reproduce:** by hand: during bidding, pull down the shade for 5 seconds. The countdown must not move.
+- **Phase 17, done:** losing focus pauses the auction itself, and saves it paused. With the shade down for 5 s the save read 3,887 ms both times (BUILD-PLAN Phase 17, DONE WHEN 4). One gap, by reading the code: focus lost in the moment the auction is opening isn't kept, so the peek would run under the shade (BUILD-PLAN K27, Phase 17a).
 
 ### 3.3 HE · Haggle and auction rules
 
@@ -353,6 +354,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** while the player leads, the bid buttons read "You lead" and do nothing (§5, F-3).
 - **Fix in:** `logic` (`PlaceBid` returns `Rejected` with the reason "leading"), `core`.
 - **Reproduce:** a unit test: `PlaceBid` twice in a row.
+- **Phase 17, done:** `AuctionRules.refusal` answers `LEADING`, and both buttons read "You lead" (`He04ThePlayerCantOutbidThemselvesTest`; `shots/p17-leading-final-m.png`).
 
 #### HE-5 · A frame stall skips the countdown — 12 · v1 · 8
 - **Trigger:** garbage collection or a texture upload stalls a frame for a second or two on a 2–3 GB phone. The next `AuctionTick` carries `elapsedMs` = 2,000.
@@ -361,6 +363,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Fix in:** `core` clamps the time it passes; `logic` rejects a larger step in tests.
 - **Reproduce:** the dev switch "stall one frame for 2 s" (§6) during bidding, on the LowEnd_A9 virtual device.
 - **Phase 16 (the spike), done:** on `LowEnd_A9`, a 2 s frame moved the clamped countdown 0.10 s, 16 times of 16, with no bid in that step (LLD U11). The real auction builds the clamp in `core` and the test in `logic` (Phase 17).
+- **Phase 17, done:** `AuctionFlow.clampMs` caps each frame's time at `AuctionCommands.MAX_TICK_MS`, and `AuctionRules.tick` refuses a longer step (`He05AStallSlowsTheAuctionTest`, `AuctionFlowTest`).
 
 #### HE-6 · A tap in the hammer's frame, and a resumed auction that ends at once — 9 · v1 · 8
 - **Trigger:** (a) the player's bid and the countdown's last tick land in the same frame. (b) The game died with 0.3 s left, and F5 AC8 resumes the auction paused, with that 0.3 s.
@@ -368,6 +371,8 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** (a) taps are handled before the tick in each frame, so the bid counts. (b) A resumed auction restarts its countdown in full.
 - **Fix in:** `core` (frame order), `logic` (the resume rule).
 - **Reproduce:** (a) a unit test: `PlaceBid`, then `AuctionTick` to zero, in one step. (b) `am kill` in the last second (§7), then relaunch.
+- **Phase 17, done:** taps come before the frame's tick, and Resume starts the countdown again in full (`He06TheHammersFrameTest`). Killed with 730 ms left, it came back paused, then full (`shots/p17-side-kill-m.png`).
+- **Left open, found by doc check 7:** a pause while the hammer's own save is in flight hides the result card (BUILD-PLAN K27, Phase 17a).
 
 #### HE-7 · A waiting customer's item disappears — 9 · v1 · 10
 - **Trigger:** two waiting customers want the same displayed item, and the player sells it to one. Or, before serving the other, the player scraps it from the godown or takes it off display.
@@ -383,6 +388,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a soft limit (§5, F-4). A won lot may push the godown past 60. At or over the limit, the bid button and walk-in purchases say "Godown full" until the player sells or scraps.
 - **Fix in:** `logic`, `core`.
 - **Reproduce:** a unit test from a state holding 58 items.
+- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. Buying from sellers waits for Phase 18, and reads the same number (`tuning.json`'s `auction.godownLimit` today).
 
 #### HE-9 · The loan never clears — 8 · v1 · 10
 - **Trigger:** the repayment share (DR3) of a small sale rounds to ₹0: 10% of ₹4 is 40 paise.
@@ -399,11 +405,12 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Reproduce:** a property test across many seeds and every personality.
 
 #### HE-11 · The peek can be studied under Pause — 6 · v1 · 8
-- **Trigger:** back during the 10-second peek opens Pause (APP-FLOW §1.7). The peek's timer stops, but the lot stays visible behind the overlay.
+- **Trigger:** Pause, or back's "Leave the auction?" (APP-FLOW §1.7), during the 10-second peek. The peek's timer stops, but the lot stays visible behind the overlay.
 - **Unhandled:** the 10-second peek becomes unlimited, and at M4 the "+10 s peek" ad reward is worth nothing.
 - **Should:** Pause and Settings cover the lot. The peek's time and its visibility stop and start together.
 - **Fix in:** `core`.
 - **Reproduce:** by hand: press back during the peek.
+- **Phase 17, done:** under both cards the lot is covered, "Paused: the lot is covered." (`shots/p17-pause-peek-m.png`, `-xl`; `AuctionFlowTest`).
 
 #### HE-12 · Inspect costs the last point of patience — 6 · v1 · 7
 - **Trigger:** Q4 (decided by the owner 2026-12-15) charges one point of patience per Inspect tap mid-haggle. The tap that reaches 0 happens on the Inspect screen.

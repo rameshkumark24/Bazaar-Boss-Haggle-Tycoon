@@ -346,7 +346,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 - **Confirmations name the action and the thing:**
   - "Scrap 3 items for ₹120?" → **Scrap items** · Cancel
   - "Start over? This deletes your game, its backups and your settings on this phone." → **Delete my game** · Cancel
-  - "Leave the auction? You won't win the lot." → **Leave auction** · Stay
+  - "Leave the auction? You won't win the lot, and nothing is paid." → **Leave auction** · Stay
   - **Where an action can be undone, there's no question** (e.g. taking an item off display).
 - **Punctuation:**
   - curly quotes (“ ” ‘ ’) and a real ellipsis (…)
@@ -385,7 +385,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Roboto (UI face) | Google Fonts | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Rozha One (display face) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
-| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`) | Owner's own | — |
+| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11; the rivals' faces too, Phase 17) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`) | Owner's own | — |
 | Sound effects | Made with jsfxr (owner's own), or CC0 packs (e.g. Kenney) | Owner's own / CC0 | Optional for CC0; listed anyway |
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
 | Voices | None | — | — |
