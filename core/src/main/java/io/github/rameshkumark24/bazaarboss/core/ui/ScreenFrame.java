@@ -118,8 +118,14 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The middle at its top at once, not eased there: a new customer, or a banner put there, is in sight. */
     protected final void scrollToTop() {
         kept = NOWHERE;
-        scroll.setScrollY(0);
-        scroll.updateVisualScroll();
+        toTop(scroll);
+    }
+
+    /** At its top, and stopped there: a fling still going carried a banner back out of sight. */
+    static void toTop(ScrollPane middle) {
+        middle.fling(0, 0, 0);
+        middle.setScrollY(0);
+        middle.updateVisualScroll();
     }
 
     /**
