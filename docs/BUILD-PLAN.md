@@ -2318,7 +2318,7 @@ PROGRESS:
 
 ## Phase 17a — Refactor: doc check 7's findings
 
-STATUS: DONE (2026-12-22)
+STATUS: DONE
 
 GOAL: Before the Reveal, Sort and the godown add three more screens, fix the one bug the auction shipped with, and take out what's now written three times. Nothing else a player sees changes (*added by doc check 7, accepted by the owner, 2026-12-22*).
 
