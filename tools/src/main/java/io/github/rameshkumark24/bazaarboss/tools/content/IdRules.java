@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -72,6 +73,9 @@ final class IdRules {
                 if (type.verdictSellLineId() != null) {
                     wanted.put(type.verdictSellLineId(), "customers.json, customer type " + type.id());
                 }
+            }
+            for (RivalDef rival : pack.rivals()) {
+                wanted.put(rival.nameLineId(), "rivals.json, rival " + rival.id());
             }
         }
         return wanted;

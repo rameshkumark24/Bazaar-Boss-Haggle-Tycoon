@@ -42,6 +42,7 @@ class GameTest {
     void aSaveWrittenAgainByNewerContent_carriesThatContentVersion() throws Exception {
         Saves.newGame(42, sink);
         ContentPack newer = ContentPackReader.fromSources(Packs.source("items.json"), Packs.source("customers.json"),
+                Packs.source("rivals.json"),
                 Packs.source("market.json").replace("\"contentVersion\": 1", "\"contentVersion\": 2"),
                 Packs.source("tuning.json"));
         LoadOutcome loaded = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME, sink.last()),

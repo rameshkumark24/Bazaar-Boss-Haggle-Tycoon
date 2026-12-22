@@ -19,6 +19,7 @@ public final class ContentSources {
     final byte[] strings;
     final String items;
     final String customers;
+    final String rivals;
     final String market;
     final String tuning;
     final String never;
@@ -29,11 +30,13 @@ public final class ContentSources {
     final Set<Integer> font;
     final List<String> codeLineIds;
 
-    ContentSources(byte[] strings, String items, String customers, String market, String tuning, String never,
-            String notInMenus, String allowed, String idsEverShipped, Set<Integer> font, List<String> codeLineIds) {
+    ContentSources(byte[] strings, String items, String customers, String rivals, String market, String tuning,
+            String never, String notInMenus, String allowed, String idsEverShipped, Set<Integer> font,
+            List<String> codeLineIds) {
         this.strings = strings;
         this.items = items;
         this.customers = customers;
+        this.rivals = rivals;
         this.market = market;
         this.tuning = tuning;
         this.never = never;
@@ -49,7 +52,8 @@ public final class ContentSources {
         Path banned = content.resolve("banned");
         Path shipped = content.resolve("ids-ever-shipped.txt");
         return new ContentSources(Files.readAllBytes(content.resolve(StringTable.FILE)), text(content.resolve("items.json")),
-                text(content.resolve("customers.json")), text(content.resolve("market.json")),
+                text(content.resolve("customers.json")), text(content.resolve("rivals.json")),
+                text(content.resolve("market.json")),
                 text(content.resolve("tuning.json")), text(banned.resolve(BannedWords.NEVER)),
                 text(banned.resolve(BannedWords.NOT_IN_MENUS)), text(banned.resolve(BannedWords.ALLOWED)),
                 Files.exists(shipped) ? text(shipped) : null, ContentValidator.bakedFont(),
@@ -57,37 +61,42 @@ public final class ContentSources {
     }
 
     ContentSources withStrings(byte[] csv) {
-        return new ContentSources(csv, items, customers, market, tuning, never, notInMenus, allowed, idsEverShipped,
-                font, codeLineIds);
+        return new ContentSources(csv, items, customers, rivals, market, tuning, never, notInMenus, allowed,
+                idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withItems(String json) {
-        return new ContentSources(strings, json, customers, market, tuning, never, notInMenus, allowed, idsEverShipped,
-                font, codeLineIds);
+        return new ContentSources(strings, json, customers, rivals, market, tuning, never, notInMenus, allowed,
+                idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withTuning(String json) {
-        return new ContentSources(strings, items, customers, market, json, never, notInMenus, allowed, idsEverShipped,
-                font, codeLineIds);
+        return new ContentSources(strings, items, customers, rivals, market, json, never, notInMenus, allowed,
+                idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withCustomers(String json) {
-        return new ContentSources(strings, items, json, market, tuning, never, notInMenus, allowed, idsEverShipped,
-                font, codeLineIds);
+        return new ContentSources(strings, items, json, rivals, market, tuning, never, notInMenus, allowed,
+                idsEverShipped, font, codeLineIds);
+    }
+
+    ContentSources withRivals(String json) {
+        return new ContentSources(strings, items, customers, json, market, tuning, never, notInMenus, allowed,
+                idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withShipped(String list) {
-        return new ContentSources(strings, items, customers, market, tuning, never, notInMenus, allowed, list,
+        return new ContentSources(strings, items, customers, rivals, market, tuning, never, notInMenus, allowed, list,
                 font, codeLineIds);
     }
 
     ContentSources withFont(Set<Integer> characters) {
-        return new ContentSources(strings, items, customers, market, tuning, never, notInMenus, allowed,
+        return new ContentSources(strings, items, customers, rivals, market, tuning, never, notInMenus, allowed,
                 idsEverShipped, characters, codeLineIds);
     }
 
     ContentSources withCodeLineIds(List<String> ids) {
-        return new ContentSources(strings, items, customers, market, tuning, never, notInMenus, allowed,
+        return new ContentSources(strings, items, customers, rivals, market, tuning, never, notInMenus, allowed,
                 idsEverShipped, font, ids);
     }
 

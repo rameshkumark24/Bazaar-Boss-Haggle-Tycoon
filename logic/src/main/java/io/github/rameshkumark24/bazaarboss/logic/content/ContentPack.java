@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 public final class ContentPack {
 
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_]{1,39}");
+    /** How many rivals bid at each auction in v1 (PRD §7.6). */
+    public static final int RIVALS_PER_AUCTION = 2;
 
     private final int contentVersion;
     private final List<CategoryDef> categories;
@@ -25,24 +27,30 @@ public final class ContentPack {
     private final List<ItemDef> items;
     private final List<PersonalityDef> personalities;
     private final List<CustomerTypeDef> customerTypes;
+    private final List<RivalDef> rivals;
     private final BazaarSteps steps;
     private final Tuning tuning;
     private final Map<String, CategoryDef> categoriesById = new HashMap<>();
     private final Map<String, ItemDef> itemsById = new HashMap<>();
     private final Map<String, PersonalityDef> personalitiesById = new HashMap<>();
     private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
+    private final Map<String, RivalDef> rivalsById = new HashMap<>();
 
     public ContentPack(int contentVersion, List<CategoryDef> categories, List<ClueDef> clues, List<ItemDef> items,
-            List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, BazaarSteps steps, Tuning tuning) {
+            List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, List<RivalDef> rivals,
+            BazaarSteps steps, Tuning tuning) {
         Check.arg(contentVersion >= 1, "the content version starts at 1");
         Check.arg(!categories.isEmpty() && !items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(),
                 "a pack's lists are never empty");
+        Check.arg(rivals.size() >= RIVALS_PER_AUCTION, "an auction has " + RIVALS_PER_AUCTION
+                + " rivals (PRD §7.6), and the pack has " + rivals.size());
         this.contentVersion = contentVersion;
         this.categories = Collections.unmodifiableList(new ArrayList<>(categories));
         this.clues = Collections.unmodifiableList(new ArrayList<>(clues));
         this.items = Collections.unmodifiableList(new ArrayList<>(items));
         this.personalities = Collections.unmodifiableList(new ArrayList<>(personalities));
         this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
+        this.rivals = Collections.unmodifiableList(new ArrayList<>(rivals));
         this.steps = steps;
         this.tuning = tuning;
         for (CategoryDef category : categories) {
@@ -73,6 +81,12 @@ public final class ContentPack {
             Check.arg(personalitiesById.containsKey(type.personalityId()), type.id() + " names no known personality");
             for (String categoryId : type.favouriteCategoryIds()) {
                 Check.arg(categoriesById.containsKey(categoryId), type.id() + " loves no known category, " + categoryId);
+            }
+        }
+        for (RivalDef rival : rivals) {
+            Check.arg(rivalsById.put(rival.id(), rival) == null, "two rivals share " + rival.id());
+            for (String categoryId : rival.favouriteCategoryIds()) {
+                Check.arg(categoriesById.containsKey(categoryId), rival.id() + " loves no known category, " + categoryId);
             }
         }
         Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
@@ -107,6 +121,21 @@ public final class ContentPack {
 
     public List<CustomerTypeDef> customerTypes() {
         return customerTypes;
+    }
+
+    /** The rival dealers, in content order (PRD F5). */
+    public List<RivalDef> rivals() {
+        return rivals;
+    }
+
+    public RivalDef rival(String id) {
+        RivalDef rival = rivalsById.get(id);
+        Check.arg(rival != null, "no rival " + id + " in this pack");
+        return rival;
+    }
+
+    public boolean hasRival(String id) {
+        return rivalsById.containsKey(id);
     }
 
     public BazaarSteps steps() {

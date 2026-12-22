@@ -22,6 +22,20 @@
       "customersMin": 5,
       "customersMax": 8,
       "waitingAtOnce": 3
+    },
+    "auction": {
+      "peekMs": 10000,
+      "countdownMs": 5000,
+      "lotMin": 3,
+      "lotMax": 5,
+      "peekShown": 2,
+      "bidSteps": [50, 100],
+      "openingBp": 3300,
+      "estimateErrorBp": 2000,
+      "favouriteBp": 2500,
+      "rivalWaitMinMs": 800,
+      "rivalWaitMaxMs": 2500,
+      "godownLimit": 60
     }
   }
 }

@@ -472,9 +472,9 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 | `PersonalityDef` | `id` (tough_bargainer, emotional_seller, rushed_buyer, collector, con_artist) · `punishes` enum · `patienceStart` int · `params` map of String → int (bp or counts), iterated in sorted order | DR11 |
 | `CustomerTypeDef` | `id` · `personalityId` · `nameLineId` · `gender` m/f · `faceKit` String · `buys` bool · `sells` bool (at least one) · `favouriteCategoryIds` list (may be empty) · `verdictBuyLineId` (null unless they sell) · `verdictSellLineId` (null unless they buy) · `lineSets` map of situation → list of lineIds | 8 in v1. The validator asks the personality's rules whether it plays each way the type trades (Phase 9) |
 | `RegularDef` | `id` · `customerTypeId` · `memoryLineIds` list | 2–3 in v1 |
-| `RivalDef` | `id` · `nameLineId` · `budgetMin`/`budgetMax` long ₹ · `riskBp` int · `favouriteCategoryIds` list · `faceKit` | 2 per auction in v1 |
+| `RivalDef` | `id` · `nameLineId` · `gender` m/f · `budgetMin`/`budgetMax` long ₹ · `riskBp` int 5,000–15,000, the most of its own estimate it pays · `favouriteCategoryIds` list | 2 per auction in v1 (PRD §7.6), from `content/rivals.json`; the pack refuses fewer. Its face comes from its id and gender, as a customer's from the visit, so there's no face kit field (*Phase 17, as built*; it said `faceKit`) |
 | `TierDef` | `id` (stall/shop/showroom/gallery) · `goalTarget` long ₹ · `displaySlots` int · `reachableInV1` bool | Q6, Q7 |
-| `MarketDef` | `id` (coimbatore) · `itemIds`, `customerTypeIds` lists · `peekMs` int = 10,000 · `rivalsPerAuction` int = 2 · `auctionsPerDay` int = 1 · `customersPerDayMin`/`Max` int · `godownLimit` int [A: 60, Q9] | F5, F6 |
+| `MarketDef` | `id` (coimbatore) · `itemIds`, `customerTypeIds` lists · `peekMs` int = 10,000 · `rivalsPerAuction` int = 2 · `auctionsPerDay` int = 1 · `customersPerDayMin`/`Max` int · `godownLimit` int [A: 60, Q9] | F5, F6. *Phase 17, as built:* the auction's numbers (the peek, the countdown, a lot's size and what the peek shows, the bid steps, the godown's limit) are in `tuning.json`'s `auction`, beside the stall's, and v1 has one market, so there's no `MarketDef` yet |
 | `TeaserDef` / `SpecialDef` | `id` · `lineId` · `effect` (a typed spec) | DR27, DR26 |
 | `Tuning` (tuning.json) | `startingCash` long ₹ · `conditionBp` int[5] · `scrapMarginBp` · `bohniBp` int 0–9,999 · `walkAwaySpreadBp` int 0–3,000 (DR6; Phase 12a) · `rarityWeights` int[3], common · uncommon · rare, each 0–10,000, at least one above 0 (F4; Phase 15) · `reputation` {`start` 0–100 · `fairDeal` ≥ 0 · `badFaith` < 0 · `patienceStep` 1–50 · `markupSwingBp` 0–9,999} · `goal` {`shopTarget` long ₹ ≥ 1 · `giftHeadStartBp` 0–9,999} · `stall` {`displaySlots` ≥ 1 · `customersMin` ≥ 1 · `customersMax` ≥ `customersMin` · `waitingAtOnce` ≥ 1} (F6, DR40; Phase 14: the stall's 4 slots until the tiers bring their own, Phase 19) (F7; Phase 12a) | The numbers are in the [tuning table](#tuning-table) |
 | String row (per voice) | `id` → text, with `{placeholders}` | Validated: present in all three voices, the same placeholders in each, ≤ `max_len`, no banned word, **every character in the baked font**. That last check prevents missing-glyph boxes |
@@ -872,7 +872,7 @@ These are the economy numbers that Q9 leaves to tuning. Fill this table as the s
 
 | Parameter | Value | Set on | Simulator run / evidence | Target it serves |
 |---|---|---|---|---|
-| Godown limit | 60 [A — Q9 recommendation] | — | — | §12, 3rd |
+| Godown limit | 60 [A — Q9 recommendation] | 2026-12-22 (Phase 17: `tuning.json`'s `auction`) | — | §12, 3rd |
 | Welcome-back gap | 3 calendar days [A — Q9 recommendation] | — | — | DR28 |
 | Bohni: how much lower a buyer's walk-away price is before the day's first sale | 500 bp [A] | 2026-12-06 (Phase 9) | — | PRD F2, Q8 |
 | Walk-away spread: how far each walk-away price is drawn either side of the personality's usual share of the item's worth | 1,000 bp of the worth [A] | 2026-12-14 (Phase 12a) | Phase 12a, item 3 tunes it | PRD DR6: no two customers of a kind take the same price, so a price can't be learned by rote |
@@ -880,6 +880,11 @@ These are the economy numbers that Q9 leaves to tuning. Fill this table as the s
 | Reputation: start · a fair deal · bad faith · patience step · markup swing | 50 · +1 · −3 · 25 points a round · 3,000 bp [A] | 2026-12-06 (Phase 9) | — | PRD F8: "−3 reputation: lowballed a collector" (AC1); a change applies from the next customer (DR23) |
 | The stall: display slots · customers a day · waiting at once | 4 · 5–8 · 3 [A] | 2026-12-14 (Phase 14) | Phase 14, item 4 checks a week with the lab | PRD F6, DR40 |
 | Rarity weights: how often a seller brings a common, an uncommon or a rare item | 60 · 30 · 10 [A] | 2026-12-15 (Phase 15) | `ItemFactoryTest` draws 40,000 | PRD F4: a rare find stays rare; the pack holds 17 common, 16 uncommon and 7 rare items |
+| The auction: peek · countdown | 10 s (PRD §7.6) · 5 s, starting again at every bid and on resuming [A] | 2026-12-22 (Phase 17) | — | PRD F5 AC2; HE-6 |
+| The auction: a lot's size · items the peek shows | 3–5 · 2 [A] | 2026-12-22 (Phase 17) | — | PRD F5: part of the lot; a lot is drawn as sellers' items are (F4) |
+| The auction: bid steps · where bidding opens | +₹50, +₹100 (APP-FLOW §2.2) · 3,300 bp of the lot's worth as the peek shows it [A] | 2026-12-22 (Phase 17) | — | PRD F5 |
+| The rivals: an estimate's stray · a favourite's worth · answering a bid | ±2,000 bp · +2,500 bp on a peeked favourite · 0.8–2.5 s [A] | 2026-12-22 (Phase 17) | — | PRD F5, DR16: they bid from the peek only |
+| The rivals: budgets · risk | Murugan ₹1,500–3,500 · 9,000 bp; Selvi ₹1,200–3,000 · 10,500 bp [A] | 2026-12-22 (Phase 17) | — | PRD F5: each has a budget and a risk appetite |
 | Starting cash · item, scrap and tier prices · patience per personality · "broke" threshold · loan size and repayment share · bazaar rounding steps | — | — | — | Stall → shop in 30–45 min (Check 3); no dominant bot (DR11); no dead end (F11) |
 
 ---

@@ -60,6 +60,8 @@ customer_shrewd_trader,Shrewd trader,,,24,Customer type name
 customer_busy_shopper,Busy shopper,,,24,Customer type name
 customer_antique_collector,Antique collector,,,24,Customer type name
 customer_smooth_talker,Smooth talker,,,24,Customer type name
+rival_murugan,Murugan,,,16,"A rival dealer’s name, at the morning auction (F5, Phase 17)"
+rival_selvi,Selvi,,,16,"A rival dealer’s name, at the morning auction (F5, Phase 17)"
 item_brass_lamp,Brass lamp,,,24,Item name
 item_steel_tiffin,Steel tiffin box,,,24,Item name
 item_spice_box,Wooden spice box,,,24,Item name
