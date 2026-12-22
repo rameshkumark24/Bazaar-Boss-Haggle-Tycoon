@@ -2155,7 +2155,7 @@ OUT OF SCOPE: anything a player sees; K24's fix, which changes what's drawn (the
 
 EDGE CASES: None new. DV-2, HE-12, SV-5 and IN-1 keep their tests.
 
-TESTS: CODE: `HaggleFlowTest`, `StallFlowTest`, `InspectFlowTest`, `BackDispatcherTest` and `RenderOnDemandTest` pass unchanged; the rule tests by name; the view's "the next look ends the haggle" agrees with `HaggleRules` at every patience.
+TESTS: CODE: `HaggleFlowTest`, `StallFlowTest`, `InspectFlowTest`, `BackDispatcherTest` and `RenderOnDemandTest` pass with every assertion unchanged (*the owner, 2026-12-22: the three flow tests' stand-in for the writer becomes the one listener; the other two pass unchanged*); the rule tests by name; the view's "the next look ends the haggle" agrees with `HaggleRules` at every patience.
 
 READS: LLD §2.4, §5; DESIGN §2.7, §6; TRD §1.2.
 
@@ -2188,7 +2188,8 @@ PROGRESS:
 - **Item 4, done:** `stock.ItemClues` (package-private, 53 lines) holds a fake's giveaway and the clues seen, with `fake()`, `knownFake()` and `see()`. `OfferedItem` (68 → 59 lines) and `OwnedItem` (132 → 123) each hold one and pass its answers on; `Clues.inspect`'s two overloads share one body. The save's fields are as they were. `logic`'s 342 tests pass. LLD §2.4's DR20 row says where the rule lives.
 - **Item 6, done** (before item 5, which waits for the owner): nine tests moved word for word, each renamed `drNN_…`, and a script compared each body before and after: `rules/Dr20FakeOrGenuineFixedAtCreationTest` (2: the same draws make the same item; a new case, that nothing changes it, as its clues are found or when it's bought), `Dr21CluesNeverLieTest` (4, from `ItemFactoryTest` and `CluesTest`) and `Dr40TheDaysCustomersTest` (4, from `DayPlannerTest` and `StallCommandsTest`). `testing.Play` gains `atTheStall` and `waitingBuyer`, which `StallCommandsTest` and the DR40 test share. `logic`'s tests: 343, 0 failures (342 and the new one).
 - **Item 7, done:** the wrapper names `gradle-8.14.9-bin.zip` and pins its SHA-256, `a74b0d61…4cb8ff`, which services.gradle.org and gradle.org's release checksums both give. The one download, 136,909,403 bytes, took about 3 minutes; `./gradlew --version` prints `Gradle 8.14.9`, built 2026-12-10. TRD §1.2's row and T30 say so.
-- **Left:** items 5 and 8.
+- **Item 5, done** (*the owner's answer, 2026-12-22: build the one listener, every assertion unchanged; TESTS says so*): `core.app.SaveResults` (63 lines) is the writer's listener. It tells the game once, then each flow's `saved` or `saveFailed`, which let its tap guard go and show its screen the save health. `Launch` makes it before the game, which needs the writer's sink, and connects the game and both flows once they exist. `HaggleFlow` and `StallFlow` no longer tell the game. In the flow tests, the 32 calls to a flow's `committed` and 2 to `commitFailed` now go through `SaveResults` (30 and 2: where a test told both flows, it now tells the listener once); a diff shows no assertion line touched. `core`'s 169 tests pass, `HaggleFlowTest` 17, `StallFlowTest` 8, `InspectFlowTest` 5, `BackDispatcherTest` 8 and `RenderOnDemandTest` 5. LLD §1.2's app/ line and §4.3 step 3 say so.
+- **Left:** item 8.
 
 ## Phase 16 — Spike: the auction on a cheap phone
 

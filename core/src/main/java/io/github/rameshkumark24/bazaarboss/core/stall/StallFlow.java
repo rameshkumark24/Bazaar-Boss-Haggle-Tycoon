@@ -1,8 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
+import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 
@@ -12,7 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
  * their haggle over the stall; the haggle's Continue brings the stall back ({@link #backAtStall}). It outlives its
  * screen, so a rebuilt screen shows exactly this (LC-2).
  */
-public final class StallFlow implements TapGuard.Display {
+public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
 
     private final Game game;
     private final TapGuard guard = new TapGuard(this);
@@ -97,18 +97,18 @@ public final class StallFlow implements TapGuard.Display {
         show(step);
     }
 
-    /** From the writer, on the render thread. */
-    public void committed(long seqUpTo) {
-        game.committed(seqUpTo);
+    /** From the writer, through {@link SaveResults}, once the game knows. */
+    @Override
+    public void saved(long seqUpTo) {
         guard.committed(seqUpTo);
         if (display != null) {
             display.saveHealth(game.saveHealth());
         }
     }
 
-    /** From the writer, on the render thread: play goes on, and the banner says why (F15 AC4). */
-    public void commitFailed(long seq, SaveProblem problem) {
-        game.commitFailed(seq, problem);
+    /** From the writer, through {@link SaveResults}, once the game knows: play goes on, and the banner says why. */
+    @Override
+    public void saveFailed(long seq) {
         guard.failed(seq);
         if (display != null) {
             display.saveHealth(game.saveHealth());

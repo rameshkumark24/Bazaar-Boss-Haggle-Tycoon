@@ -101,7 +101,7 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
-│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, router, back, dev hook) · Launch (Phase 13a: the load, the launch cards, the loading marker) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
+│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, router, back, dev hook) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · TagArt)  audio/  persist/  platform/
@@ -478,7 +478,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 
 1. On the writer thread, `FileOutputStream.write` throws `IOException` (ENOSPC).
 2. `SaveWriter` catches it and maps it: `SaveProblem.from(e)` is STORAGE_FULL for ENOSPC, IO for anything else. The partial temp file is never renamed (SV-4).
-3. It posts `game.commitFailed(42, STORAGE_FULL)` to the render thread.
+3. It posts the failure to the render thread, where `core.app.SaveResults` tells the game once, `game.commitFailed(42, STORAGE_FULL)`, then each screen's flow: its tap guard lets go, and its screen reads the save health (*Phase 15a*; before it, each flow told the game itself).
 4. `Game.saveHealth()` becomes UNSAVED(STORAGE_FULL). State in memory is kept; play goes on (F15 AC4).
 5. `core.app` shows the lasting error banner on every screen.
 6. The next commit that succeeds posts `committed(n)`. Save health is OK again, and the banner goes.

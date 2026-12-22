@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
@@ -34,6 +35,8 @@ class InspectFlowTest {
     private final FakeDisplay inspect = new FakeDisplay();
     private int opened;
     private int closed;
+    /** The writer's answers, as the launch wires them: to the game once, then the flow. */
+    private final SaveResults saves = new SaveResults();
     private HaggleFlow flow;
 
     @Test
@@ -53,7 +56,7 @@ class InspectFlowTest {
         assertTrue(inspect.busy);
         assertEquals("look", inspect.tapped);
         assertSame(before, inspect.rendered.haggle(), "nothing new shows before the commit");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertFalse(inspect.busy);
         HaggleView after = inspect.rendered.haggle();
         assertEquals(1, after.inspect().found(), "one clue a look");
@@ -70,7 +73,7 @@ class InspectFlowTest {
         flow.closeInspect();
         assertTrue(flow.inspecting(), "back waits while a look saves, like any tap");
         assertEquals(0, closed);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         flow.closeInspect();
         assertFalse(flow.inspecting());
         assertEquals(1, closed);
@@ -87,7 +90,7 @@ class InspectFlowTest {
         flow.offer("offer");
         flow.openInspect("inspect");
         assertFalse(flow.inspecting(), "nor while an offer is saving");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         flow.openInspect("inspect");
         assertTrue(flow.inspecting());
         flow.pause();
@@ -105,7 +108,7 @@ class InspectFlowTest {
         atTheFirstSeller();
         flow.openInspect("inspect");
         flow.inspect("look");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         FakeDisplay rebuilt = new FakeDisplay();
         flow.attach(rebuilt);
         assertTrue(flow.inspecting(), "the app asks the flow whether to open Inspect");
@@ -126,7 +129,7 @@ class InspectFlowTest {
                 "the panel warns that this look is the customer's last point");
         flow.inspect("look");
         assertEquals(0, closed, "nothing closes before the commit");
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
         assertFalse(flow.inspecting());
         assertEquals(1, closed, "Inspect closes");
         assertSame(beforeLook, inspect.rendered, "Inspect never draws the result");
@@ -170,6 +173,7 @@ class InspectFlowTest {
     /** As the app wires it: Inspect's display on top once opened, the haggle's again once closed. */
     private void wire(Game game) {
         flow = new HaggleFlow(game);
+        saves.connect(game, flow);
         flow.onInspect(() -> {
             opened++;
             flow.attach(inspect);
@@ -178,7 +182,7 @@ class InspectFlowTest {
             flow.attach(haggle);
         });
         flow.attach(haggle);
-        flow.committed(lastCommit());
+        saves.committed(lastCommit());
     }
 
     private long lastCommit() {

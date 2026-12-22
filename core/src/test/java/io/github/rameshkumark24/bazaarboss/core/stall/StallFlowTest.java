@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
@@ -28,6 +29,8 @@ class StallFlowTest {
 
     private final List<Long> commits = new ArrayList<>();
     private final FakeDisplay display = new FakeDisplay();
+    /** The writer's answers, as the launch wires them: to the game once, then each flow. */
+    private final SaveResults saves = new SaveResults();
     private HaggleFlow haggle;
     private StallFlow stall;
     private int haggles;
@@ -38,6 +41,7 @@ class StallFlowTest {
         Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> commits.add(seq), 42L, 1);
         haggle = new HaggleFlow(game);
         stall = new StallFlow(game);
+        saves.connect(game, haggle, stall);
         stall.onServe(() -> {
             haggles++;
             haggle.begin();
@@ -172,7 +176,7 @@ class StallFlowTest {
     void aFailedCommit_stillShowsItsStep_andTheBannerGoesOnTheNextSave() {
         toTheStall();
         stall.closeForTheDay("close");
-        stall.commitFailed(lastCommit(), SaveProblem.STORAGE_FULL);
+        saves.commitFailed(lastCommit(), SaveProblem.STORAGE_FULL);
         assertTrue(display.rendered.evening(), "play goes on");
         assertEquals(SaveProblem.STORAGE_FULL, display.health.problem());
         stall.startNextDay("start");
@@ -212,11 +216,9 @@ class StallFlowTest {
         committed();
     }
 
-    /** The writer: everything queued so far is on disk, told to both flows as the launch tells them. */
+    /** The writer: everything queued so far is on disk, told to the game and both flows as the launch tells them. */
     private void committed() {
-        long seq = lastCommit();
-        haggle.committed(seq);
-        stall.committed(seq);
+        saves.committed(lastCommit());
     }
 
     private long lastCommit() {

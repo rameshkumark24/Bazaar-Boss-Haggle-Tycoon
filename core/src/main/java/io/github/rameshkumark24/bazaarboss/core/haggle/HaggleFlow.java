@@ -1,9 +1,9 @@
 package io.github.rameshkumark24.bazaarboss.core.haggle;
 
+import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
@@ -18,7 +18,7 @@ import java.util.function.Consumer;
  * it's open is the UI's, kept here so a rebuilt stack opens it again, and the look that takes the customer's
  * last point of patience closes it, so the haggle shows its Lesson (HE-12).
  */
-public final class HaggleFlow implements TapGuard.Display {
+public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
 
     /** The bigger quick offer's size, in percent: where the slider starts before your first price. */
     private static final int BIGGER_QUICK = 25;
@@ -230,18 +230,18 @@ public final class HaggleFlow implements TapGuard.Display {
         }
     }
 
-    /** From the writer, on the render thread. */
-    public void committed(long seqUpTo) {
-        game.committed(seqUpTo);
+    /** From the writer, through {@link SaveResults}, once the game knows. */
+    @Override
+    public void saved(long seqUpTo) {
         guard.committed(seqUpTo);
         if (display != null) {
             display.saveHealth(game.saveHealth());
         }
     }
 
-    /** From the writer, on the render thread: play goes on, and the banner says why (F15 AC4). */
-    public void commitFailed(long seq, SaveProblem problem) {
-        game.commitFailed(seq, problem);
+    /** From the writer, through {@link SaveResults}, once the game knows: play goes on, and the banner says why. */
+    @Override
+    public void saveFailed(long seq) {
         guard.failed(seq);
         if (display != null) {
             display.saveHealth(game.saveHealth());
