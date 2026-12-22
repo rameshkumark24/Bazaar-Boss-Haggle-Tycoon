@@ -181,7 +181,10 @@ class SaveCodecTest {
         String json = Saves.json(richSave());
         assertTrue(refused(json.replace("\"loan\":null", "\"loan\":{\"principal\":100}")).getMessage()
                 .contains("can't read yet"));
-        assertTrue(refused(json.replace("\"auction\":null", "\"auction\":{}")).getMessage().contains("can't read yet"));
+        // Phase 17 reads the auction, so the Reveal (Phase 18) is the feature still to come; an empty auction is
+        // now refused as malformed, never dropped.
+        assertTrue(refused(json.replace("\"reveal\":null", "\"reveal\":{}")).getMessage().contains("can't read yet"));
+        assertTrue(refused(json.replace("\"auction\":null", "\"auction\":{}")).getMessage().contains("day.auction"));
     }
 
     @Test

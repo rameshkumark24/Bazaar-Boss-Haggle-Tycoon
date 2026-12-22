@@ -284,9 +284,12 @@ public final class Game {
     public HaggleCommands  haggle();   public AuctionCommands auction();  public StockCommands stock();
     public DayCommands     day();      public PlayerCommands  player();   public RecordsCommands records();
     public StallCommands   stall();                 // Phase 14: the stall's commands, and current(), its StallStep (a query)
-    public boolean    atStall();                    // no haggle open and no result owed: the router shows the stall
-    // LC-3: an owed result comes back through haggle().current(), first, until it's dismissed (Phase 12a–14);
-    // a separate nextOwed() waits for a second kind of owed result (the auction's, Phase 17)
+    public boolean    atStall();                    // neither haggling() nor inAuction(): the router shows the stall
+    public boolean    haggling();                   // a haggle open, or its result owed: the haggle screen (Phase 17)
+    public boolean    inAuction();                  // the morning's auction running, or its result owed (Phase 17)
+    // LC-3: an owed result comes back first, until it's dismissed: a haggle's through haggle().current()
+    // (Phase 12a–14), the auction's through auction().current() (Phase 17). They never meet: one is the
+    // morning's, the other trading's
     public void committed(long seqUpTo);            // from the writer, on the render thread
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
@@ -314,7 +317,7 @@ public final class HaggleCommands {
 }
 // HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
 // and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
-// AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
+// AuctionCommands (Phase 17): current() · open(t) · bid(t, rupees) · tick(t, elapsedMs ≤ 100) · pause(t) · resume(t) · leave(t) → StallStep · continueToStall(t) → StallStep; each but current() and continueToStall gives an AuctionStep (the AuctionView or the owed AuctionResult). revealNext · revealAll · sort: Phase 18
 // StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · scrap(t, itemIds)   (display is the stall's since Phase 14)
 // DayCommands:     startDay (the auction's morning, Phase 17) · endDay (the kanakku, Phase 19) · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)

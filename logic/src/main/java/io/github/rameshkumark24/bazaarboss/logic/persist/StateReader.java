@@ -1,6 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import com.badlogic.gdx.utils.JsonValue;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
+import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
@@ -65,8 +69,8 @@ final class StateReader {
     private static DayState day(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
                 "specialId", "bohniDone", "toCome");
-        f.requireNull("auction", "auctions arrive in Phase 15");
-        f.requireNull("reveal", "the reveal arrives in Phase 17");
+        f.requireNull("reveal", "the reveal arrives in Phase 18");
+        JsonValue auction = f.nullableObject("auction");
         List<Visit> visits = new ArrayList<>();
         for (JsonValue visit = f.array("visits").child(); visit != null; visit = visit.next()) {
             visits.add(visit(visit));
@@ -80,8 +84,9 @@ final class StateReader {
         if (phase == null) {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
-        return new DayState(phase, visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"),
-                f.bool("bohniDone"), JsonFields.strings(f.array("toCome"), "day.toCome"));
+        return new DayState(phase, auction == null ? null : auction(auction), visits,
+                haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
+                JsonFields.strings(f.array("toCome"), "day.toCome"));
     }
 
     private static Visit visit(JsonValue value) throws SaveFormatException {
@@ -97,6 +102,36 @@ final class StateReader {
                 f.nullableLong("wantsItemId"), brings == null ? null : offeredItem(brings), f.longValue("walkAway"),
                 f.longValue("openingPrice"), f.intValue("patience"), f.intValue("patienceMax"), f.intValue("mood"),
                 status, f.bool("calledBack"));
+    }
+
+    /** The morning's auction (TRD §4.5; Phase 17). */
+    private static Auction auction(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "day.auction", "lotSeq", "lot", "peekIndices", "rivals", "openingBid",
+                "currentBid", "leader", "peekRemainingMs", "countdownMs", "status", "paused");
+        List<OfferedItem> items = new ArrayList<>();
+        for (JsonValue item = f.array("lot").child(); item != null; item = item.next()) {
+            items.add(offeredItem(item));
+        }
+        List<Integer> peek = new ArrayList<>();
+        for (JsonValue index = f.array("peekIndices").child(); index != null; index = index.next()) {
+            if (!index.isLong()) {
+                throw new SaveFormatException("day.auction.peekIndices holds something that isn't a whole number");
+            }
+            peek.add(JsonFields.checkedInt(index.asLong(), "a peek index"));
+        }
+        List<RivalState> rivals = new ArrayList<>();
+        for (JsonValue rival = f.array("rivals").child(); rival != null; rival = rival.next()) {
+            JsonFields r = JsonFields.of(rival, "an auction's rival", "rivalDefId", "budget", "estimate", "out");
+            rivals.add(new RivalState(r.string("rivalDefId"), r.longValue("budget"), r.longValue("estimate"),
+                    r.bool("out")));
+        }
+        AuctionStatus status = AuctionStatus.fromId(f.string("status"));
+        if (status == null) {
+            throw new SaveFormatException("day.auction.status is unknown: " + f.string("status"));
+        }
+        return new Auction(f.longValue("lotSeq"), new Lot(items, peek), rivals, f.longValue("openingBid"),
+                f.longValue("currentBid"), f.string("leader"), f.intValue("peekRemainingMs"),
+                f.intValue("countdownMs"), status, f.bool("paused"));
     }
 
     private static OfferedItem offeredItem(JsonValue value) throws SaveFormatException {
@@ -181,7 +216,10 @@ final class StateReader {
         for (JsonValue value = list.child(); value != null; value = value.next()) {
             JsonValue kind = value.isObject() ? value.get("kind") : null;
             OwedResult.Kind which = kind != null && kind.isString() ? OwedResult.Kind.fromId(kind.asString()) : null;
-            if (which == OwedResult.Kind.DEAL) {
+            if (which == OwedResult.Kind.AUCTION) {
+                owed.add(OwedResult.auction(JsonFields.of(value, "an owed auction result", "kind", "lotSeq")
+                        .longValue("lotSeq")));
+            } else if (which == OwedResult.Kind.DEAL) {
                 owed.add(OwedResult.deal(JsonFields.of(value, "an owed deal", "kind", "dealSeq").longValue("dealSeq")));
             } else if (which == OwedResult.Kind.LESSON) {
                 JsonFields f = JsonFields.of(value, "an owed Lesson", "kind", "visitId", "lessonLineId",

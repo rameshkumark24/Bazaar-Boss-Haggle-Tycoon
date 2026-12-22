@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.day;
 
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
@@ -12,12 +13,14 @@ import java.util.List;
 /**
  * Today (TRD §4.5; PRD F6, DR40): the morning, then trading, then the evening. While trading, the customers
  * planned for today arrive a few at a time and wait at the stall; the player serves one at a time. The day's
- * visits and deals stay until it ends (TRD §4.8). The auction, the reveal and Today's special are absent until
- * their phases, and the save writes them as null.
+ * visits and deals stay until it ends (TRD §4.8). The morning's auction stays until the stall opens: it says the
+ * morning's auction is done (Phase 17). The reveal and Today's special are absent until their phases, and the save
+ * writes them as null.
  */
 public final class DayState {
 
     private DayPhase phase;
+    private Auction auction;
     private final List<Visit> visits;
     private Haggle haggle;
     private final List<DealRecord> deals;
@@ -26,13 +29,15 @@ public final class DayState {
     private final List<String> toCome;
 
     /**
+     * @param auction this morning's auction, running or over, or null: none yet, or the stall has opened
      * @param haggle the haggle in progress, or null
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
      * @param toCome the customer types still to arrive today, in the order they come (DR40)
      */
-    public DayState(DayPhase phase, List<Visit> visits, Haggle haggle, List<DealRecord> deals, String specialId,
-            boolean bohniDone, List<String> toCome) {
+    public DayState(DayPhase phase, Auction auction, List<Visit> visits, Haggle haggle, List<DealRecord> deals,
+            String specialId, boolean bohniDone, List<String> toCome) {
         this.phase = phase;
+        this.auction = auction;
         this.visits = new ArrayList<>(visits);
         this.haggle = haggle;
         this.deals = new ArrayList<>(deals);
@@ -40,6 +45,7 @@ public final class DayState {
         this.bohniDone = bohniDone;
         this.toCome = new ArrayList<>(toCome);
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
+        Check.arg(auction == null || phase == DayPhase.MORNING, "an auction is the morning's");
     }
 
     public DayPhase phase() {
@@ -49,6 +55,18 @@ public final class DayState {
     /** Today's visits, in the order they arrived: waiting, haggling, or over. */
     public List<Visit> visits() {
         return Collections.unmodifiableList(visits);
+    }
+
+    /** This morning's auction, running or over, or null: none yet, or the stall has opened (PRD F5). */
+    public Auction auction() {
+        return auction;
+    }
+
+    /** The morning's auction opens (F5 AC1): one a morning (PRD §7.6). */
+    public void startAuction(Auction opened) {
+        Check.state(phase == DayPhase.MORNING, "the auction is the morning's, not the " + phase.id() + "'s");
+        Check.state(auction == null, "one auction a morning");
+        auction = opened;
     }
 
     /** The haggle in progress, or null. */
@@ -105,6 +123,9 @@ public final class DayState {
     /** "Open the stall" (F6 AC3): trading begins, with today's customers planned (DR40). */
     public void open(List<String> plan) {
         Check.state(phase == DayPhase.MORNING, "the stall opens in the morning, not the " + phase.id());
+        Check.state(auction == null || !auction.status().running(), "the stall opens once the auction is over");
+        // Opening the stall skips the auction, or follows it: either way the morning's is done with (Phase 17).
+        auction = null;
         phase = DayPhase.TRADING;
         toCome.clear();
         toCome.addAll(plan);

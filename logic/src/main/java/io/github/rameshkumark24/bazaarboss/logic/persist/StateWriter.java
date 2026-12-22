@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
 import com.badlogic.gdx.utils.JsonWriter;
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
@@ -53,6 +55,8 @@ final class StateWriter {
                 json.object().set("kind", owed.kind().id());
                 if (owed.kind() == OwedResult.Kind.DEAL) {
                     json.set("dealSeq", owed.dealSeq());
+                } else if (owed.kind() == OwedResult.Kind.AUCTION) {
+                    json.set("lotSeq", owed.lotSeq());
                 } else {
                     json.set("visitId", owed.visitId());
                     json.set("lessonLineId", owed.lessonLineId());
@@ -85,7 +89,7 @@ final class StateWriter {
     private static void day(JsonWriter json, DayState day) throws IOException {
         json.object("day");
         json.set("phase", day.phase().id());
-        json.json("auction", "null");
+        auction(json, day.auction());
         json.json("reveal", "null");
         json.array("visits");
         for (Visit visit : day.visits()) {
@@ -115,12 +119,7 @@ final class StateWriter {
         if (brings == null) {
             json.json("brings", "null");
         } else {
-            json.object("brings");
-            json.set("itemDefId", brings.itemDefId());
-            json.set("condition", brings.condition());
-            nullableString(json, "giveawayClueId", brings.giveawayClueId());
-            strings(json, "cluesSeen", brings.cluesSeen());
-            json.pop();
+            offeredItem(json, "brings", brings);
         }
         json.set("walkAway", visit.walkAway());
         json.set("openingPrice", visit.openingPrice());
@@ -129,6 +128,58 @@ final class StateWriter {
         json.set("mood", visit.mood());
         json.set("status", visit.status().id());
         json.set("calledBack", visit.calledBack());
+        json.pop();
+    }
+
+    /** An item someone offers: a seller's, or one in an auction's lot. {@code name} is null inside an array. */
+    private static void offeredItem(JsonWriter json, String name, OfferedItem item) throws IOException {
+        if (name == null) {
+            json.object();
+        } else {
+            json.object(name);
+        }
+        json.set("itemDefId", item.itemDefId());
+        json.set("condition", item.condition());
+        nullableString(json, "giveawayClueId", item.giveawayClueId());
+        strings(json, "cluesSeen", item.cluesSeen());
+        json.pop();
+    }
+
+    /** The morning's auction (TRD §4.5; Phase 17), or null. */
+    private static void auction(JsonWriter json, Auction auction) throws IOException {
+        if (auction == null) {
+            json.json("auction", "null");
+            return;
+        }
+        json.object("auction");
+        json.set("lotSeq", auction.lotSeq());
+        json.array("lot");
+        for (OfferedItem item : auction.lot().items()) {
+            offeredItem(json, null, item);
+        }
+        json.pop();
+        json.array("peekIndices");
+        for (int index : auction.lot().peekIndices()) {
+            json.value(index);
+        }
+        json.pop();
+        json.array("rivals");
+        for (RivalState rival : auction.rivals()) {
+            json.object();
+            json.set("rivalDefId", rival.rivalDefId());
+            json.set("budget", rival.budget());
+            json.set("estimate", rival.estimate());
+            json.set("out", rival.out());
+            json.pop();
+        }
+        json.pop();
+        json.set("openingBid", auction.openingBid());
+        json.set("currentBid", auction.currentBid());
+        json.set("leader", auction.leader());
+        json.set("peekRemainingMs", auction.peekRemainingMs());
+        json.set("countdownMs", auction.countdownMs());
+        json.set("status", auction.status().id());
+        json.set("paused", auction.paused());
         json.pop();
     }
 

@@ -1,9 +1,12 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
@@ -45,6 +48,7 @@ public final class Game {
     private final SaveSink sink;
     private final SaveCodec codec = new SaveCodec();
     private final HaggleCommands haggle;
+    private final AuctionCommands auction;
     private final StallCommands stall;
     private final RecordsCommands records;
     private long turn;
@@ -57,6 +61,7 @@ public final class Game {
         this.pack = pack;
         this.sink = sink;
         this.haggle = new HaggleCommands(this);
+        this.auction = new AuctionCommands(this);
         this.stall = new StallCommands(this);
         this.records = new RecordsCommands(this);
     }
@@ -90,6 +95,11 @@ public final class Game {
         state.stampWrittenBy(versionCode);
         state.stampContentVersion(pack.contentVersion());
         Game game = new Game(state, pack, sink);
+        // An auction that was running comes back paused, with its bids (F5 AC8): saved at the next commit.
+        Auction running = state.day().auction();
+        if (running != null && running.status().running() && !running.paused()) {
+            AuctionRules.pause(running);
+        }
         if (loaded.kind() == LoadOutcome.Kind.RESTORED_FROM_BACKUP) {
             game.commit();
         }
@@ -123,12 +133,41 @@ public final class Game {
         return stall;
     }
 
+    /** The morning auction's commands (Phase 17). */
+    public AuctionCommands auction() {
+        return auction;
+    }
+
     /**
-     * Whether the game is at the stall: no haggle open, and no result owed. Otherwise it's on the haggle screen,
-     * where a result is shown before anything else (LC-3).
+     * Whether the game is at the stall: no haggle and no auction on screen over it. A result owed is shown before
+     * anything else, on its own screen (LC-3).
      */
     public boolean atStall() {
-        return state.owed().isEmpty() && state.day().haggle() == null;
+        return !haggling() && !inAuction();
+    }
+
+    /** Whether the haggle screen shows: a haggle open, or a haggle's result owed (LC-3). */
+    public boolean haggling() {
+        return state.day().haggle() != null || haggleResultOwed();
+    }
+
+    /** Whether the auction screen shows: the morning's auction running, or its result owed (Phase 17; LC-3). */
+    public boolean inAuction() {
+        Auction morning = state.day().auction();
+        return morning != null && (morning.status().running() || auctionResultOwed());
+    }
+
+    boolean auctionResultOwed() {
+        for (OwedResult owed : state.owed()) {
+            if (owed.kind() == OwedResult.Kind.AUCTION) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean haggleResultOwed() {
+        return !state.owed().isEmpty() && !auctionResultOwed();
     }
 
     public RecordsCommands records() {
@@ -199,7 +238,7 @@ public final class Game {
         long cash = state.player().cash();
         GoalView goal = Goal.view(state.player(), pack.tuning().goal());
         DayState day = state.day();
-        if (!state.owed().isEmpty()) {
+        if (haggleResultOwed()) {
             OwedResult owed = state.owed().get(0);
             NextCustomerView next = nextCustomer(day);
             if (owed.kind() == OwedResult.Kind.DEAL) {
@@ -265,9 +304,11 @@ public final class Game {
                     wanted == null ? null : wanted.nameLineId(), wanted == null ? null : wanted.artKit()));
         }
         PlayerState player = state.player();
+        boolean morning = state.day().phase() == DayPhase.MORNING;
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
                 Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId,
-                state.records().discovered().size(), pack.items().size());
+                state.records().discovered().size(), pack.items().size(), morning && state.day().auction() == null,
+                morning && state.day().auction() != null && !inAuction());
     }
 
     private StallStep.Item itemView(OwnedItem item) {

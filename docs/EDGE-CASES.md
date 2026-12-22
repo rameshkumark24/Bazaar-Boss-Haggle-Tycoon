@@ -298,6 +298,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** the save holds an "owed result" (deal seq, auction result, lesson, tier-up) until the player dismisses it, and a relaunch shows it first. First-time hints count as seen only when dismissed.
 - **Fix in:** `logic` (one field in `DayState`), `core` (each result screen).
 - **Reproduce:** on each result: Home, `"$ADB" shell am kill $PKG`, relaunch (**verified**: the process goes, the task stays in Recents).
+- **Phase 17:** the auction's result is owed too (`OwedResult.AUCTION`), in the morning only, and shows first after a restart, with every rival's estimate (DR19; `AuctionCommandsTest`).
 - **Phase 14:** the day ends only at Continue, once the day's last result is dismissed, so a result owed never crosses the day's end; the save refuses a result outside trading.
 
 #### LC-4 · Start over races a queued save — 8 · v1 · 15

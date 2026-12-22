@@ -1,10 +1,13 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles.Slot;
+import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -131,6 +134,19 @@ public final class SaveLoader {
             }
             if (visit.brings() != null && !pack.hasItem(visit.brings().itemDefId())) {
                 return "unknown item " + visit.brings().itemDefId();
+            }
+        }
+        Auction auction = state.day().auction();
+        if (auction != null) {
+            for (OfferedItem item : auction.lot().items()) {
+                if (!pack.hasItem(item.itemDefId())) {
+                    return "unknown item " + item.itemDefId() + ", in this morning's lot";
+                }
+            }
+            for (RivalState rival : auction.rivals()) {
+                if (!pack.hasRival(rival.rivalDefId())) {
+                    return "unknown rival " + rival.rivalDefId();
+                }
             }
         }
         for (String typeId : state.day().toCome()) {

@@ -4,14 +4,16 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 
 /**
  * A result the player hasn't dismissed yet (LC-3; F15 AC8). It's saved, so a restart shows it first, once.
- * At most one of each kind. The slice owes deal results and Lessons; auctions and the tier-up come later.
+ * At most one of each kind. Deal results and Lessons, and the auction's result (Phase 17); the tier-up comes later.
  */
 public final class OwedResult {
 
     /** What's owed. */
     public enum Kind {
         DEAL("deal"),
-        LESSON("lesson");
+        LESSON("lesson"),
+        /** The morning auction's result, with every rival's estimate (DR19). */
+        AUCTION("auction");
 
         private final String id;
 
@@ -69,8 +71,20 @@ public final class OwedResult {
         return new OwedResult(Kind.LESSON, 0, visitId, lessonLineId, reputationDelta, reputationReasonId);
     }
 
+    /** The result of this morning's auction, the one with this lot (DR19; LC-3). */
+    public static OwedResult auction(long lotSeq) {
+        Check.arg(lotSeq >= 1, "lot seqs come from the save's counter, from 1");
+        return new OwedResult(Kind.AUCTION, lotSeq, 0, null, 0, null);
+    }
+
     public Kind kind() {
         return kind;
+    }
+
+    /** The auction a result is owed for: this morning's, with this lot. */
+    public long lotSeq() {
+        Check.state(kind == Kind.AUCTION, "only an auction's result has a lot");
+        return dealSeq;
     }
 
     public long dealSeq() {

@@ -44,7 +44,7 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
     /** A game in a haggle, or owed a result, shows it; one at the stall waits for {@link #begin}. */
     public HaggleFlow(Game game) {
         this.game = game;
-        if (!game.atStall()) {
+        if (game.haggling()) {
             show(game.haggle().current());
         }
     }
@@ -295,10 +295,10 @@ public final class HaggleFlow implements TapGuard.Display, SaveResults.Flow {
 
     /** The screen showed something no longer true: show what is (IN-1). Nothing was committed. */
     private void refresh() {
-        if (game.atStall()) {
-            leave(game.stall().current());
-        } else {
+        if (game.haggling()) {
             show(game.haggle().current());
+        } else {
+            leave(game.stall().current());
         }
     }
 
