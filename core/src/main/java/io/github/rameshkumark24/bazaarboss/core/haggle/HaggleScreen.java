@@ -4,32 +4,26 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
-import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
+import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
-import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
-import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -50,8 +44,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private final PlatformServices platform;
     private final BazaarSteps steps;
 
-    private final Table purse = new Table();
-    private final DfLabel cash;
+    private final Purse purse;
     private final GameButton pause;
     /** The first-time hint showing during a haggle, by its line; on a result, its card holds the hint instead. */
     private String hintShown;
@@ -88,9 +81,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         pauseCard = new PauseCard(styles, flow, modals, onSettings);
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
-        cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        purse.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
-        purse.add(cash);
+        purse = new Purse(styles);
         top.add(pause).left();
         top.add().expandX();
         top.add(purse).right();
@@ -119,14 +110,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     /** Debug builds and the desktop window: a long press on the cash opens the dev menu (LLD §1). */
     public void onCashLongPress(Runnable action) {
-        purse.setTouchable(Touchable.enabled);
-        purse.addListener(new ActorGestureListener() {
-            @Override
-            public boolean longPress(Actor actor, float x, float y) {
-                action.run();
-                return true;
-            }
-        });
+        purse.onLongPress(action);
     }
 
     @Override
@@ -149,7 +133,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     @Override
     public void render(HaggleStep step, long chosenOffer) {
-        cash.setText(IndianNumberFormat.rupees(step.cash()));
+        purse.show(step.cash());
         view = step.haggle();
         showHint(view != null ? step.hintId() : null);
         if (view != null) {

@@ -72,6 +72,29 @@ class SortTest {
         assertFalse(after.day().bohniDone(), "scrap isn't the day's first sale");
     }
 
+    /** What the card asks about is what the dealer pays (F5 AC6), and an id that isn't this lot's adds nothing. */
+    @Test
+    void theCardsTotal_isWhatTheScrapDealerPays() {
+        Game game = sorting();
+        RevealStep lot = game.reveal().current();
+        List<Long> marked = Arrays.asList(lot.items().get(1).id(), lot.items().get(2).id());
+        long total = lot.scrapValueOf(marked);
+        assertEquals(lot.items().get(1).scrapValue() + lot.items().get(2).scrapValue(), total);
+        assertEquals(total, lot.scrapValueOf(Arrays.asList(marked.get(0), marked.get(1), -1L)));
+        assertEquals(0, lot.scrapValueOf(Collections.<Long>emptyList()));
+        long cash = lot.cash();
+        assertEquals(cash + total, game.reveal().sort(game.turn(), marked).view().cash());
+    }
+
+    /** The stall under a won lot is covered, and not by a haggle: nothing there opens one. */
+    @Test
+    void whileTheLotWaits_theStallIsCovered_butNotByAHaggle() {
+        Game game = sorting();
+        assertFalse(game.stall().current().haggling());
+        assertFalse(game.stall().current().canClose());
+        assertFalse(game.atStall());
+    }
+
     @Test
     void aWholeLot_canGoForScrap() {
         Game game = sorting();

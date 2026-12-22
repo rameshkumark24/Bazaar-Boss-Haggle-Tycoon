@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
+import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;

@@ -254,8 +254,16 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - **Top bar:** Pause (an icon button) at the start, the coin and the cash at the end, as the haggle has.
 - **The middle scrolls:** the save's error banner first, as on every screen; "Kabadi auction" in `title`; **the two rivals** side by side, each a Face (component 5, 96 dp, their own look from their id and gender, the same every morning), their name in `label` and a word in `caption`, `text-muted`: "Bidding" (firm), "Leads" (pleased) or "Out" (annoyed), so the face is never the only signal (§6); **the lot:** during the peek, "The peek: 7 s left" in `label`, the peeked items as rows (the 40 dp drawing, the name in `body`, the condition in `caption`), then "2 more in the sack, unseen"; after it, "4 items in the sack"; **the price** on the Price tag (component 4), captioned "Price now", with **the countdown**, "4.6 s" in `title`, at the end of its row, so at XL text on a 316 dp phone the clock stays in view with the price (*Phase 17's proof: on its own row it fell below the fold, and a plain price left the screen with no awning, counter or tag, DESIGN §10, 15*); under it "Murugan leads", "You lead" or "Nobody has bid. Bidding opens at ₹1,350." in `body`, `text-muted`, and **the time bar**: an 8 dp `surface-tonal` track, radius 4, its `text-muted` fill shrinking with the peek's time and then the countdown's.
 - **The panel:** during the peek, "Bidding opens when the peek ends." in `body`; then **Leave** (a text button) at the start, and the bid buttons, "Bid ₹1,450" (secondary) and "Bid ₹1,400", the least bid, the one marigold button. A button that can't bid says why, disabled: "You lead", "Not enough cash", "Godown full" (DR17, HE-4, HE-8).
-- **Cards:** Pause, "The auction waits. Nobody bids while you're away.", with Settings and **Resume**; under it **the lot is covered**, "Paused: the lot is covered.", so the peek can't be studied (HE-11). "Leave the auction?", "You won't win the lot, and nothing is paid.", **Leave auction** · Stay (§7; the auction pauses under it). The result: "Sold to you", "Sold to Murugan" or "No sale", what was paid, "3 items went into your godown." when won, then each rival's estimate in `text-muted`, "Murugan thought it worth ₹3,900." (DR19), "Game money. No real money." in `caption`, and **Continue**.
+- **Cards:** Pause, "The auction waits. Nobody bids while you're away.", with Settings and **Resume**; under it **the lot is covered**, "Paused: the lot is covered.", so the peek can't be studied (HE-11). "Leave the auction?", "You won't win the lot, and nothing is paid.", **Leave auction** · Stay (§7; the auction pauses under it). The result: "Sold to you", "Sold to Murugan" or "No sale", what was paid, "3 items are in the sack." when won, then each rival's estimate in `text-muted`, "Murugan thought it worth ₹3,900." (DR19), "Game money. No real money." in `caption`, and **Continue**, or, with a lot won, **Open the sack** (*Phase 18*).
 - **Motion:** the clock and the bar move every frame while the auction runs, the only moving clock in the game (APP-FLOW §2.2); a rival's face crossfades as their standing changes, as a customer's mood does.
+
+**The Reveal and Sort** (*Phase 18, 2026-12-22*; PRD F5 AC6, AC9, AC10; APP-FLOW rows 6a, 6b). Both have the coin and the cash at the top, the save's error banner first in the middle, and the lot's items as tiles on the stall's counter.
+- **The lot tile:** `surface-raised` on the counter, radius 8, 12 padding: the 40 dp drawing, the name in `label`, the condition in `caption`; for a fake the player has found out, "Fake: worth ₹150 as scrap" in `body`, in `text` (`loss` on the pressed fill is 4.09:1, under §2.3's 4.5).
+- **The Reveal:** the gunny bag, 96 dp, beside "Your lot" in `title` and "3 left in the sack", then "The sack is empty."; under them the counter, with a place kept for every item, so nothing moves but what falls. The panel says "Tap to bring the next one out now.", then "Tap to sort them now."; a tap anywhere does it. No button: there's nothing to decide. The motion is §4's.
+- **Sort:** "Sort your lot" in `title`, "Tap an item to mark it for scrap. You keep the rest." in `body`. Each tile adds "Keep. Scrap value ₹40" in `text-muted` and **Inspect** (secondary); a tap marks it: "Scrap for ₹40" in `text`, and the 1 dp `text` border. Inspect goes under the words when they would wrap beside it, so marking a tile never changes its height.
+- **Sort's panel:** **Keep all**, the marigold button, while nothing is marked; then **Keep all** as a text button and **Scrap 3 items** in marigold, or **Scrap all for ₹120** with every item marked.
+- **The scrap card,** Sort's and the godown's: "Scrap 3 items for ₹120?", each item with what it pays, "The scrap dealer pays at once. You can't get it back.", **Cancel** · **Scrap items**.
+- **Inspect, for the player's own item:** the haggle's Inspect (component 4's tag, the clues) with "You paid ₹320" under the condition and "Looking is free: the item is yours." over **Look closer**. The tag shows the market price, or the scrap value once it's a known fake. With every clue found the button is **Back to your lot**.
 
 ---
 
@@ -293,6 +301,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 
 **The one motion moment: the gunny bag emptying.**
 - **What happens:** each item drops out of the bag onto the counter — 280 ms, ease-out, falling at most 24 dp and fading in from 0.95 scale — with a 120 ms pause before the next. A tap shows the next item at once; back shows them all at once (PRD F5 AC10).
+- **The pace, in full** (*Phase 18*): the full bag for 0.4 s; an item every 0.4 s; 0.8 s to look at the last one, then Sort opens by itself. The bag is full, then half empty with half the lot or less inside, then empty. Each item shows only once it's saved. While the bag or the item that just fell is still being drawn, as after a restart, the clock waits, 2 s at the most; a launch card over it stops the clock too. A tap never waits.
 - **Why it's this moment:** it's the day's peak, "the thrill of a lot that turns out better than it looked" (PRD §1 core feeling; the peak–end rule, IDEA §3.2). It's the one place we slow down on purpose.
 - **Nothing else** in the app gets expressive motion.
 
@@ -300,7 +309,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - Animate only position, scale and opacity.
 - Springs never bounce.
 - **Animation runs in libGDX's render loop.** The game never waits on a file or a network call to draw a frame (TRD §4.10).
-- **When Android's "Remove animations" is on** (animator duration scale 0): fades stay, but shortened to 100 ms; all movement and scaling go. The reveal's items simply appear.
+- **When Android's "Remove animations" is on** (animator duration scale 0): fades stay, but shortened to 100 ms; all movement and scaling go. The reveal's items simply appear, each in its place with the 100 ms fade, at the same pace (*Phase 18*).
 - **3D:** none. The subject is a flat stall.
 - **Video** (the store, reels, later): only **screen recordings of the release build** (`adb shell screenrecord`) with realistic data. Titles and captions are made in code. Captions for any speech come from Whisper, run on this PC. Nothing plays sound until tapped.
 
@@ -385,7 +394,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Roboto (UI face) | Google Fonts | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Rozha One (display face) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
-| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11; the rivals' faces too, Phase 17) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`) | Owner's own | — |
+| Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11; the rivals' faces too, Phase 17) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`), and the gunny bag, full, half and empty (Phase 18: `core.art.SackArt`, in `scene-wood`, `scene-counter` and `scene-paper`) | Owner's own | — |
 | Sound effects | Made with jsfxr (owner's own), or CC0 packs (e.g. Kenney) | Owner's own / CC0 | Optional for CC0; listed anyway |
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
 | Voices | None | — | — |

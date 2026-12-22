@@ -1,7 +1,9 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -46,6 +48,17 @@ public final class RevealStep {
     /** How many are still in the bag. */
     public int left() {
         return lotSize - items.size();
+    }
+
+    /** What the scrap dealer gives for these of the lot's items: what Sort's card says before it asks (F5 AC6). */
+    public long scrapValueOf(Collection<Long> itemIds) {
+        long total = 0;
+        for (OwnedItemView item : items) {
+            if (itemIds.contains(item.id())) {
+                total = Money.add(total, item.scrapValue());
+            }
+        }
+        return total;
     }
 
     /** Whether the bag is empty: time to sort. */

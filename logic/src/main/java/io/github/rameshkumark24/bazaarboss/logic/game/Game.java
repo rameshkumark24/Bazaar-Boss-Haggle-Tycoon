@@ -324,9 +324,11 @@ public final class Game {
         }
         PlayerState player = state.player();
         boolean morning = state.day().phase() == DayPhase.MORNING;
+        StallStep.Stock stock = new StallStep.Stock(slots, offDisplay, state.godown().items().size(),
+                pack.tuning().godownLimit(), state.records().discovered().size(), pack.items().size());
         return new StallStep(turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
-                Goal.view(player, pack.tuning().goal()), slots, offDisplay, waiting, !atStall(), noticeLineId,
-                state.records().discovered().size(), pack.items().size(), morning && state.day().auction() == null,
+                Goal.view(player, pack.tuning().goal()), stock, waiting, haggling(), !atStall(), noticeLineId,
+                morning && state.day().auction() == null,
                 morning && state.day().auction() != null && !inAuction());
     }
 

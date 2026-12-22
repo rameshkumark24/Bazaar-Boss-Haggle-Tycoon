@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -91,6 +92,18 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The save's error banner, or null while saving works. */
     protected final Banner saveBanner() {
         return saveBanner;
+    }
+
+    /** The save's error banner in this row at the top of the middle, or, while saving works, no row at all. */
+    protected final void showSaveBanner(Cell<Actor> row) {
+        if (saveBanner == null) {
+            row.clearActor();
+            row.padBottom(0);
+        } else {
+            row.setActor(saveBanner);
+            row.padBottom(Space.BETWEEN);
+        }
+        invalidateHierarchy();
     }
 
     /** Whether the last save worked: Pause and "Leave the game?" say so. */

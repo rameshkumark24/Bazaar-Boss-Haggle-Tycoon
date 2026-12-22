@@ -9,9 +9,10 @@ import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
-import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
+import io.github.rameshkumark24.bazaarboss.core.ui.ClueList;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GoodsRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.PatienceMeter;
@@ -52,7 +53,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
     private final DfLabel fake;
     private final Cell<DfLabel> fakeRow;
     private final GoodsRow item;
-    private final Table clues = new Table();
+    private final ClueList clues;
 
     private final PatienceMeter patience;
     private final DfLabel cost;
@@ -89,9 +90,8 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         errorRow = middle.add((Actor) null).growX();
         middle.row();
         middle.add(item).growX().row();
-        middle.add(new DfLabel(styles, Strings.text(Strings.CLUES), Type.LABEL, Palette.TEXT)).left()
-                .padTop(Space.BETWEEN).row();
-        middle.add(clues).growX().padTop(Space.S12).padBottom(Space.S16).row();
+        clues = new ClueList(styles);
+        middle.add(clues).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
         middle(middle);
 
         patience = new PatienceMeter(styles);
@@ -145,8 +145,8 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
             fakeRow.clearActor();
             fakeRow.padTop(0);
         }
-        item.showPrice(view);
-        showClues(inspect);
+        item.showPrice(HaggleMiddle.priceCaption(view), view.priceOnTable());
+        clues.show(inspect);
         patience.show(view.patience(), view.patienceMax());
         cost.setText(Strings.text(costLineId(view)));
         look.setText(Strings.text(inspect.moreToFind() ? Strings.LOOK_CLOSER : Strings.BACK_TO_HAGGLE));
@@ -163,31 +163,6 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
             return Strings.ALL_CHECKED;
         }
         return haggle.aboutCustomer(haggle.lookEndsHaggle() ? Strings.LOOK_LAST : Strings.LOOK_COSTS);
-    }
-
-    /** One row a clue, in the item's order: its kind, then what it showed, or "Not checked yet" (F4 AC1). */
-    private void showClues(InspectView inspect) {
-        clues.clearChildren();
-        boolean first = true;
-        for (InspectView.Row clue : inspect.rows()) {
-            Table row = new Table();
-            row.add(new DfLabel(styles, Strings.clueKind(clue.kindId()), Type.CAPTION, Palette.TEXT_MUTED)).left()
-                    .row();
-            String said = Strings.text(clue.found() ? clue.lineId() : Strings.NOT_CHECKED);
-            row.add(wrapped(new DfLabel(styles, said, Type.BODY, clue.found() ? Palette.TEXT : Palette.TEXT_MUTED)))
-                    .growX().left().padTop(Space.S4).row();
-            if (clue.givesAway()) {
-                // The words carry it, never the colour alone (DESIGN §2.3).
-                Table away = new Table();
-                away.add(new DfLabel(styles, String.valueOf(Icons.ERROR), Type.ICON, Palette.LOSS)).top()
-                        .padRight(Space.GAP);
-                away.add(wrapped(new DfLabel(styles, Strings.text(Strings.GIVES_AWAY), Type.BODY, Palette.LOSS)))
-                        .growX().left();
-                row.add(away).growX().left().padTop(Space.S4);
-            }
-            clues.add(row).growX().left().padTop(first ? 0 : Space.S16).row();
-            first = false;
-        }
     }
 
     private void lookOrBack() {
@@ -215,16 +190,8 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         if (!saveHealthChanged(health)) {
             return;
         }
-        Banner banner = saveBanner();
-        if (banner == null) {
-            errorRow.clearActor();
-            errorRow.padBottom(0);
-        } else {
-            errorRow.setActor(banner);
-            errorRow.padBottom(Space.BETWEEN);
-        }
+        showSaveBanner(errorRow);
         pauseCard.saveChanged(view, saved());
-        invalidateHierarchy();
     }
 
     /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */

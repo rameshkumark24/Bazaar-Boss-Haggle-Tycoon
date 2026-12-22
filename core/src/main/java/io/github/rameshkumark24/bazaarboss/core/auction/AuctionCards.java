@@ -42,15 +42,15 @@ final class AuctionCards {
     }
 
     /**
-     * After the hammer (F5 AC4; DR19): who won and for how much, or that nobody bid; a won lot's items went into the
-     * godown (AC5; until the Reveal, Phase 18); and every rival's estimate, whoever won.
+     * After the hammer (F5 AC4; DR19): who won and for how much, or that nobody bid; how many items a
+     * won lot has, and "Open the sack", which the Reveal does (Phase 18); and every rival's estimate, whoever won.
      */
     static ModalCard result(Styles styles, AuctionResult result, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, title(result));
         switch (result.winner()) {
             case PLAYER:
                 card.line(Strings.price(Strings.YOU_PAID_LOT, result.price()), Type.BODY, Palette.TEXT);
-                card.line(Strings.count(Strings.LOT_INTO_GODOWN, result.lotSize()), Type.BODY, Palette.TEXT);
+                card.line(Strings.count(Strings.LOT_WON, result.lotSize()), Type.BODY, Palette.TEXT);
                 break;
             case RIVAL:
                 card.line(Strings.fill(Strings.rival(Strings.RIVAL_PAID, result.winnerNameLineId()), "price",
@@ -65,7 +65,7 @@ final class AuctionCards {
             card.line(estimateLine(estimate), Type.BODY, Palette.TEXT_MUTED);
         }
         card.line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
-        return finish(styles, card, Strings.CONTINUE, onContinue);
+        return finish(styles, card, result.playerWon() ? Strings.OPEN_SACK : Strings.CONTINUE, onContinue);
     }
 
     static String title(AuctionResult result) {

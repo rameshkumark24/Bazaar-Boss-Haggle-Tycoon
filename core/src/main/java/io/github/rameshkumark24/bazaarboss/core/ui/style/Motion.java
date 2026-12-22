@@ -28,6 +28,19 @@ public final class Motion {
     /** An info banner leaves on its own after this; an error banner stays until the problem is fixed. */
     public static final float INFO_BANNER = 4f;
 
+    /** The one motion moment (DESIGN §4; Phase 18): an item falls out of the bag in this time... */
+    public static final float REVEAL_ITEM = 0.28f;
+    /** ...from this many dp above its place, from {@link #ENTER_SCALE} and transparent... */
+    public static final float REVEAL_FALL = 24;
+    /** ...then the bag waits this long before the next. */
+    public static final float REVEAL_PAUSE = 0.12f;
+    /** After the last item, how long it's looked at before Sort opens by itself. */
+    public static final float REVEAL_LAST = 0.8f;
+    /** The bag waits for its own drawing, and each item's, but never longer than this. A tap never waits. */
+    public static final float REVEAL_ART_WAIT = 2f;
+    /** Sort takes no tap for this long after it opens: the Reveal's last fast tap lands on nothing (IN-5). */
+    public static final float SORT_DEAF = 0.4f;
+
     public static final Interpolation IN = Interpolation.pow2Out;
     public static final Interpolation OUT = Interpolation.smooth;
 

@@ -2,10 +2,8 @@ package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
@@ -20,6 +18,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -27,7 +26,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
 /**
  * The stall, home (APP-FLOW row 2; PRD F6; DESIGN, "The stall"): the top bar with the gear and the cash; the goal
@@ -42,8 +40,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     private final StallFlow flow;
     private final ModalQueue modals;
 
-    private final Table purse = new Table();
-    private final DfLabel cash;
+    private final Purse purse;
     private final GameButton gear;
     private final GoalBar goal;
     private final StallMiddle content;
@@ -65,9 +62,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.modals = modals;
 
         gear = GameButton.icon(styles, Icons.SETTINGS, Strings.text(Strings.SETTINGS)).onTap(onSettings);
-        cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
-        purse.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
-        purse.add(cash);
+        purse = new Purse(styles);
         top.add(gear).left();
         top.add().expandX();
         top.add(purse).right();
@@ -97,14 +92,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     /** Debug builds and the desktop window: a long press on the cash opens the dev menu (LLD §1). */
     public void onCashLongPress(Runnable action) {
-        purse.setTouchable(Touchable.enabled);
-        purse.addListener(new ActorGestureListener() {
-            @Override
-            public boolean longPress(Actor actor, float x, float y) {
-                action.run();
-                return true;
-            }
-        });
+        purse.onLongPress(action);
     }
 
     @Override
@@ -127,7 +115,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     public void render(StallStep next) {
         boolean fresh = next != step;
         step = next;
-        cash.setText(IndianNumberFormat.rupees(next.cash()));
+        purse.show(next.cash());
         goal.show(next.goal().progress(), next.goal().target());
         content.show(next);
         if (fresh) {

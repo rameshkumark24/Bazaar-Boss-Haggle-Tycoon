@@ -34,6 +34,29 @@ class StockCommandsTest {
         assertEquals(Play.state(sink).records().discovered().size(), godown.found());
         assertEquals(40, godown.foundOf());
         assertFalse(godown.empty());
+        StallStep stall = game.stall().current();
+        assertEquals(6, stall.held(), "the stall's way in says the same");
+        assertEquals(60, stall.godownLimit());
+    }
+
+    /** F9 AC4: "Put on display" puts an item in the first empty slot, and has nowhere to put it once all are taken. */
+    @Test
+    void theFreeSlot_isTheFirstEmptyOne_untilTheDisplayIsFull() {
+        Game game = stocked(6);
+        int slots = game.stall().current().slots().size();
+        for (int i = 0; i < slots; i++) {
+            GodownStep step = game.stock().current(null, GodownView.Order.NEWEST);
+            if (step.freeSlot() < 0) {
+                break;
+            }
+            assertNull(game.stall().current().slots().get(step.freeSlot()).item());
+            assertTrue(game.stall().putOnDisplay(step.turn(), game.stall().current().offDisplay().get(0).itemId(),
+                    step.freeSlot()).isOk());
+        }
+        assertEquals(-1, game.stock().current(null, GodownView.Order.NEWEST).freeSlot());
+        for (StallStep.Slot slot : game.stall().current().slots()) {
+            assertTrue(slot.item() != null);
+        }
     }
 
     /** F9 AC4; DR4: scrap sells at once, for the item's scrap value, and it's gone. */

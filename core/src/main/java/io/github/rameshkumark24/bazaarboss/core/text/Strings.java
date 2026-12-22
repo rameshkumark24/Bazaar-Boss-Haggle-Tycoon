@@ -157,12 +157,41 @@ public final class Strings {
     public static final String SOLD_TO_RIVAL = "ui_sold_to_rival";
     public static final String NO_SALE = "ui_no_sale";
     public static final String YOU_PAID_LOT = "ui_you_paid_lot";
-    public static final String LOT_INTO_GODOWN = "ui_lot_into_godown";
+    public static final String LOT_WON = "ui_lot_won";
+    public static final String OPEN_SACK = "ui_open_sack";
     public static final String RIVAL_PAID = "ui_rival_paid";
     public static final String NOBODY_BID = "ui_nobody_bid";
     public static final String ESTIMATE = "ui_estimate";
     public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
+    // The Reveal and Sort (PRD F5; Phase 18).
+    public static final String REVEAL_TITLE = "ui_reveal_title";
+    public static final String REVEAL_LEFT = "ui_reveal_left";
+    public static final String REVEAL_EMPTY = "ui_reveal_empty";
+    public static final String REVEAL_TAP = "ui_reveal_tap";
+    public static final String REVEAL_TAP_SORT = "ui_reveal_tap_sort";
+    public static final String SORT_TITLE = "ui_sort_title";
+    public static final String SORT_BODY = "ui_sort_body";
+    public static final String KEEPING = "ui_keeping";
+    public static final String SCRAP_FOR = "ui_scrap_for";
+    public static final String KEEP_ALL = "ui_keep_all";
+    public static final String SCRAP_ONE = "ui_scrap_one";
+    public static final String SCRAP_SOME = "ui_scrap_some";
+    public static final String SCRAP_ALL = "ui_scrap_all";
+    public static final String SCRAP_ONE_TITLE = "ui_scrap_one_title";
+    public static final String SCRAP_SOME_TITLE = "ui_scrap_some_title";
+    public static final String SCRAP_FOR_GOOD = "ui_scrap_for_good";
+    public static final String SCRAP_ITEM = "ui_scrap_item";
+    public static final String SCRAP_ITEMS = "ui_scrap_items";
+    public static final String CANCEL = "ui_cancel";
+    public static final String ITEM_FAKE = "ui_item_fake";
+    /** Inspect of the player's own item (F4, F9; Phase 18). */
+    public static final String PAID_FOR_IT = "ui_paid_for_it";
+    public static final String MARKET_PRICE = "ui_market_price";
+    public static final String SCRAP_VALUE = "ui_scrap_value";
+    public static final String LOOK_FREE = "ui_look_free";
+    public static final String BACK_TO_LOT = "ui_back_to_lot";
+    public static final String BACK_TO_GODOWN = "ui_back_to_godown";
     /** Items and Inspect (F4; Phase 15). "Found {n} of {total} items", on the stall (AC4). */
     public static final String FOUND = "ui_found";
     public static final String INSPECT = "ui_inspect";
@@ -227,6 +256,11 @@ public final class Strings {
     /** The line with {n} filled. */
     public static String count(String id, long n) {
         return fill(text(id), "n", Long.toString(n));
+    }
+
+    /** A count of items in words that fit one or more: "Scrap 1 item", "Scrap 3 items" (Phase 18). */
+    public static String items(String oneId, String someId, long n) {
+        return n == 1 ? text(oneId) : count(someId, n);
     }
 
     /** The line with {n} filled as a change: "+1", or "−3" with a true minus sign (DESIGN §2.7). */

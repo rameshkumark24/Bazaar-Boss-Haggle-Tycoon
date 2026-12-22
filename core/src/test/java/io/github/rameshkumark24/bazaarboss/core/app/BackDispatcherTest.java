@@ -72,6 +72,21 @@ class BackDispatcherTest {
         assertTrue(did.isEmpty(), "nothing else happens");
     }
 
+    /** The won lot's screens and the player's own item (Phase 18): each has its own row, and none goes down a level. */
+    @Test
+    void aScreenWithItsOwnRow_takesThatRowsAnswer() {
+        back.row(ScreenRouter.Kind.REVEAL, () -> did.add("show them all")).row(ScreenRouter.Kind.SORT,
+                () -> did.add("keep everything")).row(ScreenRouter.Kind.ITEM, () -> did.add("close the item"));
+        router.root(new FakeScreen(ScreenRouter.Kind.STALL));
+        for (ScreenRouter.Kind kind : new ScreenRouter.Kind[] {ScreenRouter.Kind.REVEAL, ScreenRouter.Kind.SORT,
+                ScreenRouter.Kind.ITEM}) {
+            router.push(new FakeScreen(kind));
+            back.back();
+        }
+        assertEquals(Arrays.asList("show them all", "keep everything", "close the item"), did);
+        assertEquals(4, router.kinds().size(), "the flow says when a screen goes, never back itself");
+    }
+
     @Test
     void onTheNewerSaveBlock_backLeavesTheApp() {
         router.root(new FakeScreen(ScreenRouter.Kind.NEWER_SAVE));
@@ -104,6 +119,23 @@ class BackDispatcherTest {
         assertFalse(router.pop(), "the root never goes this way");
     }
 
+    /** DV-3: a screen that comes on top mid-frame has the bars' insets before its first frame is drawn. */
+    @Test
+    void aScreenComingOnTop_hasTheInsetsAtOnce() {
+        Insets bars = new Insets(0, 63, 0, 126);
+        FakeScreen stall = new FakeScreen(ScreenRouter.Kind.STALL);
+        FakeScreen sort = new FakeScreen(ScreenRouter.Kind.SORT);
+        router.root(stall);
+        assertEquals(Insets.NONE, stall.insets);
+        router.setInsets(bars);
+        assertEquals(bars, stall.insets);
+        router.push(sort);
+        assertEquals(bars, sort.insets);
+        router.setInsets(Insets.NONE);
+        router.pop();
+        assertEquals(Insets.NONE, stall.insets, "and so has one that comes back");
+    }
+
     private final class FakeCards implements BackDispatcher.Cards {
         boolean showing;
 
@@ -122,6 +154,7 @@ class BackDispatcherTest {
         private final Actor actor = new Actor();
         private final ScreenRouter.Kind kind;
         int shown;
+        Insets insets;
 
         FakeScreen(ScreenRouter.Kind kind) {
             this.kind = kind;
@@ -138,7 +171,8 @@ class BackDispatcherTest {
         }
 
         @Override
-        public void setInsets(Insets insets) {
+        public void setInsets(Insets next) {
+            insets = next;
         }
 
         @Override

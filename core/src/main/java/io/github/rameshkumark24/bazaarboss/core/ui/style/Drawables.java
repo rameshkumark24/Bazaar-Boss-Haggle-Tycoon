@@ -41,6 +41,7 @@ public final class Drawables implements Disposable {
     private final NinePatch round4;
     private final NinePatch round8;
     private final NinePatch round24;
+    private final NinePatch border8;
     private final NinePatch top24;
     private final NinePatch shadow24;
     private final NinePatch shadowTop24;
@@ -58,6 +59,7 @@ public final class Drawables implements Disposable {
         round8 = roundPatch(Radius.R8, true);
         round24 = roundPatch(Radius.R24, true);
         top24 = roundPatch(Radius.R24, false);
+        border8 = borderPatch(Radius.R8);
         shadowExtent = (float) Math.ceil(3 * sigma() * SHADOW_PIXELS_PER_DP) / SHADOW_PIXELS_PER_DP;
         shadow24 = shadowPatch(Radius.R24, true);
         shadowTop24 = shadowPatch(Radius.R24, false);
@@ -77,6 +79,11 @@ public final class Drawables implements Disposable {
     /** A fill with this corner radius, in this colour. */
     public Drawable rounded(float radius, Color color) {
         return tint("rounded" + radius, patchFor(radius), color);
+    }
+
+    /** The selected item's border (DESIGN §2.4, §2.7, 11): 1 dp inside a radius-8 shape's edge, nothing within. */
+    public Drawable border(Color color) {
+        return tint("border", border8, color);
     }
 
     /** The bottom panel's fill: radius 24 on its top corners only, the exposed ones (component 8). */
@@ -176,6 +183,16 @@ public final class Drawables implements Disposable {
         float bottom = bottomRounded ? r : 0;
         return patch(region(() -> new Canvas(size, size)
                 .fillWhite(Shapes.roundRect(0, 0, size, size, r, r, bottom, bottom), 1)), corner);
+    }
+
+    /** A one-dp outline of a rounded shape, its middle empty: corners of the radius, edges that stretch. */
+    private NinePatch borderPatch(float radius) {
+        int corner = (int) Math.ceil(radius * density);
+        int size = 2 * corner + 1;
+        float r = radius * density;
+        return patch(region(() -> new Canvas(size, size).fillWhite(Shapes.minus(
+                Shapes.roundRect(0, 0, size, size, r),
+                Shapes.roundRect(density, density, size - density, size - density, r - density)), 1)), corner);
     }
 
     /**

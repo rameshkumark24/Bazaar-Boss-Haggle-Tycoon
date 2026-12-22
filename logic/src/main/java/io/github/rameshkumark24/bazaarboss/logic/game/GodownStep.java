@@ -11,11 +11,14 @@ public final class GodownStep {
     private final TurnRef turn;
     private final long cash;
     private final GodownView godown;
+    private final int freeSlot;
 
-    GodownStep(TurnRef turn, long cash, GodownView godown) {
+    /** @param freeSlot the first empty display slot, or -1 */
+    GodownStep(TurnRef turn, long cash, GodownView godown, int freeSlot) {
         this.turn = turn;
         this.cash = cash;
         this.godown = godown;
+        this.freeSlot = freeSlot;
     }
 
     public TurnRef turn() {
@@ -28,5 +31,10 @@ public final class GodownStep {
 
     public GodownView godown() {
         return godown;
+    }
+
+    /** Where "Put on display" puts an item: the first empty slot, or -1 with the display full (F9 AC4). */
+    public int freeSlot() {
+        return freeSlot;
     }
 }

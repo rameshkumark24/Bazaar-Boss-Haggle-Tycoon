@@ -1,4 +1,4 @@
-package io.github.rameshkumark24.bazaarboss.core.haggle;
+package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

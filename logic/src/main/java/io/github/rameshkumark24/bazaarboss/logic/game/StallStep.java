@@ -19,32 +19,29 @@ public final class StallStep {
     private final int dayNumber;
     private final DayPhase phase;
     private final GoalView goal;
-    private final List<Slot> slots;
-    private final List<Item> offDisplay;
     private final List<Waiting> waiting;
     private final boolean haggling;
+    private final boolean covered;
     private final String noticeLineId;
-    private final int found;
-    private final int foundOf;
+    private final Stock stock;
     private final boolean auctionAvailable;
     private final boolean auctionDone;
 
-    StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, List<Slot> slots,
-            List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId, int found,
-            int foundOf, boolean auctionAvailable, boolean auctionDone) {
+    /** @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18) */
+    StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, Stock stock,
+            List<Waiting> waiting, boolean haggling, boolean covered, String noticeLineId, boolean auctionAvailable,
+            boolean auctionDone) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
         this.dayNumber = dayNumber;
         this.phase = phase;
         this.goal = goal;
-        this.slots = Collections.unmodifiableList(slots);
-        this.offDisplay = Collections.unmodifiableList(offDisplay);
+        this.stock = stock;
         this.waiting = Collections.unmodifiableList(waiting);
         this.haggling = haggling;
+        this.covered = covered;
         this.noticeLineId = noticeLineId;
-        this.found = found;
-        this.foundOf = foundOf;
         this.auctionAvailable = auctionAvailable;
         this.auctionDone = auctionDone;
     }
@@ -91,12 +88,12 @@ public final class StallStep {
 
     /** Each display slot, in order: its item, or empty. */
     public List<Slot> slots() {
-        return slots;
+        return stock.slots;
     }
 
     /** The items in the godown and not on display, oldest first: what an empty slot can take (F6 AC2). */
     public List<Item> offDisplay() {
-        return offDisplay;
+        return stock.offDisplay;
     }
 
     /** The customers waiting, in the order they came. */
@@ -104,7 +101,7 @@ public final class StallStep {
         return waiting;
     }
 
-    /** Whether a haggle is open or a result is owed: the game is on the haggle screen, not the stall. */
+    /** Whether a haggle is open or its result is owed: the game is on the haggle screen, not the stall. */
     public boolean haggling() {
         return haggling;
     }
@@ -121,7 +118,7 @@ public final class StallStep {
 
     /** "Close for the day" is there: trading, between customers (DR40). */
     public boolean canClose() {
-        return phase == DayPhase.TRADING && !haggling;
+        return phase == DayPhase.TRADING && !covered;
     }
 
     /** A line to show once, its id in strings.csv, or null: a customer who left as they were served (HE-7). */
@@ -131,12 +128,41 @@ public final class StallStep {
 
     /** How many kinds of item the player has seen: the X of "Found X of 40" (F4 AC4). */
     public int found() {
-        return found;
+        return stock.found;
     }
 
     /** How many kinds there are: the 40 (F4). */
     public int foundOf() {
-        return foundOf;
+        return stock.foundOf;
+    }
+
+    /** How many items the player holds, on display or not: the stall's way into the godown says it (F9; Phase 18). */
+    public int held() {
+        return stock.held;
+    }
+
+    /** How many the godown takes before it's full (PRD §7.6). */
+    public int godownLimit() {
+        return stock.limit;
+    }
+
+    /** What the player has: the display, the rest of the godown, and the counts the stall shows of them. */
+    static final class Stock {
+        private final List<Slot> slots;
+        private final List<Item> offDisplay;
+        private final int held;
+        private final int limit;
+        private final int found;
+        private final int foundOf;
+
+        Stock(List<Slot> slots, List<Item> offDisplay, int held, int limit, int found, int foundOf) {
+            this.slots = Collections.unmodifiableList(slots);
+            this.offDisplay = Collections.unmodifiableList(offDisplay);
+            this.held = held;
+            this.limit = limit;
+            this.found = found;
+            this.foundOf = foundOf;
+        }
     }
 
     /** One display slot. */

@@ -2,10 +2,8 @@ package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -25,7 +23,7 @@ public final class ListRow extends Table {
     private static final float DIVIDER = 1;
 
     private final Styles styles;
-    private final ClickListener click;
+    private final TapListener click;
 
     /** @param onTap what the row does, or null for a row that only shows a value */
     public ListRow(Styles styles, CharSequence title, CharSequence caption, Runnable onTap) {
@@ -55,12 +53,7 @@ public final class ListRow extends Table {
             click = null;
             setTouchable(Touchable.disabled);
         } else {
-            click = new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    onTap.run();
-                }
-            };
+            click = new TapListener(onTap);
             addListener(click);
             setTouchable(Touchable.enabled);
         }

@@ -21,6 +21,8 @@ public final class ItemPicture extends WidgetGroup {
     public static final float LARGE = 72;
     /** In a list row (DESIGN §2.7, 11 and 14). */
     public static final float ROW = 40;
+    /** The gunny bag on the Reveal and in an empty godown (DESIGN §4; Phase 18). */
+    public static final float SACK = 96;
 
     private final Styles styles;
     private final PlatformServices platform;
@@ -50,6 +52,11 @@ public final class ItemPicture extends WidgetGroup {
             put(drawn, false);
         }
         return this;
+    }
+
+    /** Whether the drawing shows yet: false while the art worker is still making it. */
+    public boolean isDrawn() {
+        return shown != null;
     }
 
     @Override

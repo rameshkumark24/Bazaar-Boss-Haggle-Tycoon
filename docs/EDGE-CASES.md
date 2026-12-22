@@ -483,6 +483,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Unhandled:** the tap marks a Sort row as Scrap: the accident the two-screen split was meant to prevent (APP-FLOW §4). Sort's confirmation still lists the item, so nothing is lost silently.
 - **Should:** Sort ignores taps for its first 400 ms [A].
 - **Fix in:** `core`.
+- **Done** (*Phase 18*): `SortFlow` takes no tap, and no back, for its first 400 ms (`Motion.SORT_DEAF`); `SortFlowTest.theFirst400ms_takeNoTapAndNoBack`. A tap that lands then does nothing at all.
 - **Reproduce:** by hand: tap fast through a reveal.
 
 ### 3.6 DV · Device
@@ -553,7 +554,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the reply shows at the later of two moments: the animation's end, and "committed".
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell settings put global animator_duration_scale 0` (verified; reset with `1`), with the dev switch "slow commit 500 ms".
-- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
+- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
 
 DV-9 (TalkBack) is in §4.
 

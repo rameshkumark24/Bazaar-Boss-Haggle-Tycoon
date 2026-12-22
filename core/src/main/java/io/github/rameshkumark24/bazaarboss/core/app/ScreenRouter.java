@@ -10,8 +10,9 @@ import java.util.List;
 
 /**
  * The stack of screens (LLD §1.2; from Phase 7): the stall at the bottom (Phase 14), a customer's haggle pushed
- * over it, Inspect over the haggle (Phase 15), the morning's auction over it (Phase 17), and Settings over any of them; the newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
- * and take no taps, and keep their state for when they come back. What back does on each is
+ * over it, Inspect over the haggle (Phase 15), the morning's auction over it (Phase 17), then the lot it won (Phase 18), and
+ * Settings over any that opens it; the newer-save block a root of its own. Only the top screen is on its layer, so
+ * the ones under it draw nothing and take no taps, and keep their state for when they come back. What back does on each is
  * {@link BackDispatcher}'s; this only pushes and pops.
  */
 public final class ScreenRouter {
@@ -22,6 +23,11 @@ public final class ScreenRouter {
         HAGGLE,
         INSPECT,
         AUCTION,
+        /** A won lot coming out of its bag, then the same lot to sort (Phase 18). */
+        REVEAL,
+        SORT,
+        /** Inspect of one of the player's own items, over Sort or the godown (Phase 18). */
+        ITEM,
         SETTINGS,
         NEWER_SAVE
     }
@@ -42,6 +48,7 @@ public final class ScreenRouter {
     private final Group layer;
     private final List<Screen> stack = new ArrayList<>();
     private Runnable onChange = () -> { };
+    private Insets insets = Insets.NONE;
 
     /** Screens go on this layer, under the cards. */
     public ScreenRouter(Group layer) {
@@ -53,6 +60,15 @@ public final class ScreenRouter {
         onChange = action;
     }
 
+    /**
+     * The safe insets, told every frame. A screen that comes on top mid-frame, as Sort does after the Reveal, gets
+     * them at once: its first frame is never drawn under the status bar.
+     */
+    public void setInsets(Insets next) {
+        insets = next;
+        top().setInsets(next);
+    }
+
     /** This screen alone: any others go. Its own card, if it showed one as it was made, stays. */
     public void root(Screen screen) {
         for (Screen gone : stack) {
@@ -60,6 +76,7 @@ public final class ScreenRouter {
         }
         stack.clear();
         stack.add(screen);
+        screen.setInsets(insets);
         layer.addActor(screen.actor());
     }
 
@@ -68,6 +85,7 @@ public final class ScreenRouter {
         Check.state(!stack.isEmpty(), "a screen is pushed over another");
         top().actor().remove();
         stack.add(screen);
+        screen.setInsets(insets);
         layer.addActor(screen.actor());
         onChange.run();
     }
@@ -79,6 +97,7 @@ public final class ScreenRouter {
         }
         stack.remove(stack.size() - 1).actor().remove();
         Screen under = top();
+        under.setInsets(insets);
         layer.addActor(under.actor());
         onChange.run();
         under.shown();

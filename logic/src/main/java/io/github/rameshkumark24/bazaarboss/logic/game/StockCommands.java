@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Clues;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.GodownView;
 import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
@@ -34,7 +35,8 @@ public final class StockCommands {
     public GodownStep current(String categoryId, GodownView.Order order) {
         GameState state = game.state();
         return new GodownStep(game.turn(), state.player().cash(), GodownView.of(state.godown(), game.pack(),
-                categoryId, order, state.records().discovered().size()));
+                categoryId, order, state.records().discovered().size()),
+                new Display(state.godown(), game.pack().tuning().stall().displaySlots()).firstEmpty());
     }
 
     /** What Inspect shows of this item, or null: it's gone (APP-FLOW §1.8, 4). A query: it commits nothing. */

@@ -1,4 +1,4 @@
-package io.github.rameshkumark24.bazaarboss.core.stall;
+package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -11,9 +11,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 
 /**
  * The stall's scene (DESIGN §0): the awning's scalloped stripes over it, and the teak counter its display stands
- * on. Shapes in code, in the scene colours (DESIGN §8); they carry no words, so no contrast pair applies.
+ * on; a won lot comes out onto the same counter (Phase 18, when it moved here from core.stall). Shapes in code, in the scene colours (DESIGN §8); they carry no words, so no contrast pair applies.
  */
-final class Scenery {
+public final class Scenery {
 
     private Scenery() {
     }
@@ -22,7 +22,7 @@ final class Scenery {
      * The awning: stripes of scene-awning and scene-paper, each ending in a scallop. The stripes share the
      * width evenly, each at least 16 dp, so the scallops never squeeze.
      */
-    static final class Awning extends Widget {
+    public static final class Awning extends Widget {
 
         /** A stripe's narrowest, and its scallop's height: a radius-8 fill this tall is a half-round end. */
         static final float STRIPE = Space.S16;
@@ -31,7 +31,7 @@ final class Scenery {
 
         private final Styles styles;
 
-        Awning(Styles styles) {
+        public Awning(Styles styles) {
             this.styles = styles;
             setTouchable(Touchable.disabled);
         }
@@ -62,7 +62,7 @@ final class Scenery {
      * The counter: a teak top edge in scene-counter-edge, then its front in scene-counter, holding the display
      * slots. Its children sit inside it, 12 dp from its sides and below the edge.
      */
-    static final class Counter extends Table {
+    public static final class Counter extends Table {
 
         /** The top lip's height. */
         static final float EDGE = Space.S8;
@@ -73,7 +73,7 @@ final class Scenery {
          * 12 dp here and the slots' own 4 put them 16 dp inside the body on every side, so their radius-8 corners
          * sit concentric in its 24 (DESIGN §2.4).
          */
-        Counter(Styles styles) {
+        public Counter(Styles styles) {
             this.styles = styles;
             pad(EDGE + Space.S12, Space.S12, Space.S12, Space.S12);
         }
