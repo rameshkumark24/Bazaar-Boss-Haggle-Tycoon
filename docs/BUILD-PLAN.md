@@ -2366,7 +2366,7 @@ PROGRESS:
 
 ## Phase 18 — The Reveal, Sort and the godown
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (2026-12-22, branch `phase-18-reveal-sort-godown`)
 
 GOAL: A won lot empties from the gunny bag, item by item (the game's one motion moment), then Sort keeps or scraps each item behind one confirmation. The godown lists everything, with a filter, sorting and two kinds of empty state.
 
@@ -2407,6 +2407,20 @@ DEPENDS ON: Phases 17, 17a and 15 (*17a: doc check 7*).
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Branch:** `phase-18-reveal-sort-godown`, cut from `main` at `657e993` (Phase 17a merged, PR #34).
+- **The docs, checked before building:**
+  - TRD's saved `reveal` was `{lotSeq, nextIndex, decisions}`. It becomes `{lotSeq, itemIds}`, the items already out, in order: Sort needs their ids, and a load can check each against the lot. **Sort's marks aren't saved:** they're the screen's until confirmed, so a restart finds every item on Keep.
+  - Phase 17 put a won lot into the godown at the hammer. F5 wants each item in as it comes out, so that moves to the Reveal; `AuctionCommandsTest`'s won-lot case pinned the interim and changes with it. `SaveCodecTest` used the Reveal as its feature still to come.
+  - "An all-junk lot" (PRD §6, 6b): the game can't call a lot junk without giving away a fake nobody has inspected. So it's the player's call: with every item marked, the button reads "Scrap all for ₹X".
+- **The plan:**
+  1. **The Reveal in the rules and the save.** `auction.Reveal`; the hammer takes the price and starts it; `game.RevealCommands`: next, all. Each item is one commit: into the godown at its share of the price, and found (F4). It goes on display once kept (F6 AC8), after Sort. The save's invariants.
+  2. **Sort, scrap and the godown in the rules.** `stock.ScrapRules`, `RevealCommands.sort`, `game.StockCommands` (the list, a free Inspect, scrap), `stock.GodownView` (filter, order, `id` as the tiebreak). The limit moves to `tuning.json`'s top level, and buying from sellers reads it.
+  3. **The simulator's buy-to-scrap bot,** its report, and its gate in `check`.
+  4. **The Reveal and Sort screens,** with the gunny bag drawn in code.
+  5. **The godown screen,** Inspect for the player's own items, the stall's way in, "Godown full" on the haggle, and K28.
+  6. **The proof,** the docs, CURRENT STATE.
+- **Done:** nothing yet. **Left:** 1–6.
 
 ## Phase 19 — The kanakku, the goal and the tier-up
 
@@ -3405,7 +3419,7 @@ PROGRESS:
   - **M2's pace:** re-estimated at about 38 sessions, with its scope kept (Milestones; Sessions, below).
   - **The simulator learns the auction in Phase 20,** with a first pass at K26.
   - **The two local spike branches,** `spike/faces` and `spike/auction`, whose phases have merged, are deleted, as "How to use this file" says. Their answers are in LLD U11 and U12.
-- **Phase 17a is DONE** (2026-12-22) on `phase-17a-refactor`, waiting for its merge. K27 is fixed: a result outranks Pause in the auction, and an auction that opens without focus comes up paused. Every flow extends `core.app.ScreenFlow`, and `core.app.Screens` holds the screens' wiring. Nothing else a player sees changed. New, both low: K28 (the haggle's result over Settings) and K29 (the peek's pictures come a second late).
+- **Phase 17a is DONE** (2026-12-22) and in `main` (PR #34). K27 is fixed: a result outranks Pause in the auction, and an auction that opens without focus comes up paused. Every flow extends `core.app.ScreenFlow`, and `core.app.Screens` holds the screens' wiring. Nothing else a player sees changed. New, both low: K28 (the haggle's result over Settings) and K29 (the peek's pictures come a second late).
 - **Next:** Phase 18, the Reveal, Sort and the godown.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
