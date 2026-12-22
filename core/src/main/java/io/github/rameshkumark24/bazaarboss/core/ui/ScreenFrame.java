@@ -25,6 +25,8 @@ public abstract class ScreenFrame extends WidgetGroup {
 
     protected final Styles styles;
     /** The top bar: Pause, back or the gear on the left; the cash or the title. */
+    private static final float NOWHERE = -1;
+
     protected final Table top = new Table();
     /** The middle, scrolled up and down only. */
     protected final ScrollPane scroll;
@@ -33,6 +35,8 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The bar under the top one, outside the scroll, or null. */
     private WidgetGroup under;
     private Insets insets = Insets.NONE;
+    /** Where the middle goes back to once its new content has laid out, or {@link #NOWHERE}. */
+    private float kept = NOWHERE;
     /** The save's problem the banner shows, or null while saving works. */
     private SaveProblem saveShown;
     private Banner saveBanner;
@@ -113,8 +117,25 @@ public abstract class ScreenFrame extends WidgetGroup {
 
     /** The middle at its top at once, not eased there: a new customer, or a banner put there, is in sight. */
     protected final void scrollToTop() {
+        kept = NOWHERE;
         scroll.setScrollY(0);
         scroll.updateVisualScroll();
+    }
+
+    /**
+     * The middle where it is now, through the layout of content just rebuilt. A wrapped line is one line high until
+     * it knows its width, so a middle scrolled to its end was pulled up by the lines still to come.
+     */
+    protected final void keepScroll() {
+        kept = scroll.getScrollY();
+    }
+
+    @Override
+    public void validate() {
+        super.validate();
+        if (!needsLayout()) {
+            kept = NOWHERE;
+        }
     }
 
     @Override
@@ -146,6 +167,10 @@ public abstract class ScreenFrame extends WidgetGroup {
             under.validate();
         }
         scroll.validate();
+        if (kept != NOWHERE) {
+            scroll.setScrollY(kept);
+            scroll.updateVisualScroll();
+        }
         panel.validate();
         laidOut();
     }

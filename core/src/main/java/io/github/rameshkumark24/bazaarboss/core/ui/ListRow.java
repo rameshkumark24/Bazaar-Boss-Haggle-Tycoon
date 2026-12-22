@@ -102,7 +102,7 @@ public final class ListRow extends Table {
         if (end != null && getWidth() > 0) {
             float words = getWidth() - getPadLeft() - getPadRight() - end.getPrefWidth() - Space.S12
                     - (leading == null ? 0 : ItemPicture.ROW + Space.S12);
-            float needed = Math.max(title.oneLineWidth(), caption == null ? 0 : caption.widestWord());
+            float needed = Math.max(title.oneLineWidth(), caption == null ? 0 : caption.oneLineWidth());
             if (words >= needed != endBeside) {
                 endBeside = !endBeside;
                 build();

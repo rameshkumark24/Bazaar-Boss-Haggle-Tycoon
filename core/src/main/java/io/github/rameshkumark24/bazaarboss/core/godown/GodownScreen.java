@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
+import io.github.rameshkumark24.bazaarboss.core.ui.ListMiddle;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
@@ -67,7 +68,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
                 .expandX();
         top.add(purse).right();
 
-        Table middle = new Table();
+        Table middle = new ListMiddle(list);
         middle.top().left();
         errorRow = middle.add((Actor) null).growX();
         middle.row();
@@ -128,6 +129,8 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         applyControls();
         if (fromTop) {
             scrollToTop();
+        } else {
+            keepScroll();
         }
         invalidateHierarchy();
         invalidate();
