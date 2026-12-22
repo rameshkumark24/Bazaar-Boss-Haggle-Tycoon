@@ -2521,7 +2521,7 @@ PROGRESS:
 
 ## Phase 19a — Refactor: doc check 8's findings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (2026-12-22)
 
 GOAL: Before low cash, the loan and the specials add to them, split the two classes that every new screen and command grows, and fix the button that stays drawn pressed. Nothing else a player sees changes (*added by doc check 8, accepted by the owner, 2026-12-22*).
 
@@ -2551,6 +2551,13 @@ DEPENDS ON: Phase 19.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-22** on `phase-19a-refactor`, cut from `main` at `580662e` (PRs #36 to #39 merged).
+- **The plan** (no plan mode):
+  1. **JUnit 5.14.5:** the four `build.gradle` files; TRD §1.2's row and its source, T31.
+  2. **K24, the failing test first.** Found while reading libGDX 1.14.2's `Button.draw`: it does ask for another frame while the look outlives the finger, but at the end of its draw, after it has chosen its look. A look that ends in between stays drawn, which is why K24 came and went. The test presses a real `GameButton` and lets the look end in the middle of its draw, on a small fake of GL (`core.testing`). The fix: `GameButton` takes its look from `core.ui.TapListener`, as tiles, rows and slots have since Phase 18, which asks each time it's read.
+  3. **`core.app.Screens` and `Launch`:** `core.app.Flows` makes and holds every screen's flow, so neither class grows a field and a getter with each one; `core.app.ScreenLinks` holds what each flow opens and closes, in methods by the part of the day. `Launch.load` keeps the order of the launch, and starting the game from the load's outcome moves to a method of its own.
+  4. **`logic.game.Steps`,** package-private: `HaggleStep`, `StallStep`, the goal and the item a visit is about. `Game` keeps the turn, the commit, the save's health and the commands.
+  5. **The proof:** `check`, `wc -l` and the methods' lengths; then the same scripted walk on `main`'s build and this one, at M, compared pixel by pixel; the docs (LLD §1.1, §1.2, §2.4, §9, TRD §1.2, K24).
 
 ## Phase 20 — The floor: low cash, the loan and the simulator
 
