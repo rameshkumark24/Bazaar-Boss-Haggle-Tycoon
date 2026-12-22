@@ -45,13 +45,16 @@ public final class AuctionRules {
     /**
      * The morning's auction on this lot (F5 AC1): the peek starts. Each rival's budget is drawn, and their estimate
      * of the lot made from the peek alone (DR16), then fixed: it's shown after the hammer (DR19). Bidding opens at
-     * a share of the lot's worth as the peek shows it.
+     * a share of the lot's worth as the peek shows it, and never above the least either rival could have to spend, so a
+     * big lot isn't priced out of the room (Phase 20, K26). That least is the content's, not this morning's draw.
      */
     public static Auction open(long lotSeq, Lot lot, ContentPack pack, Rng rng) {
         Tuning.Auction tuning = pack.tuning().auction();
         long step = tuning.bidStep(0);
         List<RivalState> rivals = new ArrayList<>();
+        long leastBudget = Long.MAX_VALUE;
         for (RivalDef def : pick(pack.rivals(), rng)) {
+            leastBudget = Math.min(leastBudget, def.budgetMin());
             long range = def.budgetMax() - def.budgetMin();
             Check.arg(range < Integer.MAX_VALUE, def.id() + ": a budget's range fits a draw");
             long budget = Math.max(step, floorTo(def.budgetMin() + rng.nextInt((int) range + 1), step));
@@ -59,7 +62,8 @@ public final class AuctionRules {
             long estimate = Math.max(step, floorTo(Money.applyBp(peekWorth(lot, pack, def), Bp.WHOLE + error), step));
             rivals.add(new RivalState(def.id(), budget, estimate, false));
         }
-        long opening = Math.max(step, floorTo(Money.applyBp(peekWorth(lot, pack, null), tuning.openingBp()), step));
+        long share = Money.applyBp(peekWorth(lot, pack, null), tuning.openingBp());
+        long opening = Math.max(step, floorTo(Math.min(share, leastBudget), step));
         return new Auction(lotSeq, lot, rivals, opening, opening, Auction.NOBODY, tuning.peekMs(),
                 tuning.countdownMs(), AuctionStatus.PEEK, false);
     }

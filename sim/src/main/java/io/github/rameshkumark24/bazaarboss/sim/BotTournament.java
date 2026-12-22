@@ -70,22 +70,22 @@ public final class BotTournament {
     }
 
     /**
-     * {@code <content dir> <report.csv> <scrap report.csv>}: runs the tournament and the buy-to-scrap bot, writes both
-     * reports, and says whether DR11, DR11a and HE-2 hold.
+     * {@code <content dir> <reports dir>}: runs the tournament, the buy-to-scrap bot, the market days and the lots'
+     * prices, writes each one's report, and says whether DR11, DR11a, HE-2 and F11 AC4 hold.
      */
     public static void main(String[] args) throws IOException, ContentFormatException {
-        if (args.length != 3) {
-            throw new IllegalArgumentException("usage: BotTournament <content dir> <report.csv> <scrap report.csv>");
+        if (args.length != 2) {
+            throw new IllegalArgumentException("usage: BotTournament <content dir> <reports dir>");
         }
         File content = new File(args[0]);
+        File reports = new File(args[1]);
         ContentPack pack = ContentPackReader.fromSources(read(content, "items.json"), read(content, "customers.json"),
                 read(content, "rivals.json"), read(content, "teasers.json"),
                 read(content, "market.json"), read(content, "tuning.json"));
         long started = System.nanoTime();
         TournamentResult result = run(pack, SEEDS);
         long ms = (System.nanoTime() - started) / 1_000_000;
-        File report = new File(args[1]);
-        Files.write(report.toPath(), result.csv().getBytes(StandardCharsets.UTF_8));
+        File report = write(reports, "bot-tournament.csv", result.csv());
         System.out.println("BotTournament: " + Habits.ALL.size() + " bots, " + SEEDS
                 + " customers per type and direction, content " + pack.contentVersion() + ", in " + ms + " ms");
         System.out.print(result.table());
@@ -106,11 +106,23 @@ public final class BotTournament {
             System.exit(1);
         }
         BuyToScrap scrap = BuyToScrap.run(pack, SEEDS);
-        Files.write(new File(args[2]).toPath(), scrap.csv().getBytes(StandardCharsets.UTF_8));
+        write(reports, "buy-to-scrap.csv", scrap.csv());
         System.out.println(scrap.verdict());
-        if (!scrap.loses()) {
+        LotPrices lots = LotPrices.run(pack, LotPrices.LOTS);
+        write(reports, "lot-prices.csv", lots.csv());
+        System.out.println(lots.verdict());
+        MarketDays market = MarketDays.run(pack, MarketDays.GAMES, MarketDays.DAYS);
+        write(reports, "market-days.csv", market.csv());
+        System.out.println(market.verdict());
+        if (!scrap.loses() || !market.noDeadEnd()) {
             System.exit(1);
         }
+    }
+
+    private static File write(File reports, String name, String csv) throws IOException {
+        File report = new File(reports, name);
+        Files.write(report.toPath(), csv.getBytes(StandardCharsets.UTF_8));
+        return report;
     }
 
     static List<Direction> directions(CustomerTypeDef type) {

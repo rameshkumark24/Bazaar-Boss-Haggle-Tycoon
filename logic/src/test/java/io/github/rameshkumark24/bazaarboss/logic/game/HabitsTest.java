@@ -2,6 +2,8 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -11,6 +13,9 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
+import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
+import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -114,5 +119,19 @@ class HabitsTest {
         assertEquals(-1, table.legal(700), "the table's own price is Accept's job");
         assertSame(Habit.Move.ACCEPT, Habits.byId("creeper").next(buying(655, 650, false, false)));
         assertEquals(-1, selling(500, 505).legal(495), "selling, the mirror: nothing below the buyer's price");
+    }
+
+    /** In a real game a habit moves on what the screen shows, so its move is one the game's command takes (Phase 20). */
+    @Test
+    void inAGame_aHabitsMoveIsOneTheGameTakes() {
+        Game game = Saves.newGame(5, new RecordingSink());
+        long asked = game.haggle().current().haggle().priceOnTable();
+        assertSame(Habit.Move.ACCEPT, Habits.nextIn(game, Habits.byId("honest")));
+        Habit.Move offer = Habits.nextIn(game, Habits.byId("creeper"));
+        assertEquals(Habit.Move.Kind.OFFER, offer.kind());
+        assertTrue(offer.price() < asked, "buying, it offers less than the " + asked + " asked");
+        assertTrue(game.haggle().offer(game.turn(), offer.price()).isOk());
+        Play.leave(game);
+        assertThrows(IllegalArgumentException.class, () -> Habits.nextIn(game, Habits.byId("honest")));
     }
 }

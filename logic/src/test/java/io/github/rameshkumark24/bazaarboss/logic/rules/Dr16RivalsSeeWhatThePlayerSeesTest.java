@@ -44,6 +44,27 @@ class Dr16RivalsSeeWhatThePlayerSeesTest {
         }
     }
 
+    /**
+     * K26: bidding opens at the peek's share of the worth, or at the least the lower rival could have to spend if that's
+     * less, so a big lot always finds a bidder. The cap is the content's number, so it gives no rival's draw away.
+     */
+    @Test
+    void biddingOpensWithinEveryRivalsReach() {
+        long step = TUNING.bidStep(0);
+        int capped = 0;
+        for (long seed = 1; seed <= 500; seed++) {
+            Auction auction = Auctions.open(Rng.seeded(seed));
+            long least = Long.MAX_VALUE;
+            for (RivalState rival : auction.rivals()) {
+                least = Math.min(least, Auctions.PACK.rival(rival.rivalDefId()).budgetMin());
+                assertTrue(auction.openingBid() <= rival.budget(), "seed " + seed);
+            }
+            assertTrue(auction.openingBid() <= least, "seed " + seed + ": opened at " + auction.openingBid());
+            capped += auction.openingBid() == least - least % step ? 1 : 0;
+        }
+        assertTrue(capped > 50, "big lots opened at the cap: " + capped);
+    }
+
     @Test
     void dr16_aRivalNeverBidsPastTheirBudget() {
         int rivalBids = 0;
