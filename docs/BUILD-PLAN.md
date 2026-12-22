@@ -2440,7 +2440,7 @@ PROGRESS:
 
 ## Phase 19 — The kanakku, the goal and the tier-up
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (2026-12-22)
 
 GOAL: The day ends on the kanakku, a single screen: best deal first, tomorrow's teaser last. The goal bar fills only from haggled profit, starting at 20% (Periyappa's gift). Upgrading turns the stall into a shop, free, once.
 
@@ -2477,6 +2477,19 @@ DEPENDS ON: Phase 14.
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Branch:** `phase-19-kanakku-goal-tier-up`, cut from `phase-18-review-fix` (Phase 18's one review fix, not in `main` yet), so that merges first.
+- **Q7, decided by the owner (2026-12-22), as recommended:** after the shop, the showroom reads "Coming in an update", with no bar; the goal is "Find all 40 items", then "Beat your best deal (₹X)" with a line saying more of the bazaar arrives in updates.
+- **The docs, checked before building:**
+  - TRD clears the day's deals as the day ends, but a restart must come back to the kanakku (APP-FLOW §1.3). So the save's day gains a `kanakku`, only in the evening: a copy of the day's deals, what found-out fakes cost, and whether it's still open. The next morning clears it.
+  - PRD §6 row 8 names the kanakku's way out "Close for the day", and DR40 has since given that button to the trading stall. Here it's **Continue**.
+  - TRD's `TierDef`: v1 has two tiers and one step between them, so the numbers stay in `tuning.json`, as the auction's did for `MarketDef`. The shop's display slots join them: 6, against the stall's 4 [A, Q9].
+  - Phase 20's title says teasers, but its BUILD has none, and DR27 is in this phase's tests: they're built here.
+- **The plan:**
+  1. **The goal and the tier-up in the rules and the save.** `player.Tier`; `Goal`: when the upgrade is there, the upgrade, and the goals after the shop; `game.DayCommands`: upgrade, and its owed result; the shop's slots.
+  2. **The kanakku in the rules and the save.** `day.Kanakku`; found-out fakes (Q5); `day.Teasers` with `content/teasers.json`, chosen only when it can come true, and kept as the stall opens (DR27).
+  3. **The screens:** the kanakku, the tier-up card, the goal bar after the shop, and where the launch and back lead.
+  4. **The proof,** the docs, CURRENT STATE.
 
 ## Phase 20 — Low cash, Today's special, teasers, welcome back and regulars
 
@@ -3481,7 +3494,6 @@ PROGRESS:
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
 **Open questions that stop a phase until they're decided:**
-- Q7 (Phase 19)
 - Q9's numbers (Phases 20 and 29)
 - Q2, the reader (Phases 2, 26, 27)
 - Q16 (Phase 30): half answered in Phase 7
@@ -3526,7 +3538,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K27 | ~~A pause while the hammer's save is being written hides the auction's result~~ **Resolved in Phase 17a (2026-12-22):** a result closes Pause, and an auction that opens without focus comes up paused. Was: if the game loses focus or goes to the background while the hammer's own save is being written, Pause stays open over the result: the result card never shows, and after Resume every button on the auction is disabled. Back still goes to the stall, and a restart shows the result, since it's owed (LC-3). Nothing is lost: a won lot is paid for once and in stock. Also, by reading the code and not reproduced: focus lost while the auction is opening isn't kept, so the peek runs under the shade | Medium, rare | Doc check 7 (2026-12-22): a throwaway test on `AuctionFlow` left Pause open over the result | The window is one save, 8–20 ms at p95 on the emulators (LLD §6 row 1), and longer on a slow phone | Phase 17a |
 | K28 | ~~A haggle's result can open over Settings~~ **Resolved in Phase 18 (2026-12-22):** `HaggleScreen` holds the card while it's covered, and shows it on the way back. Was: if a haggle's result lands while Settings covers the haggle, its card opens over Settings, and Continue takes Settings away instead of the haggle, which is left with nothing to do until a restart. It needs the game paused while an offer is saving, then Settings tapped before that save lands | Low, very rare | Phase 17a (2026-12-22), by reading the code; reproduced in Phase 18 with a 4 s save | The window is one save, 8–20 ms at p95 on the emulators, and a focus change comes first. A restart shows the result, since it's owed (LC-3) | The next phase that touches `HaggleScreen`: hold its cards back while it's covered, as `AuctionScreen.onTop` does |
 | K29 | On the auction's first opening after a launch, the second rival's face and the peek's items are drawn about a second after the screen shows, so the 10-second peek starts with names and no pictures | Low | Phase 17a's proof (2026-12-22): 6 cold starts each on `main`'s build and this one, the same; missing about 0.8 s after the tap, there by about 1.6 s. The debug build on the emulator only | They're drawn on the art worker (TRD §4.10), so no frame waits for them, and each item's name and condition show at once | Phase 29, which measures a cheap phone: if it's slow there too, hold the peek's clock until its pictures are in |
-| K30 | On a very short screen at XL text, the auction's "Sold to you" card is taller than the screen's space: **Open the sack** hangs a few dp below the card's edge. It can still be tapped | Low | The Phase 18 review fix (2026-12-22), on the emulator made 316 × 498 dp (`shots/p18-review-follow.png`, the first frame) | No phone we target is that short: it was made up to force a scroll. Everything on the card can be read and tapped | Phase 23, with the other XL layouts (DV-2) |
+| K30 | On a very short screen at XL text, the auction's "Sold to you" card is taller than the screen's space: **Open the sack** hangs a few dp below the card's edge. It can still be tapped | Low | The Phase 18 review fix (2026-12-22), on the emulator made 316 × 498 dp (`shots/p18-review-follow.png`, the first frame) | That size was made up to force a scroll, and none of the test devices is that short. Everything on the card can be read and tapped | Phase 23, with the other XL layouts (DV-2) |
 
 ---
 
