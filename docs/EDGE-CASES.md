@@ -222,6 +222,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** repair what can be repaired (clear the reservation, move the item to the godown) and load. Reject only what can't be repaired: a bad CRC, unparseable JSON, an unknown format.
 - **Fix in:** `logic` — a repair list beside the invariants, each repair with a test.
 - **Reproduce:** a fixture for each state above. Each must load and play on.
+- **Phase 20:** a loan fully repaid but not yet null is now one of the repairs.
 
 #### SV-4 · A failed or partial write is taken for a good one — 12 · v1 · 3
 - **Trigger:** `File.renameTo` returns `false` and nobody checks. Or a write is cut short: **verified** with storage full, a 4 MB write stopped at 1.9 MB and left the partial file behind. Or, in the Windows desktop build, `renameTo` refuses to replace an existing file.
@@ -400,6 +401,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** every sale repays at least ₹1, or the rest of the loan if that's less (§5, F-6).
 - **Fix in:** `logic`. `sim`: the dead-end check includes "broke with a loan open".
 - **Reproduce:** a unit test: a loan open, then ten ₹4 sales.
+- **Phase 20, done:** `player.Loan` repays at least ₹1, or the rest if that's less (`Dr03PeriyappasLoanTest`, with ₹4 sales). The simulator plays broke with a loan open, and with no stock and less cash than any seller could take: no dead end in 12,800 market days (`F11Ac4NoDeadEndTest`).
 
 #### HE-10 · A promised price lands past the line — 8 · v1 · 4
 - **Trigger:** the "Last price?" firm price (DR13) or a call-back price (DR14), worked out from mood and then rounded, lands on the player's side of the walk-away price.
@@ -511,6 +513,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Fix in:** `core`. DESIGN §10's screenshots include this size.
 - **Reproduce:** `"$ADB" shell wm density 546` (verified; reset with `wm density reset`), Settings → Text size → XL, then six rounds.
 - **Phase 11 (2026-12-10), the history's half:** once the middle can't hold every round, the history keeps the last two under "Earlier offers", and a tap shows them all for the rest of the haggle (DESIGN §6). A new customer's haggle starts at the top of the middle: it had kept the last one's scroll, hiding the new face. Verified at `font_scale 1.3` and `wm density 546` (`shots/p11-xl-316dp-*.png`). The rest, the panel's height at that size and scaling down below 300 dp, is Phase 23's (BUILD-PLAN K14; it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3).
+- **Phase 20, modal cards:** a deal card with the loan's line, at XL text on 316 dp, was taller than the screen: its title went under the status bar and Continue under the navigation bar. A card's title and actions now stay, and what's between them scrolls (`core.ui.ModalCard`; `ModalCardTest`, failing first; `shots/p20-deal-repaid-xl-before.png` and `-xl.png`).
 
 #### DV-3 · Buttons under the system bars — 12 · v1 · 1, 12
 - **Trigger:** the game draws behind the status and navigation bars (TD-25). Edge-to-edge is forced on Android 15 and later but not on 7–14, the bars differ between 3-button and gesture navigation, and some phones have a camera cutout.
