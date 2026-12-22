@@ -34,7 +34,7 @@ public final class StallCommands {
 
     /** What the stall shows now. A query: it commits nothing. */
     public StallStep current() {
-        return game.stallStep(null);
+        return game.steps().stall(null);
     }
 
     /** "Open the stall" (F6 AC3): trading begins, today's customers are planned, and the first arrive (DR40). */
@@ -180,6 +180,6 @@ public final class StallCommands {
 
     private Outcome<StallStep> commit(String noticeLineId) {
         game.commit();
-        return Outcome.ok(game.stallStep(noticeLineId));
+        return Outcome.ok(game.steps().stall(noticeLineId));
     }
 }

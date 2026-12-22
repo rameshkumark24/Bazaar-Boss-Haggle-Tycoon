@@ -41,7 +41,7 @@ public final class HaggleCommands {
 
     /** What the screen shows now. A query: it commits nothing. */
     public HaggleStep current() {
-        return game.step();
+        return game.steps().haggle();
     }
 
     /** The player offers the slider's price (F2). */
@@ -135,7 +135,7 @@ public final class HaggleCommands {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         Visit visit = game.state().day().visit(haggle.visitId());
-        ItemDef item = game.itemOf(visit);
+        ItemDef item = game.steps().itemOf(visit);
         Long wanted = visit.wantsItemId();
         boolean found = wanted == null ? Clues.inspect(item, visit.brings()) != null
                 : Clues.inspect(item, game.state().godown().item(wanted)) != null;
@@ -159,7 +159,7 @@ public final class HaggleCommands {
         if (!game.haggleResultOwed()) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
-        String hint = game.step().hintId();
+        String hint = game.steps().haggle().hintId();
         if (hint != null) {
             game.state().noteHintSeen(hint);
         }
@@ -167,7 +167,7 @@ public final class HaggleCommands {
         Customers.arrive(game.state(), game.pack());
         StallCommands.endIfOver(game.state(), game.pack());
         game.commit();
-        return Outcome.ok(game.stallStep(null));
+        return Outcome.ok(game.steps().stall(null));
     }
 
     private Outcome<HaggleStep> offerNow(Haggle haggle, long rupees) {
@@ -181,7 +181,7 @@ public final class HaggleCommands {
             return Outcome.rejected(refused);
         }
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
-        boolean loved = type.loves(game.itemOf(visit).categoryId());
+        boolean loved = type.loves(game.steps().itemOf(visit).categoryId());
         return settle(visit, HaggleRules.respond(visit, haggle, personalityOf(visit), loved, pack.steps(), rupees));
     }
 
@@ -211,7 +211,7 @@ public final class HaggleCommands {
             boolean deal = response.kind() == Response.Kind.DEAL;
             Tuning.Reputation numbers = game.pack().tuning().reputation();
             boolean fakeSold = deal && visit.direction() == Direction.BUYS && BadFaith.soldKnownFake(
-                    state.godown().item(visit.wantsItemId()).knownFake(), game.itemOf(visit).scrapValue(),
+                    state.godown().item(visit.wantsItemId()).knownFake(), game.steps().itemOf(visit).scrapValue(),
                     response.price());
             boolean badFaith = fakeSold || BadFaith.in(visit, haggle);
             int change = badFaith || deal
@@ -235,7 +235,7 @@ public final class HaggleCommands {
             Customers.arrive(state, game.pack());
         }
         game.commit();
-        return Outcome.ok(game.step());
+        return Outcome.ok(game.steps().haggle());
     }
 
     /**

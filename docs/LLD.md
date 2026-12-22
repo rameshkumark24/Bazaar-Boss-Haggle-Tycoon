@@ -22,7 +22,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 
 | Pattern | Why not here |
 |---|---|
-| A dependency-injection framework | About 20 objects, wired by hand in one place (`BazaarBossGame.create`, with the save's in `core.app.Launch` since Phase 13a and the screens' in `core.app.Screens` since Phase 17a). Annotation processing slows the build, and reflection breaks under R8 (SV-1) |
+| A dependency-injection framework | About 20 objects, wired by hand in one place (`BazaarBossGame.create`, with the save's in `core.app.Launch` since Phase 13a, the screens' in `core.app.Screens` since Phase 17a and the flows' in `core.app.Flows` since Phase 19a). Annotation processing slows the build, and reflection breaks under R8 (SV-1) |
 | A repository per entity | There's one document (TD-04). One `SaveFiles` port covers it |
 | An event bus | It hides control flow. The only asynchronous edge is the save writer's callback, posted to the render thread |
 | A presenter or view-model per screen | The views `logic` returns already *are* the view-models. A second layer would copy them |
@@ -91,7 +91,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │                        content/pack.json · strings/{en,tanglish,hinglish}.json · fonts/<face>.{fnt,png} (one atlas per face, TD-36) · sfx/*.ogg
 ├─ logic/src/main/java/…/logic/
 │  ├─ kernel/  content/  stock/  player/  haggle/  auction/  day/  records/
-│  ├─ game/              Game · GameState · TurnRef · HaggleCommands · HaggleStep · RecordsCommands · OwedResult · SaveSink · SaveHealth · SaveProblem · NewGame
+│  ├─ game/              Game · GameState · TurnRef · HaggleCommands · HaggleStep · RecordsCommands · OwedResult · SaveSink · SaveHealth · SaveProblem · NewGame · Steps (Phase 19a: what the haggle's screen and the stall show now, out of `Game`; every other screen's step is made by its own commands)
 │  │                     the stall (Phase 14): StallCommands · StallStep · Customers (the line: arrivals, serving, HE-7)
 │  │                     the auction (Phase 17): AuctionCommands · AuctionStep
 │  │                     the habits and the lab (Phase 11): Habit · Habits · HabitTable · HabitMatch · HaggleLab · Replay
@@ -102,7 +102,7 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
 │  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
 ├─ core/src/main/java/…/core/
-│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: what each flow opens and closes, each screen made, the stack's rebuild, back's table) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
+│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: each screen made, the stack's rebuild, back's table) · ScreenLinks (Phase 19a: what each flow opens and closes, by the part of the day) · Flows (Phase 19a: every screen's flow, made once for the game) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a) · what more than one feature draws (Phase 18): GoodsRow (the item, its worth and the tag) · ClueList · Purse (the coin and the cash) · Scenery (the awning and the counter) · ScrapCard · ListMiddle (a middle with one long list, only its rows in view drawn) · SackPicture · DropIn (the reveal's falling item) · TapListener (a row's tap) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/  persist/  platform/
@@ -722,7 +722,7 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 |---|---|
 | Pixel-exact screenshots | Fonts and GPUs render slightly differently on the emulator and on phones, so pixel diffs would fail at random. For one person, a diff harness costs more than it catches. Screens are judged against the checklist instead. Revisit if a visual regression gets through twice |
 | How libGDX, Android, Play and AdMob themselves behave | We test how we use them, through the ports and fakes, not them |
-| Screen code in JVM unit tests | It needs a GL context, and libGDX's headless backend is a download (U18). Screens are kept thin, and the USER level covers them |
+| Screen code in JVM unit tests | It needs a GL context, and libGDX's headless backend is a download (U18). Screens are kept thin, and the USER level covers them. One component's behaviour can be tested, when a bug needs it: `core.testing.FakeGl` makes and draws one with GL calls that do nothing, and counts the frames asked for (*Phase 19a, `GameButtonTest`*) |
 | Load and scale | No server. Ten times the players changes nothing on a phone (TRD §12) |
 | One user seeing another's data | No users, no server. §7.2's boundary tests take its place |
 | TalkBack reading the game | A known limit (PRD §5). Only the one announcement is tested |
@@ -820,7 +820,7 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 **Adding a screen:**
 1. It has a row in APP-FLOW §1.8 and a reason in the PRD.
 2. A class in `core.<feature>`. It uses only views from `Game`, and only components from `core.ui`.
-3. All five states are designed (DESIGN §5), and back follows APP-FLOW §1.7. Its flow extends `core.app.ScreenFlow`; its open method, what opens it, and its row of back's table go in `core.app.Screens`.
+3. All five states are designed (DESIGN §5), and back follows APP-FLOW §1.7. Its flow extends `core.app.ScreenFlow` and is made in `core.app.Flows`; its open method and its row of back's table go in `core.app.Screens`, and what opens and closes it in `core.app.ScreenLinks` (*split in Phase 19a*).
 4. Its words are in `strings.csv`, in all three voices for anything a character says.
 5. A fixture for each state, and screenshots at M and XL, in both navigation modes. DESIGN §10 answered yes, all 16.
 
