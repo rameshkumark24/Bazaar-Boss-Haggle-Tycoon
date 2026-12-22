@@ -85,10 +85,15 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         return ScreenRouter.Kind.AUCTION;
     }
 
-    /** Back on top, Settings gone: the auction as it stands, its card shown again. */
+    /**
+     * On top: pushed, or back from Settings. The router cleared the cards as it changed screens, so none of this
+     * screen's is up any more, Pause included; the flow shows its card again (a restart's paused auction, F5 AC8).
+     */
     @Override
     public void shown() {
         card = null;
+        pauseUp = false;
+        leaveUp = false;
         flow.attach(this);
     }
 
