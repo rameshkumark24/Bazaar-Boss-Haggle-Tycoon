@@ -6,8 +6,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
@@ -37,6 +39,9 @@ final class StallMiddle extends Table {
 
         /** A customer waiting: serve them. */
         void waiting(long visitId);
+
+        /** The godown: everything the player holds (Phase 18). */
+        void godown();
     }
 
     /** Slots across the counter. */
@@ -58,6 +63,8 @@ final class StallMiddle extends Table {
     private final Table waiting = new Table();
     /** The customers' row: no height between customers, or outside trading. */
     private final Cell<Table> waitingRow;
+    /** The way into the godown, on the display's own line: always in view, however many wait (F9; Phase 18). */
+    private final GameButton godown;
 
     StallMiddle(Styles styles, PlatformServices platform, Taps taps) {
         this.styles = styles;
@@ -71,6 +78,7 @@ final class StallMiddle extends Table {
         nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
                 Palette.TEXT_MUTED);
         nothingToDisplay.setWrap(true, Align.left);
+        godown = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::godown);
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(slots).growX();
 
@@ -80,13 +88,18 @@ final class StallMiddle extends Table {
         add(day).left().padTop(Space.S16).row();
         add(reputation).growX().left().padTop(Space.S4).row();
         add(found).growX().left().padTop(Space.S4).row();
-        add(heading(Strings.DISPLAY)).left().padTop(Space.BETWEEN).row();
+        add(new ActionRow(true).button(heading(Strings.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
         row();
         waitingRow = add(waiting).growX();
         row();
         add().padBottom(Space.S16);
+    }
+
+    /** It rests while a card is up, and while a step saves. */
+    GameButton godownButton() {
+        return godown;
     }
 
     /** The error banner and the notice, in that order; either may be null. */
@@ -120,6 +133,7 @@ final class StallMiddle extends Table {
         List<StallStep.Waiting> line = step.trading() ? step.waiting() : Collections.<StallStep.Waiting>emptyList();
         showWaiting(line);
         waitingRow.padTop(line.isEmpty() ? 0 : Space.BETWEEN);
+        godown.setText(Strings.godown(step.held(), step.godownLimit()));
         invalidateHierarchy();
     }
 

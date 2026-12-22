@@ -127,7 +127,8 @@ public abstract class ScreenFrame extends WidgetGroup {
         float width = getWidth();
         float inner = width - left - right - 2 * Space.SIDE;
         panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
-        float panelHeight = heightAt(panel, width);
+        // A screen with nothing to put in its panel hides it, and the middle runs down to the bar's inset.
+        float panelHeight = panel.isVisible() ? heightAt(panel, width) : bottom;
         panel.setBounds(0, 0, width, panelHeight);
         float topHeight = top.getPrefHeight();
         top.setBounds(left + Space.SIDE, getHeight() - topInset - topHeight, inner, topHeight);

@@ -135,6 +135,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         skip.setBusy(busy, skip == tapped);
         close.setBusy(busy, close == tapped);
         gear.setBusy(busy, false);
+        content.godownButton().setBusy(busy, false);
     }
 
     @Override
@@ -186,6 +187,11 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void waiting(long visitId) {
         flow.serve(visitId, null);
+    }
+
+    @Override
+    public void godown() {
+        flow.goToGodown();
     }
 
     /** The panel by the day's phase: the morning's line and "Open the stall"; "Close for the day"; the evening. */
@@ -242,5 +248,6 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         skip.setDisabled(!open);
         close.setDisabled(!open || !step.canClose());
         gear.setDisabled(!open);
+        content.godownButton().setDisabled(!open);
     }
 }

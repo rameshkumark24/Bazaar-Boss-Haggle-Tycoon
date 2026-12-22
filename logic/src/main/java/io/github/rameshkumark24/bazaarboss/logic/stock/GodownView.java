@@ -54,17 +54,19 @@ public final class GodownView {
     private final Order order;
     private final int held;
     private final int limit;
+    private final boolean full;
     private final int found;
     private final int foundOf;
 
     private GodownView(List<OwnedItemView> items, List<Category> categories, Category filter, Order order, int held,
-            int limit, int found, int foundOf) {
+            int limit, boolean full, int found, int foundOf) {
         this.items = Collections.unmodifiableList(items);
         this.categories = Collections.unmodifiableList(categories);
         this.filter = filter;
         this.order = order;
         this.held = held;
         this.limit = limit;
+        this.full = full;
         this.found = found;
         this.foundOf = foundOf;
     }
@@ -101,8 +103,8 @@ public final class GodownView {
                 filter = category;
             }
         }
-        return new GodownView(shown, categories, filter, order, all.size(), pack.tuning().godownLimit(), found,
-                pack.items().size());
+        return new GodownView(shown, categories, filter, order, all.size(), pack.tuning().godownLimit(),
+                pack.tuning().godownFull(all.size()), found, pack.items().size());
     }
 
     private static Comparator<OwnedItemView> by(Order order) {
@@ -140,6 +142,11 @@ public final class GodownView {
     /** How many the godown takes before it's full (§7.6): a won lot may push past it. */
     public int limit() {
         return limit;
+    }
+
+    /** Whether it's at its limit or past it: no bid and no purchase until there's room (HE-8). */
+    public boolean full() {
+        return full;
     }
 
     /** How many kinds of item the player has found: the X of "Found X of 40" (F4 AC4). */

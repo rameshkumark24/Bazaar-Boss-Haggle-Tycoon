@@ -235,7 +235,8 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     }
 
     private void showOfferLabel() {
-        offer.setText(offerLabel(slider.isEnabled(), slider.value()));
+        offer.setText(view != null && view.godownFull() ? Strings.text(Strings.GODOWN_FULL)
+                : offerLabel(slider.isEnabled(), slider.value()));
     }
 
     /** The Offer button's label: the slider's price, or none when no offer is within reach (F2 AC3). */
@@ -243,8 +244,15 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         return canOffer ? Strings.price(Strings.OFFER, price) : Strings.text(Strings.OFFER_PLAIN);
     }
 
+    /**
+     * The result's card, once the screen is on top: one that lands while Settings covers it waits, and {@link #shown}
+     * brings it back (K28).
+     */
     private void openResult(ModalCard card) {
         pauseCard.gone();
+        if (getParent() == null) {
+            return;
+        }
         resultButton = (GameButton) card.findActor(Cards.ACTION);
         modals.show(card);
     }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealFlow;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
+import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
@@ -45,6 +46,7 @@ final class Launch {
     private AuctionFlow auction;
     private RevealFlow reveal;
     private SortFlow sort;
+    private GodownFlow godown;
     private ItemFlow item;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
@@ -109,8 +111,9 @@ final class Launch {
         auction = new AuctionFlow(game);
         reveal = new RevealFlow(game);
         sort = new SortFlow(game);
+        godown = new GodownFlow(game);
         item = new ItemFlow(game);
-        results.connect(game, flow, stall, auction, reveal, sort, item);
+        results.connect(game, flow, stall, auction, reveal, sort, godown, item);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
@@ -141,6 +144,11 @@ final class Launch {
 
     SortFlow sort() {
         return sort;
+    }
+
+    /** The godown's list, or null with no game (Phase 18). */
+    GodownFlow godown() {
+        return godown;
     }
 
     /** Inspect of one of the player's own items (Phase 18). */

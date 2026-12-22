@@ -193,6 +193,32 @@ public final class Strings {
     public static final String BACK_TO_LOT = "ui_back_to_lot";
     public static final String BACK_TO_GODOWN = "ui_back_to_godown";
     /** Items and Inspect (F4; Phase 15). "Found {n} of {total} items", on the stall (AC4). */
+    public static final String GODOWN = "ui_godown";
+    public static final String GODOWN_HOLDS = "ui_godown_holds";
+    public static final String HELD = "ui_held";
+    public static final String HELD_FULL = "ui_held_full";
+    public static final String MAKE_ROOM = "ui_make_room";
+    public static final String PAID = "ui_paid";
+    public static final String FILTER_TITLE = "ui_filter_title";
+    public static final String ALL_ITEMS = "ui_all_items";
+    public static final String ITEMS_ONE = "ui_items_one";
+    public static final String ITEMS_SOME = "ui_items_some";
+    public static final String ORDER_TITLE = "ui_order_title";
+    public static final String ORDER_NEWEST = "ui_order_newest";
+    public static final String ORDER_PAID = "ui_order_paid";
+    public static final String ORDER_CONDITION = "ui_order_condition";
+    public static final String TAKE_OFF_DISPLAY = "ui_take_off_display";
+    public static final String BUYERS_ASK = "ui_buyers_ask";
+    public static final String STAYS_IN_GODOWN = "ui_stays_in_godown";
+    public static final String DISPLAY_FULL = "ui_display_full";
+    public static final String WANTED = "ui_wanted";
+    public static final String GODOWN_EMPTY = "ui_godown_empty";
+    public static final String GODOWN_EMPTY_BODY = "ui_godown_empty_body";
+    public static final String BACK_TO_STALL = "ui_back_to_stall";
+    public static final String NO_MATCH = "ui_no_match";
+    public static final String NO_MATCH_ONE = "ui_no_match_one";
+    public static final String NO_MATCH_SOME = "ui_no_match_some";
+    public static final String CLEAR_FILTER = "ui_clear_filter";
     public static final String FOUND = "ui_found";
     public static final String INSPECT = "ui_inspect";
     public static final String CLUES = "ui_clues";
@@ -293,6 +319,16 @@ public final class Strings {
     /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
     public static String found(int found, int of) {
         return fill(count(FOUND, found), "total", Integer.toString(of));
+    }
+
+    /** "Godown: 12 of 60", the stall's way in (Phase 18). */
+    public static String godown(int held, int limit) {
+        return fill(count(GODOWN_HOLDS, held), "total", Integer.toString(limit));
+    }
+
+    /** "12 of 60 items", or, with no room left, "60 of 60 items: full" (F9; HE-8; Phase 18). */
+    public static String held(int held, int limit, boolean full) {
+        return fill(count(full ? HELD_FULL : HELD, held), "total", Integer.toString(limit));
     }
 
     public static String fill(String text, String placeholder, String value) {

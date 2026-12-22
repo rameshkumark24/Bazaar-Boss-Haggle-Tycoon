@@ -26,6 +26,7 @@ public final class ScreenRouter {
         /** A won lot coming out of its bag, then the same lot to sort (Phase 18). */
         REVEAL,
         SORT,
+        GODOWN,
         /** Inspect of one of the player's own items, over Sort or the godown (Phase 18). */
         ITEM,
         SETTINGS,

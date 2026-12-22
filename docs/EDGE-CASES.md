@@ -379,7 +379,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Trigger:** two waiting customers want the same displayed item, and the player sells it to one. Or, before serving the other, the player scraps it from the godown or takes it off display.
 - **Unhandled:** `ServeVisit` opens a haggle over an item that's gone: a crash, or a deal that sells nothing.
 - **Should:** `ServeVisit` checks again. The customer asks for another displayed item in the same category, or leaves quietly with a line and no reputation change.
-- **Phase 14:** the trigger can't happen in play: a buyer holds their item from the moment they arrive, so two never want the same one, and a held item can't be taken off display (Phase 18's scrapping must refuse it too). `Customers.serve` still checks, for a save that arrives otherwise: a buyer whose item another holds asks for another on display in the same category, and holds it; one whose item has gone leaves quietly, with "The customer left: what they wanted has gone." and no reputation change. A buyer keeps only the item's id, so once it's gone its category is unknown, and they leave. Tested by `StallCommandsTest`'s two `he7_` cases.
+- **Phase 14:** the trigger can't happen in play: a buyer holds their item from the moment they arrive, so two never want the same one, and a held item can't be taken off display (Phase 18's scrapping must refuse it too). `Customers.serve` still checks, for a save that arrives otherwise: a buyer whose item another holds asks for another on display in the same category, and holds it; one whose item has gone leaves quietly, with "The customer left: what they wanted has gone." and no reputation change. A buyer keeps only the item's id, so once it's gone its category is unknown, and they leave. Tested by `StallCommandsTest`'s two `he7_` cases. **Phase 18:** scrapping refuses a held item, and the godown's card for it offers only Inspect: "A customer waiting wants it. It stays put until they've gone."
 - **Fix in:** `logic`.
 - **Reproduce:** a unit test: two visits want item X; serve and close the first; serve the second.
 
@@ -389,7 +389,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a soft limit (§5, F-4). A won lot may push the godown past 60. At or over the limit, the bid button and walk-in purchases say "Godown full" until the player sells or scraps.
 - **Fix in:** `logic`, `core`.
 - **Reproduce:** a unit test from a state holding 58 items.
-- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. **Phase 18, the buying half, done:** at the limit a seller's haggle says "Godown full"; no offer, chip or Accept works, and Walk away does. Both halves ask `Tuning.godownFull` (`tuning.json`'s `godownLimit`). Selling is never stopped, since it makes room.
+- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. **Phase 18, the buying half, done:** at the limit a seller's haggle says "Godown full"; no offer, chip or Accept works, and Walk away does. The godown's own count says "60 of 60 items: full" and how to make room. Both halves ask `Tuning.godownFull` (`tuning.json`'s `godownLimit`). Selling is never stopped, since it makes room.
 
 #### HE-9 · The loan never clears — 8 · v1 · 10
 - **Trigger:** the repayment share (DR3) of a small sale rounds to ₹0: 10% of ₹4 is 40 paise.
@@ -903,7 +903,7 @@ The waitlist's bots are MS-1.
 | GT-2 | 4 | The Play account on the phone changes → owned cosmetics differ from the cached list | Re-query at every launch; owned is whatever Play says (TRD §4.6) | `core` | Switch accounts in the Play Store | Purchases |
 | MN-6 | 4 | A refunded theme is still equipped → a crash on the missing item, or the theme stays | Re-lock it at launch and fall back to the default theme (DR38) | `core` | A refunded test purchase | Purchases |
 | DV-9 | 3 | TalkBack is on. The game is one view, and a double tap presses its centre (from memory) → whatever sits there, such as Accept | No irreversible button at the exact centre; the one announcement (DESIGN §6) | `core` | Settings → Accessibility → TalkBack | v1 · 12 |
-| EF-2 | 2 | The last item is scrapped while a godown filter is on → "Nothing matches this filter" on an empty godown | "Empty" wins over "filtered" | `core` | Scrap the last item with a filter on | v1 · 9 |
+| EF-2 | 2 | The last item is scrapped while a godown filter is on → "Nothing matches this filter" on an empty godown | "Empty" wins over "filtered" | `core`. **Done (Phase 18):** `GodownView.empty` and `filteredToNothing` can't both be true; `GodownViewTest`, `GodownFlowTest`, and by hand on the emulator | Scrap the last item with a filter on | v1 · 9 |
 | TC-3 | 2 | Flying west moves the calendar day back by one → Today's special reads "back tomorrow" | Designed (DR26); nothing to build | — | `cmd alarm set-timezone America/Los_Angeles` (§7) | Designed |
 | AB-6 | 2 | Someone asks to remove an email address that isn't theirs | Reply to that address to confirm before deleting | owner | — | Owner |
 

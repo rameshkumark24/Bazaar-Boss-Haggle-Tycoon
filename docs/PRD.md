@@ -386,7 +386,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 1. Given items, then I can filter by category and sort by what I paid, by condition, or newest first [A].
 2. Given I've never had an item, then it says "Your godown is empty. Buy at the morning auction or from walk-in sellers."
 3. Given a filter that hides everything, then it says "Nothing matches this filter" with a Clear button.
-4. Given any item, then I can inspect it, put it on display, or scrap it from here.
+4. Given any item, then I can inspect it, put it on display, or scrap it from here. *An item a waiting customer wants can only be inspected until they've gone (HE-7; Phase 18).*
 
 **When it fails:** nothing to fail.
 

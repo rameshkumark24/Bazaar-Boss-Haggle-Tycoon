@@ -64,6 +64,25 @@ class GodownViewTest {
         assertFalse(empty.filteredToNothing());
     }
 
+    /** HE-8: full from its limit on, and a filter doesn't make room. */
+    @Test
+    void itsFull_atTheLimit_andPastIt_whateverTheFilter() {
+        int limit = PACK.tuning().godownLimit();
+        assertFalse(holding(limit - 1, null).full());
+        assertTrue(holding(limit, null).full());
+        assertTrue(holding(limit, "kitchen").full());
+        assertTrue(holding(limit + 1, null).full());
+        assertEquals(limit, holding(limit, "kitchen").limit());
+    }
+
+    private static GodownView holding(int items, String categoryId) {
+        List<OwnedItem> held = new ArrayList<>();
+        for (int id = 1; id <= items; id++) {
+            held.add(item(id, "brass_lamp", 3, 500));
+        }
+        return GodownView.of(new Godown(held), PACK, categoryId, GodownView.Order.NEWEST, 5);
+    }
+
     private GodownView view(String categoryId, GodownView.Order order) {
         return GodownView.of(godown, PACK, categoryId, order, 5);
     }

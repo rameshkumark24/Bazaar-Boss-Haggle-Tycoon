@@ -108,7 +108,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ text/  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/  persist/  platform/
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
 │                        auction/ (Phase 17): AuctionScreen · AuctionMiddle (the rivals, the lot, the price and the time bar) · AuctionCards · AuctionDisplay · AuctionFlow, the frame's clock and each tap, its step shown once saved (TapGuard); the won lot (Phase 18): RevealScreen · RevealDisplay · RevealFlow, the bag's pace · SortScreen · SortDisplay · SortFlow, the marks until they're confirmed · LotTile
-│                        godown/ (Phase 18): ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
+│                        godown/ (Phase 18): GodownScreen (the list) · GodownCards (its filter, order and item cards) · GodownDisplay · GodownFlow, the filter, the order and each command · ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
 │                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle)
 │                        stall/ (Phase 14): StallScreen (the hub; under the haggle in the router) · StallDisplay · StallMiddle · SlotTile · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
