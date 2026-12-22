@@ -2558,6 +2558,7 @@ PROGRESS:
   3. **`core.app.Screens` and `Launch`:** `core.app.Flows` makes and holds every screen's flow, so neither class grows a field and a getter with each one; `core.app.ScreenLinks` holds what each flow opens and closes, in methods by the part of the day. `Launch.load` keeps the order of the launch, and starting the game from the load's outcome moves to a method of its own.
   4. **`logic.game.Steps`,** package-private: `HaggleStep`, `StallStep`, the goal and the item a visit is about. `Game` keeps the turn, the commit, the save's health and the commands.
   5. **The proof:** `check`, `wc -l` and the methods' lengths; then the same scripted walk on `main`'s build and this one, at M, compared pixel by pixel; the docs (LLD §1.1, §1.2, §2.4, §9, TRD §1.2, K24).
+- **Item 1 done (2026-12-22), JUnit 5.14.5,** from Maven Central (released 2026-11-27), in the four modules with tests. All 872 tests pass on it: logic 448, core 219, tools 197, sim 8.
 
 ## Phase 20 — The floor: low cash, the loan and the simulator
 

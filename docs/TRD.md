@@ -153,7 +153,7 @@ Every row costs **₹0 at 1,000 players**: nothing here charges per player.
 | Sound | Sound effects made with jsfxr (the owner's own) or CC0, as OGG, played by libGDX `Sound` | F14, CR6 | — |
 | Content | CSV and JSON in git → a build-time validator → JSON assets (§4.4) | IDEA D3; F13 AC1; DR24 | — |
 | Android library | **AndroidX Core 1.17.0** — libGDX's Android backend already brings it in (verified 2026-11-24). We'll also use its FileProvider. It adds one app-private permission (TD-24) | F12, F18 — sharing without any storage permission | Apache-2.0 |
-| Tests | **JUnit 5.14.4**, the newest 5.x [T31] — used only in tests, never shipped. JUnit 6 exists but needs Java 17 | Unit tests, migration tests, guards | EPL-2.0, test-only (L-11) |
+| Tests | **JUnit 5.14.5**, the newest 5.x [T31] (*from 5.14.4 in Phase 19a, the owner's yes 2026-12-22*) — used only in tests, never shipped. JUnit 6 exists but needs Java 17 | Unit tests, migration tests, guards | EPL-2.0, test-only (L-11) |
 | Simulator | A plain Java program in the `sim` module, running the real `logic` | DR11, F11 AC4, Check 3 | — |
 | Desktop dev window | libGDX's LWJGL3 desktop backend — for development only, never shipped | Fast iteration on Windows; the haggle lab | — |
 | Source control | The existing private GitHub repo | — | Free |
@@ -996,7 +996,7 @@ All opened on 2026-11-24.
 | T28 | [libGDX JsonReader source](https://github.com/libgdx/libgdx/blob/master/gdx/src/com/badlogic/gdx/utils/JsonReader.java) | Integers are parsed with `Long.parseLong`; only numbers with a decimal point or exponent become doubles |
 | T29 | [Maven Central — gdx-platform 1.14.2 natives](https://repo1.maven.org/maven2/com/badlogicgames/gdx/gdx-platform/1.14.2/) | Native library jars of 70–85 KB per CPU type |
 | T30 | [Gradle — all versions](https://services.gradle.org/versions/all), [the 8.14.9 checksum](https://services.gradle.org/distributions/gradle-8.14.9-bin.zip.sha256) and [gradle.org's release checksums](https://gradle.org/release-checksums/) | 8.14.9 is the newest 8.x (built 2026-12-10); the newest overall is 9.9.4. SHA-256 `a74b0d61…4cb8ff`, the same on both hosts (checked 2026-12-22). Before it, 8.14.8 (built 2026-11-19), `94da8969…7af651` |
-| T31 | [Maven Central — JUnit BOM](https://repo1.maven.org/maven2/org/junit/junit-bom/maven-metadata.xml) | The newest 5.x is 5.14.4 (6.2.0-M1 is the newest overall) |
+| T31 | [Maven Central — JUnit BOM](https://repo1.maven.org/maven2/org/junit/junit-bom/maven-metadata.xml) | The newest 5.x is 5.14.5, released 2026-11-27 (6.2.0-M1 is the newest overall) |
 | T32 | [Google Maven — AGP versions](https://dl.google.com/android/maven2/com/android/tools/build/gradle/maven-metadata.xml) | 8.13.2 is the newest 8.13 patch |
 | T33 | [gdx-liftoff README](https://github.com/libgdx/gdx-liftoff/blob/master/README.md) | Setup is click-through only: Project Options → Next → Generate. No command-line mode |
 | T34 | [libGDX 1.14.2 — AndroidApplication](https://github.com/libgdx/libgdx/blob/1.14.2/backends/gdx-backend-android/src/com/badlogic/gdx/backends/android/AndroidApplication.java) and [AndroidApplicationConfiguration](https://github.com/libgdx/libgdx/blob/1.14.2/backends/gdx-backend-android/src/com/badlogic/gdx/backends/android/AndroidApplicationConfiguration.java) | `initialize()` always sets `FLAG_FULLSCREEN`. `useImmersiveMode` defaults to **true**; `useAccelerometer` and `useCompass` default to true |
