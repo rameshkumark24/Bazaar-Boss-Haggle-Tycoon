@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
@@ -19,6 +20,10 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
  * returns {@link Rejected#STALE_TURN} and changes nothing (IN-1), so a double tap borrows once.
  */
 public final class PlayerCommands {
+
+    /** The stall's notice once a cheap-seller day is chosen: strings.csv's line. */
+    static final String CHEAP_TODAY = "ui_cheap_notice_today";
+    static final String CHEAP_TOMORROW = "ui_cheap_notice_tomorrow";
 
     private final Game game;
 
@@ -58,14 +63,18 @@ public final class PlayerCommands {
         if (refused != null) {
             return Outcome.rejected(refused);
         }
-        game.state().day().sendCheapSellers();
+        DayState day = game.state().day();
+        day.sendCheapSellers();
         game.commit();
-        return Outcome.ok(game.steps().stall(null));
+        return Outcome.ok(game.steps().stall(day.phase() == DayPhase.MORNING ? CHEAP_TODAY : CHEAP_TOMORROW));
     }
 
-    /** The low-cash card, or null: the player isn't broke (F11 AC1, AC5). A query: it commits nothing. */
+    /**
+     * The low-cash card, or null: the player isn't broke (F11 AC1, AC5). A won lot still in its sack isn't stock yet,
+     * so nobody is called broke before it's sorted. A query: it commits nothing.
+     */
     LowCashView lowCash() {
-        return broke() ? view() : null;
+        return broke() && game.state().day().reveal() == null ? view() : null;
     }
 
     private LowCashView view() {

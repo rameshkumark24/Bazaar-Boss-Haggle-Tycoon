@@ -65,6 +65,13 @@ class CardsTest {
         assertEquals("₹140 below market", Cards.marketLine(true, 140, false));
     }
 
+    /** F11 AC2: a sale says what of it went to the loan, and what's left, or that it's all paid back (Phase 20). */
+    @Test
+    void aSaleSaysWhatItPaidBack_andWhatsLeft() {
+        assertEquals("₹84 went to Periyappa’s loan. ₹556 still to pay back.", Cards.loanLine(84, 556));
+        assertEquals("₹1 went to Periyappa’s loan. It’s all paid back.", Cards.loanLine(1, 0));
+    }
+
     /** F2 AC13: the result names who's waiting, and which way their deal goes, from their side. */
     @Test
     void whoComesNextSaysWhichWayTheirDealGoes() {

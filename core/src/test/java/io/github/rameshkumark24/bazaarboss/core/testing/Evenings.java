@@ -40,6 +40,24 @@ public final class Evenings {
         return resumed(dir, withHeader(full), sink);
     }
 
+    /**
+     * Day 1's evening at the stall, the kanakku read, with nothing in the godown and this much cash: broke under ₹500
+     * (F11; Phase 20). Closing the kanakku is this game's first commit.
+     */
+    public static Game broke(File dir, long cash, SaveSink sink) {
+        byte[][] last = new byte[1][];
+        first((seq, document) -> last[0] = document);
+        String document = new String(last[0], StandardCharsets.UTF_8);
+        String json = document.substring(document.indexOf('\n') + 1)
+                .replaceFirst("\"cash\":\\d+", "\"cash\":" + cash)
+                .replaceFirst("\"godown\":\\[.*?\\],\"day\"", "\"godown\":[],\"day\"");
+        Game game = resumed(dir, withHeader(json), sink);
+        if (!game.day().close(game.turn()).isOk() || game.stall().current().lowCash() == null) {
+            throw new AssertionError("₹" + cash + " and nothing to sell should be broke, back at the stall");
+        }
+        return game;
+    }
+
     /** The game this save holds, loaded as a launch loads it. */
     public static Game resumed(File dir, byte[] save, SaveSink sink) {
         SaveFolder folder = new SaveFolder(dir);

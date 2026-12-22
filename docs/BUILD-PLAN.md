@@ -2635,6 +2635,12 @@ PROGRESS:
   - **K26:** `sim.LotPrices` measured the rivals alone. Small lots went for 82% of their worth, big ones for 31%, and 38% of the big ones didn't sell. The opening bid is now capped at the lower rival's least budget, and the rivals pay about half of what they think a lot is worth: 53%, 45% and 27%, with none unsold.
   - **The plan was wrong about the direction.** It meant to make lots dearer, about 60–65% of their worth. Every dearer set of rivals slowed the shop down, and it's already too slow, so they went the other way. The pace itself is K31, for Phase 29.
   - **One existing test changed:** `Dr19EstimatesAfterTheHammerTest`'s player bid once, and won only when a lot had opened above both rivals. A rival always answers now, so that player bids until the lot is theirs. No assertion changed.
+- **Item 3 — done:** the screens.
+  - `core.stall.LowCashCards`: the three ways out, then the loan's terms. A way that can't be taken rests and says why. `StallFlow` keeps which card is up, so a screen made again shows the same one.
+  - On the stall: "Periyappa can help" while broke, "Periyappa's loan: ₹556 left" while one is open, and a notice once a cheap-seller day is set. On the deal card: what the sale paid back, and what's left.
+  - A won lot still in its sack isn't stock yet, so nobody is called broke before it's sorted.
+  - Tests: `LowCashFlowTest` (7), and one more in `CardsTest`. No existing assertion changed.
+  - Seen on the emulator: with storage full, a double tap on "Take the loan" gave one ₹1,000 loan and the banner; the next save, with space again, had it, byte for byte the same after a restart.
 
 ## Phase 20a — Reasons to come back: Today's special, welcome back and regulars
 

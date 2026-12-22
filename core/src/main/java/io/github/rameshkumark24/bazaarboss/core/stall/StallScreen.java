@@ -52,6 +52,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     private StallStep step;
     private Banner notice;
+    /** The low-cash card that's up, or null (F11; Phase 20). */
+    private ModalCard lowCash;
 
     /** @param onSettings the gear: the app pushes Settings over the stall */
     public StallScreen(Styles styles, StallFlow flow, PlatformServices platform, ModalQueue modals,
@@ -108,6 +110,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     /** Back on top, the haggle or Settings gone: the stall as it stands. */
     @Override
     public void shown() {
+        lowCash = null;
         flow.attach(this);
     }
 
@@ -136,12 +139,32 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         close.setBusy(busy, close == tapped);
         gear.setBusy(busy, false);
         content.godownButton().setBusy(busy, false);
+        content.helpButton().setBusy(busy, false);
+        GameButton action = lowCash == null ? null : (GameButton) lowCash.findActor(LowCashCards.ACTION);
+        if (action != null) {
+            action.setBusy(busy, action == tapped);
+        }
     }
 
     @Override
     public void saveHealth(SaveHealth health) {
         if (saveHealthChanged(health)) {
             showBanners();
+        }
+    }
+
+    /** The ways out when broke, or the loan's terms (F11). While another screen covers the stall, it waits. */
+    @Override
+    public void showCard(StallFlow.Card which) {
+        if (which == null) {
+            if (lowCash != null) {
+                lowCash = null;
+                hideCard();
+            }
+        } else if (getParent() != null && !step.kanakkuOpen()) {
+            lowCash = which == StallFlow.Card.WAYS_OUT ? LowCashCards.ways(styles, step.lowCash(), flow)
+                    : LowCashCards.terms(styles, step.lowCash(), flow);
+            showCard(lowCash);
         }
     }
 
@@ -192,6 +215,11 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void godown() {
         flow.goToGodown();
+    }
+
+    @Override
+    public void help() {
+        flow.help();
     }
 
     /** The panel by the day's phase: the morning's line and "Open the stall"; "Close for the day"; the evening. */
@@ -249,5 +277,6 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         close.setDisabled(!open || !step.canClose());
         gear.setDisabled(!open);
         content.godownButton().setDisabled(!open);
+        content.helpButton().setDisabled(!open);
     }
 }

@@ -81,6 +81,10 @@ final class Screens {
         } else {
             openStall();
             openWhereTheSaveSays();
+            if (router.top() == stallScreen) {
+                // Nothing over it: its own card, as when it comes back on top (broke at a restart, F11).
+                stallScreen.shown();
+            }
             if (stood.contains(ScreenRouter.Kind.SETTINGS)) {
                 openSettings();
             }

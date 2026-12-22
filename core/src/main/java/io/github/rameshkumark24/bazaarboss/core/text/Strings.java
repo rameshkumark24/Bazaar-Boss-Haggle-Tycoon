@@ -194,6 +194,32 @@ public final class Strings {
     public static final String ESTIMATE = "ui_estimate";
     public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
+    // Low cash and Periyappa's loan (PRD F11; Phase 20).
+    public static final String PERIYAPPA_CAN_HELP = "ui_periyappa_can_help";
+    public static final String LOW_CASH = "ui_low_cash";
+    public static final String LOW_CASH_BODY = "ui_low_cash_body";
+    public static final String LOAN = "ui_loan";
+    public static final String LOAN_MORE = "ui_loan_more";
+    public static final String LOAN_ROW = "ui_loan_row";
+    public static final String LOAN_OPEN = "ui_loan_open";
+    public static final String LOAN_SHARE = "ui_loan_share";
+    public static final String LOAN_FREE = "ui_loan_free";
+    public static final String LOAN_ONCE = "ui_loan_once";
+    public static final String LOAN_JOINS = "ui_loan_joins";
+    public static final String TAKE_LOAN = "ui_take_loan";
+    public static final String LOAN_LEFT = "ui_loan_left";
+    public static final String LOAN_REPAID = "ui_loan_repaid";
+    public static final String LOAN_STILL = "ui_loan_still";
+    public static final String LOAN_CLEARED = "ui_loan_cleared";
+    public static final String SCRAP_WAY = "ui_scrap_way";
+    public static final String SCRAP_WAY_BODY = "ui_scrap_way_body";
+    public static final String NOTHING_TO_SCRAP = "ui_nothing_to_scrap";
+    public static final String CHEAP_DAY = "ui_cheap_day";
+    public static final String CHEAP_TODAY = "ui_cheap_today";
+    public static final String CHEAP_TOMORROW = "ui_cheap_tomorrow";
+    public static final String CHEAP_SET_TODAY = "ui_cheap_set_today";
+    public static final String CHEAP_SET_TOMORROW = "ui_cheap_set_tomorrow";
+    public static final String CHEAP_NO_CASH = "ui_cheap_no_cash";
     // The Reveal and Sort (PRD F5; Phase 18).
     public static final String REVEAL_TITLE = "ui_reveal_title";
     public static final String REVEAL_LEFT = "ui_reveal_left";
