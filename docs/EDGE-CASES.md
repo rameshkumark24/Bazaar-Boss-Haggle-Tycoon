@@ -359,6 +359,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** each tick advances the countdown by at most 100 ms [A]. A stall slows the auction down; it never skips it.
 - **Fix in:** `core` clamps the time it passes; `logic` rejects a larger step in tests.
 - **Reproduce:** the dev switch "stall one frame for 2 s" (§6) during bidding, on the LowEnd_A9 virtual device.
+- **Phase 16 (the spike), done:** on `LowEnd_A9`, a 2 s frame moved the clamped countdown 0.10 s, 16 times of 16, with no bid in that step (LLD U11). The real auction builds the clamp in `core` and the test in `logic` (Phase 17).
 
 #### HE-6 · A tap in the hammer's frame, and a resumed auction that ends at once — 9 · v1 · 8
 - **Trigger:** (a) the player's bid and the countdown's last tick land in the same frame. (b) The game died with 0.3 s left, and F5 AC8 resumes the auction paused, with that 0.3 s.
