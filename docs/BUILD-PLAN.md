@@ -2232,6 +2232,10 @@ PROGRESS:
   3. **The numbers**, through `System.out` (a build that isn't debuggable logs nothing through libGDX, Phase 8a): every second, the p95 and the longest of the render's CPU time (`FrameTimes`, act and draw) and of the time between frames (GPU and the buffer swap included), over the last 300 frames, the stalled frame left out and counted on its own.
   4. **Measure on `LowEnd_A9`:** 3 runs of 60 s each, in the debug build and in one planted with `debuggable = false` and compiled, as Phase 10 did. **The borrowed phone:** the owner's, if it's in hand (TD-23).
   5. **The answer:** LLD §10's U11 row, dated, with the evidence; TRD §0.4's frame-time row and EDGE-CASES HE-5 if the numbers change them. Then delete nothing: `spike/auction` stays local and unmerged.
+- **Items 1–3 done (2026-12-22), on `spike/auction` (local, `394ac8b`):** `core.spike.AuctionSpike` behind `--ez auctionSpike true`, read by the debug launcher's hook. The game under it is hidden, since the router takes the screen under a pushed one off the stage, so only the auction draws, as it will. Rivals' budgets ₹1,000–1,600, ₹50 a bid, about 0.6 bids a second each, a 5 s countdown; a new lot at each hammer.
+- **A rehearsal, not the answer** (`Medium_Phone_API_36.1`, the PC's emulator, density 2.625, a 252 px face; the debug build, interpreted): between frames p95 19.9–21.0 ms, longest 27–36 ms; the CPU's render p95 9.8–11.5 ms. Both stalls: the frame took 2,008–2,009 ms, the step was 100 ms, and the countdown went 1.48 → 1.38 s and 0.65 → 0.55 s, no bid in that step: the stall slowed the auction, it didn't skip it, even with under a second left. The first try drew the game under the spike too, at p95 25–31 ms between frames: hiding it is what the real auction's screen gives.
+- **Waiting on the owner:** (a) `LowEnd_A9` is running already, as `emulator-5562`, and wasn't started in this session, so it isn't touched without the owner's yes; (b) the borrowed phone, if it's in hand.
+- **Left:** item 4 (the measurements on `LowEnd_A9`, debuggable and not, and the borrowed phone), item 5 (U11's answer).
 
 ## Phase 17 — The auction
 
