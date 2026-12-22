@@ -161,6 +161,7 @@ public final class Strings {
     public static final String RIVAL_PAID = "ui_rival_paid";
     public static final String NOBODY_BID = "ui_nobody_bid";
     public static final String ESTIMATE = "ui_estimate";
+    public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
     /** Items and Inspect (F4; Phase 15). "Found {n} of {total} items", on the stall (AC4). */
     public static final String FOUND = "ui_found";

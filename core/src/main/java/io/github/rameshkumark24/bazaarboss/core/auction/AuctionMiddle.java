@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
+import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -20,7 +21,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -42,7 +42,7 @@ final class AuctionMiddle extends Table {
     private final List<RivalTile> rivals = new ArrayList<>();
     private final DfLabel lotLine;
     private final Table lotItems = new Table();
-    private final DfLabel priceLabel;
+    private final PriceTag priceTag;
     private final DfLabel leaderLine;
     private final DfLabel clockLabel;
     private final Bar bar;
@@ -74,12 +74,18 @@ final class AuctionMiddle extends Table {
         add(lotLine).growX().left().padTop(Space.BETWEEN).row();
         lotItems.top().left();
         add(lotItems).growX().left().row();
-        priceLabel = label("", Type.PRICE, Palette.TEXT);
-        add(priceLabel).left().padTop(Space.BETWEEN).row();
+        // The price on the bazaar's price tag (component 4; DESIGN §10, 15), and the countdown on its row, so at XL
+        // text on a small phone the clock is in view with the price, not below the fold (§10, 12; Phase 17's proof).
+        priceTag = new PriceTag(styles);
+        priceTag.setCaption(Strings.text(Strings.PRICE_NOW));
+        clockLabel = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
+        Table priceRow = new Table();
+        priceRow.add(priceTag).left().bottom();
+        priceRow.add().expandX();
+        priceRow.add(clockLabel).right().bottom().padLeft(Space.S16);
+        add(priceRow).growX().padTop(Space.BETWEEN).row();
         leaderLine = label("", Type.BODY, Palette.TEXT_MUTED);
         add(leaderLine).growX().left().padTop(Space.S4).row();
-        clockLabel = label("", Type.TITLE, Palette.TEXT);
-        add(clockLabel).left().padTop(Space.S16).row();
         bar = new Bar(styles);
         add(bar).growX().height(BAR_HEIGHT).padTop(Space.S8).row();
     }
@@ -107,7 +113,7 @@ final class AuctionMiddle extends Table {
             rivals.get(i).show(view.rivals().get(i));
         }
         showLot(view);
-        priceLabel.setText(IndianNumberFormat.rupees(view.price()));
+        priceTag.setAmount(view.price());
         leaderLine.setText(leaderLine(view));
         tenthShown = -1;
         secondShown = -1;

@@ -300,6 +300,7 @@ ui_you_paid_lot,You paid {price} for the lot.,,,48,"The auction’s result, won 
 ui_lot_into_godown,{n} items went into your godown.,,,48,"A won lot, until the Reveal (Phase 18) (F5 AC5, Phase 17)"
 ui_rival_paid,{rival} paid {price}.,,,48,"The auction’s result, a rival won (F5 AC4, Phase 17)"
 ui_nobody_bid,Nobody bid on the lot.,,,40,"The auction’s result: nobody bid (F5 AC4, Phase 17)"
+ui_price_now,Price now,,,24,"The auction’s price tag caption (F5; DESIGN §10, 15; Phase 17)"
 ui_estimate,{rival} thought it worth {price}.,,,56,"Each rival’s estimate, after the hammer (DR19, Phase 17)"
 ui_leave_game,Leave game,,,16,"Leave card’s button: the game closes (F15 AC6, Phase 14)"
 ui_found,Found {n} of {total} items,,,32,"The stall, under the reputation: the kinds of item seen, each counted once (F4 AC4, Phase 15)"
