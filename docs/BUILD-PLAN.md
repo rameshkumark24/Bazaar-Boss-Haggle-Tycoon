@@ -2318,7 +2318,7 @@ PROGRESS:
 
 ## Phase 17a — Refactor: doc check 7's findings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Before the Reveal, Sort and the godown add three more screens, fix the one bug the auction shipped with, and take out what's now written three times. Nothing else a player sees changes (*added by doc check 7, accepted by the owner, 2026-12-22*).
 
@@ -2347,6 +2347,13 @@ DEPENDS ON: Phase 17.
 PLAN MODE: No.
 
 PROGRESS:
+- **Started 2026-12-22** on `phase-17a-refactor`, cut from `main` at `49883a0` (doc check 7 merged, PR #33).
+- **The plan** (no plan mode):
+  1. **K27, the failing tests first,** in `AuctionFlowTest`: a pause while the hammer's commit is in flight still ends on the result, Pause gone; and focus lost while the auction is opening brings the peek up paused. Then the fix in `AuctionFlow`: `show` closes Pause when a result comes, as `HaggleFlow.show` does; `pause` reaches an auction that's opening, and `begin` reads whether it's paused from the game, as a restart does. In `AuctionScreen`, a card waits while Settings covers the screen (`shown` brings it), so a result can't open over Settings.
+  2. **`core.app.ScreenFlow`,** the three flows' base: the game, the display, the tap guard, `saved`, `saveFailed`, busy and the busy check, once. Its `Display` holds the two methods every screen's display repeats. `submit` stays in each: they differ (the auction shows the latest step, not its own).
+  3. **`core.app.Screens`:** what each flow opens and closes, the methods that build each screen, the router, the cards, back's table and the rebuild of the stack. `BazaarBossGame` keeps the lifecycle, the stage, the styles, the frame and the dev hook.
+  4. **The proof:** `check`, the greps and `wc -l`, then the emulator at M against Phase 15a's and 17's screenshots; the docs (LLD §1.2, §2.4, §5, §9; EDGE-CASES LC-6, HE-6).
+- **Done:** nothing yet. **Left:** items 1–4.
 
 ## Phase 18 — The Reveal, Sort and the godown
 
