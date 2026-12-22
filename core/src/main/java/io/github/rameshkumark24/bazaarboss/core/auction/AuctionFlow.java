@@ -35,7 +35,7 @@ public final class AuctionFlow implements TapGuard.Display, SaveResults.Flow {
         this.game = game;
         if (game.inAuction()) {
             shown = game.auction().current();
-            pauseOpen = shown.auction() != null && shown.auction().paused();
+            pauseOpen = pausedInGame();
         }
     }
 
@@ -53,9 +53,9 @@ public final class AuctionFlow implements TapGuard.Display, SaveResults.Flow {
         return shown;
     }
 
-    /** The stall opened the auction, once saved: it shows from its peek. */
+    /** The stall opened the auction, once saved: it shows from its peek, paused if focus went meanwhile (LC-6). */
     public void begin() {
-        pauseOpen = false;
+        pauseOpen = pausedInGame();
         leaveOpen = false;
         showLatest();
     }
@@ -117,10 +117,15 @@ public final class AuctionFlow implements TapGuard.Display, SaveResults.Flow {
 
     /**
      * Pause: its button, back's Pause, or the game losing focus or going to the background (F5 AC8; LC-6). The auction
-     * itself pauses, and is saved paused. It answers the game, not a tap, so it takes the game's turn.
+     * itself pauses, and is saved paused. It answers the game, not a tap, so it takes the game's turn. One still
+     * opening, its commit on the way, pauses too, and {@link #begin} brings it up paused.
      */
     public void pause() {
-        if (shown == null || shown.auction() == null) {
+        if (shown == null) {
+            pauseGame();
+            return;
+        }
+        if (shown.auction() == null) {
             return;
         }
         pauseOpen = true;
@@ -220,6 +225,12 @@ public final class AuctionFlow implements TapGuard.Display, SaveResults.Flow {
         return guard.isBusy();
     }
 
+    /** Whether the game's auction is running and paused: how it comes back after a restart, and comes up. */
+    private boolean pausedInGame() {
+        AuctionView auction = game.auction().current().auction();
+        return auction != null && auction.paused();
+    }
+
     private void pauseGame() {
         if (game.inAuction() && game.auction().current().auction() != null
                 && !game.auction().current().auction().paused()) {
@@ -272,6 +283,13 @@ public final class AuctionFlow implements TapGuard.Display, SaveResults.Flow {
 
     private void show(AuctionStep step) {
         shown = step;
+        // A result outranks Pause, as in the haggle: the hammer's commit landed while paused (K27), and it shows.
+        if (pauseOpen && step.result() != null) {
+            pauseOpen = false;
+            if (display != null) {
+                display.showPause(false);
+            }
+        }
         if (display != null) {
             display.render(step);
         }

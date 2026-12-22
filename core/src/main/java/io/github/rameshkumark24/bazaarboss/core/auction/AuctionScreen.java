@@ -234,18 +234,28 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         }
     }
 
+    /** This card, if the screen is on top: under Settings it waits, and {@link #shown} brings it back. */
     private void showCard(ModalCard next) {
-        card = next;
-        modals.show(next);
+        if (onTop()) {
+            card = next;
+            modals.show(next);
+        }
         applyControls();
     }
 
     private void hideCard() {
         if (card != null) {
             card = null;
-            modals.hide();
+            if (onTop()) {
+                modals.hide();
+            }
         }
         applyControls();
+    }
+
+    /** Whether the router shows this screen: it takes the ones under the top off the stage. */
+    private boolean onTop() {
+        return getParent() != null;
     }
 
     private GameButton cardButton() {

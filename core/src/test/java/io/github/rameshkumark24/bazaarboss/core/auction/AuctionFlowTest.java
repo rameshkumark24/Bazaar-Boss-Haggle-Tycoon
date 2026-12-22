@@ -30,6 +30,7 @@ class AuctionFlowTest {
     private final SaveResults saves = new SaveResults();
     private final FakeDisplay display = new FakeDisplay();
     private Game game;
+    private StallFlow stall;
     private AuctionFlow auction;
     private StallStep backAt;
 
@@ -115,11 +116,60 @@ class AuctionFlowTest {
         assertTrue(backAt.auctionDone());
     }
 
+    /** K27: the hammer has fallen and its commit is on its way when the game loses focus (LC-6, LC-3). */
+    @Test
+    void aPauseWhileTheHammersCommitIsSaving_endsOnTheResult_notUnderPause() {
+        atTheAuction();
+        for (int i = 0; i < 100_000 && game.auction().current().result() == null; i++) {
+            saves.committed(lastCommit());
+            auction.frame(0.1f);
+        }
+        assertNotNull(game.auction().current().result(), "the hammer fell");
+        assertTrue(auction.isBusy(), "its commit isn't on disk yet");
+        auction.pause();
+        assertTrue(display.pauseUp);
+        saves.committed(lastCommit());
+        assertNotNull(display.rendered.result(), "the result shows once it's saved");
+        assertFalse(display.pauseUp, "a result outranks Pause, as in the haggle: one card, never two");
+        auction.next(null);
+        saves.committed(lastCommit());
+        assertNotNull(backAt, "Continue works");
+    }
+
+    /** K27's second half: the shade comes down between the tap on "Go to the auction" and its commit (LC-6). */
+    @Test
+    void focusLostWhileTheAuctionIsOpening_bringsThePeekUpPaused() {
+        atTheMorning();
+        stall.goToAuction(null);
+        auction.pause();
+        saves.committed(lastCommit());
+        assertTrue(auction.active());
+        assertTrue(display.pauseUp, "it comes up paused");
+        assertFalse(auction.running());
+        int peek = game.auction().peekRemainingMs();
+        for (int i = 0; i < 50; i++) {
+            auction.frame(0.1f);
+        }
+        assertEquals(peek, game.auction().peekRemainingMs(), "the peek doesn't run under the shade");
+        auction.resume();
+        saves.committed(lastCommit());
+        assertFalse(display.pauseUp);
+        assertTrue(auction.running());
+    }
+
     /** A new game played to its second morning, then the auction opened from the stall, as the app wires it. */
     private void atTheAuction() {
+        atTheMorning();
+        stall.goToAuction(null);
+        saves.committed(lastCommit());
+        assertTrue(auction.active());
+    }
+
+    /** A new game played to its second morning, at the stall, the auction waiting. */
+    private void atTheMorning() {
         game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> commits.add(seq), 42L, 1);
         HaggleFlow haggle = new HaggleFlow(game);
-        StallFlow stall = new StallFlow(game);
+        stall = new StallFlow(game);
         auction = new AuctionFlow(game);
         saves.connect(game, haggle, stall, auction);
         haggle.onBackAtStall(stall::backAtStall);
@@ -139,9 +189,6 @@ class AuctionFlowTest {
         saves.committed(lastCommit());
         stall.backAtStall(game.stall().current());
         assertTrue(stall.shown().auctionAvailable());
-        stall.goToAuction(null);
-        saves.committed(lastCommit());
-        assertTrue(auction.active());
     }
 
     private long lastCommit() {
