@@ -6,6 +6,7 @@
     "bohniBp": 500,
     "walkAwaySpreadBp": 1000,
     "rarityWeights": [60, 30, 10],
+    "godownLimit": 60,
     "reputation": {
       "start": 50,
       "fairDeal": 1,
@@ -34,8 +35,7 @@
       "estimateErrorBp": 2000,
       "favouriteBp": 2500,
       "rivalWaitMinMs": 800,
-      "rivalWaitMaxMs": 2500,
-      "godownLimit": 60
+      "rivalWaitMaxMs": 2500
     }
   }
 }

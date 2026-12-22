@@ -1,8 +1,14 @@
 package io.github.rameshkumark24.bazaarboss.logic.stock;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-/** What scrap is worth (DR4, DR9; LLD §2.4). */
+/** What scrap is worth, and what may be scrapped (DR4, DR9; PRD F5 AC6, F9 AC4; LLD §2.4). */
 public final class ScrapRules {
 
     private ScrapRules() {
@@ -14,5 +20,30 @@ public final class ScrapRules {
      */
     public static long priceOf(ItemDef item) {
         return item.scrapValue();
+    }
+
+    /**
+     * Whether these items can all go for scrap: each is in the godown, named once, and no buyer has asked for it
+     * (HE-7). One that can't refuses them all, so what the player confirmed is what happens, or nothing does.
+     */
+    public static boolean canScrap(Godown godown, List<Long> itemIds) {
+        Set<Long> named = new HashSet<>();
+        for (long id : itemIds) {
+            OwnedItem item = godown.find(id);
+            if (item == null || item.reserved() || !named.add(id)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The items leave the godown for scrap. Returns what they bring between them. */
+    public static long scrap(Godown godown, List<Long> itemIds, ContentPack pack) {
+        Check.arg(canScrap(godown, itemIds), "only items that can go are scrapped");
+        long total = 0;
+        for (long id : itemIds) {
+            total = Money.add(total, priceOf(pack.item(godown.removeScrapped(id).itemDefId())));
+        }
+        return total;
     }
 }

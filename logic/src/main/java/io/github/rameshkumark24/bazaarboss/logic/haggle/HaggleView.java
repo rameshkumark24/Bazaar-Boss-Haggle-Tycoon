@@ -98,10 +98,11 @@ public final class HaggleView {
     private final boolean calledBack;
     private final InspectView inspect;
     private final boolean lookEndsHaggle;
+    private final boolean godownFull;
 
     private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
             InspectView inspect, long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
-            long offerMin, long offerMax, long maxAffordable) {
+            long offerMin, long offerMax, long maxAffordable, boolean godownFull) {
         this.visitId = visit.id();
         this.side = Side.of(visit.direction());
         this.customerLineId = customerLineId;
@@ -135,6 +136,7 @@ public final class HaggleView {
         this.firmPrice = firm;
         this.calledBack = visit.calledBack();
         this.lookEndsHaggle = HaggleRules.inspectEndsHaggle(visit.patience());
+        this.godownFull = godownFull;
     }
 
     /**
@@ -144,7 +146,7 @@ public final class HaggleView {
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
             ItemDef item, int condition, long marketPrice, BazaarSteps steps, long cash) {
         return of(visit, haggle, type, personality, item, InspectView.of(item, condition, null,
-                Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice, steps, cash);
+                Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice, steps, cash, false);
     }
 
     /**
@@ -154,9 +156,12 @@ public final class HaggleView {
      * Buying, the slider runs from the player's last offer to a step below the table, within their cash, down
      * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the player's last price, or before their first, to
      * {@link #FIRST_ASK_MAX_BP} of the table.
+     *
+     * @param godownFull the godown is at its limit: buying, no price can be offered or taken (HE-8)
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
-            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash) {
+            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash, boolean godownFull) {
+        boolean noRoom = HaggleRules.refuseBuying(visit, godownFull) != null;
         Side side = Side.of(visit.direction());
         long table = haggle.tablePrice();
         long last = haggle.lastPlayerOffer();
@@ -170,9 +175,22 @@ public final class HaggleView {
             offerMax = last >= 0 ? last : steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP));
         }
         List<Quick> quick = QuickButtons.of(side, table, last, cash, steps);
+        if (noRoom) {
+            offerMax = offerMin - 1;
+            quick = resting(quick);
+        }
         return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, inspect, marketPrice,
                 HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
-                offerMax, cash);
+                offerMax, cash, noRoom);
+    }
+
+    /** The chips at their prices, none of them tappable. */
+    private static List<Quick> resting(List<Quick> chips) {
+        List<Quick> resting = new ArrayList<>();
+        for (Quick chip : chips) {
+            resting.add(new Quick(chip.percent(), chip.price(), false));
+        }
+        return resting;
     }
 
     public long visitId() {
@@ -295,9 +313,17 @@ public final class HaggleView {
         return quick;
     }
 
-    /** Whether Accept can be tapped: buying, the price on the table is within the player's cash (DR2). */
+    /**
+     * Whether Accept can be tapped: buying, the price on the table is within the player's cash (DR2), and the godown
+     * has room (HE-8).
+     */
     public boolean acceptAvailable() {
-        return side == Side.SELLING || priceOnTable <= maxAffordable;
+        return side == Side.SELLING || (priceOnTable <= maxAffordable && !godownFull);
+    }
+
+    /** "Godown full" (HE-8): the player is buying, and has no room. They can look, ask and walk away, not buy. */
+    public boolean godownFull() {
+        return godownFull;
     }
 
     /** Whether any offer is possible: the slider's range isn't empty. */

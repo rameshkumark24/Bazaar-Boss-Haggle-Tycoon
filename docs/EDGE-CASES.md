@@ -388,7 +388,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a soft limit (§5, F-4). A won lot may push the godown past 60. At or over the limit, the bid button and walk-in purchases say "Godown full" until the player sells or scraps.
 - **Fix in:** `logic`, `core`.
 - **Reproduce:** a unit test from a state holding 58 items.
-- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. Buying from sellers waits for Phase 18, and reads the same number (`tuning.json`'s `auction.godownLimit` today).
+- **Phase 17, the bidding half, done:** at 60 or more, the bid buttons read "Godown full" (`He08TheGodownLimitTest`); a won lot may pass it. **Phase 18, the buying half, done:** at the limit a seller's haggle says "Godown full"; no offer, chip or Accept works, and Walk away does. Both halves ask `Tuning.godownFull` (`tuning.json`'s `godownLimit`). Selling is never stopped, since it makes room.
 
 #### HE-9 · The loan never clears — 8 · v1 · 10
 - **Trigger:** the repayment share (DR3) of a small sale rounds to ₹0: 10% of ₹4 is 40 paise.

@@ -70,6 +70,14 @@ public final class Godown {
         return item;
     }
 
+    /** The item leaves: scrapped. Never one a buyer has asked for (HE-7). */
+    OwnedItem removeScrapped(long id) {
+        OwnedItem item = item(id);
+        Check.state(!item.reserved(), "item " + id + " is spoken for, by visit " + item.reservedByVisit());
+        items.remove(id);
+        return item;
+    }
+
     /** A buyer starts haggling for it: nobody else can buy it meanwhile. */
     public void reserve(long id, long visitId) {
         item(id).reserve(visitId);

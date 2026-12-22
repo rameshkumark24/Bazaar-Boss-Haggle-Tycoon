@@ -5,8 +5,10 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RevealRules;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
+import io.github.rameshkumark24.bazaarboss.logic.stock.ScrapRules;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,6 +54,36 @@ public final class RevealCommands {
         }
         game.commit();
         return Outcome.ok(step());
+    }
+
+    /**
+     * The Sort list is decided (F5 AC6): these of the lot's items go for scrap, at once, and the rest are kept, on
+     * display where a slot is free (F6 AC8), in the order they came out. Naming none keeps everything, which is what
+     * back does (AC10). Then the morning goes on at the stall.
+     *
+     * @param scrapIds the items marked, each of this lot's
+     */
+    public Outcome<StallStep> sort(TurnRef turn, List<Long> scrapIds) {
+        if (!game.isCurrent(turn)) {
+            return Outcome.rejected(Rejected.STALE_TURN);
+        }
+        GameState state = game.state();
+        if (!game.revealing() || !reveal().allOut(auction().lot()) || !reveal().itemIds().containsAll(scrapIds)
+                || !ScrapRules.canScrap(state.godown(), scrapIds)) {
+            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        if (!scrapIds.isEmpty()) {
+            game.stock().scrapNow(scrapIds);
+        }
+        Display display = new Display(state.godown(), game.pack().tuning().stall().displaySlots());
+        for (long id : reveal().itemIds()) {
+            if (!scrapIds.contains(id)) {
+                display.autoDisplay(id);
+            }
+        }
+        state.day().endReveal();
+        game.commit();
+        return Outcome.ok(game.stall().current());
     }
 
     /**

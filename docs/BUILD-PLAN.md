@@ -2421,7 +2421,8 @@ PROGRESS:
   5. **The godown screen,** Inspect for the player's own items, the stall's way in, "Godown full" on the haggle, and K28.
   6. **The proof,** the docs, CURRENT STATE.
 - **Item 1 done (2026-12-22), the Reveal in the rules and the save:** `auction.Reveal` and `RevealRules` (each item's share of the price, moved from the hammer), `game.RevealCommands` (next, all) and `RevealStep`, `stock.OwnedItemView` and `ScrapRules`, `Game.revealing`, the save's `reveal` and its invariants. `RevealCommandsTest` (6) and `RevealSaveTest` (5) are new; `AuctionCommandsTest`'s won-lot case now stops at the full bag, and `SaveCodecTest`'s feature still to come is the loan. **Until item 4 the app has no Reveal screen,** so a won lot stops at the stall on this branch.
-- **Left:** 2–6.
+- **Item 2 done (2026-12-22), Sort, scrap and the godown in the rules:** `RevealCommands.sort`; `game.StockCommands` (the list, a free Inspect, scrap) with `GodownStep` and `ItemStep`; `stock.GodownView` and `ScrapRules`; `Wallet.receiveForScrap`, which the goal bar never sees; `Tuning.godownFull`, which bids and buying both ask (`godownLimit` is `tuning.json`'s own now). `SortTest` (6), `StockCommandsTest` (6) and `GodownViewTest` (5) are new, and `He08TheGodownLimitTest` gains the buying half (2).
+- **Left:** 3–6.
 
 ## Phase 19 — The kanakku, the goal and the tier-up
 

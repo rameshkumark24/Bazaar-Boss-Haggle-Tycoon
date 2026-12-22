@@ -285,7 +285,7 @@ Each feature lists four things:
 3. Given my cash, then I can't bid above it, and a rival never bids above its budget.
 4. Given the hammer falls, then the result names the winner and the price, and shows every rival's estimate of the lot. When nobody bid, it says so ("No sale"), and the lot goes to no one (*built in Phase 17; written here by doc check 7*).
 5. Given I won, then my cash goes down by the price once, and the bag empties one item at a time. Each item's price paid is its share of the lot's price, by its worth, so a later sale's profit is fair (*Phase 17; written here by doc check 7*).
-6. Given the Sort list, then every item starts as Keep and shows its scrap value. When I mark items to scrap and confirm, one confirmation lists them with the total ("Scrap 3 items for ₹120?"), and they're sold at once.
+6. Given the Sort list, then every item starts as Keep and shows its scrap value. When I mark items to scrap and confirm, one confirmation lists them with the total ("Scrap 3 items for ₹120?"), and they're sold at once. What's marked isn't saved: a restart finds every item on Keep (*Phase 18*). With every item marked the button says "Scrap all for ₹X": the game never calls a lot junk itself, since that would tell the player about a fake nobody has inspected (*Phase 18*).
 7. Given I lost or skipped, then my cash is unchanged and walk-in sellers come instead: the day's customers, as on any day (DR40; *Phase 17*).
 8. Given the game goes to the background during bidding, when I come back, then the auction is paused where it was: nobody bid while I was away.
 9. Given the reveal's look and sound, then nothing resembles a slot machine — no reels, spins, flashing jackpots or coin showers.

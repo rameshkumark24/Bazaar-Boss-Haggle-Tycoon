@@ -270,13 +270,13 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "walkAwaySpreadBp", "rarityWeights", "reputation", "goal", "stall", "auction");
+                "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction");
         JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "customersMin",
                 "customersMax", "waitingAtOnce");
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields auction = JsonFields.of(tuning.object("auction"), "tuning.auction", "peekMs", "countdownMs",
                 "lotMin", "lotMax", "peekShown", "bidSteps", "openingBp", "estimateErrorBp", "favouriteBp",
-                "rivalWaitMinMs", "rivalWaitMaxMs", "godownLimit");
+                "rivalWaitMinMs", "rivalWaitMaxMs");
         int[] bidStepInts = ints(auction.array("bidSteps"), "auction.bidSteps");
         long[] bidSteps = new long[bidStepInts.length];
         for (int i = 0; i < bidSteps.length; i++) {
@@ -288,7 +288,7 @@ public final class ContentPackReader {
         int[] rarityWeights = ints(tuning.array("rarityWeights"), "rarityWeights");
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
                 tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), tuning.intValue("walkAwaySpreadBp"),
-                rarityWeights,
+                rarityWeights, tuning.intValue("godownLimit"),
                 new Tuning.Reputation(reputation.intValue("start"), reputation.intValue("fairDeal"),
                         reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
                         reputation.intValue("markupSwingBp")),
@@ -299,7 +299,7 @@ public final class ContentPackReader {
                         auction.intValue("lotMin"), auction.intValue("lotMax"), auction.intValue("peekShown"), bidSteps,
                         auction.intValue("openingBp"), auction.intValue("estimateErrorBp"),
                         auction.intValue("favouriteBp"), auction.intValue("rivalWaitMinMs"),
-                        auction.intValue("rivalWaitMaxMs"), auction.intValue("godownLimit"))));
+                        auction.intValue("rivalWaitMaxMs"))));
     }
 
     /** A tuning list of whole numbers, such as conditionBp. */

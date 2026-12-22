@@ -79,7 +79,7 @@ public final class AuctionView {
         List<Bid> buttons = new ArrayList<>();
         for (int i = 0; i < tuning.bidStepCount(); i++) {
             long amount = AuctionRules.bidAmount(auction, tuning, i);
-            buttons.add(new Bid(amount, AuctionRules.refusal(auction, amount, cash, godownCount, tuning)));
+            buttons.add(new Bid(amount, AuctionRules.refusal(auction, amount, cash, godownCount, pack.tuning())));
         }
         this.bids = Collections.unmodifiableList(buttons);
         this.cash = cash;

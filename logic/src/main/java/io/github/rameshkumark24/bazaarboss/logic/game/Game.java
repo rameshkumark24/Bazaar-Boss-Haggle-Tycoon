@@ -51,6 +51,7 @@ public final class Game {
     private final AuctionCommands auction;
     private final RevealCommands reveal;
     private final StallCommands stall;
+    private final StockCommands stock;
     private final RecordsCommands records;
     private long turn;
     private long lastCommitted;
@@ -65,6 +66,7 @@ public final class Game {
         this.auction = new AuctionCommands(this);
         this.reveal = new RevealCommands(this);
         this.stall = new StallCommands(this);
+        this.stock = new StockCommands(this);
         this.records = new RecordsCommands(this);
     }
 
@@ -133,6 +135,11 @@ public final class Game {
 
     public StallCommands stall() {
         return stall;
+    }
+
+    /** The godown's commands (Phase 18). */
+    public StockCommands stock() {
+        return stock;
     }
 
     /** The morning auction's commands (Phase 17). */
@@ -275,7 +282,7 @@ public final class Game {
         InspectView inspect = inspectOf(visit, item);
         HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, inspect,
                 VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()), pack.steps(),
-                cash);
+                cash, pack.tuning().godownFull(state.godown().items().size()));
         HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
                 hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
         return HaggleStep.ofHaggle(shared, view);
