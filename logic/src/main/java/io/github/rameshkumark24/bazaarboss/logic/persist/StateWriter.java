@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Offer;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
@@ -83,8 +84,21 @@ final class StateWriter {
         json.set("tierId", player.tierId());
         json.set("dayNumber", player.dayNumber());
         json.set("goalProgress", player.goalProgress());
-        json.json("loan", "null");
+        loan(json, player.loan());
         json.set("periyappaGiftGiven", player.periyappaGiftGiven());
+        json.pop();
+    }
+
+    private static void loan(JsonWriter json, Loan loan) throws IOException {
+        if (loan == null) {
+            json.json("loan", "null");
+            return;
+        }
+        json.object("loan");
+        json.set("principal", loan.principal());
+        json.set("repaid", loan.repaid());
+        json.set("repayShareBp", loan.repayShareBp());
+        json.set("takenOnDay", loan.takenOnDay());
         json.pop();
     }
 
@@ -108,6 +122,8 @@ final class StateWriter {
         json.set("bohniDone", day.bohniDone());
         strings(json, "toCome", day.toCome());
         kanakku(json, day.kanakku());
+        json.set("cheapSellersToday", day.cheapSellersToday());
+        json.set("cheapSellersNext", day.cheapSellersNext());
         json.pop();
     }
 
@@ -279,6 +295,7 @@ final class StateWriter {
         json.set("marketPrice", deal.marketPrice());
         json.set("knownFake", deal.knownFake());
         json.set("unknownFake", deal.unknownFake());
+        json.set("loanRepaid", deal.loanRepaid());
         json.set("day", deal.day());
         json.pop();
     }

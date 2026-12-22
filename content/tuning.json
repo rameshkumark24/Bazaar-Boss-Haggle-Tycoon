@@ -37,6 +37,11 @@
       "favouriteBp": 2500,
       "rivalWaitMinMs": 800,
       "rivalWaitMaxMs": 2500
+    },
+    "floor": {
+      "brokeBelow": 500,
+      "loan": 1000,
+      "repayShareBp": 2000
     }
   }
 }

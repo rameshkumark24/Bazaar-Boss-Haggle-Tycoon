@@ -2615,12 +2615,20 @@ PROGRESS:
   3. **A cheap-seller day** is the next day to open: today while it's still morning, tomorrow otherwise. Every seller that day asks a price the player can pay. They may ask less than usual, never less than scrap and its margin (DR9), so buying to scrap still never pays (HE-2).
   4. **Every other day,** if no seller so far has asked a price the player can pay, the next one does (DR4).
   5. **K10:** with a loan open, no stock, and less cash than the cheapest seller could ever take (₹12 with today's items), Periyappa adds ₹1,000 to the same loan. It stays one loan.
+  6. **The promised customer keeps their promise:** if last night's kanakku teased a seller (DR27), they come on a cheap-seller day at their own price. The others all ask what the player can pay.
 - **The low-cash card** opens by itself once each time the player goes broke, on the stall, after any result or kanakku; then "Periyappa can help" stays on the stall. Nothing is saved for that, so a restart while broke shows it once more.
 - **The plan:**
   1. **The floor in the rules and the save:** `player.Loan`, `player.Floor`, the wallet's lending and repaying, `haggle.AffordableSeller`, `game.PlayerCommands`; the loan and the cheap-seller day in the save; a repaid loan repaired (SV-3).
   2. **The simulator plays whole days** through the game's own commands, the auction included: every habit, a careful and a wasteful player. It stops on a dead end. Then K26's first pass, with its numbers.
   3. **The screens:** the low-cash card, the loan's terms, "Periyappa can help", what's still owed, and the deal card's repayment line.
   4. **The proof,** the docs, CURRENT STATE.
+- **Item 1 — done:** the floor in the rules and the save.
+  - `player.Loan` and `player.Floor`; `Wallet.receiveLoan` and `repayFromSale`; `haggle.AffordableSeller`; `game.PlayerCommands` (`takeLoan`, `cheapSellerDay`), with `StallStep.lowCash()` for the card to come. Each deal keeps what it repaid.
+  - The save's v1 gains `player.loan`, each deal's `loanRepaid`, and the day's `cheapSellersToday` and `cheapSellersNext`. A fully repaid loan is repaired to null (SV-3).
+  - Tests: `Dr03PeriyappasLoanTest`, `Dr04AlwaysAWayForwardTest`, `PlayerCommandsTest`.
+  - **Both golden replays were recorded again.** The save's new fields change every hash. Seed 12's customers and moves are as they were. On seed 11's day 2 a seller the player couldn't pay now brings something they can (DR4), so its days 2 and 3 were played afresh.
+  - **Three existing tests changed.** `SaveCodecTest` used the loan as its feature this build can't read yet; it now uses regulars, and also refuses a malformed loan. `InspectTest`'s "Found X of 40" was wrong: it left out the haggle opened as its loop ends, and passed by luck of the seed; it now counts it. `v1.json` has the new fields.
+  - Seen on the emulator: a ₹290 sale with the loan open put ₹232 in the cash and ₹58 towards the loan, and the save came back byte for byte after a restart; on a broke morning with ₹320, the three sellers asked ₹320, ₹320 and ₹200.
 
 ## Phase 20a — Reasons to come back: Today's special, welcome back and regulars
 

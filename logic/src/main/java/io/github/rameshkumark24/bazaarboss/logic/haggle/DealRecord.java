@@ -21,6 +21,7 @@ public final class DealRecord {
     private final long marketPrice;
     private final boolean knownFake;
     private final boolean unknownFake;
+    private final long loanRepaid;
     private final int day;
 
     /**
@@ -31,14 +32,17 @@ public final class DealRecord {
      * @param knownFake whether the player had found it a fake (Phase 15)
      * @param unknownFake whether the player sold a fake as genuine without knowing: its buyer finds out by the day's
      *     end (DR22; Q5)
+     * @param loanRepaid what of a sale's price went back to Periyappa, ₹ (DR3); 0 with no loan open or on a buy
      */
     public DealRecord(long seq, long visitId, String itemDefId, Direction direction, long price, long costBasis,
             Long profit, int reputationDelta, String reputationReasonId, long walkAway, long marketPrice,
-            boolean knownFake, boolean unknownFake, int day) {
+            boolean knownFake, boolean unknownFake, long loanRepaid, int day) {
         Check.arg(seq >= 1 && price >= 1 && costBasis >= 0 && walkAway >= 1 && day >= 1, "a deal's numbers are set");
         Check.arg(marketPrice >= 1, "a market price is at least ₹1");
         Check.arg((profit == null) == (direction == Direction.SELLS), "profit exists only when the player sold");
         Check.arg(!unknownFake || (direction == Direction.BUYS && !knownFake), "only a sale has a fake its seller missed");
+        Check.arg(loanRepaid >= 0 && loanRepaid <= (direction == Direction.BUYS ? price : 0),
+                "only a sale repays the loan, by no more than its price: not " + loanRepaid);
         Check.arg((reputationDelta == 0) == (reputationReasonId == null), "a reputation change has its reason");
         this.seq = seq;
         this.visitId = visitId;
@@ -53,6 +57,7 @@ public final class DealRecord {
         this.marketPrice = marketPrice;
         this.knownFake = knownFake;
         this.unknownFake = unknownFake;
+        this.loanRepaid = loanRepaid;
         this.day = day;
     }
 
@@ -115,6 +120,11 @@ public final class DealRecord {
      */
     public boolean unknownFake() {
         return unknownFake;
+    }
+
+    /** What of a sale's price went back to Periyappa (DR3), ₹: the cash rose by the rest. 0 with no loan open. */
+    public long loanRepaid() {
+        return loanRepaid;
     }
 
     public int day() {

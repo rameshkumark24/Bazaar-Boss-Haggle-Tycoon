@@ -179,10 +179,12 @@ class SaveCodecTest {
     @Test
     void aFeatureThisBuildDoesntHave_isRefused_notDropped() {
         String json = Saves.json(richSave());
-        assertTrue(refused(json.replace("\"loan\":null", "\"loan\":{\"principal\":100}")).getMessage()
+        assertTrue(refused(json.replace("\"regulars\":{}", "\"regulars\":{\"meena\":{}}")).getMessage()
                 .contains("can't read yet"));
-        // Phase 17 reads the auction and Phase 18 the Reveal, so the loan is the feature still to come; an empty
-        // auction or reveal is refused as malformed, never dropped.
+        // Phase 17 reads the auction, Phase 18 the Reveal and Phase 20 the loan, so the regulars are the feature still
+        // to come; an empty auction, reveal or loan is refused as malformed, never dropped.
+        assertTrue(refused(json.replace("\"loan\":null", "\"loan\":{\"principal\":100}")).getMessage()
+                .contains("player.loan"));
         assertTrue(refused(json.replace("\"reveal\":null", "\"reveal\":{}")).getMessage().contains("day.reveal"));
         assertTrue(refused(json.replace("\"auction\":null", "\"auction\":{}")).getMessage().contains("day.auction"));
     }

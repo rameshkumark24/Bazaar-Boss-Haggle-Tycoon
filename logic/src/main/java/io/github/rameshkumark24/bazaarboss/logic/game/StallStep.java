@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import io.github.rameshkumark24.bazaarboss.logic.player.LowCashView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,11 +29,17 @@ public final class StallStep {
     private final Stock stock;
     private final boolean auctionAvailable;
     private final boolean auctionDone;
+    private final LowCashView lowCash;
+    private final long loanLeft;
 
-    /** @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18) */
+    /**
+     * @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18)
+     * @param lowCash the ways out while the player is broke, or null (F11)
+     * @param loanLeft what's still to pay back of Periyappa's loan, ₹, or 0
+     */
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, Stock stock,
             List<Waiting> waiting, boolean haggling, boolean covered, boolean kanakkuOpen, String noticeLineId,
-            boolean auctionAvailable, boolean auctionDone) {
+            boolean auctionAvailable, boolean auctionDone, LowCashView lowCash, long loanLeft) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -47,6 +54,8 @@ public final class StallStep {
         this.noticeLineId = noticeLineId;
         this.auctionAvailable = auctionAvailable;
         this.auctionDone = auctionDone;
+        this.lowCash = lowCash;
+        this.loanLeft = loanLeft;
     }
 
     public TurnRef turn() {
@@ -138,6 +147,16 @@ public final class StallStep {
     /** This morning's auction is over: "Next auction: tomorrow morning" (APP-FLOW row 5, its empty state). */
     public boolean auctionDone() {
         return auctionDone;
+    }
+
+    /** The low-cash card while the player is broke, or null (F11 AC1, AC5): "Periyappa can help". */
+    public LowCashView lowCash() {
+        return lowCash;
+    }
+
+    /** What's still to pay back of Periyappa's loan, ₹: 0 with none open (DR3). */
+    public long loanLeft() {
+        return loanLeft;
     }
 
     /** "Close for the day" is there: trading, between customers (DR40). */

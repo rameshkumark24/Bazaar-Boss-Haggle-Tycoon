@@ -120,13 +120,6 @@ final class JsonFields {
         return object.get(key).isNull() ? null : object(key);
     }
 
-    /** A field whose feature this build doesn't have yet: it must be null. */
-    void requireNull(String key, String arrivesWith) throws SaveFormatException {
-        if (!object.get(key).isNull()) {
-            throw new SaveFormatException(where(key) + " holds something this build can't read yet: " + arrivesWith);
-        }
-    }
-
     /** A list or map whose feature this build doesn't have yet: it must be empty. */
     void requireEmpty(String key, String arrivesWith) throws SaveFormatException {
         JsonValue value = object.get(key);

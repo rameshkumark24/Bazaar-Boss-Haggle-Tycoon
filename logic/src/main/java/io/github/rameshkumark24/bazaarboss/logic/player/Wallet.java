@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
@@ -53,5 +54,35 @@ public final class Wallet {
         Check.arg(total >= 1, "scrap brings at least ₹1, not " + total);
         player.cash = Money.add(player.cash, total);
         return player.cash;
+    }
+
+    /**
+     * Periyappa lends (DR3; F11 AC2): the cash arrives at once. When a loan is open already, it grows by as much, and
+     * stays one loan ({@link Floor#refuseLoan} says when he does that).
+     */
+    public long receiveLoan(Tuning.Floor numbers) {
+        player.loan = Loan.lend(player.loan, numbers, player.dayNumber());
+        player.cash = Money.add(player.cash, numbers.loan());
+        return player.cash;
+    }
+
+    /**
+     * A share of the sale just paid for goes back to Periyappa, at least ₹1 (DR3, HE-9); once it's all back, the loan
+     * is gone. Never more than the sale brought, so cash stays at ₹0 or more (DR2).
+     *
+     * @return what went back, or 0: no loan is open
+     */
+    public long repayFromSale(long price) {
+        Loan loan = player.loan;
+        if (loan == null) {
+            return 0;
+        }
+        long due = loan.dueFrom(price);
+        loan.repay(due);
+        player.cash = Money.subtract(player.cash, due);
+        if (loan.left() == 0) {
+            player.loan = null;
+        }
+        return due;
     }
 }

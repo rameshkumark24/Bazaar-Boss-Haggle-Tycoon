@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.player.Floor;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ import java.util.Set;
  * <p>The repairs so far: a reservation held by anyone but a buyer haggling or waiting for that item is released;
  * a buyer haggling or waiting is given the item they want when it's free; an id counter behind the ids in use is
  * raised past them; an item in a display slot the stall doesn't have, or in a slot another item already holds,
- * goes back to the godown (Phase 14). A repaid loan arrives with the loan (Phase 20).
+ * goes back to the godown (Phase 14); a loan that's all paid back is dropped (Phase 20).
  */
 final class Repairs {
 
@@ -41,6 +42,9 @@ final class Repairs {
         releaseStale(loaded.godown(), buyers, notes);
         reserveForBuyers(loaded.godown(), buyers, notes);
         fixDisplay(loaded.godown(), displaySlots, notes);
+        if (Floor.dropRepaidLoan(loaded.player())) {
+            notes.add("dropped a loan that's all paid back");
+        }
         return new Repairs(raiseNextId(loaded, notes), notes);
     }
 

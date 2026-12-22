@@ -255,17 +255,18 @@ public final class HaggleCommands {
         state.godown().add(item);
         new Display(state.godown(), state.displaySlots(game.pack())).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
-                change, reason, visit.walkAway(), market, knownFake, false, day);
+                change, reason, visit.walkAway(), market, knownFake, false, 0, day);
     }
 
     /**
-     * The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. A profit
-     * fills the goal bar (F7). The deal keeps the item's market price as the player knew it, which leaves with the
-     * item otherwise.
+     * The player sold a buyer the item reserved for them: paid, out of the godown, and bohni is done. A share goes
+     * back to Periyappa while his loan is open (DR3), which leaves the profit as it is. A profit fills the goal bar
+     * (F7). The deal keeps the item's market price as the player knew it, which leaves with the item otherwise.
      */
     private DealRecord sold(Visit visit, long price, int change, String reason) {
         GameState state = game.state();
         game.wallet().receiveForSale(price);
+        long repaid = game.wallet().repayFromSale(price);
         OwnedItem item = state.godown().removeSold(visit.wantsItemId(), visit.id());
         state.day().noteSale();
         long profit = Money.subtract(price, item.paid());
@@ -274,7 +275,7 @@ public final class HaggleCommands {
         long market = VisitFactory.knownWorth(def, item.condition(), item.knownFake(), game.pack().tuning());
         boolean unknownFake = BadFaith.soldUnknownFake(item.fake(), item.knownFake(), def.scrapValue(), price);
         return new DealRecord(state.takeId(), visit.id(), item.itemDefId(), Direction.BUYS, price, item.paid(),
-                profit, change, reason, visit.walkAway(), market, item.knownFake(), unknownFake,
+                profit, change, reason, visit.walkAway(), market, item.knownFake(), unknownFake, repaid,
                 state.player().dayNumber());
     }
 }

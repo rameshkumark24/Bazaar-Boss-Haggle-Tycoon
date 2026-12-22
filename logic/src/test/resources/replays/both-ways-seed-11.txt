@@ -4,11 +4,11 @@
 # item taken off display and put back. The haggles have "Last price?", the quick chips,
 # offers, walk-aways (a call-back among them), bohni, Inspect's "Look closer", and "Got it"
 # on each first-time hint. A hash follows each result and each day's start and end. Recorded
-# 2026-12-22 in Phase 19, item 2: each day's end now draws tomorrow's teaser, and the save has
-# the evening's kanakku, so every hash changed, and every customer from day 2. Day 1's moves
-# are as they were; days 2 and 3 were played afresh with the same kinds of moves, and each
-# day 3 opens with the customer day 2 teased (DR27). (Its history: Phase 9, item 7; Phase 12a,
-# items 2, 3 and 5; Phase 14, items 3 and 4; Phase 15, item 5.) If a rule or a number
+# 2026-12-22 in Phase 20, item 1: the save has the loan's and the cheap-seller day's fields, so
+# every hash changed; and on day 2 a seller the player couldn't pay now brings something they can
+# (DR4), so days 2 and 3 were played afresh with the same kinds of moves. Day 1's moves are as
+# they were. (Its history: Phase 9, item 7; Phase 12a, items 2, 3 and 5; Phase 14, items 3 and 4;
+# Phase 15, item 5; Phase 19, item 2.) If a rule or a number
 # changes on purpose, the hashes change: record it again, and say why in the commit.
 seed 11
 # day 1: a new game opens trading, with the walk-in seller first
@@ -18,7 +18,7 @@ got-it
 inspect
 last-price
 accept
-hash 8e264862
+hash beecca04
 continue
 serve 2
 # customer 2: smooth_talker sells spice_box
@@ -28,18 +28,18 @@ inspect
 # found out: a fake
 offer 975
 accept
-hash a3f05b06
+hash 7a0bc34a
 continue
 serve 3
 # customer 3: antique_collector sells silk_saree
 walk
-hash 7c83a8c6
+hash 708635f1
 continue
 serve 1
 # customer 4: busy_shopper buys brass_lamp
 got-it
 offer 815
-hash be0fd66f
+hash a734bfb2
 continue
 serve 2
 # customer 5: smooth_talker sells brass_inkwell
@@ -48,91 +48,100 @@ inspect
 # found out: a fake
 offer 735
 walk
-hash 3a24261f
+hash e0b756dc
 continue
 serve 2
 # customer 6: shrewd_trader buys spice_box
 quick 10
 offer 305
 offer 305
-hash 05a3ea64
+hash f1e179e2
 continue
 serve 1
 # customer 7: shrewd_trader sells gramophone
 walk
-hash df846c93
+hash bc1feda5
 continue
-hash 2ed3402a
+hash 404bc7e1
 next-day
 # day 2
-hash 5a6105af
+hash 273733be
 take-off 0
-hash 198e4b8c
+hash f5e0557b
 put-on 0 1
-hash 5a6105af
+hash 273733be
 open
 serve 2
 # customer 8: antique_collector sells table_radio
-inspect
-walk
-hash 1cb09caf
-continue
-serve 3
-# customer 9: smooth_talker sells table_fan
-last-price
-walk
-hash bd9ffae9
-continue
-serve 3
-# customer 10: walk_in_seller sells tin_car
-walk
-hash 6338f253
-continue
-serve 2
-# customer 11: shrewd_trader sells copper_tumblers
 quick -10
 accept
-hash d03652f6
+hash f93a0826
+continue
+serve 3
+# customer 9: smooth_talker sells fountain_pen
+walk
+walk
+hash d6720a32
+continue
+serve 3
+# customer 10: walk_in_seller sells brass_padlock
+inspect
+walk
+walk
+hash d58d4fc9
+continue
+serve 2
+# customer 11: shrewd_trader sells printed_bedspread
+walk
+hash 0942320e
 continue
 close
-hash 56218761
+hash efcebba6
 next-day
 # day 3
-hash 87ddfa85
+hash 4a8f561c
 open
 serve 1
 # customer 12: walk_in_seller sells silk_saree
 inspect
-inspect
 walk
-hash 9eca306a
+hash 65fab5f3
 continue
 serve 2
-# customer 13: shrewd_trader buys copper_tumblers
-quick 10
+# customer 13: smooth_talker sells spinning_top
+walk
 accept
-hash d6ed7141
+hash 96f647d8
 continue
 serve 3
-# customer 14: smooth_talker sells hanging_lamp
-walk
-hash 29648be1
+# customer 14: shrewd_trader buys spinning_top
+quick 10
+accept
+hash ec598685
 continue
 serve 1
 # customer 15: busy_shopper buys brass_lamp
-offer 835
-hash d452470f
-continue
-serve 2
-# customer 16: antique_collector sells carrom_board
-inspect
-walk
-hash 949ca6c0
-continue
-serve 1
-# customer 17: antique_collector sells coffee_filter
 last-price
 accept
-hash e2a7c7e1
+hash f93f5204
 continue
-hash c2ec33b5
+serve 2
+# customer 16: walk_in_seller sells carrom_board
+inspect
+walk
+walk
+hash 1f9a8166
+continue
+serve 1
+# customer 17: antique_collector sells painted_dolls
+quick -10
+accept
+hash 9b9cff1a
+continue
+serve 1
+# customer 18: antique_collector sells brass_lamp
+inspect
+walk
+hash 0df2d6dd
+continue
+hash 196a46ad

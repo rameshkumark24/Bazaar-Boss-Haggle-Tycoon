@@ -38,7 +38,8 @@ final class NewGame {
                 FIRST_TIER, 1, 0, false);
         Goal.giveGift(player, pack.tuning().goal());
         DayState day = new DayState(DayPhase.MORNING, null, null, Collections.<Visit>emptyList(), null,
-                Collections.<DealRecord>emptyList(), null, false, Collections.<String>emptyList(), null);
+                Collections.<DealRecord>emptyList(), null, false, Collections.<String>emptyList(), null, false,
+                false);
         GameState state = new GameState(versionCode, pack.contentVersion(), now, 1, Rng.seeded(seed), player,
                 Godown.empty(), day, Records.fresh(today), Stats.fresh(today), Collections.<String>emptyList(),
                 Collections.<OwedResult>emptyList());

@@ -19,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
@@ -62,7 +63,7 @@ final class Steps {
                 Visit customer = day.visit(deal.visitId());
                 HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.DEAL));
                 return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()),
-                        pack.customerType(customer.customerTypeId())), next);
+                        pack.customerType(customer.customerTypeId()), loanLeft()), next);
             }
             // The visit that ended: its customer's gender picks the lesson's variant (CL-1).
             Visit ended = day.visit(owed.visitId());
@@ -133,7 +134,13 @@ final class Steps {
         return new StallStep(game.turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
                 goal(), stock, waiting, game.haggling(), !game.atStall(), game.kanakkuOpen(), noticeLineId,
                 morning && state.day().auction() == null,
-                morning && state.day().auction() != null && !game.inAuction());
+                morning && state.day().auction() != null && !game.inAuction(), game.player().lowCash(), loanLeft());
+    }
+
+    /** What's still to pay back of Periyappa's loan, ₹, or 0: none is open (DR3). */
+    private long loanLeft() {
+        Loan open = state.player().loan();
+        return open == null ? 0 : open.left();
     }
 
     private StallStep.Item itemView(OwnedItem item) {
