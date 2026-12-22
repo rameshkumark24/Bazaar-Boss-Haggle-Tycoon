@@ -1,19 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
-import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
-import io.github.rameshkumark24.bazaarboss.core.auction.RevealFlow;
-import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
-import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
-import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
-import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
-import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuFlow;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
-import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -41,15 +33,8 @@ final class Launch {
     private final SaveWriter writer;
     private FileSaveFiles files;
     private ContentPack pack;
-    /** Every screen's flow, all sharing the game; null, all of them, while a newer save blocks it. */
-    private HaggleFlow flow;
-    private StallFlow stall;
-    private AuctionFlow auction;
-    private RevealFlow reveal;
-    private SortFlow sort;
-    private GodownFlow godown;
-    private ItemFlow item;
-    private KanakkuFlow kanakku;
+    /** Every screen's flow, all sharing the game; null while a newer save blocks it. */
+    private Flows flows;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
     /** The launch cards not yet dismissed, in order. */
@@ -79,89 +64,48 @@ final class Launch {
         }
         SeenSaveMarker seen = new SeenSaveMarker(platform.noBackupDir());
         cards.addAll(LaunchRouter.cards(loaded.kind(), seen.present()));
-        // The writer's answers reach the game once, then each flow (Phase 15a), connected below once they exist.
+        // The writer's answers reach the game once, then each flow (Phase 15a), connected once they exist.
         SaveResults results = new SaveResults();
-        SaveSink sink = writer.sinkFor(results, platform::post);
         SystemClock clock = new SystemClock();
-        Game game;
-        switch (loaded.kind()) {
-            case LOADED:
-            case REPAIRED:
-                game = Game.resume(loaded, pack, sink, version);
-                // The backups move on only when the save changed since bak1 (SV-8; TRD §4.10).
-                writer.rotateBackups(true, new RotationLog(), platform::post);
-                break;
-            case RESTORED_FROM_BACKUP:
-                game = Game.resume(loaded, pack, sink, version);
-                restoredTime = Dates.formatTime(loaded.backupWrittenAtMs(),
-                        clock.zoneOffsetMs(loaded.backupWrittenAtMs()));
-                break;
-            case UNREADABLE:
-                // The loader has moved the files into broken/, kept for a report (TRD §4.10 step 3).
-            case FIRST_LAUNCH:
-                game = Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), version);
-                break;
-            default:
-                throw new IllegalStateException("a newer save never reaches a game: " + loaded.kind());
-        }
+        Game game = start(loaded, writer.sinkFor(results, platform::post), clock, version);
         welcomeDate = Dates.format(game.lastPlayedEpochDay());
         game.notePlayed(clock);
         markSeen(seen);
         game.warmUp();
-        flow = new HaggleFlow(game);
-        stall = new StallFlow(game);
-        auction = new AuctionFlow(game);
-        reveal = new RevealFlow(game);
-        sort = new SortFlow(game);
-        godown = new GodownFlow(game);
-        item = new ItemFlow(game);
-        kanakku = new KanakkuFlow(game);
-        results.connect(game, flow, stall, auction, reveal, sort, godown, item, kanakku);
+        flows = new Flows(game, results);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
-        stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
+        flows.stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
+    }
+
+    /** The game this load gives: the saved one, a backup's, or a new one. */
+    private Game start(LoadOutcome loaded, SaveSink sink, SystemClock clock, int version) {
+        switch (loaded.kind()) {
+            case LOADED:
+            case REPAIRED:
+                Game saved = Game.resume(loaded, pack, sink, version);
+                // The backups move on only when the save changed since bak1 (SV-8; TRD §4.10).
+                writer.rotateBackups(true, new RotationLog(), platform::post);
+                return saved;
+            case RESTORED_FROM_BACKUP:
+                restoredTime = Dates.formatTime(loaded.backupWrittenAtMs(),
+                        clock.zoneOffsetMs(loaded.backupWrittenAtMs()));
+                return Game.resume(loaded, pack, sink, version);
+            case UNREADABLE:
+                // The loader has moved the files into broken/, kept for a report (TRD §4.10 step 3).
+            case FIRST_LAUNCH:
+                return Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), version);
+            default:
+                throw new IllegalStateException("a newer save never reaches a game: " + loaded.kind());
+        }
     }
 
     ContentPack pack() {
         return pack;
     }
 
-    /** The haggle's flow; null while a newer save blocks the game. */
-    HaggleFlow flow() {
-        return flow;
-    }
-
-    /** The stall's flow; null while a newer save blocks the game. */
-    StallFlow stall() {
-        return stall;
-    }
-
-    /** The morning auction's flow (Phase 17); null while a newer save blocks the game. */
-    AuctionFlow auction() {
-        return auction;
-    }
-
-    /** A won lot's flows (Phase 18): coming out of its bag, then to sort. */
-    RevealFlow reveal() {
-        return reveal;
-    }
-
-    SortFlow sort() {
-        return sort;
-    }
-
-    /** The godown's list, or null with no game (Phase 18). */
-    GodownFlow godown() {
-        return godown;
-    }
-
-    /** Inspect of one of the player's own items (Phase 18). */
-    ItemFlow item() {
-        return item;
-    }
-
-    /** The day's end (Phase 19). */
-    KanakkuFlow kanakku() {
-        return kanakku;
+    /** Every screen's flow; null while a newer save blocks the game. */
+    Flows flows() {
+        return flows;
     }
 
     /** What the loader found in a newer save; null otherwise. */
