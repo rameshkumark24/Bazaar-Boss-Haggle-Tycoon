@@ -49,6 +49,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     private final StallMiddle content;
     /** The morning's and the evening's one marigold button: "Open the stall", "Start Day N+1". */
     private final GameButton primary;
+    /** The morning's "Open the stall", beside "Go to the auction" while the auction is still to come (Phase 17). */
+    private final GameButton skip;
     private final GameButton close;
 
     private StallStep step;
@@ -77,12 +79,17 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
         primary = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "");
         primary.onTap(() -> {
-            if (step.morning()) {
+            if (step.morning() && step.auctionAvailable()) {
+                flow.goToAuction(primary);
+            } else if (step.morning()) {
                 flow.open(primary);
             } else if (step.evening()) {
                 flow.startNextDay(primary);
             }
         });
+        // Opening the stall skips the auction: the morning offers both, side by side (APP-FLOW §2.2; Phase 17).
+        skip = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.OPEN_STALL));
+        skip.onTap(() -> flow.open(skip));
         close = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CLOSE_DAY));
         close.onTap(() -> flow.closeForTheDay(close));
         flow.attach(this);
@@ -137,6 +144,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void busy(boolean busy, Object tapped) {
         primary.setBusy(busy, primary == tapped);
+        skip.setBusy(busy, skip == tapped);
         close.setBusy(busy, close == tapped);
         gear.setBusy(busy, false);
     }
@@ -195,8 +203,13 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     /** The panel by the day's phase: the morning's line and "Open the stall"; "Close for the day"; the evening. */
     private void showPanel(StallStep at) {
         panel.clearChildren();
-        if (at.morning()) {
-            panel.add(line(Strings.text(Strings.MORNING), Type.BODY)).growX().left().row();
+        if (at.morning() && at.auctionAvailable()) {
+            panel.add(line(Strings.text(Strings.MORNING_AUCTION), Type.BODY)).growX().left().row();
+            primary.setText(Strings.text(Strings.GO_TO_AUCTION));
+            panel.add(new ActionRow(false).button(skip).button(primary)).growX().padTop(Space.S16);
+        } else if (at.morning()) {
+            panel.add(line(Strings.text(at.auctionDone() ? Strings.AUCTION_DONE : Strings.MORNING), Type.BODY))
+                    .growX().left().row();
             primary.setText(Strings.text(Strings.OPEN_STALL));
             panel.add(new ActionRow(false).button(primary)).growX().padTop(Space.S16);
         } else if (at.evening()) {
@@ -238,6 +251,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     private void applyControls() {
         boolean open = step != null && !modals.isShowing();
         primary.setDisabled(!open);
+        skip.setDisabled(!open);
         close.setDisabled(!open || !step.canClose());
         gear.setDisabled(!open);
     }

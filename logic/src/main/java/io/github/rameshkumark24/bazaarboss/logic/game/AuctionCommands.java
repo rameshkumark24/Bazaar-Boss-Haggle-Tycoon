@@ -26,6 +26,16 @@ import java.util.List;
  */
 public final class AuctionCommands {
 
+    /** The most a tick moves the auction (HE-5): {@code core} clamps each frame's time to it. */
+    public static final int MAX_TICK_MS = AuctionRules.MAX_STEP_MS;
+
+    /** What a frame's {@link #advance} did: only the clock moved, something changed and was committed, or neither. */
+    public enum Ticked {
+        CLOCK,
+        CHANGED,
+        REFUSED
+    }
+
     private final Game game;
 
     AuctionCommands(Game game) {
@@ -77,16 +87,41 @@ public final class AuctionCommands {
         if (refused != null) {
             return Outcome.rejected(refused);
         }
+        advance(turn, elapsedMs);
+        return Outcome.ok(step());
+    }
+
+    /**
+     * {@link #tick} for the frame (LLD §6 row 3): it makes no view, so a frame that only moves the clock makes
+     * nothing. The screen reads the time left through {@link #peekRemainingMs} and {@link #countdownMs}, and asks for
+     * the step only after a change.
+     */
+    public Ticked advance(TurnRef turn, int elapsedMs) {
+        if (refuse(turn) != null) {
+            return Ticked.REFUSED;
+        }
         Auction auction = running();
         AuctionRules.Tick tick = AuctionRules.tick(auction, elapsedMs, game.pack(), game.state().rng());
         if (tick == AuctionRules.Tick.NOTHING) {
-            return Outcome.ok(step());
+            return Ticked.CLOCK;
         }
         if (tick == AuctionRules.Tick.HAMMER) {
             settle(auction);
         }
         game.commit();
-        return Outcome.ok(step());
+        return Ticked.CHANGED;
+    }
+
+    /** The peek's time left, as the clock stands this frame; 0 with no auction running. A query: it makes nothing. */
+    public int peekRemainingMs() {
+        Auction auction = game.state().day().auction();
+        return auction == null ? 0 : auction.peekRemainingMs();
+    }
+
+    /** The countdown's time left, as the clock stands this frame; 0 with no auction running. */
+    public int countdownMs() {
+        Auction auction = game.state().day().auction();
+        return auction == null ? 0 : auction.countdownMs();
     }
 
     /**

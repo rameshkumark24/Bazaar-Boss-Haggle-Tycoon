@@ -2,6 +2,9 @@ package io.github.rameshkumark24.bazaarboss.core.ui.style;
 
 import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * What every component draws with: the fonts, the screen's density, the text size step, the shapes, the
@@ -19,6 +22,8 @@ public final class Styles implements Disposable {
     public final FaceTextures faces;
     /** Items' drawings, drawn off the frame the first time a screen asks (Phase 15). */
     public final ItemTextures items;
+    /** The two rivals' faces at the auction, each their own, as the customer's are (Phase 17). */
+    public final List<FaceTextures> rivalFaces;
 
     /** The fonts are the game's: they don't depend on the density, and outlive these styles. */
     public Styles(Fonts fonts, float density, TextSize textSize) {
@@ -28,6 +33,8 @@ public final class Styles implements Disposable {
         this.drawables = new Drawables(density);
         this.faces = new FaceTextures(density);
         this.items = new ItemTextures(density);
+        this.rivalFaces = Collections.unmodifiableList(Arrays.asList(new FaceTextures(density),
+                new FaceTextures(density)));
     }
 
     @Override
@@ -35,5 +42,8 @@ public final class Styles implements Disposable {
         drawables.dispose();
         faces.dispose();
         items.dispose();
+        for (FaceTextures rival : rivalFaces) {
+            rival.dispose();
+        }
     }
 }

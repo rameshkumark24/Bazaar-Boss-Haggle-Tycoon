@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * The stack of screens (LLD §1.2; from Phase 7): the stall at the bottom (Phase 14), a customer's haggle pushed
- * over it, Inspect over the haggle (Phase 15), and Settings over any of them; the newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
+ * over it, Inspect over the haggle (Phase 15), the morning's auction over it (Phase 17), and Settings over any of them; the newer-save block a root of its own. Only the top screen is on its layer, so the ones under it draw nothing
  * and take no taps, and keep their state for when they come back. What back does on each is
  * {@link BackDispatcher}'s; this only pushes and pops.
  */
@@ -21,6 +21,7 @@ public final class ScreenRouter {
         STALL,
         HAGGLE,
         INSPECT,
+        AUCTION,
         SETTINGS,
         NEWER_SAVE
     }

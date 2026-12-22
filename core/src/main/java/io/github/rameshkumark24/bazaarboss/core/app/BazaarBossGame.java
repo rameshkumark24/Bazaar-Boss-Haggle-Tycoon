@@ -10,6 +10,8 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
+import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
@@ -54,6 +56,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Null while a newer save blocks the game. */
     private HaggleFlow flow;
     private StallFlow stall;
+    private AuctionFlow auction;
     /** The screens and their cards; hidden while a devtools overlay takes the whole screen. */
     private WidgetGroup app;
     private ScreenRouter router;
@@ -91,7 +94,18 @@ public class BazaarBossGame extends ApplicationAdapter {
         pack = launch.pack();
         flow = launch.flow();
         stall = launch.stall();
+        auction = launch.auction();
         if (flow != null) {
+            // The morning's auction over the stall; Leave or its result's Continue brings the stall back (Phase 17).
+            stall.onAuction(() -> {
+                auction.begin();
+                openAuction();
+            });
+            auction.onBackAtStall(step -> {
+                stall.backAtStall(step);
+                router.pop();
+                Gdx.graphics.requestRendering();
+            });
             // Serving a customer opens their haggle over the stall; its Continue brings the stall back (F6 AC3).
             stall.onServe(() -> {
                 flow.begin();
@@ -112,6 +126,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         platform.onFocusChange(hasFocus -> {
             if (!hasFocus && flow != null) {
                 flow.pause();
+                // The shade down, a dialog, split screen: the auction pauses, so nobody bids meanwhile (LC-6).
+                auction.pause();
             }
         });
         platform.catchBack(true, this::back);
@@ -150,12 +166,15 @@ public class BazaarBossGame extends ApplicationAdapter {
             if (devTools != null) {
                 stallScreen.onCashLongPress(() -> devTools.open(new Dev()));
             }
-            // Where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed, over the stall.
+            // Where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed, over the stall; or the
+            // morning's auction, paused as it comes back (F5 AC8), or its result (Phase 17).
             if (flow.active()) {
                 openHaggle();
                 if (flow.inspecting()) {
                     openInspect();
                 }
+            } else if (auction.active()) {
+                openAuction();
             }
             if (open.contains(ScreenRouter.Kind.SETTINGS)) {
                 openSettings();
@@ -164,6 +183,9 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
         dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(), () -> flow.backFromHaggle(),
                 () -> flow.closeInspect(), () -> newerSave.back());
+        if (auction != null) {
+            dispatcher.row(ScreenRouter.Kind.AUCTION, auction::back);
+        }
         Gdx.graphics.requestRendering();
     }
 
@@ -175,6 +197,14 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
         router.push(haggle);
         haggle.shown();
+        Gdx.graphics.requestRendering();
+    }
+
+    /** The morning's auction over the stall, showing its own card, if any, once it's on top (APP-FLOW row 5). */
+    private void openAuction() {
+        AuctionScreen screen = new AuctionScreen(styles, auction, platform, modals, this::openSettings);
+        router.push(screen);
+        screen.shown();
         Gdx.graphics.requestRendering();
     }
 
@@ -226,6 +256,10 @@ public class BazaarBossGame extends ApplicationAdapter {
     /** Going to the background: what's queued reaches the disk, for at most 2 s (TD-38). */
     @Override
     public void pause() {
+        if (auction != null) {
+            // To the background: the auction pauses, and is saved paused before the drain (F5 AC8).
+            auction.pause();
+        }
         if (writer != null) {
             writer.awaitIdle(DRAIN_MS);
         }

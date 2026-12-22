@@ -1,0 +1,93 @@
+package io.github.rameshkumark24.bazaarboss.core.auction;
+
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionResult;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
+
+/**
+ * The auction's cards (DESIGN §6; Phase 17): Pause, "Leave the auction?", and the result after the hammer. Each card's
+ * safe choice is back's too (APP-FLOW §1.7): Resume, Stay, Continue. One marigold button a card (DESIGN §10, 3).
+ */
+final class AuctionCards {
+
+    /** The name of each card's primary button, so the screen can show it busy while its step saves. */
+    static final String ACTION = "action";
+
+    private AuctionCards() {
+    }
+
+    /** Paused (F5 AC8): nobody bids meanwhile. Under it the lot is covered (HE-11). */
+    static ModalCard pause(Styles styles, Runnable onResume, Runnable onSettings) {
+        ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
+                .line(Strings.text(Strings.AUCTION_PAUSED), Type.BODY, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.SETTINGS))
+                .onTap(onSettings));
+        return finish(styles, card, Strings.RESUME, onResume);
+    }
+
+    /** "Leave the auction?" (DR18; DESIGN §6): Stay is the safe choice, and back's. */
+    static ModalCard leave(Styles styles, Runnable onLeave, Runnable onStay) {
+        ModalCard card = new ModalCard(styles, Strings.text(Strings.LEAVE_AUCTION_TITLE))
+                .line(Strings.text(Strings.LEAVE_AUCTION_BODY), Type.BODY, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY)).onTap(onStay));
+        GameButton leave = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_AUCTION))
+                .onTap(onLeave);
+        leave.setName(ACTION);
+        return card.action(leave).onBack(onStay).done();
+    }
+
+    /**
+     * After the hammer (F5 AC4; DR19): who won and for how much, or that nobody bid; a won lot's items went into the
+     * godown (AC5; until the Reveal, Phase 18); and every rival's estimate, whoever won.
+     */
+    static ModalCard result(Styles styles, AuctionResult result, Runnable onContinue) {
+        ModalCard card = new ModalCard(styles, title(result));
+        switch (result.winner()) {
+            case PLAYER:
+                card.line(Strings.price(Strings.YOU_PAID_LOT, result.price()), Type.BODY, Palette.TEXT);
+                card.line(Strings.count(Strings.LOT_INTO_GODOWN, result.lotSize()), Type.BODY, Palette.TEXT);
+                break;
+            case RIVAL:
+                card.line(Strings.fill(Strings.rival(Strings.RIVAL_PAID, result.winnerNameLineId()), "price",
+                        IndianNumberFormat.rupees(result.price())),
+                        Type.BODY, Palette.TEXT);
+                break;
+            default:
+                card.line(Strings.text(Strings.NOBODY_BID), Type.BODY, Palette.TEXT);
+                break;
+        }
+        for (AuctionResult.Estimate estimate : result.estimates()) {
+            card.line(estimateLine(estimate), Type.BODY, Palette.TEXT_MUTED);
+        }
+        card.line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+        return finish(styles, card, Strings.CONTINUE, onContinue);
+    }
+
+    static String title(AuctionResult result) {
+        switch (result.winner()) {
+            case PLAYER:
+                return Strings.text(Strings.SOLD_TO_YOU);
+            case RIVAL:
+                return Strings.rival(Strings.SOLD_TO_RIVAL, result.winnerNameLineId());
+            default:
+                return Strings.text(Strings.NO_SALE);
+        }
+    }
+
+    /** "Murugan thought it worth ₹3,900." (DR19). */
+    static String estimateLine(AuctionResult.Estimate estimate) {
+        return Strings.fill(Strings.rival(Strings.ESTIMATE, estimate.nameLineId()), "price",
+                IndianNumberFormat.rupees(estimate.estimate()));
+    }
+
+    private static ModalCard finish(Styles styles, ModalCard card, String actionId, Runnable action) {
+        GameButton button = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(actionId)).onTap(action);
+        button.setName(ACTION);
+        return card.action(button).onBack(action).done();
+    }
+}
