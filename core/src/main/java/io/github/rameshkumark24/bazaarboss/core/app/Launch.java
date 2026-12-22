@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
+import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveFiles;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
@@ -35,9 +36,10 @@ final class Launch {
     private final SaveWriter writer;
     private FileSaveFiles files;
     private ContentPack pack;
-    /** Null while a newer save blocks the game; the haggle's and the stall's flows share the game. */
+    /** Null while a newer save blocks the game; the haggle's, the stall's and the auction's flows share the game. */
     private HaggleFlow flow;
     private StallFlow stall;
+    private AuctionFlow auction;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
     /** The launch cards not yet dismissed, in order. */
@@ -98,7 +100,8 @@ final class Launch {
         game.warmUp();
         flow = new HaggleFlow(game);
         stall = new StallFlow(game);
-        results.connect(game, flow, stall);
+        auction = new AuctionFlow(game);
+        results.connect(game, flow, stall, auction);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
@@ -115,6 +118,11 @@ final class Launch {
     /** The stall's flow; null while a newer save blocks the game. */
     StallFlow stall() {
         return stall;
+    }
+
+    /** The morning auction's flow (Phase 17); null while a newer save blocks the game. */
+    AuctionFlow auction() {
+        return auction;
     }
 
     /** What the loader found in a newer save; null otherwise. */

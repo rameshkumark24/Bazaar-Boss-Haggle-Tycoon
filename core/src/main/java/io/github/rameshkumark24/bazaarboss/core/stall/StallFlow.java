@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.app.TapGuard;
+import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
@@ -22,6 +23,8 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
     private Runnable toHaggle = () -> { };
     /** The day ended: the app rotates the backups after its last commit (TRD §4.10; SV-8). */
     private Runnable dayEnded = () -> { };
+    /** Opens the morning's auction, once its opening is saved: the app pushes its screen (Phase 17). */
+    private Runnable toAuction = () -> { };
 
     public StallFlow(Game game) {
         this.game = game;
@@ -31,6 +34,11 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
     /** What serving a customer does once it's saved: their haggle, over the stall. */
     public void onServe(Runnable action) {
         toHaggle = action;
+    }
+
+    /** What going to the auction does once it's saved: the auction, over the stall (Phase 17). */
+    public void onAuction(Runnable action) {
+        toAuction = action;
     }
 
     /** What runs when a day ends, once its last commit is saved. */
@@ -54,6 +62,19 @@ public final class StallFlow implements TapGuard.Display, SaveResults.Flow {
     public void open(Object tapped) {
         if (canAct()) {
             submit(game.stall().openStall(shown.turn()), tapped);
+        }
+    }
+
+    /** "Go to the auction" (F5 AC1): the morning's lot is made, and its peek opens over the stall once saved. */
+    public void goToAuction(Object tapped) {
+        if (!canAct()) {
+            return;
+        }
+        Outcome<AuctionStep> outcome = game.auction().open(shown.turn());
+        if (outcome.isOk()) {
+            guard.hold(outcome.view().turn(), toAuction, tapped);
+        } else {
+            show(game.stall().current());
         }
     }
 

@@ -1,5 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.persist;
 
+import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
+import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
@@ -38,6 +41,10 @@ final class Invariants {
         for (OwnedItem item : state.godown().items()) {
             highest = Math.max(highest, claim(ids, item.id(), "godown item"));
         }
+        if (day.auction() != null) {
+            highest = Math.max(highest, claim(ids, day.auction().lotSeq(), "lot"));
+            auction(state);
+        }
         reservations(state);
         display(state, stall.displaySlots());
         if (state.nextId() <= highest) {
@@ -51,7 +58,13 @@ final class Invariants {
             if (day.haggle() != null) {
                 throw new SaveFormatException("a result is owed beside an open haggle: it's shown first (LC-3)");
             }
-            if (owed.kind() == OwedResult.Kind.DEAL) {
+            if (owed.kind() == OwedResult.Kind.AUCTION) {
+                Auction auction = day.auction();
+                if (auction == null || auction.lotSeq() != owed.lotSeq() || auction.status() != AuctionStatus.SOLD) {
+                    throw new SaveFormatException("an owed auction result, lot " + owed.lotSeq() + ", isn't this"
+                            + " morning's after its hammer");
+                }
+            } else if (owed.kind() == OwedResult.Kind.DEAL) {
                 DealRecord deal = deal(day, owed.dealSeq());
                 if (deal == null || visit(day, deal.visitId()) == null) {
                     throw new SaveFormatException("an owed deal, " + owed.dealSeq() + ", isn't one of today's with its visit");
@@ -109,9 +122,15 @@ final class Invariants {
             throw new SaveFormatException(waiting + " customers wait at once: the stall's line holds " + waitingAtOnce);
         }
         if (day.phase() != DayPhase.TRADING && (!day.visits().isEmpty() || !day.deals().isEmpty()
-                || !day.toCome().isEmpty() || day.haggle() != null || !state.owed().isEmpty())) {
-            throw new SaveFormatException("the " + day.phase().id() + " has customers, deals or a result: only trading"
-                    + " does");
+                || !day.toCome().isEmpty() || day.haggle() != null)) {
+            throw new SaveFormatException("the " + day.phase().id() + " has customers or deals: only trading does");
+        }
+        for (OwedResult owed : state.owed()) {
+            // The morning owes only its auction's result; trading only a haggle's (Phase 17).
+            if ((owed.kind() == OwedResult.Kind.AUCTION) != (day.phase() == DayPhase.MORNING)
+                    || day.phase() == DayPhase.EVENING) {
+                throw new SaveFormatException("the " + day.phase().id() + " owes a " + owed.kind().id() + " result");
+            }
         }
         Haggle open = day.haggle();
         for (Visit visit : day.visits()) {
@@ -123,6 +142,38 @@ final class Invariants {
         if (day.phase() == DayPhase.TRADING && open == null && state.owed().isEmpty() && waiting == 0) {
             throw new SaveFormatException("the stall is trading with nobody waiting and nothing to show: the day would"
                     + " never end (DR40)");
+        }
+    }
+
+    /**
+     * The morning's auction (PRD F5; Phase 17): its rivals are each named once, and its leader is nobody, the
+     * player or one of them. While it runs, the player's bid is within their cash (DR2) and a rival's within their
+     * budget (DR16), and nothing is owed yet.
+     */
+    private static void auction(GameState state) throws SaveFormatException {
+        Auction auction = state.day().auction();
+        Set<String> rivals = new HashSet<>();
+        for (RivalState rival : auction.rivals()) {
+            if (!rivals.add(rival.rivalDefId())) {
+                throw new SaveFormatException("the auction names the rival " + rival.rivalDefId() + " twice");
+            }
+        }
+        String leader = auction.leader();
+        if (!Auction.NOBODY.equals(leader) && !Auction.PLAYER.equals(leader) && !rivals.contains(leader)) {
+            throw new SaveFormatException("the auction's leader, " + leader + ", is nobody it knows");
+        }
+        if (!auction.status().running()) {
+            return;
+        }
+        if (!state.owed().isEmpty()) {
+            throw new SaveFormatException("a result is owed while the auction still runs");
+        }
+        if (auction.playerLeads() && auction.currentBid() > state.player().cash()) {
+            throw new SaveFormatException("the player leads with ₹" + auction.currentBid() + ", more than their cash");
+        }
+        RivalState leading = auction.rival(leader);
+        if (leading != null && auction.currentBid() > leading.budget()) {
+            throw new SaveFormatException(leader + " leads past their budget");
         }
     }
 

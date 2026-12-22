@@ -222,8 +222,8 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR40 the day's customers (*Phase 14*) | `day.DayPlanner` plans 5–8, every type each day; `game.Customers` brings them (a buyer holds an item on display from arrival) and serves one, checking the item again (HE-7); `game.StallCommands`: open, serve, Close for the day, Start Day N+1, display; the day ends at Continue after its last result (`StallCommands.endIfOver`) | `persist.Invariants`: no more wait than the line holds; outside trading, no visits, deals, plan or result; while trading at the stall, someone waits; a customer haggles exactly when their haggle is open; at most one result is owed |
 | F7's goal bar (*Phase 12a*; on the stall since Phase 14) | `player.Goal`: Periyappa's head start once, at a new game; only a sale's profit fills it (`addSaleProfit`, from `settle`); `GoalView` caps it at the target | — |
 | F1's and F2's first-time hints (*Phase 12a*) | `records.Hints.next`: which hint shows at each moment, in order; `game.RecordsCommands.dismissHint` saves it as seen, and so does `game.HaggleCommands.continueToNext` for a result's hint, in Continue's one commit | The words are content's: `LineId.HINT_*`, voiced |
-| DR15 the lot, fixed before the peek | `auction.LotFactory`; `Lot` is immutable | — |
-| DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules`: `rivalStep`, `placeBid` (not while leading, not with a full godown), `leave`, `result`; at most 100 ms a tick (HE-5) | — |
+| DR15 the lot, fixed before the peek | `auction.LotFactory.make(pack, rng)` draws a lot's size, its items as a seller's are, and the peek; it reads nothing of the player's. `Lot` is immutable (*Phase 17*) | The save's invariants (Phase 17, item 4) |
+| DR16–DR19 rivals, final bids, leaving, estimates | `auction.AuctionRules` (*Phase 17*): `open` fixes each rival's budget and estimate from the peek alone; `placeBid` refuses a bid while leading (HE-4), at the godown's limit (HE-8), past the cash, below the next bid or off the step; `tick` moves at most 100 ms (HE-5), a rival answering after its wait, else the countdown, to the hammer; `pause`, `resume` (the countdown again in full, HE-6), `leave` (DR18). `AuctionView` holds no estimate or budget; `AuctionResult`, after the hammer, every rival's estimate (DR19). Tests `rules/Dr15…Dr19`, `He04…He06`, `He08` | — |
 | DR20 fake or genuine, fixed at creation | `stock.ItemFactory.make` draws it, and with it the fake's giveaway clue; `giveawayClueId` is final (null: genuine; *Phase 15*). It lives with the clues seen and `knownFake()` in `stock.ItemClues`, one for the seller's item and one for the player's own: `OfferedItem` and `OwnedItem` each hold one, and `Clues.inspect` adds to it (*Phase 15a*: the rule was written on both) | — |
 | DR21 clues never lie | `stock.Clues.lineFor`: a clue's line is its fake line only when it is the item's giveaway. `stock.ItemFactory` gives every fake a giveaway from its own item's clues, and the content checks the `tools` validator runs give every item 2–3 clues, each with its fake line (*Phase 15*). `stock.InspectView` holds only what was found, so nothing before the giveaway says fake | — |
 | DR22 bad faith | `haggle.BadFaith.in(visit, haggle)` says *when*: while buying from a collector, an offer the collector called an insult on something they love (`reason_insult_loved`). Asking a collector too much for a loved item annoys them but isn't bad faith, since DR22 names the lowball (decided in Phase 9). The amounts are tuning, in content; `game.HaggleCommands.settle` applies them when the haggle ends. **The fake half (*Phase 15*):** `BadFaith.soldKnownFake(knownFake, scrapValue, price)`, a fake the player had found out, sold for more than its scrap value; at or below is fair. `settle` applies it with its own line, `reputation_sold_known_fake`. Selling a fake not yet found out is Q5's, at the day's end (Phase 19) | — |
@@ -284,9 +284,12 @@ public final class Game {
     public HaggleCommands  haggle();   public AuctionCommands auction();  public StockCommands stock();
     public DayCommands     day();      public PlayerCommands  player();   public RecordsCommands records();
     public StallCommands   stall();                 // Phase 14: the stall's commands, and current(), its StallStep (a query)
-    public boolean    atStall();                    // no haggle open and no result owed: the router shows the stall
-    // LC-3: an owed result comes back through haggle().current(), first, until it's dismissed (Phase 12a–14);
-    // a separate nextOwed() waits for a second kind of owed result (the auction's, Phase 17)
+    public boolean    atStall();                    // neither haggling() nor inAuction(): the router shows the stall
+    public boolean    haggling();                   // a haggle open, or its result owed: the haggle screen (Phase 17)
+    public boolean    inAuction();                  // the morning's auction running, or its result owed (Phase 17)
+    // LC-3: an owed result comes back first, until it's dismissed: a haggle's through haggle().current()
+    // (Phase 12a–14), the auction's through auction().current() (Phase 17). They never meet: one is the
+    // morning's, the other trading's
     public void committed(long seqUpTo);            // from the writer, on the render thread
     public void commitFailed(long seq, SaveProblem problem);   // STORAGE_FULL or IO
     public SaveHealth saveHealth();                 // OK, or UNSAVED with its reason (SV-5)
@@ -314,7 +317,7 @@ public final class HaggleCommands {
 }
 // HaggleStep (in game) holds exactly one of HaggleView, DealResult or WalkedAway, plus the TurnRef it answers
 // and the player's cash. haggle can't see game, so the turn travels on the step, not on the view.
-// AuctionCommands: open · skip · placeBid(t, rupees) · tick(t, elapsedMs) · leave · revealNext · revealAll · sort(t, decisions)
+// AuctionCommands (Phase 17): current() · open(t) · bid(t, rupees) · tick(t, elapsedMs ≤ 100) · pause(t) · resume(t) · leave(t) → StallStep · continueToStall(t) → StallStep; each but current() and continueToStall gives an AuctionStep (the AuctionView or the owed AuctionResult). revealNext · revealAll · sort: Phase 18
 // StockCommands:   inspect(t, itemId) (from the godown, free: Phase 18) · scrap(t, itemIds)   (display is the stall's since Phase 14)
 // DayCommands:     startDay (the auction's morning, Phase 17) · endDay (the kanakku, Phase 19) · claimSpecial        PlayerCommands: takeLoan · cheapSellerDay · upgrade
 // RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)

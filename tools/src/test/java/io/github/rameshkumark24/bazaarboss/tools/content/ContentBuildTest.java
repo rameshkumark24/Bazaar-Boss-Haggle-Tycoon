@@ -66,7 +66,7 @@ class ContentBuildTest {
 
         ContentPack built = ContentPackReader.read(new String(Files.readAllBytes(assets.resolve("content/pack.json")),
                 StandardCharsets.UTF_8));
-        ContentPack sourced = ContentPackReader.fromSources(sources.items, sources.customers, sources.market,
+        ContentPack sourced = ContentPackReader.fromSources(sources.items, sources.customers, sources.rivals, sources.market,
                 sources.tuning);
         assertEquals(sourced.contentVersion(), built.contentVersion());
         assertEquals(sourced.items().size(), built.items().size());

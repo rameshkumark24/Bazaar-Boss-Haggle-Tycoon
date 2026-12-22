@@ -1,0 +1,22 @@
+{
+  "rivals": [
+    {
+      "id": "murugan",
+      "nameLineId": "rival_murugan",
+      "gender": "m",
+      "budgetMin": 1500,
+      "budgetMax": 3500,
+      "riskBp": 9000,
+      "favouriteCategoryIds": ["brass", "kitchen"]
+    },
+    {
+      "id": "selvi",
+      "nameLineId": "rival_selvi",
+      "gender": "f",
+      "budgetMin": 1200,
+      "budgetMax": 3000,
+      "riskBp": 10500,
+      "favouriteCategoryIds": ["cloth", "toys"]
+    }
+  ]
+}

@@ -76,7 +76,7 @@ public final class BotTournament {
         }
         File content = new File(args[0]);
         ContentPack pack = ContentPackReader.fromSources(read(content, "items.json"), read(content, "customers.json"),
-                read(content, "market.json"), read(content, "tuning.json"));
+                read(content, "rivals.json"), read(content, "market.json"), read(content, "tuning.json"));
         long started = System.nanoTime();
         TournamentResult result = run(pack, SEEDS);
         long ms = (System.nanoTime() - started) / 1_000_000;

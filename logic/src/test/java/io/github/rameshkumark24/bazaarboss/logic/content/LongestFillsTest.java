@@ -50,8 +50,19 @@ class LongestFillsTest {
                 fills.fill("Restored your backup from {time}."));
         assertEquals("Your progress from 28 Sep 2099 is here.", fills.fill("Your progress from {date} is here."));
         assertEquals("Found 9999 of 9999 items", fills.fill("Found {n} of {total} items"));
+        // Phase 17 adds {rival}: a rival dealer's name, at its longest.
         assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target",
-                "time", "date", "total"), LongestFills.NAMES);
+                "time", "date", "total", "rival"), LongestFills.NAMES);
+    }
+
+    /** Phase 17: {rival} is the longest rival's name in any voice, never another family's line. */
+    @Test
+    void theAuctionsRivalPlaceholder_takesTheLongestRivalName() {
+        Map<String, String> english = new LinkedHashMap<>();
+        english.put("rival_murugan", "Murugan");
+        english.put("rival_selvi", "Selvi");
+        english.put("ui_rival_leads", "{rival} leads, and this line is longer than any name");
+        assertEquals("Murugan leads", LongestFills.of(english).fill("{rival} leads"));
     }
 
     @Test

@@ -128,6 +128,40 @@ public final class Strings {
     public static final String LEAVE_BODY = "ui_leave_body";
     public static final String LEAVE_UNSAVED = "ui_leave_unsaved";
     public static final String STAY = "ui_stay";
+    // The morning auction (PRD F5; Phase 17).
+    public static final String GO_TO_AUCTION = "ui_go_to_auction";
+    public static final String MORNING_AUCTION = "ui_morning_auction";
+    public static final String AUCTION_DONE = "ui_auction_done";
+    public static final String AUCTION_TITLE = "ui_auction_title";
+    public static final String PEEK_LEFT = "ui_peek_left";
+    public static final String PEEK_UNSEEN = "ui_peek_unseen";
+    public static final String LOT_SIZE = "ui_lot_size";
+    public static final String LOT_COVERED = "ui_lot_covered";
+    public static final String BIDDING_OPENS = "ui_bidding_opens";
+    public static final String OPENING_BID = "ui_opening_bid";
+    public static final String YOU_LEAD = "ui_you_lead";
+    public static final String RIVAL_LEADS = "ui_rival_leads";
+    public static final String BID = "ui_bid";
+    public static final String NOT_ENOUGH_CASH = "ui_not_enough_cash";
+    public static final String GODOWN_FULL = "ui_godown_full";
+    public static final String COUNTDOWN = "ui_countdown";
+    public static final String LEAVE = "ui_leave";
+    public static final String LEAVE_AUCTION_TITLE = "ui_leave_auction_title";
+    public static final String LEAVE_AUCTION_BODY = "ui_leave_auction_body";
+    public static final String LEAVE_AUCTION = "ui_leave_auction";
+    public static final String RIVAL_LEADING = "ui_rival_leading";
+    public static final String RIVAL_BIDDING = "ui_rival_bidding";
+    public static final String RIVAL_OUT = "ui_rival_out";
+    public static final String AUCTION_PAUSED = "ui_auction_paused";
+    public static final String SOLD_TO_YOU = "ui_sold_to_you";
+    public static final String SOLD_TO_RIVAL = "ui_sold_to_rival";
+    public static final String NO_SALE = "ui_no_sale";
+    public static final String YOU_PAID_LOT = "ui_you_paid_lot";
+    public static final String LOT_INTO_GODOWN = "ui_lot_into_godown";
+    public static final String RIVAL_PAID = "ui_rival_paid";
+    public static final String NOBODY_BID = "ui_nobody_bid";
+    public static final String ESTIMATE = "ui_estimate";
+    public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
     /** Items and Inspect (F4; Phase 15). "Found {n} of {total} items", on the stall (AC4). */
     public static final String FOUND = "ui_found";
@@ -215,6 +249,11 @@ public final class Strings {
     /** A clue's kind in words, from its id: "weight" is "Weight" (F4 AC1; Phase 15). */
     public static String clueKind(String kindId) {
         return text("ui_clue_" + kindId);
+    }
+
+    /** The line with {rival} filled: the rival's name, from its name line (Phase 17). */
+    public static String rival(String id, String rivalNameLineId) {
+        return fill(text(id), "rival", text(rivalNameLineId));
     }
 
     /** "Found 3 of 40 items" (F4 AC4; Phase 15). */

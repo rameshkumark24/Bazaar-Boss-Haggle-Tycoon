@@ -26,10 +26,12 @@ public final class StallStep {
     private final String noticeLineId;
     private final int found;
     private final int foundOf;
+    private final boolean auctionAvailable;
+    private final boolean auctionDone;
 
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, List<Slot> slots,
             List<Item> offDisplay, List<Waiting> waiting, boolean haggling, String noticeLineId, int found,
-            int foundOf) {
+            int foundOf, boolean auctionAvailable, boolean auctionDone) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -43,6 +45,8 @@ public final class StallStep {
         this.noticeLineId = noticeLineId;
         this.found = found;
         this.foundOf = foundOf;
+        this.auctionAvailable = auctionAvailable;
+        this.auctionDone = auctionDone;
     }
 
     public TurnRef turn() {
@@ -103,6 +107,16 @@ public final class StallStep {
     /** Whether a haggle is open or a result is owed: the game is on the haggle screen, not the stall. */
     public boolean haggling() {
         return haggling;
+    }
+
+    /** The morning's auction is still to come: "Go to the auction" beside "Open the stall" (PRD F5; Phase 17). */
+    public boolean auctionAvailable() {
+        return auctionAvailable;
+    }
+
+    /** This morning's auction is over: "Next auction: tomorrow morning" (APP-FLOW row 5, its empty state). */
+    public boolean auctionDone() {
+        return auctionDone;
     }
 
     /** "Close for the day" is there: trading, between customers (DR40). */

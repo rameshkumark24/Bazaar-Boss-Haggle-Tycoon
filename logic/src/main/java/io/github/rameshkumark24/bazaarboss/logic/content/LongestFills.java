@@ -17,7 +17,7 @@ public final class LongestFills {
 
     /** The placeholders the game fills, in the order the validator names them. */
     public static final List<String> NAMES = Collections.unmodifiableList(Arrays.asList("price", "n", "percent",
-            "item", "customer", "condition", "progress", "target", "time", "date", "total"));
+            "item", "customer", "condition", "progress", "target", "time", "date", "total", "rival"));
     /** CL-2's longest price. The formats write ASCII digits, so the font check covers it (DV-1). */
     public static final String PRICE = IndianNumberFormat.rupees(9_999_999);
     public static final String COUNT = "9999";
@@ -34,15 +34,19 @@ public final class LongestFills {
     private static final String CUSTOMER_LINES = "customer_";
     /** An item's condition in words, "Very good condition": {condition} (Phase 12a). */
     private static final String CONDITION_LINES = "ui_condition_";
+    /** A rival dealer's name is a line of this family: {rival} (Phase 17). */
+    private static final String RIVAL_LINES = "rival_";
 
     private final String item;
     private final String customer;
     private final String condition;
+    private final String rival;
 
-    private LongestFills(String item, String customer, String condition) {
+    private LongestFills(String item, String customer, String condition, String rival) {
         this.item = item;
         this.customer = customer;
         this.condition = condition;
+        this.rival = rival;
     }
 
     /**
@@ -56,7 +60,8 @@ public final class LongestFills {
         for (Map<String, String> table : tables) {
             all.add(table);
         }
-        return new LongestFills(longest(ITEM_LINES, all), longest(CUSTOMER_LINES, all), longest(CONDITION_LINES, all));
+        return new LongestFills(longest(ITEM_LINES, all), longest(CUSTOMER_LINES, all), longest(CONDITION_LINES, all),
+                longest(RIVAL_LINES, all));
     }
 
     private static String longest(String family, List<Map<String, String>> tables) {
@@ -87,12 +92,17 @@ public final class LongestFills {
         return condition;
     }
 
+    /** The longest rival's name, which {rival} is filled with (Phase 17). */
+    public String rival() {
+        return rival;
+    }
+
     /** The line with each placeholder at its longest. */
     public String fill(String text) {
         return text.replace("{price}", PRICE).replace("{n}", COUNT).replace("{percent}", PERCENT)
                 .replace("{item}", item).replace("{customer}", customer).replace("{condition}", condition)
                 .replace("{progress}", PRICE).replace("{target}", PRICE).replace("{time}", TIME)
-                .replace("{date}", DATE).replace("{total}", COUNT);
+                .replace("{date}", DATE).replace("{total}", COUNT).replace("{rival}", rival);
     }
 
     private static int length(String text) {

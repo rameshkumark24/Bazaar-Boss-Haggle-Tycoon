@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import io.github.rameshkumark24.bazaarboss.core.art.FaceKit;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.FaceTextures;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
@@ -23,25 +24,31 @@ public final class MoodFace extends WidgetGroup {
     /** The face's size, as on the waitlist sketch. */
     public static final float SIZE = 96;
 
-    private final Styles styles;
     private final PlatformServices platform;
+    /** Whose faces: the styles' one customer, or a rival's own at the auction (Phase 17). */
+    private final FaceTextures faces;
     private FaceKit.Mood mood;
     /** The face on screen, and its image; null while a new customer's faces are drawn. */
     private TextureRegion showing;
     private Image shown;
 
     public MoodFace(Styles styles, PlatformServices platform) {
-        this.styles = styles;
+        this(platform, styles.faces);
+    }
+
+    /** A face drawn from these textures: a rival's at the auction, beside the other rival's (Phase 17). */
+    public MoodFace(PlatformServices platform, FaceTextures faces) {
         this.platform = platform;
+        this.faces = faces;
         setTouchable(Touchable.disabled);
     }
 
     /** Shows this customer, by their visit's seed and gender, in the mood this mood word's line ID names. */
     public void show(long seed, boolean woman, String moodWordId) {
         mood = moodOf(moodWordId);
-        TextureRegion[] faces = styles.faces.faces(seed, woman, SIZE, platform::post, this::arrived);
+        TextureRegion[] drawn = faces.faces(seed, woman, SIZE, platform::post, this::arrived);
         // A face already on screen crossfades; the first one, as the screen is built again, is simply there.
-        fadeTo(faces == null ? null : faces[mood.ordinal()], shown != null);
+        fadeTo(drawn == null ? null : drawn[mood.ordinal()], shown != null);
     }
 
     @Override

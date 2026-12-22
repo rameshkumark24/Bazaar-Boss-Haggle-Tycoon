@@ -1,0 +1,254 @@
+package io.github.rameshkumark24.bazaarboss.core.auction;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
+import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
+import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
+import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
+import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
+import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The morning auction (APP-FLOW row 5; PRD F5; Phase 17): the top bar with Pause and cash; the middle
+ * ({@link AuctionMiddle}): the rivals, the lot, the price and the countdown; then the panel with Leave and the bid
+ * buttons, the least bid the one marigold button. Each button says why it can't bid: "You lead", "Not enough cash",
+ * "Godown full" (DR17, HE-4, HE-8). The frame is {@link ScreenFrame}'s. It renders what {@link AuctionFlow} hands
+ * it and decides nothing; while it's up and running it asks for every frame, and each frame moves the clock.
+ */
+public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, ScreenRouter.Screen {
+
+    private final AuctionFlow flow;
+    private final ModalQueue modals;
+    private final Runnable onSettings;
+    private final DfLabel cash;
+    private final GameButton pause;
+    private final AuctionMiddle content;
+    private final DfLabel panelLine;
+    private final GameButton leave;
+    private final Table actions = new Table();
+    private final List<GameButton> bids = new ArrayList<>();
+    private AuctionStep step;
+    private boolean pauseUp;
+    private boolean leaveUp;
+    private ModalCard card;
+
+    /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
+    public AuctionScreen(Styles styles, AuctionFlow flow, PlatformServices platform, ModalQueue modals,
+            Runnable onSettings) {
+        super(styles);
+        this.flow = flow;
+        this.modals = modals;
+        this.onSettings = onSettings;
+        pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
+        cash = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
+        Table purse = new Table();
+        purse.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
+        purse.add(cash);
+        top.add(pause).left();
+        top.add().expandX();
+        top.add(purse).right();
+        content = new AuctionMiddle(styles, platform);
+        middle(content);
+        panelLine = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
+        panelLine.setWrap(true, Align.left);
+        leave = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.LEAVE)).onTap(flow::askLeave);
+        panel.add(panelLine).growX().left().row();
+        panel.add(actions).growX().padTop(Space.S16);
+        flow.attach(this);
+    }
+
+    @Override
+    public Actor actor() {
+        return this;
+    }
+
+    @Override
+    public ScreenRouter.Kind kind() {
+        return ScreenRouter.Kind.AUCTION;
+    }
+
+    /**
+     * On top: pushed, or back from Settings. The router cleared the cards as it changed screens, so none of this
+     * screen's is up any more, Pause included; the flow shows its card again (a restart's paused auction, F5 AC8).
+     */
+    @Override
+    public void shown() {
+        card = null;
+        pauseUp = false;
+        leaveUp = false;
+        flow.attach(this);
+    }
+
+    /** The clock: each frame moves it by the frame's own time, clamped (HE-5), after the frame's taps (HE-6). */
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        flow.frame(Gdx.graphics.getDeltaTime());
+        if (flow.running()) {
+            Gdx.graphics.requestRendering();
+        }
+    }
+
+    @Override
+    public void render(AuctionStep now) {
+        step = now;
+        cash.setText(IndianNumberFormat.rupees(now.cash()));
+        if (now.result() != null) {
+            if (card == null) {
+                showCard(AuctionCards.result(styles, now.result(), () -> flow.next(cardButton())));
+            }
+            applyControls();
+            return;
+        }
+        AuctionView view = now.auction();
+        content.show(view, pauseUp || leaveUp);
+        showBids(view);
+        panelLine.setText(view.peeking() ? Strings.text(Strings.BIDDING_OPENS) : "");
+        applyControls();
+        invalidate();
+    }
+
+    @Override
+    public void clock(int peekRemainingMs, int countdownMs) {
+        content.clock(peekRemainingMs, countdownMs);
+    }
+
+    @Override
+    public void showPause(boolean paused) {
+        if (paused == pauseUp) {
+            return;
+        }
+        pauseUp = paused;
+        if (paused) {
+            showCard(AuctionCards.pause(styles, flow::resume, onSettings));
+        } else {
+            hideCard();
+        }
+        rerender();
+    }
+
+    @Override
+    public void askLeave(boolean asking) {
+        if (asking == leaveUp) {
+            return;
+        }
+        leaveUp = asking;
+        if (asking) {
+            showCard(AuctionCards.leave(styles, () -> flow.leave(cardButton()), flow::stay));
+        } else {
+            hideCard();
+        }
+        rerender();
+    }
+
+    @Override
+    public void busy(boolean busy, Object tapped) {
+        for (GameButton button : bids) {
+            button.setBusy(busy, button == tapped);
+        }
+        leave.setBusy(busy, leave == tapped);
+        pause.setBusy(busy, pause == tapped);
+        GameButton action = cardButton();
+        if (action != null) {
+            action.setBusy(busy, action == tapped);
+        }
+    }
+
+    @Override
+    public void saveHealth(SaveHealth health) {
+        if (saveHealthChanged(health)) {
+            content.showError(saveBanner());
+            invalidate();
+        }
+    }
+
+    /** The bid buttons, smallest last: it's the marigold one, beside Leave (DESIGN §10, 3). */
+    private void showBids(AuctionView view) {
+        while (bids.size() < view.bids().size()) {
+            int index = bids.size();
+            GameButton button = GameButton.labelled(styles, index == 0 ? GameButton.Kind.PRIMARY
+                    : GameButton.Kind.SECONDARY, "");
+            button.onTap(() -> flow.bid(index, button));
+            bids.add(button);
+            ActionRow row = new ActionRow(true).button(leave);
+            for (int i = bids.size() - 1; i >= 0; i--) {
+                row.button(bids.get(i));
+            }
+            actions.clearChildren();
+            actions.add(row).growX();
+        }
+        for (int i = 0; i < bids.size(); i++) {
+            AuctionView.Bid bid = view.bids().get(i);
+            bids.get(i).setText(bidLabel(bid));
+        }
+    }
+
+    /** "Bid ₹1,400", or why it can't: "You lead", "Not enough cash", "Godown full" (DR17, HE-4, HE-8). */
+    static String bidLabel(AuctionView.Bid bid) {
+        if (bid.refusal() == Rejected.LEADING) {
+            return Strings.text(Strings.YOU_LEAD);
+        }
+        if (bid.refusal() == Rejected.OVER_CASH) {
+            return Strings.text(Strings.NOT_ENOUGH_CASH);
+        }
+        if (bid.refusal() == Rejected.GODOWN_FULL) {
+            return Strings.text(Strings.GODOWN_FULL);
+        }
+        return Strings.price(Strings.BID, bid.amount());
+    }
+
+    /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */
+    private void applyControls() {
+        AuctionView view = step == null ? null : step.auction();
+        boolean open = view != null && card == null;
+        pause.setDisabled(!open);
+        leave.setDisabled(!open);
+        for (int i = 0; i < bids.size(); i++) {
+            bids.get(i).setDisabled(!open || view.bids().get(i).refusal() != null);
+        }
+    }
+
+    private void rerender() {
+        if (step != null && step.auction() != null) {
+            render(step);
+        } else {
+            applyControls();
+        }
+    }
+
+    private void showCard(ModalCard next) {
+        card = next;
+        modals.show(next);
+        applyControls();
+    }
+
+    private void hideCard() {
+        if (card != null) {
+            card = null;
+            modals.hide();
+        }
+        applyControls();
+    }
+
+    private GameButton cardButton() {
+        return card == null ? null : (GameButton) card.findActor(AuctionCards.ACTION);
+    }
+}

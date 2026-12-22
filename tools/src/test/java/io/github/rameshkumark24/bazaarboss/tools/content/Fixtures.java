@@ -31,13 +31,21 @@ final class Fixtures {
             + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"buys\": false, \"sells\": true, \"gender\": \"f\","
             + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}]}";
+    static final String RIVALS = "{\"rivals\": [{\"id\": \"murugan\", \"nameLineId\": \"rival_murugan\","
+            + " \"gender\": \"m\", \"budgetMin\": 1500, \"budgetMax\": 3500, \"riskBp\": 9000,"
+            + " \"favouriteCategoryIds\": [\"brass\"]}, {\"id\": \"selvi\", \"nameLineId\": \"rival_selvi\","
+            + " \"gender\": \"f\", \"budgetMin\": 1200, \"budgetMax\": 3000, \"riskBp\": 10500,"
+            + " \"favouriteCategoryIds\": []}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";
     static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
             + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"walkAwaySpreadBp\": 1000, \"rarityWeights\":"
             + " [60, 30, 10], \"reputation\":"
             + " {\"start\": 50, \"fairDeal\": 1, \"badFaith\": -3, \"patienceStep\": 25, \"markupSwingBp\": 3000},"
             + " \"goal\": {\"shopTarget\": 25000, \"giftHeadStartBp\": 2000}, \"stall\": {\"displaySlots\": 4,"
-            + " \"customersMin\": 5, \"customersMax\": 8, \"waitingAtOnce\": 3}}}";
+            + " \"customersMin\": 5, \"customersMax\": 8, \"waitingAtOnce\": 3}, \"auction\": {\"peekMs\": 10000,"
+            + " \"countdownMs\": 5000, \"lotMin\": 3, \"lotMax\": 5, \"peekShown\": 2, \"bidSteps\": [50, 100],"
+            + " \"openingBp\": 3300, \"estimateErrorBp\": 2000, \"favouriteBp\": 2500, \"rivalWaitMinMs\": 800,"
+            + " \"rivalWaitMaxMs\": 2500, \"godownLimit\": 60}}}";
     static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";
     static final String NOT_IN_MENUS = "win cash\nhurry\noops\n";
     static final String ALLOWED = "Game money. No real money.\n";
@@ -53,6 +61,8 @@ final class Fixtures {
         "clue_heft_fake,Light for its size.,,,64,Inspect: a fake weight",
         "clue_stamp_real,A deep stamp.,,,64,Inspect: genuine marks",
         "clue_stamp_fake,A blurred stamp.,,,64,Inspect: fake marks",
+        "rival_murugan,Murugan,,,16,A rival's name",
+        "rival_selvi,Selvi,,,16,A rival's name",
     };
 
     /** The strings.csv line of the first row a test adds: after the header and the base rows. */
@@ -77,8 +87,8 @@ final class Fixtures {
 
     /** The passing content/, with these rows added to strings.csv. */
     static ContentSources sources(String... rows) {
-        return new ContentSources(csv(rows).getBytes(StandardCharsets.UTF_8), ITEMS, CUSTOMERS, MARKET, TUNING,
-                NEVER, NOT_IN_MENUS, ALLOWED, null, ContentValidator.bakedFont(), Collections.<String>emptyList());
+        return new ContentSources(csv(rows).getBytes(StandardCharsets.UTF_8), ITEMS, CUSTOMERS, RIVALS, MARKET,
+                TUNING, NEVER, NOT_IN_MENUS, ALLOWED, null, ContentValidator.bakedFont(), Collections.<String>emptyList());
     }
 
     static Problems release(String... rows) {

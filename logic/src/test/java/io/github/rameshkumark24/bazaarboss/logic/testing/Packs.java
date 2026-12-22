@@ -31,7 +31,7 @@ public final class Packs {
         if (slice == null) {
             try {
                 slice = ContentPackReader.fromSources(source("items.json"), source("customers.json"),
-                        source("market.json"), source("tuning.json"));
+                        source("rivals.json"), source("market.json"), source("tuning.json"));
             } catch (ContentFormatException e) {
                 throw new IllegalStateException("content/ doesn't read: " + e.getMessage(), e);
             }

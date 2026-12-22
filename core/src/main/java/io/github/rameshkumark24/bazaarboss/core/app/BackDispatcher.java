@@ -13,6 +13,8 @@ import java.util.Map;
  *   <li><b>Haggle:</b> Pause, never a walk-away (PRD §7.7, F15 AC6). While a step is saving, back waits, like
  *       any tap.</li>
  *   <li><b>Inspect:</b> back to the haggle (Phase 15). While a look is saving, back waits, like any tap.</li>
+ *   <li><b>Auction:</b> while it runs, "Leave the auction?", the auction paused under it; on its result, Continue
+ *       (DR18; Phase 17). While a bid is saving, back waits, like any tap.</li>
  *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
  *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
  *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>
@@ -47,6 +49,12 @@ public final class BackDispatcher {
         rows.put(ScreenRouter.Kind.INSPECT, closeInspect);
         rows.put(ScreenRouter.Kind.SETTINGS, router::pop);
         rows.put(ScreenRouter.Kind.NEWER_SAVE, leaveApp);
+    }
+
+    /** A row for a screen that came after this table's first ones: the auction's (Phase 17). */
+    public BackDispatcher row(ScreenRouter.Kind kind, Runnable action) {
+        rows.put(kind, action);
+        return this;
     }
 
     public void back() {
