@@ -72,6 +72,19 @@ class BackDispatcherTest {
         assertTrue(did.isEmpty(), "nothing else happens");
     }
 
+    /** Credits over Settings (Phase 22): one level at a time, never straight back to the game. */
+    @Test
+    void onCredits_backGoesToSettings_thenToTheScreenUnderIt() {
+        router.root(new FakeScreen(ScreenRouter.Kind.STALL));
+        router.push(new FakeScreen(ScreenRouter.Kind.SETTINGS));
+        router.push(new FakeScreen(ScreenRouter.Kind.CREDITS));
+        back.back();
+        assertEquals(Arrays.asList(ScreenRouter.Kind.STALL, ScreenRouter.Kind.SETTINGS), router.kinds());
+        back.back();
+        assertEquals(Arrays.asList(ScreenRouter.Kind.STALL), router.kinds());
+        assertTrue(did.isEmpty(), "nothing else happens");
+    }
+
     /** The won lot's screens and the player's own item (Phase 18): each has its own row, and none goes down a level. */
     @Test
     void aScreenWithItsOwnRow_takesThatRowsAnswer() {

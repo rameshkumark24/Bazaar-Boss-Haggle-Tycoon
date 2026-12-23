@@ -10,15 +10,16 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
 import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
-import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 
@@ -37,6 +38,7 @@ public class BazaarBossGame extends ApplicationAdapter {
     private Fonts fonts;
     private Styles styles;
     private Stage stage;
+    private PlayerSettings settings;
     private SaveWriter writer;
     private Launch launch;
     private Screens screens;
@@ -63,12 +65,14 @@ public class BazaarBossGame extends ApplicationAdapter {
         fonts = new Fonts(Gdx.files.internal("fonts"));
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(new InputMultiplexer(new Taps(), new BackKeys(), stage));
-        // English until the voice picker arrives (Phase 22); the dev menu switches it in debug builds.
-        Strings.load(Voice.ENGLISH);
+        // The voice and the text size the player chose, before anything is drawn (F16).
+        settings = new PlayerSettings(new PreferencesSettings(Gdx.app.getPreferences(PreferencesSettings.NAME)),
+                Strings::load);
+        settings.onTextSize(this::rebuild);
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         launch = new Launch(platform, writer);
         launch.load();
-        screens = new Screens(platform, launch, new Sharing(platform, fonts),
+        screens = new Screens(platform, launch, settings, new Sharing(platform, fonts),
                 devTools == null ? null : () -> devTools.open(new Dev()));
         rebuild();
         platform.onConfigChange(this::rebuild);
@@ -80,14 +84,14 @@ public class BazaarBossGame extends ApplicationAdapter {
         platform.catchBack(true, this::back);
     }
 
-    /** Styles for the density and font scale now, and the screens made again with them, on a clean stage. */
+    /** Styles for the density and text size now, and the screens made again with them, on a clean stage (DV-7). */
     private void rebuild() {
         stage.clear();
         devOverlay = null;
         if (styles != null) {
             styles.dispose();
         }
-        styles = new Styles(fonts, platform.density(), TextSize.forFontScale(platform.fontScale()));
+        styles = new Styles(fonts, platform.density(), settings.textSize(platform.fontScale()));
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         app = new WidgetGroup();
@@ -200,7 +204,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
         @Override
         public void useVoice(Voice voice) {
-            Strings.load(voice);
+            settings.chooseVoice(voice);
             rebuild();
         }
     }

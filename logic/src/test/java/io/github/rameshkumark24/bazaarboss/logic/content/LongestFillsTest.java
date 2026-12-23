@@ -53,7 +53,17 @@ class LongestFillsTest {
         assertEquals("bought for ₹99,99,999, sold for ₹99,99,999", fills.fill("bought for {paid}, sold for {price}"));
         // Phase 17 adds {rival}: a rival dealer's name, at its longest.
         assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target",
-                "time", "date", "total", "rival", "paid"), LongestFills.NAMES);
+                "time", "date", "total", "rival", "paid", "choice"), LongestFills.NAMES);
+    }
+
+    /** Phase 22: {choice} is a setting's value, the longest name of a voice or a text size. */
+    @Test
+    void theSettingsChoicePlaceholder_takesTheLongestChoice() {
+        Map<String, String> english = new LinkedHashMap<>();
+        english.put("ui_choice_size_m", "Medium");
+        english.put("ui_choice_size_xl", "Extra large");
+        english.put("ui_choices_title", "A line that is not a choice, and longer");
+        assertEquals("Extra large. Tap to change.", LongestFills.of(english).fill("{choice}. Tap to change."));
     }
 
     /** Phase 17: {rival} is the longest rival's name in any voice, never another family's line. */

@@ -99,6 +99,20 @@ public final class Strings {
         return text("ui_clue_" + kindId);
     }
 
+    /** A choice's name in Settings, from its id: a voice's, "tanglish" is "Tanglish", or a text size's (F16). */
+    public static String choice(String choiceId) {
+        return text("ui_choice_" + choiceId);
+    }
+
+    /**
+     * The voice picker's sample, in this voice whichever is chosen (F1 AC1). It reads that voice's table for its one
+     * line: only on the first launch, before a voice is chosen.
+     */
+    public static String sample(Voice in) {
+        String line = read(in).get(UiLine.VOICE_SAMPLE);
+        return line == null ? english.get(UiLine.VOICE_SAMPLE) : line;
+    }
+
     /** The line with {rival} filled: the rival's name, from its name line (Phase 17). */
     public static String rival(String id, String rivalNameLineId) {
         return fill(text(id), "rival", text(rivalNameLineId));

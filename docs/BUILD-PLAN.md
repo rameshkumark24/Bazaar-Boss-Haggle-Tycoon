@@ -2910,8 +2910,8 @@ PROGRESS:
 
 Started 2026-12-23 on `phase-22-first-launch-and-settings`, cut from `main` after Phase 21 merged (PR #45). The plan:
 
-1. **The settings store** (`core.settings`): `bb-settings`, TRD §4.6's five values, behind the `SettingsStore` port. The voice and the text size apply from the first frame.
-2. **Launch routing and the voice picker** (`core.firstrun`): no save file means the picker, whatever the settings say (SV-9). The new game is made, and saved, only when a voice is tapped, so a game killed on the picker opens on it again.
+1. **The settings store** (`core.persist`, where LLD §2.1 has it; `core.settings.PlayerSettings` holds the live ones): `bb-settings`, TRD §4.6's five values, behind the `SettingsStore` port. The voice and the text size apply from the first frame. **Done.**
+2. **Launch routing and the voice picker** (`core.firstrun`): no save file means the picker, whatever the settings say (SV-9). The new game is made, and saved, only when a voice is tapped, so a game killed on the picker opens on it again. **Done:** on `Medium_Phone_API_36.1`, mute is kept through back and a relaunch, no save exists until the tap, and a double tap on a voice changes nothing on the haggle under it.
 3. **EF-1:** if the first seller leaves without a deal, Continue brings the second one at once; after a second haggle without a deal the stall opens anyway, with one hint.
 4. **Settings in full:** the voice, sound, vibration and text size rows, over the ones there are. A new text size rebuilds every open screen, with Settings back on top (DV-7).
 5. **Credits and licences:** a page under Settings, with the full OFL and Apache texts.

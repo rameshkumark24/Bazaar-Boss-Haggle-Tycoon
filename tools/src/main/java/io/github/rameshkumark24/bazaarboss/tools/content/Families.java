@@ -26,9 +26,10 @@ final class Families {
     /**
      * Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). The
      * first-time hints are the game's own guidance, like a Lesson, so they speak in the chosen voice too (Phase 12a).
-     * So do the kanakku's Lessons and tomorrow's teasers (Phase 19), and what Today's special says (Phase 20a).
+     * So do the kanakku's Lessons and tomorrow's teasers (Phase 19), and what Today's special says (Phase 20a). A
+     * voice's sample is said to the player, before there's a customer (Phase 22).
      */
-    static final Set<String> ABOUT_PLAYER = set("reputation", "hint", "evening", "teaser", "special");
+    static final Set<String> ABOUT_PLAYER = set("reputation", "hint", "evening", "teaser", "special", "voice");
     static final Set<String> KNOWN;
 
     static {

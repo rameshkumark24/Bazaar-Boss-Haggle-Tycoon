@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
+import io.github.rameshkumark24.bazaarboss.core.firstrun.VoicePickerScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.GodownScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
@@ -13,12 +14,15 @@ import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
 import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuScreen;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
 import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import java.util.Collections;
 import java.util.List;
@@ -34,11 +38,12 @@ final class Screens {
 
     private final PlatformServices platform;
     private final Launch launch;
+    private final PlayerSettings settings;
     private final Sharing sharing;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
-    /** Null while a newer save blocks the game. */
-    private final Flows flows;
+    /** Null while there's no game: on the voice picker, and while a newer save blocks it. */
+    private Flows flows;
     private Styles styles;
     private ScreenRouter router;
     private ModalQueue modals;
@@ -48,20 +53,26 @@ final class Screens {
     private NewerSaveScreen newerSave;
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
-    Screens(PlatformServices platform, Launch launch, Sharing sharing, Runnable devMenu) {
+    Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
+        this.settings = settings;
         this.sharing = sharing;
         this.devMenu = devMenu;
+        connect();
+    }
+
+    /** The game's flows, once there's a game, each opening what it leads to. */
+    private void connect() {
         flows = launch.flows();
-        if (!blocked()) {
+        if (playing()) {
             new ScreenLinks(flows, this).connect();
         }
     }
 
-    /** Whether a newer save blocks the game: there's no game, and only the block shows (Phase 13). */
-    private boolean blocked() {
-        return flows == null;
+    /** Whether there's a game: not on the voice picker, nor while a newer save blocks it (APP-FLOW §1.3). */
+    private boolean playing() {
+        return flows != null;
     }
 
     /**
@@ -78,20 +89,13 @@ final class Screens {
         app.addActor(modals.layer());
         router = new ScreenRouter(layer);
         router.onChange(modals::clear);
-        if (blocked()) {
+        if (playing()) {
+            openGame(stood);
+        } else if (launch.first() == LaunchRouter.First.VOICE_PICKER) {
+            router.root(new VoicePickerScreen(styles, settings, Strings::sample, this::startWith));
+        } else {
             newerSave = new NewerSaveScreen(styles, platform, launch.newerSaveFound());
             router.root(newerSave);
-        } else {
-            openStall();
-            openWhereTheSaveSays();
-            if (router.top() == stallScreen) {
-                // Nothing over it: its own card, as when it comes back on top (broke at a restart, F11).
-                stallScreen.shown();
-            }
-            if (stood.contains(ScreenRouter.Kind.SETTINGS)) {
-                openSettings();
-            }
-            launch.showCards(styles, modals, () -> router.top().shown());
         }
         dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(),
                 () -> flows.haggle.backFromHaggle(), () -> flows.haggle.closeInspect(), () -> newerSave.back())
@@ -100,7 +104,31 @@ final class Screens {
                 .row(ScreenRouter.Kind.SORT, () -> flows.sort.keepAll(null))
                 .row(ScreenRouter.Kind.GODOWN, () -> flows.godown.close())
                 .row(ScreenRouter.Kind.ITEM, () -> flows.item.close())
-                .row(ScreenRouter.Kind.KANAKKU, () -> flows.kanakku.next(null));
+                .row(ScreenRouter.Kind.KANAKKU, () -> flows.kanakku.next(null))
+                .row(ScreenRouter.Kind.VOICE_PICKER, () -> Gdx.app.exit());
+    }
+
+    /** The game: the stall, and over it what the save says, then what stood over that before a rebuild. */
+    private void openGame(List<ScreenRouter.Kind> stood) {
+        openStall();
+        openWhereTheSaveSays();
+        if (router.top() == stallScreen) {
+            // Nothing over it: its own card, as when it comes back on top (broke at a restart, F11).
+            stallScreen.shown();
+        }
+        if (stood.contains(ScreenRouter.Kind.SETTINGS)) {
+            openSettings();
+        }
+        launch.showCards(styles, modals, () -> router.top().shown());
+    }
+
+    /** One tap on the voice picker (F1 AC2): that voice, and the new game, on its first haggle in the same frame. */
+    private void startWith(Voice voice) {
+        settings.chooseVoice(voice);
+        launch.startNewGame();
+        connect();
+        openGame(Collections.<ScreenRouter.Kind>emptyList());
+        Gdx.graphics.requestRendering();
     }
 
     /** The stall, under everything else (F6). */
@@ -218,7 +246,7 @@ final class Screens {
 
     /** The shade down, a dialog, split screen: the haggle pauses, and the auction, so nobody bids meanwhile (LC-6). */
     void focusLost() {
-        if (!blocked()) {
+        if (playing()) {
             flows.haggle.pause();
             flows.auction.pause();
         }
@@ -226,7 +254,7 @@ final class Screens {
 
     /** Going to the background: the auction pauses, so it's saved paused before the drain (F5 AC8). */
     void toBackground() {
-        if (!blocked()) {
+        if (playing()) {
             flows.auction.pause();
         }
     }

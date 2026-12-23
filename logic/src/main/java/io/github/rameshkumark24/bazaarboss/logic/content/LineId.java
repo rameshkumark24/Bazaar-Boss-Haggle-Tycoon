@@ -80,6 +80,14 @@ public final class LineId {
     public static final String HINT_SELLING = "hint_selling";
     /** The first deal result: what the goal bar is for (F7). */
     public static final String HINT_GOAL = "hint_goal";
+    /** The stall, once there's been a deal: whom to tap, and what the display is for (F6; Phase 22). */
+    public static final String HINT_STALL = "hint_stall";
+    /** The stall that opens after two sellers left without a deal (F1; EF-1; Phase 22). */
+    public static final String HINT_NO_DEAL = "hint_no_deal";
+    /** The first morning: what the kabadi auction is (F5; Phase 22). */
+    public static final String HINT_AUCTION = "hint_auction";
+    /** Buying again after the first deal: what Inspect is for (F4; Phase 22). */
+    public static final String HINT_INSPECT = "hint_inspect";
 
     // The slice's people and things.
     public static final String CUSTOMER_WALK_IN_SELLER = "customer_walk_in_seller";

@@ -6,10 +6,20 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * What a launch shows before the game, from the load's outcome alone, never from settings (APP-FLOW §1.3; SV-9).
- * A newer save blocks with a screen of its own; the rest are cards, shown in this order before anything else.
+ * What a launch shows first, from the load's outcome alone, never from settings (APP-FLOW §1.3; SV-9): the voice picker
+ * with no save, the block with a newer one, or the game, with these cards in this order before anything else.
  */
 final class LaunchRouter {
+
+    /** The screen a launch opens on. */
+    enum First {
+        /** No save: a first launch, or its settings came back without it. A voice is tapped, and the game starts (F1). */
+        VOICE_PICKER,
+        /** The save is from a newer version: play is blocked, so it can't be overwritten (F15 AC7). */
+        NEWER_SAVE,
+        /** Where the save says, or a new game in place of one nobody can read. */
+        GAME
+    }
 
     /** The launch cards, in the order they show. */
     enum Card {
@@ -24,14 +34,15 @@ final class LaunchRouter {
     private LaunchRouter() {
     }
 
-    /** A newer save blocks play, so it can't be overwritten (F15 AC7). */
-    static boolean blocks(LoadOutcome.Kind kind) {
-        return kind == LoadOutcome.Kind.NEWER_SAVE;
-    }
-
-    /** Every launch that has a game marks this install as having had a save; a blocked one has none. */
-    static boolean marksSeen(LoadOutcome.Kind kind) {
-        return !blocks(kind);
+    static First first(LoadOutcome.Kind kind) {
+        switch (kind) {
+            case FIRST_LAUNCH:
+                return First.VOICE_PICKER;
+            case NEWER_SAVE:
+                return First.NEWER_SAVE;
+            default:
+                return First.GAME;
+        }
     }
 
     /**

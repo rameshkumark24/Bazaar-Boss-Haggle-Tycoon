@@ -307,6 +307,24 @@ public final class UiLine {
     public static final String CARD_BOUGHT = "ui_card_bought";
     public static final String CARD_SOLD = "ui_card_sold";
     public static final String GAME_NAME = "ui_game_name";
+    /** The voice picker (F1; Phase 22). The sample is said in each voice: {@code Strings.sample}. */
+    public static final String VOICE_TITLE = "ui_voice_title";
+    public static final String VOICE_BODY = "ui_voice_body";
+    public static final String VOICE_ANY_TIME = "ui_voice_any_time";
+    public static final String VOICE_SAMPLE = "voice_sample";
+    public static final String MUTE = "ui_mute";
+    public static final String UNMUTE = "ui_unmute";
+    /** Settings' rows (F16; Phase 22), and "{choice}. Tap to change." under the two with a card. */
+    public static final String VOICE = "ui_voice";
+    public static final String TEXT_SIZE = "ui_text_size";
+    public static final String TAP_TO_CHANGE = "ui_tap_to_change";
+    public static final String SOUND = "ui_sound";
+    public static final String VIBRATION = "ui_vibration";
+    public static final String SOUND_ON = "ui_sound_on";
+    public static final String VIBRATION_ON = "ui_vibration_on";
+    public static final String TURNED_OFF = "ui_turned_off";
+    public static final String CREDITS = "ui_credits";
+    public static final String CREDITS_ABOUT = "ui_credits_about";
 
     private UiLine() {
     }

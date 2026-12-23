@@ -7,6 +7,8 @@ import io.github.rameshkumark24.bazaarboss.core.platform.FocusListener;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -140,6 +142,9 @@ public final class RecordingPlatform implements PlatformServices {
 
     @Override
     public FileSaveDisk.Replace replace() {
-        throw new UnsupportedOperationException("the save's tests have their own disks");
+        return (from, to) -> {
+            Files.move(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        };
     }
 }

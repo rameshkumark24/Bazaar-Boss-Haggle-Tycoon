@@ -1,0 +1,91 @@
+package io.github.rameshkumark24.bazaarboss.core.persist;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.rameshkumark24.bazaarboss.core.testing.MapPreferences;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
+import org.junit.jupiter.api.Test;
+
+/** The settings on disk (TRD §4.6): five values, each back after a restart as it was chosen. */
+class PreferencesSettingsTest {
+
+    private MapPreferences file = new MapPreferences();
+
+    @Test
+    void aNewInstall_isEnglishNotChosen_soundAndVibrationOn_andThePhonesTextSize() {
+        Settings settings = reload();
+        assertEquals(Voice.ENGLISH, settings.voice());
+        assertFalse(settings.voiceChosen());
+        assertTrue(settings.soundOn());
+        assertTrue(settings.vibrationOn());
+        assertNull(settings.textSize(), "it follows Android's font size");
+    }
+
+    @Test
+    void everyChoice_comesBackAfterARestart() {
+        for (Voice voice : Voice.values()) {
+            for (TextSize size : TextSize.values()) {
+                save(Settings.FRESH.withVoice(voice).withTextSize(size).withSound(false).withVibration(false));
+                Settings back = reload();
+                assertEquals(voice, back.voice());
+                assertTrue(back.voiceChosen());
+                assertEquals(size, back.textSize());
+                assertFalse(back.soundOn());
+                assertFalse(back.vibrationOn());
+            }
+        }
+        save(reload().withSound(true));
+        assertTrue(reload().soundOn());
+        assertFalse(reload().vibrationOn(), "one change leaves the rest");
+    }
+
+    /** TRD §4.6's five names and no others: Android backs this file up (PRD's data table lists what's in it). */
+    @Test
+    void theFileHoldsTheFiveValues_andNothingElse() {
+        save(Settings.FRESH.withVoice(Voice.TANGLISH).withTextSize(TextSize.XL));
+        assertEquals(new HashSet<>(Arrays.asList("voice", "voiceChosen", "soundOn", "vibrationOn", "textSize")),
+                file.get().keySet());
+        assertEquals("tanglish", file.getString("voice"));
+        assertEquals("xl", file.getString("textSize"));
+    }
+
+    /** DV-1: Turkish lowercases I to a dotless ı; ids never come from an enum's name. */
+    @Test
+    void anyPhoneLanguage_readsTheSameIds() {
+        Locale before = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            save(Settings.FRESH.withVoice(Voice.HINGLISH).withTextSize(TextSize.L));
+            Locale.setDefault(Locale.forLanguageTag("ar-EG"));
+            assertEquals(Voice.HINGLISH, reload().voice());
+            assertEquals(TextSize.L, reload().textSize());
+        } finally {
+            Locale.setDefault(before);
+        }
+    }
+
+    @Test
+    void anIdThisBuildDoesntKnow_isAsGoodAsNone() {
+        file.putString("voice", "manglish").putBoolean("voiceChosen", true).putString("textSize", "xxl").flush();
+        Settings settings = reload();
+        assertEquals(Voice.ENGLISH, settings.voice());
+        assertFalse(settings.voiceChosen(), "nobody chose English");
+        assertNull(settings.textSize());
+    }
+
+    private void save(Settings settings) {
+        new PreferencesSettings(file).save(settings);
+    }
+
+    private Settings reload() {
+        file = file.afterARestart();
+        return new PreferencesSettings(file).load();
+    }
+}

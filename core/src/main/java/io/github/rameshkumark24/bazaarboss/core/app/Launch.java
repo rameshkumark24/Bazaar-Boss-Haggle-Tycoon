@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
@@ -20,11 +21,13 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * The launch (TRD §4.10; APP-FLOW §1.3): it waits for the process's writer to finish anything an earlier game
- * left, then loads the save. A first launch or an unreadable save starts a new game, a newer save blocks the game
- * untouched (F15 AC7). What it shows first comes from the load's outcome alone ({@link LaunchRouter}): the cards
+ * left, then loads the save. On a first launch the new game waits for a voice to be tapped (F1; Phase 22); an
+ * unreadable save starts one at once, and a newer save blocks the game untouched (F15 AC7). What it shows first comes
+ * from the load's outcome alone ({@link LaunchRouter}): the cards
  * stay here until each is dismissed, so a rebuild shows the rest again. The first frame drawn clears the loading
  * marker (SV-6).
  */
@@ -34,7 +37,9 @@ final class Launch {
     private final SaveWriter writer;
     private FileSaveFiles files;
     private ContentPack pack;
-    /** Every screen's flow, all sharing the game; null while a newer save blocks it. */
+    /** The screen this launch opens on; the game, from the moment a voice is tapped. */
+    private LaunchRouter.First first;
+    /** Every screen's flow, all sharing the game; null while there's no game. */
     private Flows flows;
     /** What the loader found in a newer save, for Write to us. */
     private String newerSaveFound;
@@ -44,7 +49,7 @@ final class Launch {
     private String restoredTime = "";
     private String welcomeDate = "";
     private final SystemClock clock = new SystemClock();
-    /** Null while a newer save blocks it. */
+    /** Null on the voice picker, and while a newer save blocks it. */
     private Game game;
     /** Whether the first frame has cleared the loading marker. */
     private boolean loadEnded;
@@ -60,20 +65,34 @@ final class Launch {
         files = new FileSaveFiles(new SaveFolder(platform.filesDir()));
         // The pack tools:buildContent wrote, read by the parser the validator used (LLD §5).
         pack = ContentPackReader.readBuilt(Gdx.files.internal("content/pack.json").readString("UTF-8"));
-        int version = platform.versions().versionCode;
-        LoadOutcome loaded = new SaveLoader().load(files, pack, version);
-        if (LaunchRouter.blocks(loaded.kind())) {
+        LoadOutcome loaded = new SaveLoader().load(files, pack, platform.versions().versionCode);
+        first = LaunchRouter.first(loaded.kind());
+        if (first == LaunchRouter.First.NEWER_SAVE) {
             newerSaveFound = loaded.problem();
-            return;
+        } else if (first == LaunchRouter.First.GAME) {
+            cards.addAll(LaunchRouter.cards(loaded.kind(), new SeenSaveMarker(platform.noBackupDir()).present()));
+            play(sink -> start(loaded, sink));
         }
-        SeenSaveMarker seen = new SeenSaveMarker(platform.noBackupDir());
-        cards.addAll(LaunchRouter.cards(loaded.kind(), seen.present()));
+    }
+
+    /**
+     * A voice was tapped on the picker (F1): the new game is made, and saved, only now, so a game killed on the picker
+     * opens on it again. Its first customer is haggling already.
+     */
+    void startNewGame() {
+        Check.state(first == LaunchRouter.First.VOICE_PICKER, "a new game starts from the voice picker, once");
+        first = LaunchRouter.First.GAME;
+        play(this::newGame);
+    }
+
+    /** The game this makes is on: its flows are made and hear of each save, and today is noted. */
+    private void play(Function<SaveSink, Game> made) {
         // The writer's answers reach the game once, then each flow (Phase 15a), connected once they exist.
         SaveResults results = new SaveResults();
-        game = start(loaded, writer.sinkFor(results, platform::post), version);
+        game = made.apply(writer.sinkFor(results, platform::post));
         welcomeDate = Dates.format(game.lastPlayedEpochDay());
         game.comeBack().noteDay(clock);
-        markSeen(seen);
+        markSeen(new SeenSaveMarker(platform.noBackupDir()));
         game.warmUp();
         flows = new Flows(game, results);
         flows.stall.onNewDay(() -> game.comeBack().noteDay(clock));
@@ -81,8 +100,9 @@ final class Launch {
         flows.stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
 
-    /** The game this load gives: the saved one, a backup's, or a new one. */
-    private Game start(LoadOutcome loaded, SaveSink sink, int version) {
+    /** The game this load gives: the saved one, a backup's, or a new one in place of one nobody can read. */
+    private Game start(LoadOutcome loaded, SaveSink sink) {
+        int version = platform.versions().versionCode;
         switch (loaded.kind()) {
             case LOADED:
             case REPAIRED:
@@ -96,11 +116,14 @@ final class Launch {
                 return Game.resume(loaded, pack, sink, version);
             case UNREADABLE:
                 // The loader has moved the files into broken/, kept for a report (TRD §4.10 step 3).
-            case FIRST_LAUNCH:
-                return Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), version);
+                return newGame(sink);
             default:
-                throw new IllegalStateException("a newer save never reaches a game: " + loaded.kind());
+                throw new IllegalStateException("no game comes of this load: " + loaded.kind());
         }
+    }
+
+    private Game newGame(SaveSink sink) {
+        return Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), platform.versions().versionCode);
     }
 
     /** The game is back on screen, perhaps days later: the phone's date again (LC-7; Phase 20a). */
@@ -129,7 +152,12 @@ final class Launch {
         return pack;
     }
 
-    /** Every screen's flow; null while a newer save blocks the game. */
+    /** The screen this launch opens on: the voice picker until a voice is tapped, then the game (APP-FLOW §1.3). */
+    LaunchRouter.First first() {
+        return first;
+    }
+
+    /** Every screen's flow; null on the voice picker, and while a newer save blocks the game. */
     Flows flows() {
         return flows;
     }
