@@ -134,8 +134,8 @@ public final class DealResult {
         return loanLeft;
     }
 
-    /** The deal card arrives in Phase 21. */
+    /** Whether it can be shared as a deal card (F12): a sale at a profit. A purchase has no "sold" price yet. */
     public boolean shareable() {
-        return false;
+        return !bought && profit > 0;
     }
 }

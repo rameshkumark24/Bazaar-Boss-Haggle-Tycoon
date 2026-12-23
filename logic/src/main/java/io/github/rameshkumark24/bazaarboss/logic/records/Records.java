@@ -58,16 +58,26 @@ public final class Records {
      * a tie keeps the earlier, lower seq (TRD §4.9). Purchases have no profit, so they never count.
      */
     public void noteDayDeals(List<DealRecord> deals) {
+        bestDealEver = bestWith(deals);
+    }
+
+    /**
+     * The best deal ever with these counted too, by the same rule, or null before the first sale: Share my stats counts
+     * today's before the day has ended (F18). It changes nothing.
+     */
+    public DealRecord bestWith(List<DealRecord> deals) {
+        DealRecord best = bestDealEver;
         for (DealRecord deal : deals) {
             Long profit = deal.profit();
             if (profit == null) {
                 continue;
             }
-            if (bestDealEver == null || profit > bestDealEver.profit()
-                    || (profit.longValue() == bestDealEver.profit().longValue() && deal.seq() < bestDealEver.seq())) {
-                bestDealEver = deal;
+            if (best == null || profit > best.profit()
+                    || (profit.longValue() == best.profit().longValue() && deal.seq() < best.seq())) {
+                best = deal;
             }
         }
+        return best;
     }
 
     /** The kinds of item found, sorted by id: "Found X of 40" counts them (F4 AC4). */

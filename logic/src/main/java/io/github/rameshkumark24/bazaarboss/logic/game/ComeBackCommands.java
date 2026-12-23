@@ -121,6 +121,11 @@ public final class ComeBackCommands {
         return commit(null);
     }
 
+    /** The phone's calendar day, as last noted. */
+    long today() {
+        return today;
+    }
+
     /** Today's special, as the stall shows it now. */
     SpecialView specialView() {
         GameState state = game.state();

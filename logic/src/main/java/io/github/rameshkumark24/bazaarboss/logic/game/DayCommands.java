@@ -48,6 +48,7 @@ public final class DayCommands {
             return Outcome.rejected(refused);
         }
         Goal.upgrade(game.state().player(), game.pack().tuning().goal());
+        game.state().stats().noteShop();
         game.state().owe(OwedResult.tierUp());
         game.commit();
         return Outcome.ok(current());

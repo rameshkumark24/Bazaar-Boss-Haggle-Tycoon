@@ -2838,7 +2838,10 @@ Started 2026-12-23 on `phase-21-sharing`, cut from `main` after Phase 20b merged
 - **MS-3's restart line is left out.** Start over (Phase 25) wipes the stats with the rest, so it would always equal "First played". A restart still shows, as a later "First played" (EDGE-CASES MS-3).
 - **AndroidX Core 1.17.0 is named in `android/build.gradle`,** for its FileProvider. The app already ships it, through libGDX's backend, so nothing is downloaded and the app doesn't grow.
 
-**Done · left:** nothing built yet · all five.
+- **Play time and the text, in `logic`:** `records.PlayClock` counts it, and `app.BazaarBossGame` passes it every tap and each trip to the background. `DayCommands.upgrade` fixes the time to the shop. `records.StatsText` is the eleven lines, asked for through `RecordsCommands.statsText`; it counts today's deals, which the records learn of only as the day ends. **The versions' line has a comma, not TRD's "·"**, which our fonts lack too.
+- **Only a sale at a profit is `shareable`** (`DealResult`).
+
+**Done · left:** play time, and the text's `logic` · the text's preview, the picture, sharing, the proof.
 
 ## Phase 22 — First launch and Settings
 

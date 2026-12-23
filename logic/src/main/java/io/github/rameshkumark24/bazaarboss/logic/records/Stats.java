@@ -2,18 +2,27 @@ package io.github.rameshkumark24.bazaarboss.logic.records;
 
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 
-/** Exactly what Share my stats needs (TRD §4.5; F18). The slice counts haggles and deals; the rest arrives later. */
+/**
+ * Exactly what Share my stats needs (TRD §4.5; F18), which {@link StatsText} says in words. Nothing here is written
+ * by itself: the next commit writes it with the rest.
+ */
 public final class Stats {
 
-    private final long firstPlayedEpochDay;
+    /**
+     * 24 Nov 2026, the day this game was planned: no build existed before it, so an earlier date is a phone's clock
+     * not set yet, such as 1 Jan 1970 on a new one (TC-1).
+     */
+    private static final long FIRST_REAL_DAY = 20_781L;
+
+    private long firstPlayedEpochDay;
     private long lastPlayedEpochDay;
     private int daysPlayed;
     private int gameDaysStarted;
     private int gameDaysFinished;
     private int haggles;
     private int deals;
-    private final long playTimeMs;
-    private final Long playTimeToShopMs;
+    private long playTimeMs;
+    private Long playTimeToShopMs;
 
     /** @param playTimeToShopMs null until the shop opens */
     public Stats(long firstPlayedEpochDay, long lastPlayedEpochDay, int daysPlayed, int gameDaysStarted,
@@ -38,12 +47,35 @@ public final class Stats {
 
     /**
      * A launch on the phone's calendar day {@code today}: a later day than the last becomes the last played, and
-     * one more day played. An earlier one, from a clock set back, changes nothing (DR26; TRD §4.10 step 5).
+     * one more day played. An earlier one, from a clock set back, changes nothing (DR26; TRD §4.10 step 5). The first
+     * real date after impossible ones fills in the first played, and is the same day of play put right (TC-1).
      */
     public void notePlayedOn(long today) {
         if (today > lastPlayedEpochDay) {
+            boolean putRight = !isReal(lastPlayedEpochDay) && isReal(today);
             lastPlayedEpochDay = today;
-            daysPlayed = Math.addExact(daysPlayed, 1);
+            daysPlayed = putRight ? daysPlayed : Math.addExact(daysPlayed, 1);
+        }
+        if (!isReal(firstPlayedEpochDay) && isReal(today)) {
+            firstPlayedEpochDay = today;
+        }
+    }
+
+    /** Whether the game could have been played on this day: not before any build of it existed (TC-1). */
+    static boolean isReal(long epochDay) {
+        return epochDay >= FIRST_REAL_DAY;
+    }
+
+    /** This much more play, near a tap ({@link PlayClock}; MS-4). */
+    public void notePlayTime(long ms) {
+        Check.arg(ms >= 0, "play time only grows");
+        playTimeMs = Math.addExact(playTimeMs, ms);
+    }
+
+    /** The stall became a shop: the play time it took is fixed here, the first time and for good (F18; Check 3). */
+    public void noteShop() {
+        if (playTimeToShopMs == null) {
+            playTimeToShopMs = playTimeMs;
         }
     }
 
@@ -93,10 +125,12 @@ public final class Stats {
         return deals;
     }
 
+    /** Play near a tap, so far, ms (MS-4). */
     public long playTimeMs() {
         return playTimeMs;
     }
 
+    /** How much of it had passed as the shop opened, ms; null until then, or for a shop from before it was counted. */
     public Long playTimeToShopMs() {
         return playTimeToShopMs;
     }

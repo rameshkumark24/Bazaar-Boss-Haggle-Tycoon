@@ -571,8 +571,9 @@ DV-9 (TalkBack) is in §4.
 - **Trigger:** a new or freshly reset phone starts at a wrong date, such as 1970 or its factory date, until it gets network time.
 - **Unhandled:** Share my stats says "First played: 1970-01-01". Check 1 counts that tester as still playing, and the welcome-back gap looks like decades.
 - **Should:** a date earlier than the build's own date counts as unknown. The stats say "unknown" until the first real date fills it in.
+- **As built** (*Phase 21*, `records.Stats`): "the build's own date" is one fixed day, 24 Nov 2026, before which no build existed, so an old date never depends on which build reads it. The first real date fills in "First played" and isn't counted as another day played. A date more than a day ahead of the phone's, left by a clock that was fast, reads "unknown" too.
 - **Fix in:** `logic`.
-- **Half open** (*Phase 20a*): with welcome back built, a phone corrected from 1970 to today gives a new player one cheap starter lot, and nothing worse. The stats' half is Phase 21's.
+- **Accepted** (*Phase 20a*): with welcome back built, a phone corrected from 1970 to today gives a new player one cheap starter lot, and nothing worse.
 - **Reproduce:** before the first launch, `"$ADB" shell settings put global auto_time 0` and `"$ADB" shell cmd alarm set-time 86400000`. (`set-time` was verified with another date; it needs no root.) Restore the date afterwards.
 
 #### TC-2 · "Welcome back" for a brand-new player — 6 · v1 · 11
@@ -799,7 +800,8 @@ MN-6 (a refund while the theme is equipped) is in §4.
 - **Unhandled:** "Play time to shop" grows, and Check 3 compares that number with the simulator's.
 - **Should:** play time counts only within 60 s of the last tap (§5, F-10).
 - **Fix in:** `logic` (with the injected clock), `core`.
-- **Reproduce:** a unit test with a fake clock: ten idle minutes add one minute.
+- **As built** (*Phase 21*, `records.PlayClock`): each tap adds the time since the last one, up to 60 s; going to the background adds the same and forgets the tap, so nothing counts until the next. The next commit writes it, so a kill loses at most the play since the last save.
+- **Reproduce:** a unit test with a fake clock: ten idle minutes add one minute (`PlayClockTest`).
 
 #### MS-5 · The prediction is adjusted after the data arrives — 6 · Owner
 - **Trigger:** Check 3 compares testers with "the simulator's prediction, which is written down before the test starts" (PRD §12.2).

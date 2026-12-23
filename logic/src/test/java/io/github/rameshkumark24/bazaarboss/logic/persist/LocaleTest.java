@@ -35,6 +35,7 @@ class LocaleTest {
         assertEquals("₹2.5L", IndianNumberFormat.rupeesShort(250_000));
         assertEquals("−350", IndianNumberFormat.grouped(-350));
         assertEquals("26 Nov 2026", Dates.format(20_783));
+        assertEquals("2026-11-26", Dates.formatIso(20_783));
         byte[] localSave = SaveCodecTest.richSave();
         assertArrayEquals(rootSave, localSave);
         SaveCodec codec = new SaveCodec();

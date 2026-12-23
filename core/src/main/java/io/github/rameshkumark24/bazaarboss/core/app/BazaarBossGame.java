@@ -61,7 +61,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         Gdx.graphics.setContinuousRendering(false);
         fonts = new Fonts(Gdx.files.internal("fonts"));
         stage = new Stage(new ScreenViewport());
-        Gdx.input.setInputProcessor(new InputMultiplexer(new BackKeys(), stage));
+        Gdx.input.setInputProcessor(new InputMultiplexer(new Taps(), new BackKeys(), stage));
         // English until the voice picker arrives (Phase 22); the dev menu switches it in debug builds.
         Strings.load(Voice.ENGLISH);
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
@@ -122,9 +122,12 @@ public class BazaarBossGame extends ApplicationAdapter {
         frameTimes.add(System.nanoTime() - started);
     }
 
-    /** Going to the background: what's queued reaches the disk, for at most 2 s (TD-38). */
+    /** Going to the background: play stops (MS-4), and what's queued reaches the disk, for at most 2 s (TD-38). */
     @Override
     public void pause() {
+        if (launch != null) {
+            launch.leaving();
+        }
         if (screens != null) {
             screens.toBackground();
         }
@@ -197,6 +200,15 @@ public class BazaarBossGame extends ApplicationAdapter {
         public void useVoice(Voice voice) {
             Strings.load(voice);
             rebuild();
+        }
+    }
+
+    /** Every tap, before whatever it lands on hears it: time near one is play (F18; MS-4). */
+    private final class Taps extends InputAdapter {
+        @Override
+        public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+            launch.tapped();
+            return false;
         }
     }
 
