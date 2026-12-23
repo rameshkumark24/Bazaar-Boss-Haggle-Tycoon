@@ -40,6 +40,21 @@ public final class RecordsCommands {
         return Outcome.ok(game.steps().haggle());
     }
 
+    /** The same "Got it", on the stall's hint: the stall, without it (Phase 22). */
+    public Outcome<StallStep> dismissStallHint(TurnRef turn, String hintId) {
+        Rejected refused = game.refuseAtStall(turn);
+        if (refused != null) {
+            return Outcome.rejected(refused);
+        }
+        String showing = game.steps().stall(null).hintId();
+        if (showing == null || !showing.equals(hintId)) {
+            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        }
+        game.state().noteHintSeen(hintId);
+        game.commit();
+        return Outcome.ok(game.steps().stall(null));
+    }
+
     /** A tap, anywhere: time near one is play (F18; MS-4). Nothing is committed: the next commit writes it. */
     public void noteTap(Clock clock) {
         game.state().stats().notePlayTime(playing.tap(clock.monotonicMs()));

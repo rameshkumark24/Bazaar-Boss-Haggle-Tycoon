@@ -20,17 +20,33 @@ public final class Hints {
     public static final String SELLING = LineId.HINT_SELLING;
     /** The first deal result: what the goal bar is for. */
     public static final String GOAL = LineId.HINT_GOAL;
+    /** Buying again, once there's been a deal: what Inspect is for (F4; Phase 22). */
+    public static final String INSPECT = LineId.HINT_INSPECT;
+    /** The stall, once there's been a deal: whom to tap, and what the display is for (F6; Phase 22). */
+    public static final String STALL = LineId.HINT_STALL;
+    /** The stall that opens after two sellers left without a deal: its one hint (EF-1; Phase 22). */
+    public static final String NO_DEAL = LineId.HINT_NO_DEAL;
+    /** The first morning: what the kabadi auction is (F5; Phase 22). */
+    public static final String AUCTION = LineId.HINT_AUCTION;
 
     /** Where the player is, which decides the hints that can show. */
     public enum Moment {
-        /** Haggling, buying from a seller. */
+        /** Haggling, buying from a seller, before the first deal: the first haggle teaches haggling, not fakes. */
         BUYING(Hints.BUYING, PATIENCE),
+        /** Haggling, buying from a seller, once there's been a deal: a seller may bring a fake now. */
+        BUYING_AGAIN(Hints.BUYING, PATIENCE, INSPECT),
         /** Haggling, selling to a buyer. */
         SELLING(Hints.SELLING, PATIENCE),
         /** A deal result. */
         DEAL(GOAL),
-        /** A Lesson. */
-        LESSON();
+        /** A Lesson: it teaches on its own. */
+        LESSON(),
+        /** At the stall, customers waiting, once there's been a deal. */
+        STALL(Hints.STALL),
+        /** At the stall, customers waiting, with no deal yet. */
+        STALL_WITHOUT_A_DEAL(NO_DEAL),
+        /** At the stall in the morning, the auction still to come. */
+        MORNING(AUCTION);
 
         private final List<String> hints;
 

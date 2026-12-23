@@ -151,7 +151,8 @@ public final class HaggleCommands {
      * player chooses whom to serve next (F6 AC3). The line was topped up as the haggle ended; it's topped up again
      * here, which changes nothing in play, so a loaded save with nobody waiting still has customers. After the
      * day's last customer, the day ends (DR40). A hint on the result goes with it: on a card it's a line, and
-     * Continue is its "Got it" (F1; DESIGN §2.7, row 10).
+     * Continue is its "Got it" (F1; DESIGN §2.7, row 10). After a new game's first seller left without a deal, the
+     * second one's haggle opens at once instead (EF-1; Phase 22): the step says it's haggling.
      */
     public Outcome<StallStep> continueToNext(TurnRef turn) {
         if (!game.isCurrent(turn)) {
@@ -165,8 +166,10 @@ public final class HaggleCommands {
             game.state().noteHintSeen(hint);
         }
         game.state().dismissOwed();
-        Customers.arrive(game.state(), game.pack());
-        StallCommands.endIfOver(game.state(), game.pack());
+        if (!Customers.serveTheSecondSeller(game.state(), game.pack())) {
+            Customers.arrive(game.state(), game.pack());
+            StallCommands.endIfOver(game.state(), game.pack());
+        }
         game.commit();
         return Outcome.ok(game.steps().stall(null));
     }
@@ -236,6 +239,7 @@ public final class HaggleCommands {
                     state.godown().release(visit.wantsItemId());
                 }
                 state.owe(OwedResult.lesson(visit.id(), response.lessonLineId(), change, reason));
+                Customers.secondSellerArrives(state, game.pack());
             }
             Customers.arrive(state, game.pack());
         }

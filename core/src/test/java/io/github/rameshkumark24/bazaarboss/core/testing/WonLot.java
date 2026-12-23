@@ -15,13 +15,7 @@ public final class WonLot {
     public static Game game(SaveSink sink) {
         for (long seed = 1; seed < 60; seed++) {
             Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, sink, seed, 1);
-            game.haggle().walkAway(game.turn());
-            if (game.haggle().current().haggle() != null) {
-                game.haggle().walkAway(game.turn());
-            }
-            game.haggle().continueToNext(game.turn());
-            game.stall().closeForTheDay(game.turn());
-            game.stall().startNextDay(game.turn());
+            Mornings.withNothingBought(game);
             game.auction().open(game.turn());
             for (int i = 0; i < 100_000 && game.auction().current().result() == null; i++) {
                 AuctionView view = game.auction().current().auction();

@@ -102,7 +102,8 @@ class Dr40TheDaysCustomersTest {
             stall = game.haggle().continueToNext(game.turn()).view();
             customers++;
             assertTrue(customers <= 8, "a day plans at most 8");
-            if (stall.phase() == DayPhase.TRADING) {
+            assertEquals(customers == 1, stall.haggling(), "only the first seller's Continue opens a haggle (EF-1)");
+            if (stall.phase() == DayPhase.TRADING && !stall.haggling()) {
                 assertTrue(game.stall().serve(game.turn(), stall.waiting().get(0).visitId()).isOk());
             }
         } while (stall.phase() == DayPhase.TRADING);

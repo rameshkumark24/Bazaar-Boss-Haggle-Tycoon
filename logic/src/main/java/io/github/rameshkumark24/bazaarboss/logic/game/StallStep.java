@@ -27,7 +27,7 @@ public final class StallStep {
     private final boolean haggling;
     private final boolean covered;
     private final boolean kanakkuOpen;
-    private final String noticeLineId;
+    private final Says says;
     private final Stock stock;
     private final Offers offers;
 
@@ -35,8 +35,7 @@ public final class StallStep {
      * @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18)
      */
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, Stock stock,
-            List<Waiting> waiting, boolean haggling, boolean covered, boolean kanakkuOpen, String noticeLineId,
-            Offers offers) {
+            List<Waiting> waiting, boolean haggling, boolean covered, boolean kanakkuOpen, Says says, Offers offers) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -48,7 +47,7 @@ public final class StallStep {
         this.haggling = haggling;
         this.covered = covered;
         this.kanakkuOpen = kanakkuOpen;
-        this.noticeLineId = noticeLineId;
+        this.says = says;
         this.offers = offers;
     }
 
@@ -170,7 +169,12 @@ public final class StallStep {
 
     /** A line to show once, its id in strings.csv, or null: a customer who left as they were served (HE-7). */
     public String noticeLineId() {
-        return noticeLineId;
+        return says.noticeLineId;
+    }
+
+    /** The first-time hint to show until its "Got it", its id in strings.csv, or null (F1; EF-1; Phase 22). */
+    public String hintId() {
+        return says.hintId;
     }
 
     /** How many kinds of item the player has seen: the X of "Found X of 40" (F4 AC4). */
@@ -191,6 +195,18 @@ public final class StallStep {
     /** How many the godown takes before it's full (PRD §7.6). */
     public int godownLimit() {
         return stock.limit;
+    }
+
+    /** What the stall says once: a notice, which leaves by itself, and a first-time hint, which stays until "Got it". */
+    static final class Says {
+        private final String noticeLineId;
+        private final String hintId;
+
+        /** Either may be null. */
+        Says(String noticeLineId, String hintId) {
+            this.noticeLineId = noticeLineId;
+            this.hintId = hintId;
+        }
     }
 
     /** What the player has: the display, the rest of the godown, and the counts the stall shows of them. */

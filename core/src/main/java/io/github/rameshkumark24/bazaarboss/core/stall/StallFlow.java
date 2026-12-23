@@ -154,6 +154,13 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
     }
 
+    /** "Got it" on the stall's first-time hint: it never shows again (F1; Phase 22). */
+    public void dismissHint(Object tapped) {
+        if (canAct() && shown.hintId() != null) {
+            submit(game.records().dismissStallHint(shown.turn(), shown.hintId()), tapped);
+        }
+    }
+
     /** "Close for the day": anyone waiting leaves quietly, and the day ends (DR40). */
     public void closeForTheDay(Object tapped) {
         if (canAct()) {

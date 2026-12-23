@@ -84,7 +84,8 @@ final class Steps {
                 VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()),
                 pack.steps(), cash, pack.tuning().godownFull(state.godown().items().size()));
         HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
-                hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
+                hint(!view.buying() ? Hints.Moment.SELLING
+                        : state.stats().anyDeal() ? Hints.Moment.BUYING_AGAIN : Hints.Moment.BUYING));
         return HaggleStep.ofHaggle(shared, view);
     }
 
@@ -98,6 +99,21 @@ final class Steps {
     /** The hint to show at this moment, if one is still to show (F1). */
     private String hint(Hints.Moment moment) {
         return Hints.next(state.hintsSeen(), moment);
+    }
+
+    /** The stall's first-time hint, if one is still to show (F1; EF-1; Phase 22): none while another screen covers it. */
+    private String stallHint() {
+        DayState day = state.day();
+        if (!game.atStall()) {
+            return null;
+        }
+        if (day.phase() == DayPhase.MORNING && !day.auctionDone()) {
+            return hint(Hints.Moment.MORNING);
+        }
+        if (day.phase() == DayPhase.TRADING && !day.waiting().isEmpty()) {
+            return hint(state.stats().anyDeal() ? Hints.Moment.STALL : Hints.Moment.STALL_WITHOUT_A_DEAL);
+        }
+        return null;
     }
 
     /** The first customer waiting, as a result shows them (F2 AC13), or null: that was the day's last. */
@@ -134,7 +150,8 @@ final class Steps {
         StallStep.Stock stock = new StallStep.Stock(slots, offDisplay, state.godown().items().size(),
                 pack.tuning().godownLimit(), state.records().discovered().size(), pack.items().size());
         return new StallStep(game.turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
-                goal(), stock, waiting, game.haggling(), !game.atStall(), game.kanakkuOpen(), noticeLineId,
+                goal(), stock, waiting, game.haggling(), !game.atStall(), game.kanakkuOpen(),
+                new StallStep.Says(noticeLineId, stallHint()),
                 new StallStep.Offers(morning && !state.day().auctionDone(),
                         morning && state.day().auctionDone() && !game.inAuction(), game.comeBack().specialView(),
                         game.comeBack().starterLotView(), game.player().lowCash(), loanLeft()));

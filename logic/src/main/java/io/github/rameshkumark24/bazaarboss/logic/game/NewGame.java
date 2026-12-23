@@ -47,7 +47,8 @@ final class NewGame {
         String first = pack.sellers().get(0).id();
         day.open(DayPlanner.plan(state.rng(), Customers.typeIds(pack), stall.customersMin(), stall.customersMax(),
                 first));
-        Visit seller = Customers.firstSeller(state, pack, pack.customerType(day.takeNextToCome()));
+        day.takeNextToCome();
+        Visit seller = Customers.firstSeller(state, pack);
         day.queue(seller);
         Customers.serve(state, pack, seller);
         return state;

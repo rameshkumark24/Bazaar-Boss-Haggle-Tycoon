@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
+import io.github.rameshkumark24.bazaarboss.core.testing.Mornings;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
@@ -179,13 +180,7 @@ class AuctionFlowTest {
         });
         auction.onBackAtStall(step -> backAt = step);
         saves.committed(lastCommit());
-        game.haggle().walkAway(game.turn());
-        if (game.haggle().current().haggle() != null) {
-            game.haggle().walkAway(game.turn());
-        }
-        game.haggle().continueToNext(game.turn());
-        game.stall().closeForTheDay(game.turn());
-        game.stall().startNextDay(game.turn());
+        Mornings.withNothingBought(game);
         saves.committed(lastCommit());
         stall.backAtStall(game.stall().current());
         assertTrue(stall.shown().auctionAvailable());

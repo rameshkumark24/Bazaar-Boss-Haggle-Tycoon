@@ -213,8 +213,38 @@ final class Customers {
      * every game opens the same way: his price fits the starting cash, and the first haggle teaches haggling, not
      * fakes (Phase 15).
      */
-    static Visit firstSeller(GameState state, ContentPack pack, CustomerTypeDef type) {
-        ItemDef item = pack.items().get(0);
+    static Visit firstSeller(GameState state, ContentPack pack) {
+        return openingSeller(state, pack, pack.items().get(0));
+    }
+
+    /**
+     * The first seller left without a deal: a second, as patient, is next in the line with the pack's second item,
+     * genuine and within the cash too, and Continue serves them at once ({@link #serveTheSecondSeller}; EF-1;
+     * Phase 22). They take a spare customer's place in the day's plan, so the day still has 5–8 and every type
+     * (DR40). When they leave without a deal too, the stall opens all the same.
+     */
+    static void secondSellerArrives(GameState state, ContentPack pack) {
+        if (state.stats().firstHaggleLost()) {
+            Visit second = openingSeller(state, pack, pack.items().get(1));
+            state.day().dropASpareToCome(second.customerTypeId());
+            state.day().queue(second);
+        }
+    }
+
+    /**
+     * Continue on the first seller's Lesson: the second one's haggle opens without a stop at the stall, which the
+     * first deal, or a second Lesson, opens (F1 AC2; EF-1).
+     *
+     * @return whether they were: false at any other result
+     */
+    static boolean serveTheSecondSeller(GameState state, ContentPack pack) {
+        Visit next = state.day().firstWaiting();
+        return state.stats().firstHaggleLost() && next != null && next.direction() == Direction.SELLS
+                && serve(state, pack, next);
+    }
+
+    private static Visit openingSeller(GameState state, ContentPack pack, ItemDef item) {
+        CustomerTypeDef type = pack.sellers().get(0);
         OfferedItem brings = ItemFactory.genuine(item, state.rng());
         return VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()), item, brings,
                 pack.tuning(), pack.steps(), state.rng(), state.player().reputation());

@@ -63,7 +63,7 @@ final class StallMiddle extends Table {
     private final Styles styles;
     private final PlatformServices platform;
     private final Taps taps;
-    /** The error banner, then a notice (HE-7), at the top so they scroll with the rest (DESIGN §2.7, row 10). */
+    /** The error banner, a notice (HE-7), then a hint, at the top so they scroll with the rest (DESIGN §2.7, row 10). */
     private final BannerColumn banners = new BannerColumn();
     private final DfLabel day;
     private final DfLabel reputation;
@@ -163,14 +163,13 @@ final class StallMiddle extends Table {
         return starterLot;
     }
 
-    /** The error banner and the notice, in that order; either may be null. */
-    void showBanners(Actor error, Actor notice) {
+    /** The error banner, the notice and the first-time hint, in that order; any may be null. */
+    void showBanners(Actor error, Actor notice, Actor hint) {
         banners.clearChildren();
-        if (error != null) {
-            banners.add(error).growX().padBottom(Space.S16).row();
-        }
-        if (notice != null) {
-            banners.add(notice).growX().padBottom(Space.S16).row();
+        for (Actor banner : new Actor[] {error, notice, hint}) {
+            if (banner != null) {
+                banners.add(banner).growX().padBottom(Space.S16).row();
+            }
         }
         invalidateHierarchy();
     }

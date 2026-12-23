@@ -2912,11 +2912,12 @@ Started 2026-12-23 on `phase-22-first-launch-and-settings`, cut from `main` afte
 
 1. **The settings store** (`core.persist`, where LLD §2.1 has it; `core.settings.PlayerSettings` holds the live ones): `bb-settings`, TRD §4.6's five values, behind the `SettingsStore` port. The voice and the text size apply from the first frame. **Done.**
 2. **Launch routing and the voice picker** (`core.firstrun`): no save file means the picker, whatever the settings say (SV-9). The new game is made, and saved, only when a voice is tapped, so a game killed on the picker opens on it again. **Done:** on `Medium_Phone_API_36.1`, mute is kept through back and a relaunch, no save exists until the tap, and a double tap on a voice changes nothing on the haggle under it.
-3. **EF-1:** if the first seller leaves without a deal, Continue brings the second one at once; after a second haggle without a deal the stall opens anyway, with one hint.
+3. **EF-1:** if the first seller leaves without a deal, Continue brings the second one at once; after a second haggle without a deal the stall opens anyway, with one hint. **Done**, seen on `Medium_Phone_API_36.1`. The second is a walk-in seller too, with the pack's second item, genuine. They take a spare customer's place in Day 1's plan, or come as one more on a day of five, so DR40's 5–8 and "every type comes" both hold.
+   - **What it turned up: the pace gate was passing by luck.** After this change `sim:run` said F7 AC5 fails, at 46 minutes. Over 300 games a player it's 42 with EF-1 and 41 without; samples of 10, which the gate played, swing from 32 to 51. The limit (30–45) hasn't changed: the gate now plays 300 games a player, each stopped at the shop, so it holds within about a minute.
 4. **Settings in full:** the voice, sound, vibration and text size rows, over the ones there are. A new text size rebuilds every open screen, with Settings back on top (DV-7).
 5. **Credits and licences:** a page under Settings, with the full OFL and Apache texts.
 6. **The gear** on Sort, the godown and the kanakku.
-7. **The rest of the hints.**
+7. **The rest of the hints.** *The rules and the stall's banner are done with item 3:* the stall, the first morning's auction, and Inspect, once there's been a deal. Left: to see each on screen.
 8. **The proof:** the stopwatch on a fresh install, on both emulators, and every state's screenshot at M and at XL on 316 dp.
 
 **Kept out, by the contract:** what plays a sound or a pulse, and the stall's mute button (Phase 23). The rows here save the choice.
