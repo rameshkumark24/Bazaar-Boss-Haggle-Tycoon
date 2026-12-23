@@ -433,6 +433,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Unhandled:** the special is used up for the day (F6 AC4). The player got nothing, and was never told.
 - **Should:** the confirmation says so: "Leave? Today's special lot goes to the rivals." (§5, F-7).
 - **Fix in:** `core` (the copy).
+- **Done** (*Phase 20a*): `AuctionCards.leave` asks it for a special lot, and back means Stay; `ComeBackFlowTest`, and by hand on the emulator.
 - **Reproduce:** by hand.
 
 ### 3.4 EF · Empty and first run
@@ -571,6 +572,7 @@ DV-9 (TalkBack) is in §4.
 - **Unhandled:** Share my stats says "First played: 1970-01-01". Check 1 counts that tester as still playing, and the welcome-back gap looks like decades.
 - **Should:** a date earlier than the build's own date counts as unknown. The stats say "unknown" until the first real date fills it in.
 - **Fix in:** `logic`.
+- **Half open** (*Phase 20a*): with welcome back built, a phone corrected from 1970 to today gives a new player one cheap starter lot, and nothing worse. The stats' half is Phase 21's.
 - **Reproduce:** before the first launch, `"$ADB" shell settings put global auto_time 0` and `"$ADB" shell cmd alarm set-time 86400000`. (`set-time` was verified with another date; it needs no root.) Restore the date afterwards.
 
 #### TC-2 · "Welcome back" for a brand-new player — 6 · v1 · 11
@@ -578,6 +580,7 @@ DV-9 (TalkBack) is in §4.
 - **Unhandled:** day 1 says "Welcome back. Here's a cheap starter lot." to someone who has just arrived, on top of Periyappa's gift.
 - **Should:** `NewGame` sets both to today.
 - **Fix in:** `logic`.
+- **Done** (*Phase 20a*): `NewGame` sets the latest day seen to today, and there's no separate welcome-back date to go wrong; `Dr28ReturningIsWelcomedTest`.
 - **Reproduce:** a unit test: `NewGame`, then `StartDay`.
 
 DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-time` (§7). TC-3 is in §4.
@@ -901,7 +904,7 @@ The waitlist's bots are MS-1.
 | ID | Score | Trigger → if unhandled | Should | Fix in | Reproduce | When |
 |---|---|---|---|---|---|---|
 | OP-4 | 5 | The upload key, or 2-step access to the Google account, is lost → no updates until Google resets the key, which takes days | CR11: the key in a password manager plus an offline copy; 2-step backup codes stored offline | owner | — | Owner |
-| LC-7 | 4 | The game sits in the background for days without being killed → the checks that run at launch (Today's special, welcome back, DR26) are skipped on return | Run them on resume too | `core` | `cmd alarm set-time` 3 days ahead while it's in the background (§7) | v1 · 11 |
+| LC-7 | 4 | The game sits in the background for days without being killed → the checks that run at launch (Today's special, welcome back, DR26) are skipped on return | Run them on resume too | `core`. **Done (Phase 20a):** `Launch.backOnScreen`, from the game's `resume()`; `ComeBackFlowTest`, and by hand on the emulator | `cmd alarm set-time` 3 days ahead while it's in the background (§7) | v1 · 11 |
 | DC-3 | 4 | Two phones on one Google account → two separate games; a restore picks one phone's backup | Designed: no sync (TRD §11, decision 2). The restore card names the date | — | — | Designed |
 | HO-4 | 4 | A second share overwrites `deal-card.png` before the first app reads it, or the read grant doesn't reach the target through the chooser → the wrong card, or a blank one | A new file name per share, deleted at launch once over an hour old; the grant on both intents, with `ClipData` (from memory) | `android` | Share twice quickly, to two apps | v1 · 11 |
 | ST-5 | 4 | Play's pre-launch crawler sees one blank view and flags accessibility → noise in the report | Read it; the known limit is in PRD §5 | Play Console | — | v1 · 16 |
@@ -911,7 +914,7 @@ The waitlist's bots are MS-1.
 | MN-6 | 4 | A refunded theme is still equipped → a crash on the missing item, or the theme stays | Re-lock it at launch and fall back to the default theme (DR38) | `core` | A refunded test purchase | Purchases |
 | DV-9 | 3 | TalkBack is on. The game is one view, and a double tap presses its centre (from memory) → whatever sits there, such as Accept | No irreversible button at the exact centre; the one announcement (DESIGN §6) | `core` | Settings → Accessibility → TalkBack | v1 · 12 |
 | EF-2 | 2 | The last item is scrapped while a godown filter is on → "Nothing matches this filter" on an empty godown | "Empty" wins over "filtered" | `core`. **Done (Phase 18):** `GodownView.empty` and `filteredToNothing` can't both be true; `GodownViewTest`, `GodownFlowTest`, and by hand on the emulator | Scrap the last item with a filter on | v1 · 9 |
-| TC-3 | 2 | Flying west moves the calendar day back by one → Today's special reads "back tomorrow" | Designed (DR26); nothing to build | — | `cmd alarm set-timezone America/Los_Angeles` (§7) | Designed |
+| TC-3 | 2 | Flying west moves the calendar day back by one → Today's special reads "back tomorrow" | Designed (DR26); nothing to build. **Checked in Phase 20a** on the emulator: east brings the next day's special, and back west reads "back tomorrow" | — | `cmd alarm set-timezone America/Los_Angeles` (§7) | Designed |
 | AB-6 | 2 | Someone asks to remove an email address that isn't theirs | Reply to that address to confirm before deleting | owner | — | Owner |
 
 Also watched, not scored: sound carrying on through the speaker when headphones are unplugged; the first sound after loading playing silently (Android loads sounds in the background); a long-press opening Report this line by accident. Each is noted for G1 or G2 if a tester reports it.
