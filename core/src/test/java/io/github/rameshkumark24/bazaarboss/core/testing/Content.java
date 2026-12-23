@@ -52,7 +52,8 @@ public final class Content {
         Strings.use(voice, table(Voice.ENGLISH), table(voice));
     }
 
-    private static String text(String file) {
+    /** A file of the repository, or one the build wrote to assets/, whole. */
+    public static String text(String file) {
         String root = System.getProperty("repo.root");
         if (root == null) {
             throw new IllegalStateException("repo.root isn't set: run the tests through Gradle");

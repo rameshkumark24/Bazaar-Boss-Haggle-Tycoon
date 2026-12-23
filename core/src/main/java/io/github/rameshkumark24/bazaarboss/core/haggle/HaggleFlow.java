@@ -186,14 +186,21 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
 
     /**
      * Continue, from a deal result or a Lesson: back to the stall, where the player chooses whom to serve next,
-     * once it's saved (F6 AC3; Phase 14). After the day's last customer, the stall is in its evening.
+     * once it's saved (F6 AC3; Phase 14). After the day's last customer, the stall is in its evening. After a new
+     * game's first seller left without a deal, the second one's haggle shows here instead (EF-1; Phase 22).
      */
     public void next(Object tapped) {
         if (canAct()) {
             Outcome<StallStep> outcome = game.haggle().continueToNext(shown.turn());
             if (outcome.isOk()) {
                 StallStep stall = outcome.view();
-                hold(stall.turn(), () -> leave(stall), tapped);
+                hold(stall.turn(), () -> {
+                    if (stall.haggling()) {
+                        begin();
+                    } else {
+                        leave(stall);
+                    }
+                }, tapped);
             } else {
                 refresh();
             }

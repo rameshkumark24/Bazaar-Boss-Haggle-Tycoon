@@ -119,6 +119,20 @@ public final class Play {
         return null;
     }
 
+    /**
+     * The player leaves this customer, and Continue. After a new game's first seller, the second one's haggle opens at
+     * once (EF-1), and they're left too: either way the stall is back.
+     */
+    public static StallStep leaveToTheStall(Game game) {
+        leave(game);
+        StallStep step = game.haggle().continueToNext(game.turn()).view();
+        if (step.haggling()) {
+            leave(game);
+            step = game.haggle().continueToNext(game.turn()).view();
+        }
+        return step;
+    }
+
     /** Takes the price on the table: a deal. */
     public static void accept(Game game) {
         game.haggle().accept(game.turn());
@@ -156,9 +170,7 @@ public final class Play {
         Game game = Saves.newGame(seed, sink);
         for (int served = 0; ; served++) {
             if (served == customers) {
-                leave(game);
-                game.haggle().continueToNext(game.turn());
-                if (game.stall().current().trading()) {
+                if (leaveToTheStall(game).trading()) {
                     game.stall().closeForTheDay(game.turn());
                 }
                 return game;

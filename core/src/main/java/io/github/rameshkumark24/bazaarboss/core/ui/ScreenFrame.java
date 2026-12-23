@@ -55,6 +55,11 @@ public abstract class ScreenFrame extends WidgetGroup {
         addActor(panel);
     }
 
+    /** The gear: Settings over this screen (F16 AC1). It rests with the screen's other controls. */
+    protected final GameButton gear(Runnable onSettings) {
+        return GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
+    }
+
     /** What scrolls between the top bar (or the bar under it) and the panel. */
     protected final void middle(Actor middle) {
         scroll.setActor(middle);

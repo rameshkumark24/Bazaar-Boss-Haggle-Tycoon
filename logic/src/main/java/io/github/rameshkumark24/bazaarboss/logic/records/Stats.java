@@ -87,6 +87,16 @@ public final class Stats {
         deals = Math.addExact(deals, 1);
     }
 
+    /** Whether the player has made a deal yet: until then, the game is still in its first minute (F1; EF-1). */
+    public boolean anyDeal() {
+        return deals > 0;
+    }
+
+    /** Whether the one haggle so far, a new game's first, ended without a deal (EF-1). */
+    public boolean firstHaggleLost() {
+        return haggles == 1 && deals == 0;
+    }
+
     /** A market day ended (F6 AC5). */
     public void noteDayFinished() {
         gameDaysFinished = Math.addExact(gameDaysFinished, 1);

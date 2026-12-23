@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * The stack of screens (LLD §1.2; from Phase 7): the stall at the bottom (Phase 14), a customer's haggle pushed
  * over it, Inspect over the haggle (Phase 15), the morning's auction over it (Phase 17), then the lot it won (Phase 18), and
- * Settings over any that opens it; the newer-save block a root of its own. Only the top screen is on its layer, so
+ * Settings over any that opens it; the newer-save block and the voice picker (Phase 22) each a root of its own. Only the top screen is on its layer, so
  * the ones under it draw nothing and take no taps, and keep their state for when they come back. What back does on each is
  * {@link BackDispatcher}'s; this only pushes and pops.
  */
@@ -32,7 +32,11 @@ public final class ScreenRouter {
         /** The day's end (Phase 19). */
         KANAKKU,
         SETTINGS,
-        NEWER_SAVE
+        /** Credits and licences, over Settings (Phase 22). */
+        CREDITS,
+        NEWER_SAVE,
+        /** The first launch's one screen, before there's a game (F1; Phase 22). */
+        VOICE_PICKER
     }
 
     /** A screen the router holds. */

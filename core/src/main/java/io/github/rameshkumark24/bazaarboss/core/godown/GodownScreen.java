@@ -46,6 +46,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     private final PlatformServices platform;
     private final ModalQueue modals;
     private final GameButton up;
+    private final GameButton gear;
     private final Purse purse;
     private final Cell<Actor> errorRow;
     private final Table counts = new Table();
@@ -57,16 +58,20 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     private GodownStep step;
     private ModalCard card;
 
-    public GodownScreen(Styles styles, GodownFlow flow, PlatformServices platform, ModalQueue modals) {
+    /** @param onSettings the gear: the app pushes Settings over this screen */
+    public GodownScreen(Styles styles, GodownFlow flow, PlatformServices platform, ModalQueue modals,
+            Runnable onSettings) {
         super(styles);
         this.flow = flow;
         this.platform = platform;
         this.modals = modals;
         up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(flow::close);
+        gear = gear(onSettings);
         purse = new Purse(styles);
+        // The title is under the awning, as the stall's: beside the gear it pushed the cash off a narrow phone (XL).
         top.add(up).left();
-        top.add(new DfLabel(styles, Strings.text(UiLine.GODOWN), Type.TITLE, Palette.TEXT)).left().padLeft(Space.S8)
-                .expandX();
+        top.add().expandX();
+        top.add(gear).right();
         top.add(purse).right();
 
         Table middle = new ListMiddle(list);
@@ -74,7 +79,8 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         errorRow = middle.add((Actor) null).growX();
         middle.row();
         middle.add(new Scenery.Awning(styles)).growX().row();
-        middle.add(counts).growX().padTop(Space.S16).row();
+        middle.add(line(Strings.text(UiLine.GODOWN), Type.TITLE, Palette.TEXT)).growX().padTop(Space.S16).row();
+        middle.add(counts).growX().padTop(Space.S4).row();
         middle.add(list).growX().padTop(Space.S16).padBottom(Space.S16).row();
         middle(middle);
 
@@ -156,6 +162,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     @Override
     public void busy(boolean busy, Object tapped) {
         up.setBusy(busy, false);
+        gear.setBusy(busy, false);
         filter.setBusy(busy, false);
         order.setBusy(busy, false);
         GameButton action = cardButton();
@@ -230,6 +237,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     private void applyControls() {
         boolean resting = card != null;
         up.setDisabled(resting);
+        gear.setDisabled(resting);
         filter.setDisabled(resting);
         order.setDisabled(resting);
         if (way != null) {

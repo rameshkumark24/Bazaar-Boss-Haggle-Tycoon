@@ -27,6 +27,8 @@ final class MarketDays {
     /** Whose time to the shop is the prediction (F7 AC5, Check 3), and the minutes it must fall in. */
     static final List<String> PACE_HAGGLERS = Collections.unmodifiableList(
             Arrays.asList("honest", "last-price-first", Haggler.Reader.ID));
+    /** The games a player it's measured over: 10 swing between 32 and 51 minutes, 300 stay within about one (Phase 22). */
+    static final int PACE_GAMES = 300;
     static final int SHOP_MINUTES_MIN = 30;
     static final int SHOP_MINUTES_MAX = 45;
 
@@ -54,8 +56,6 @@ final class MarketDays {
         long hagglesToShop;
         long minutesToShop;
         long endCash;
-        /** Each game that reached the shop: the play time it took. */
-        final List<Long> playMsToShop = new ArrayList<>();
 
         private Row(String haggler, Purse purse, List<Ledger> played) {
             this.haggler = haggler;
@@ -64,6 +64,7 @@ final class MarketDays {
             List<Long> shopDays = new ArrayList<>();
             List<Long> haggles = new ArrayList<>();
             List<Long> cash = new ArrayList<>();
+            List<Long> playMsToShop = new ArrayList<>();
             for (Ledger game : played) {
                 days += game.days;
                 deals += game.deals;
@@ -95,9 +96,11 @@ final class MarketDays {
     }
 
     private final List<Row> rows;
+    private final long minutesToShop;
 
-    private MarketDays(List<Row> rows) {
+    private MarketDays(List<Row> rows, long minutesToShop) {
         this.rows = Collections.unmodifiableList(rows);
+        this.minutesToShop = minutesToShop;
     }
 
     /** Each game is its own, from its own seed, so they're played side by side: the rows come out the same. */
@@ -111,7 +114,7 @@ final class MarketDays {
                         .collect(Collectors.toList())));
             }
         }
-        return new MarketDays(rows);
+        return new MarketDays(rows, minutesToShop(pack, hagglers, days));
     }
 
     List<Row> rows() {
@@ -130,15 +133,23 @@ final class MarketDays {
         return broke > 0;
     }
 
-    /** F7 AC5's prediction: the minutes of play to the shop, the middle of all these players' games; 0 if any never got there. */
-    long minutesToShop() {
+    /**
+     * F7 AC5's prediction: the minutes of play to the shop, the middle of all these players' {@link #PACE_GAMES}; 0 if
+     * any never got there. They're games of their own: more than the report's, and each stops at the shop.
+     */
+    private static long minutesToShop(ContentPack pack, List<Haggler> hagglers, int days) {
         List<Long> times = new ArrayList<>();
-        for (Row row : rows) {
-            if (row.purse == Purse.CAREFUL && PACE_HAGGLERS.contains(row.haggler)) {
-                if (row.shops < row.games) {
-                    return 0;
+        for (Haggler haggler : hagglers) {
+            if (PACE_HAGGLERS.contains(haggler.id())) {
+                List<Ledger> played = LongStream.rangeClosed(1, PACE_GAMES).parallel()
+                        .mapToObj(seed -> SimulatedPlayer.playToTheShop(pack, haggler, Purse.CAREFUL, seed, days))
+                        .collect(Collectors.toList());
+                for (Ledger game : played) {
+                    if (game.shopDay == 0) {
+                        return 0;
+                    }
+                    times.add(game.playMsToShop);
                 }
-                times.addAll(row.playMsToShop);
             }
         }
         return PlayTime.minutes(SimulatedPlayer.median(times));
@@ -146,12 +157,11 @@ final class MarketDays {
 
     /** F7 AC5, before the closed test: the shop comes when the PRD promises it. */
     boolean onPace() {
-        long minutes = minutesToShop();
-        return minutes >= SHOP_MINUTES_MIN && minutes <= SHOP_MINUTES_MAX;
+        return minutesToShop >= SHOP_MINUTES_MIN && minutesToShop <= SHOP_MINUTES_MAX;
     }
 
     String paceVerdict() {
-        return (onPace() ? "F7 AC5 holds: " : "F7 AC5 FAILS: ") + "the shop after about " + minutesToShop()
+        return (onPace() ? "F7 AC5 holds: " : "F7 AC5 FAILS: ") + "the shop after about " + minutesToShop
                 + " minutes of play, against " + SHOP_MINUTES_MIN + " to " + SHOP_MINUTES_MAX + ", by careful "
                 + String.join(", ", PACE_HAGGLERS) + ".";
     }

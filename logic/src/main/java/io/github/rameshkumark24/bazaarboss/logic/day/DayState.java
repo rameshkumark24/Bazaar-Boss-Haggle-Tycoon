@@ -201,6 +201,21 @@ public final class DayState {
         toCome.remove(0);
     }
 
+    /**
+     * Someone unplanned takes a spare customer's place today: the last to come whose type has come already, or comes
+     * earlier too, so every type still comes (DR40). With no spare, nobody gives up their place.
+     *
+     * @param cameAlready the type that has come today
+     */
+    public void dropASpareToCome(String cameAlready) {
+        for (int i = toCome.size() - 1; i >= 0; i--) {
+            if (toCome.get(i).equals(cameAlready) || toCome.indexOf(toCome.get(i)) < i) {
+                toCome.remove(i);
+                return;
+            }
+        }
+    }
+
     /** A customer arrives and waits at the stall (DR40). */
     public void queue(Visit visit) {
         Check.state(phase == DayPhase.TRADING, "customers come while the stall trades");

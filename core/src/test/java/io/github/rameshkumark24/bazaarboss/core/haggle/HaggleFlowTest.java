@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
@@ -162,6 +163,42 @@ class HaggleFlowTest {
         }
         assertNull(display.rendered.haggle());
         assertTrue(display.rendered.walkedAway().lessonLineId().startsWith("lesson_"));
+    }
+
+    /**
+     * EF-1 (Phase 22): the first seller left without a deal, so Continue shows the second one's haggle on this same
+     * screen, once saved, and the stall opens only after that one, with its one hint.
+     */
+    @Test
+    void afterTheFirstSellersLesson_continueShowsTheSecondSeller_thenTheStallWithItsHint() {
+        long first = display.rendered.haggle().visitId();
+        leave();
+        flow.next("continue");
+        assertNull(display.rendered.haggle(), "nothing changes before the commit");
+        saves.committed(lastCommit());
+        assertTrue(flow.active());
+        assertNull(backAtStall, "no stop at the stall");
+        assertNotEquals(first, display.rendered.haggle().visitId());
+        assertEquals(1, display.rendered.haggle().offers().size(), "from its first round");
+        leave();
+        flow.next("continue");
+        saves.committed(lastCommit());
+        assertFalse(flow.active());
+        assertEquals(LineId.HINT_NO_DEAL, backAtStall.hintId());
+        stall.dismissHint("got it");
+        saves.committed(lastCommit());
+        assertNull(stall.shown().hintId());
+        int before = commits.size();
+        stall.dismissHint("got it");
+        assertEquals(before, commits.size(), "no hint, nothing committed");
+    }
+
+    /** The player walks away for good: a second time, if they were called back. */
+    private void leave() {
+        while (display.rendered.haggle() != null) {
+            flow.walkAway("walk");
+            saves.committed(lastCommit());
+        }
     }
 
     @Test

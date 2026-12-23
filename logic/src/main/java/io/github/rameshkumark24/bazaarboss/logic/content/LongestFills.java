@@ -17,7 +17,7 @@ public final class LongestFills {
 
     /** The placeholders the game fills, in the order the validator names them. */
     public static final List<String> NAMES = Collections.unmodifiableList(Arrays.asList("price", "n", "percent",
-            "item", "customer", "condition", "progress", "target", "time", "date", "total", "rival", "paid"));
+            "item", "customer", "condition", "progress", "target", "time", "date", "total", "rival", "paid", "choice"));
     /** CL-2's longest price. The formats write ASCII digits, so the font check covers it (DV-1). */
     public static final String PRICE = IndianNumberFormat.rupees(9_999_999);
     public static final String COUNT = "9999";
@@ -36,17 +36,21 @@ public final class LongestFills {
     private static final String CONDITION_LINES = "ui_condition_";
     /** A rival dealer's name is a line of this family: {rival} (Phase 17). */
     private static final String RIVAL_LINES = "rival_";
+    /** A choice's name in Settings, a voice or a text size, is a line of this family: {choice} (Phase 22). */
+    private static final String CHOICE_LINES = "ui_choice_";
 
     private final String item;
     private final String customer;
     private final String condition;
     private final String rival;
+    private final String choice;
 
-    private LongestFills(String item, String customer, String condition, String rival) {
+    private LongestFills(String item, String customer, String condition, String rival, String choice) {
         this.item = item;
         this.customer = customer;
         this.condition = condition;
         this.rival = rival;
+        this.choice = choice;
     }
 
     /**
@@ -62,7 +66,7 @@ public final class LongestFills {
             all.add(table);
         }
         return new LongestFills(longest(ITEM_LINES, all), longest(CUSTOMER_LINES, all), longest(CONDITION_LINES, all),
-                longest(RIVAL_LINES, all));
+                longest(RIVAL_LINES, all), longest(CHOICE_LINES, all));
     }
 
     private static String longest(String family, List<Map<String, String>> tables) {
@@ -104,7 +108,7 @@ public final class LongestFills {
                 .replace("{item}", item).replace("{customer}", customer).replace("{condition}", condition)
                 .replace("{progress}", PRICE).replace("{target}", PRICE).replace("{time}", TIME)
                 .replace("{date}", DATE).replace("{total}", COUNT).replace("{rival}", rival)
-                .replace("{paid}", PRICE);
+                .replace("{paid}", PRICE).replace("{choice}", choice);
     }
 
     private static int length(String text) {

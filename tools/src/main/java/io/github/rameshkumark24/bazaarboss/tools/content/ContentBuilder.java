@@ -40,7 +40,7 @@ public final class ContentBuilder {
         return json.toJson(JsonWriter.OutputType.json);
     }
 
-    private static void write(Path file, String text) throws IOException {
+    static void write(Path file, String text) throws IOException {
         Files.createDirectories(file.getParent());
         Files.write(file, text.getBytes(StandardCharsets.UTF_8));
     }

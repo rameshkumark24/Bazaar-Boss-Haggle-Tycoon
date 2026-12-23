@@ -13,7 +13,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
-import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
@@ -23,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
+import java.util.Objects;
 
 /**
  * The stall, home (APP-FLOW row 2; PRD F6; DESIGN, "The stall"): the top bar with the gear and the cash; the goal
@@ -49,6 +49,9 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     private StallStep step;
     private Banner notice;
+    /** The first-time hint, until its "Got it" (F1; Phase 22), and its line; null with none. */
+    private Banner hint;
+    private String hintShown;
     /** The flow's card that's up, or null: low cash (F11; Phase 20), or the welcome-back lot (Phase 20a). */
     private ModalCard card;
 
@@ -60,7 +63,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.flow = flow;
         this.modals = modals;
 
-        gear = GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
+        gear = gear(onSettings);
         purse = new Purse(styles);
         top.add(gear).left();
         top.add().expandX();
@@ -122,6 +125,10 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
             // HE-7's notice: an info banner, which leaves by itself after 4 s (DESIGN §2.7, row 10).
             notice = next.noticeLineId() == null ? null
                     : new Banner(styles, Banner.Kind.INFO, Strings.text(next.noticeLineId()));
+            if (!Objects.equals(next.hintId(), hintShown)) {
+                hintShown = next.hintId();
+                hint = hintShown == null ? null : hintBanner(hintShown);
+            }
             showBanners();
         }
         showPanel(next);
@@ -244,8 +251,13 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     }
 
     private void showBanners() {
-        content.showBanners(saveBanner(), notice != null && notice.hasActions() ? notice : null);
+        content.showBanners(saveBanner(), notice != null && notice.hasActions() ? notice : null, hint);
         invalidate();
+    }
+
+    private Banner hintBanner(String hintId) {
+        Banner banner = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId));
+        return banner.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(banner));
     }
 
     private void showCard(ModalCard next) {

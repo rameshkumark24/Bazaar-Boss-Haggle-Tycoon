@@ -141,9 +141,20 @@ final class SimulatedPlayer {
 
     /** Plays a new game on this seed for this many days. */
     static Ledger play(ContentPack pack, Haggler haggler, Purse purse, long seed, int days) {
+        return play(pack, haggler, purse, seed, days, false);
+    }
+
+    /** The same game, stopped once the stall is a shop: all that its pace needs (F7 AC5). */
+    static Ledger playToTheShop(ContentPack pack, Haggler haggler, Purse purse, long seed, int days) {
+        return play(pack, haggler, purse, seed, days, true);
+    }
+
+    private static Ledger play(ContentPack pack, Haggler haggler, Purse purse, long seed, int days,
+            boolean stopAtTheShop) {
         SimulatedPlayer player = new SimulatedPlayer(pack, haggler, purse, seed);
         long steps = 0;
-        while (player.ledger.days < days && player.ledger.deadEnds == 0) {
+        while (player.ledger.days < days && player.ledger.deadEnds == 0
+                && !(stopAtTheShop && player.ledger.shopDay > 0)) {
             player.step();
             if (++steps > (long) days * MAX_STEPS_A_DAY) {
                 throw new IllegalStateException(haggler.id() + ", " + purse.id() + ", seed " + seed + ": day "

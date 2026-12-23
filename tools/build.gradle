@@ -82,4 +82,5 @@ tasks.register('buildContent', JavaExec) {
     inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(rootProject.file('assets/content')).withPropertyName('pack')
     outputs.dir(rootProject.file('assets/strings')).withPropertyName('strings')
+    outputs.dir(rootProject.file('assets/licences')).withPropertyName('licences')
 }

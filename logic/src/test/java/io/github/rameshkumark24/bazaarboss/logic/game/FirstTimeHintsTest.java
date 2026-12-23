@@ -108,4 +108,42 @@ class FirstTimeHintsTest {
         assertTrue(Play.untilABuyer(game, sink, 30));
         assertEquals(Hints.SELLING, game.haggle().current().hintId());
     }
+
+    /** Phase 22: fakes wait until the player has haggled once with success, then Inspect gets its line. */
+    @Test
+    void buyingAgainAfterADeal_showsWhatInspectIsFor_butNeverTheFirstHaggle() {
+        RecordingSink sink = new RecordingSink();
+        Game game = Saves.newGame(42, sink);
+        game.records().dismissHint(game.turn(), Hints.BUYING);
+        assertNull(game.records().dismissHint(game.turn(), Hints.PATIENCE).view().hintId(), "nothing on fakes yet");
+        Play.accept(game);
+        Play.next(game);
+        for (int customers = 0; !game.haggle().current().haggle().buying(); customers++) {
+            assertTrue(customers < 10, "a seller comes within a day or two");
+            Play.leave(game);
+            Play.next(game);
+        }
+        assertEquals(Hints.INSPECT, game.haggle().current().hintId());
+        assertNull(game.records().dismissHint(game.turn(), Hints.INSPECT).view().hintId());
+    }
+
+    /** Phase 22: the stall's hint on its first visit, and the morning's; each stays until its own "Got it". */
+    @Test
+    void theStallAndTheFirstMorning_eachShowOneHint_untilGotIt() {
+        RecordingSink sink = new RecordingSink();
+        Game game = Play.atTheStall(42, sink);
+        assertEquals(Hints.STALL, game.stall().current().hintId());
+        long visit = game.stall().current().waiting().get(0).visitId();
+        assertNull(game.stall().serve(game.turn(), visit).view().hintId(), "the haggle covers the stall");
+        assertFalse(game.records().dismissStallHint(game.turn(), Hints.STALL).isOk());
+        assertEquals(Hints.STALL, Play.leaveToTheStall(game).hintId(), "not dismissed, so it's still there");
+        assertNull(game.records().dismissStallHint(game.turn(), Hints.STALL).view().hintId());
+        game.stall().closeForTheDay(game.turn());
+        assertNull(game.stall().current().hintId(), "the evening has none");
+        StallStep morning = game.stall().startNextDay(game.turn()).view();
+        assertEquals(Hints.AUCTION, morning.hintId());
+        assertEquals(Hints.AUCTION, Saves.resume(sink.last(), new RecordingSink()).stall().current().hintId());
+        assertNull(game.records().dismissStallHint(game.turn(), Hints.AUCTION).view().hintId());
+        assertNull(game.stall().openStall(game.turn()).view().hintId(), "each only once");
+    }
 }

@@ -1,17 +1,19 @@
 package io.github.rameshkumark24.bazaarboss.core.settings;
 
+import io.github.rameshkumark24.bazaarboss.core.persist.Settings;
 import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * What v1's Settings lists (PRD F16; Phase 7): the privacy policy and the terms, each opened in the browser,
- * then the app's version and the save's (F16 AC4), and Share my stats (F18; Phase 21). Text and addresses only, so
- * it's tested with no GL. The rest of Settings (voice, sound, text size) is Phase 22's, and its reports and Start
- * over Phase 25's.
+ * What v1's Settings lists (PRD F16), in its order: the voice, sound, vibration and the text size, each with its value
+ * now (Phase 22); the privacy policy and the terms, each opened in the browser (Phase 7); Credits & licences; the app's
+ * version and the save's (F16 AC4); and Share my stats (F18; Phase 21). Text and addresses only, so it's tested with
+ * no GL. Its reports and Start over are Phase 25's.
  */
 public final class SettingsRows {
 
@@ -24,8 +26,18 @@ public final class SettingsRows {
     public enum Tap {
         /** Nothing: the row only shows a value. */
         NONE,
+        /** The voices, to choose one. */
+        VOICE,
+        /** Sound goes on or off, at once. */
+        SOUND,
+        /** And so does vibration. */
+        VIBRATION,
+        /** The text sizes, to choose one. */
+        TEXT_SIZE,
         /** Its page opens in the browser. */
         PAGE,
+        /** Credits & licences opens over Settings. */
+        CREDITS,
         /** The stats show, to read before they're shared. */
         STATS
     }
@@ -48,15 +60,31 @@ public final class SettingsRows {
     private SettingsRows() {
     }
 
-    /** The rows, in order, for this build and this save format. */
-    public static List<Row> of(AppVersions versions, int saveFormat) {
+    /**
+     * The rows, in order, for this build and this save format.
+     *
+     * @param size the text size in use: the player's, or Android's font size's until they choose one
+     */
+    public static List<Row> of(Settings now, TextSize size, AppVersions versions, int saveFormat) {
         List<Row> rows = new ArrayList<>();
+        rows.add(new Row(Strings.text(UiLine.VOICE), choice(now.voice().id()), Tap.VOICE, null));
+        rows.add(new Row(Strings.text(UiLine.SOUND),
+                Strings.text(now.soundOn() ? UiLine.SOUND_ON : UiLine.TURNED_OFF), Tap.SOUND, null));
+        rows.add(new Row(Strings.text(UiLine.VIBRATION),
+                Strings.text(now.vibrationOn() ? UiLine.VIBRATION_ON : UiLine.TURNED_OFF), Tap.VIBRATION, null));
+        rows.add(new Row(Strings.text(UiLine.TEXT_SIZE), choice(size.id), Tap.TEXT_SIZE, null));
         rows.add(new Row(Strings.text(UiLine.PRIVACY_POLICY), Strings.text(UiLine.OPENS_IN_BROWSER), Tap.PAGE,
                 PRIVACY_URL));
         rows.add(new Row(Strings.text(UiLine.TERMS), Strings.text(UiLine.OPENS_IN_BROWSER), Tap.PAGE, TERMS_URL));
+        rows.add(new Row(Strings.text(UiLine.CREDITS), Strings.text(UiLine.CREDITS_ABOUT), Tap.CREDITS, null));
         rows.add(new Row(Strings.text(UiLine.APP_VERSION), versions.shown(), Tap.NONE, null));
         rows.add(new Row(Strings.text(UiLine.SAVE_VERSION), String.valueOf(saveFormat), Tap.NONE, null));
         rows.add(new Row(Strings.text(UiLine.SHARE_STATS), Strings.text(UiLine.SHARE_STATS_ABOUT), Tap.STATS, null));
         return Collections.unmodifiableList(rows);
+    }
+
+    /** "Tanglish. Tap to change." */
+    private static String choice(String choiceId) {
+        return Strings.fill(Strings.text(UiLine.TAP_TO_CHANGE), "choice", Strings.choice(choiceId));
     }
 }

@@ -63,10 +63,15 @@ class ComeBackFlowTest {
         auction.onBackAtStall(stall::backAtStall);
         stall.attach(display);
         committed();
-        haggle.walkAway("walk");
-        committed();
-        haggle.next("continue");
-        committed();
+        // The first two sellers left without a deal, which opens the stall (EF-1).
+        while (haggle.active()) {
+            if (haggle.shown().haggle() != null) {
+                haggle.walkAway("walk");
+            } else {
+                haggle.next("continue");
+            }
+            committed();
+        }
         stall.closeForTheDay("close");
         committed();
         game.day().close(game.turn());
@@ -177,8 +182,10 @@ class ComeBackFlowTest {
         backOnScreen(3);
         assertEquals(before, haggles);
         assertNull(display.card);
-        haggle.walkAway("walk");
-        committed();
+        while (haggle.shown().haggle() != null) {
+            haggle.walkAway("walk");
+            committed();
+        }
         haggle.next("continue");
         committed();
         assertEquals(Card.STARTER_LOT, display.card);

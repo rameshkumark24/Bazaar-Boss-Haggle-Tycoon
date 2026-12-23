@@ -137,8 +137,8 @@ Each feature lists four things:
 - The first screen offers three voices — English, Tanglish, Hinglish — each with a sample line.
 - One tap and **the first haggle opens at once**: a walk-in seller is already at the stall, with an item to sell. The stall itself is introduced right after that first deal (APP-FLOW.md §2.1).
 - The first customer of a new game is always a patient walk-in seller with a genuine item, who won't walk away before round 3 [A].
-- If two walk-in sellers leave without a deal, the stall opens anyway, with one hint. The first seller's price always fits within the starting cash.
-- Hints are one line each. There's no tutorial to sit through. *Phase 12a (2026-12-14):* the haggle's first hints arrive before the voice picker does (Phase 22); see F2.
+- If two walk-in sellers leave without a deal, the stall opens anyway, with one hint. The first seller's price always fits within the starting cash. *As built (Phase 22):* the second seller comes the moment the first one's Lesson is dismissed: a walk-in seller too, with a different item, also genuine.
+- Hints are one line each. There's no tutorial to sit through. *Phase 12a* built the haggle's first hints (F2). *Phase 22* added the stall's, the first morning's auction's, and Inspect's, which waits until there's been a deal: the first haggle teaches haggling, not fakes.
 - The first hint also says **"All ₹ here is game money."** [A] *Why:* in India, a new player may otherwise read prices as real money (CR1; APP-FLOW.md §4).
 
 **Acceptance**
@@ -488,7 +488,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 - Menus and Settings are plain English in every voice.
 - Bazaar words (kanakku, godown) are the same in all voices [A — the Hinglish reader may ask for changes, Q2].
 - Numbers use Indian grouping and lakh/crore short forms, and ₹ appears with a stylised coin icon.
-- Text size is adjustable.
+- Text size is adjustable: small, medium, large or extra large. Until the player chooses one, it follows the phone's own font size (*Phase 22*).
 
 **Acceptance**
 1. Given each voice, then every character line exists in it. A build fails if any voice has a missing line, a broken placeholder, an over-length line or a banned word (the validator).
@@ -555,7 +555,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 
 ### F16 · Settings
 **Does:** One screen, reachable from anywhere in the game. It holds:
-- voice
+- voice: another one changes every line on the open screens at once, the current one too (*Phase 22*)
 - sound and mute
 - vibration
 - text size
@@ -987,6 +987,8 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 | Back pressed at the stall | The game asks before closing |
 | Back pressed during bidding | "Leave the auction?" Leaving means not winning, and nothing is paid [A] |
 | Back pressed on the voice picker (first launch) | Leaves the app — there's no game yet, so nothing is lost |
+| The voice or the text size changes while a haggle waits paused | Every open screen is made again in it. The haggle keeps its round, its offers and the price on the slider (*Phase 22*) |
+| Settings say a voice was chosen, but there's no save | The voice picker, with that voice marked (*Phase 22*) |
 | Back pressed in the first haggle | Pause — the stall doesn't exist yet to return to |
 | Back pressed during the Reveal | Every remaining item is revealed at once |
 | Back pressed on the Sort list | Everything is kept; nothing is scrapped |
@@ -1279,7 +1281,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | **v1 — the game** | | | | | | |
 | Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*; whether a cheap-seller day is on or set for tomorrow, *Phase 20*; a welcome-back lot waiting to be taken, *Phase 20a*), Periyappa's loan and what each sale paid back of it (*Phase 20*), stats, when this game began (its faces are drawn from that number too, *Phase 20a; named by doc check 9*), the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed, each regular's last deal (the item, its price, which way it went, and whether it was a fake), and the calendar days of the last special claimed and the latest date seen (*Phase 20a*) | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the second in a folder Android never backs up | Nobody | Until uninstall | Contract | No: nothing about the player |
-| Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
+| Settings: voice, and whether one was ever chosen; sound, vibration, text size (*Phase 22*) | Same | Same | Same | Same | Same | No |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet. The image waits in the app's cache, and goes at the first launch more than an hour later (*Phase 21*) | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
 | Report or support email: the sender's address, the message, and anything they chose to include (versions, crash note) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
 | Closed testers' email addresses | Run the closed test | Play Console's tester list | Google | Removed after the production launch | They agreed to test | — |
@@ -1579,3 +1581,4 @@ How each part is measured:
 | 2026-12-23 | Doc check 9 (after Phases 19a, 20 and 20a; *accepted by the owner the same day*). No product change; the text now says what's built. **Phase 20a's own choices stay:** opening the special uses it up (F6 AC4), and each new game shows other faces (F3). **F5, §7.6:** a special lot is a second auction that day, and a special visitor one customer more than 5–8. **F3:** a special visitor is never a regular. **DR28:** the starter lot may push the godown past its limit, and moving the phone's date can bring more than one, which is accepted (H5-1). **§6:** the starter-lot card, and five dev screens. **The data table** names when this game began, a field it covered only as game progress; it stays on the phone, like the rest of the save. There is no new SDK, permission or web view. |
 | 2026-12-23 | Phase 21, decided by the owner before the build. **F12:** only a sale at a profit can be shared. **F18:** a date that can't be right reads "unknown"; a restart shows as a later "First played", with no second line for it. |
 | 2026-12-23 | Phase 21, as built. **F12:** Share deal, on the result, beside Continue; the card shows F12's list and nothing more. **F18:** eleven lines, shown first in Settings. On a new install, Haggles and Days played read 1, since the first seller is already haggling (F1). **The data table:** the deal cards shared in the last hour stay in the app's cache. No new data, permission or SDK. |
+| 2026-12-23 | Phase 22, as built. **F1:** the voice picker is the first screen; the second seller, if the first leaves without a deal, comes at once with a different genuine item; the stall, the first auction and Inspect have their hints. **F13, F16:** four text sizes, following the phone's font size until one is chosen; another voice or size changes every open screen at once (§7.7). **F16 AC1:** the gear is on Sort, the godown and the kanakku. **The data table:** the Settings row is now real; it also keeps whether a voice was ever chosen. Nothing leaves the phone, and there's no new permission or SDK. |

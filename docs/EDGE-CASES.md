@@ -267,6 +267,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** launch routing follows the save file only (APP-FLOW §1.3). No save means the voice picker, with the chosen voice preselected.
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell "run-as $PKG rm -r files/save"`, then relaunch. (**Verified** that `run-as` reaches the folder on debug builds.)
+- *Built in Phase 22:* `core.app.LaunchRouter.First`. A save that went to `broken/` isn't this case: it starts a new game at once, with its card (APP-FLOW §1.3), in the voice the settings hold.
 
 ### 3.2 LC · Lifecycle
 
@@ -444,6 +445,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** a test keeps the first seller within the starting cash. If two sellers leave without a deal, the stall opens anyway, with one hint (§5, F-5).
 - **Fix in:** `logic` (the test and the rule), `core`.
 - **Reproduce:** a unit test on `NewGame`; then by hand, walking away from three sellers.
+- *Built in Phase 22:* `game.Customers.serveTheSecondSeller`, tested by `TheStallOpensAnywayTest`. The second seller takes a spare customer's place in Day 1's plan, or comes as one more on a day of five, so DR40's 5–8 and "every type comes" both hold.
 
 The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 
@@ -554,6 +556,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** changing the step lays out every open screen again at the new sizes. The font atlases stay loaded: every step draws from the same three (TRD TD-36).
 - **Fix in:** `core`.
 - **Reproduce:** by hand, at each step.
+- *Built in Phase 22:* a new text size, or another voice, makes the whole stack again (`core.app.Screens.build`), Settings back on top. What the player had half done is in the flows, so it stays: Sort's marks, the offer on the slider, the pause.
 
 #### DV-8 · With animations off, the reply shows before the save — 6 · v1 · 6
 - **Trigger:** "Remove animations" is on, or `animator_duration_scale` is 0 (verified settable). If the game follows the system setting (DESIGN §4), the 300 ms reaction that hides the commit (TRD §3.2) becomes instant.

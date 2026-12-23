@@ -21,7 +21,10 @@ import java.util.Map;
  *   <li><b>Inspect of the player's own item:</b> back to where it was opened (Phase 18).</li>
  *   <li><b>Kanakku:</b> Continue, to the stall's evening: the day stays finished, and an upgrade not taken waits
  *       for the next one (PRD §7.7; Phase 19). On the tier-up card, its Continue.</li>
- *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused.</li>
+ *   <li><b>Settings:</b> one level up: back to the screen it was opened from, still paused. Credits, over Settings,
+ *       the same (Phase 22).</li>
+ *   <li><b>The voice picker:</b> leaves the app, with no question: there's no game yet, so nothing is lost
+ *       (Phase 22).</li>
  *   <li><b>The newer-save block:</b> its card's own safe choice: the block leaves the app, as nothing else is
  *       possible until an update; a card with an address on it comes back to the block (Phase 13).</li>
  * </ul>
@@ -54,6 +57,7 @@ public final class BackDispatcher {
         rows.put(ScreenRouter.Kind.HAGGLE, pauseHaggle);
         rows.put(ScreenRouter.Kind.INSPECT, closeInspect);
         rows.put(ScreenRouter.Kind.SETTINGS, router::pop);
+        rows.put(ScreenRouter.Kind.CREDITS, router::pop);
         rows.put(ScreenRouter.Kind.NEWER_SAVE, leaveApp);
     }
 
