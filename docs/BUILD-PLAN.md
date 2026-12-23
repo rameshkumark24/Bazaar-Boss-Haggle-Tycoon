@@ -2659,7 +2659,7 @@ PROGRESS:
 
 ## Phase 20a — Reasons to come back: Today's special, welcome back and regulars
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Nothing punishes being away; each calendar day brings one Today's special; regulars remember your last deal.
 
@@ -2698,6 +2698,15 @@ DEPENDS ON: Phases 20, 19, 17 and 18.
 PLAN MODE: No.
 
 PROGRESS:
+
+Started 2026-12-23 on `phase-20a-reasons-to-come-back`, cut from `phase-20-pace-fix` (K31's fix, pushed, not merged yet: it merges first).
+
+**The plan:**
+1. **Content and the save.** `content/specials.json` (`SpecialDef`: a themed lot, or a visitor who brings a named item), the regulars in `customers.json` (`RegularDef`), the numbers in `tuning.json`'s `comeBack`. The save gains the regulars' memories, the auction's `special`, the morning's `auctionDone` and a pending starter lot, and loses two fields nothing would read: the day's `specialId` and `lastWelcomeBackEpochDay`.
+2. **Today's special** (DR26, F6 AC4): `day.Specials` picks it from the date and says whether it can be claimed; `game.SpecialCommands` notes the date and claims it. A visitor comes in the morning or while the stall trades; a lot has its own auction in the morning, beside the day's usual one. Leaving that says what it costs (HE-13).
+3. **Welcome back** (DR28, F6 AC6, TC-2, LC-7): after 3 calendar days, a cheap starter lot, offered once by itself, then waiting on the stall until it's taken. The date is checked at launch and on resume.
+4. **Regulars** (F3 AC2): three, each every second day, whose first line is about your last deal; a face that lasts, with a per-game salt (K20).
+5. **The screens, the simulator, the docs and the proof.**
 
 ## Phase 21 — Sharing: the deal card and Share my stats
 
