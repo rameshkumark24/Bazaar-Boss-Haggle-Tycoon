@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.android;
 
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -13,6 +14,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
+import androidx.core.content.FileProvider;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.math.Rectangle;
@@ -174,6 +176,48 @@ final class AndroidPlatformServices implements PlatformServices {
                 app.postRunnable(noApp);
             }
         });
+    }
+
+    @Override
+    public void shareImage(File png, String text, Runnable failed) {
+        // The authority the manifest gives the FileProvider: the applicationId's own (BR-5).
+        Uri card = FileProvider.getUriForFile(app, app.getPackageName() + ".share", png);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("image/png")
+                .putExtra(Intent.EXTRA_STREAM, card)
+                .putExtra(Intent.EXTRA_TEXT, text);
+        openShareSheet(send, card, failed);
+    }
+
+    @Override
+    public void shareText(String text, Runnable failed) {
+        openShareSheet(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null,
+                failed);
+    }
+
+    /**
+     * Android's chooser over this share. A file's read is granted on both intents, with the file as the clip too: the
+     * grant travels with the clip, and some choosers pass on only one of the two (HO-4).
+     */
+    private void openShareSheet(Intent send, Uri file, Runnable failed) {
+        Intent sheet = Intent.createChooser(send, null);
+        if (file != null) {
+            for (Intent intent : new Intent[] {send, sheet}) {
+                intent.setClipData(ClipData.newRawUri(null, file));
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            }
+        }
+        app.runOnUiThread(() -> {
+            try {
+                app.startActivity(sheet);
+            } catch (ActivityNotFoundException e) {
+                app.postRunnable(failed);
+            }
+        });
+    }
+
+    @Override
+    public File cacheDir() {
+        return app.getCacheDir();
     }
 
     @Override

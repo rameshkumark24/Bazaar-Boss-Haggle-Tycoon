@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsRows;
 import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
+import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -33,6 +34,7 @@ final class Screens {
 
     private final PlatformServices platform;
     private final Launch launch;
+    private final Sharing sharing;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
     /** Null while a newer save blocks the game. */
@@ -46,9 +48,10 @@ final class Screens {
     private NewerSaveScreen newerSave;
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
-    Screens(PlatformServices platform, Launch launch, Runnable devMenu) {
+    Screens(PlatformServices platform, Launch launch, Sharing sharing, Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
+        this.sharing = sharing;
         this.devMenu = devMenu;
         flows = launch.flows();
         if (!blocked()) {
@@ -140,7 +143,7 @@ final class Screens {
     /** The served customer's haggle over the stall. */
     void openHaggle() {
         HaggleScreen screen = new HaggleScreen(styles, flows.haggle, platform, launch.pack().steps(), modals,
-                this::openSettings);
+                sharing, this::openSettings);
         if (devMenu != null) {
             screen.onCashLongPress(devMenu);
         }
@@ -185,7 +188,7 @@ final class Screens {
     /** Settings over the stall, or over the haggle, which stays paused under it (APP-FLOW row 9; F16 AC1). */
     private void openSettings() {
         open(new SettingsScreen(styles, platform, modals, SettingsRows.of(platform.versions(), Game.saveFormat()),
-                router::pop));
+                launch::statsText, sharing, router::pop));
     }
 
     /** This screen over the top one, showing its own card, if any, once it's on top. */

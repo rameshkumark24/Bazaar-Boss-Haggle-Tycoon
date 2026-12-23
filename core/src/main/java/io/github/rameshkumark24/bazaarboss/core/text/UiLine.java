@@ -293,6 +293,20 @@ public final class UiLine {
     public static final String BELOW_SCRAP = "ui_below_scrap";
     public static final String ABOVE_SCRAP = "ui_above_scrap";
     public static final String AT_SCRAP = "ui_at_scrap";
+    /** Sharing: Settings' stats and their preview, the deal result's button, and what's said when it fails (Phase 21). */
+    public static final String SHARE_STATS = "ui_share_stats";
+    public static final String SHARE_STATS_ABOUT = "ui_share_stats_about";
+    public static final String SHARE = "ui_share";
+    public static final String SHARE_DEAL = "ui_share_deal";
+    /** "{item}: bought for {paid}, sold for {price}. …": the words that go with the deal card (TRD §5.3). */
+    public static final String SHARE_DEAL_TEXT = "ui_share_deal_text";
+    public static final String SHARE_FAILED_TITLE = "ui_share_failed_title";
+    public static final String SHARE_FAILED_DEAL = "ui_share_failed_deal";
+    public static final String SHARE_FAILED_STATS = "ui_share_failed_stats";
+    /** The deal card's picture. */
+    public static final String CARD_BOUGHT = "ui_card_bought";
+    public static final String CARD_SOLD = "ui_card_sold";
+    public static final String GAME_NAME = "ui_game_name";
 
     private UiLine() {
     }

@@ -8,13 +8,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
-import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
@@ -63,7 +63,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     private final ModalQueue modals;
     private final PauseCard pauseCard;
-    private GameButton resultButton;
+    private final ResultCard result;
     private HaggleView view;
     /** Whether a haggle has been drawn: a result shown first, after a restart, has none behind it. */
     private boolean haggleDrawn;
@@ -71,15 +71,19 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private long visitDrawn = Long.MIN_VALUE;
     private final Rectangle excluded = new Rectangle();
 
-    /** @param onSettings the Pause card's Settings: the app pushes Settings over this screen */
+    /**
+     * @param sharing what the deal result's Share deal goes through (F12)
+     * @param onSettings the Pause card's Settings: the app pushes Settings over this screen
+     */
     public HaggleScreen(Styles styles, HaggleFlow flow, PlatformServices platform, BazaarSteps steps,
-            ModalQueue modals, Runnable onSettings) {
+            ModalQueue modals, Sharing sharing, Runnable onSettings) {
         super(styles);
         this.modals = modals;
         this.flow = flow;
         this.platform = platform;
         this.steps = steps;
         pauseCard = new PauseCard(styles, flow, modals, onSettings);
+        result = new ResultCard(styles, flow, modals, sharing);
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(UiLine.PAUSE)).onTap(flow::pause);
         purse = new Purse(styles);
@@ -128,7 +132,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     @Override
     public void shown() {
         pauseCard.gone();
-        resultButton = null;
+        result.gone();
         flow.attach(this);
     }
 
@@ -138,12 +142,10 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         view = step.haggle();
         showHint(view != null ? step.hintId() : null);
         if (view != null) {
-            closeResult();
+            result.close();
             showHaggle(view, chosenOffer);
-        } else if (step.deal() != null) {
-            openResult(Cards.deal(styles, step, () -> flow.next(resultButton)));
         } else {
-            openResult(Cards.lesson(styles, step, () -> flow.next(resultButton)));
+            openResult(step);
         }
         // Behind a result card is the haggle it ended; after a restart there is none, so nothing is drawn.
         scroll.setVisible(haggleDrawn);
@@ -157,9 +159,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         for (GameButton button : controls()) {
             button.setBusy(busy, button == tapped);
         }
-        if (resultButton != null) {
-            resultButton.setBusy(busy, resultButton == tapped);
-        }
+        result.busy(busy, tapped);
         slider.setBusy(busy);
     }
 
@@ -247,19 +247,10 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
      * The result's card, once the screen is on top: one that lands while Settings covers it waits, and {@link #shown}
      * brings it back (K28).
      */
-    private void openResult(ModalCard card) {
+    private void openResult(HaggleStep step) {
         pauseCard.gone();
-        if (getParent() == null) {
-            return;
-        }
-        resultButton = (GameButton) card.findActor(Cards.ACTION);
-        modals.show(card);
-    }
-
-    private void closeResult() {
-        if (resultButton != null) {
-            resultButton = null;
-            modals.hide();
+        if (getParent() != null) {
+            result.show(step);
         }
     }
 

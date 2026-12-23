@@ -40,5 +40,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          Lets the app the player picks in the share sheet read the one deal card being shared, and nothing else
+          (PRD F12; TRD §4.7): not exported, each read granted by the share itself. Its authority comes from the
+          applicationId, so a debug build installs beside the Play one (EDGE-CASES BR-5).
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
     </application>
 </manifest>

@@ -35,11 +35,23 @@ class SettingsRowsTest {
     @Test
     void thePagesOpenTheirPermanentAddresses() {
         List<SettingsRows.Row> rows = SettingsRows.of(new AppVersions(1, "0.0.1"), 1);
-        assertEquals(4, rows.size());
+        assertEquals(5, rows.size());
         assertEquals("Privacy policy", rows.get(0).title);
         assertEquals("https://rameshkumark24.github.io/bazaar-boss/privacy/", rows.get(0).url);
         assertEquals("Terms", rows.get(1).title);
         assertEquals("https://rameshkumark24.github.io/bazaar-boss/terms/", rows.get(1).url);
         assertEquals("Opens in your browser", rows.get(0).caption);
+        assertEquals(SettingsRows.Tap.PAGE, rows.get(0).tap);
+        assertEquals(SettingsRows.Tap.PAGE, rows.get(1).tap);
+    }
+
+    /** F18: after the versions, as PRD F16 lists it. A tap shows the stats; nothing is sent from the row itself. */
+    @Test
+    void shareMyStatsShowsThemFirst() {
+        SettingsRows.Row stats = SettingsRows.of(new AppVersions(1, "0.0.1"), 1).get(4);
+        assertEquals("Share my stats", stats.title);
+        assertEquals("Your game numbers, as text", stats.caption);
+        assertEquals(SettingsRows.Tap.STATS, stats.tap);
+        assertNull(stats.url, "it opens no page");
     }
 }

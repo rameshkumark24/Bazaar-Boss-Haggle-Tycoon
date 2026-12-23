@@ -478,3 +478,14 @@ ui_starter_lot_take,Take it for {price},,,24,The welcome-back card’s button (P
 ui_not_now,Not now,,,16,The welcome-back card’s other button: the lot waits at the stall (Phase 20a)
 ui_starter_lot,Starter lot: {price},,,24,"The stall’s button while the welcome-back lot waits (F6 AC6, Phase 20a)"
 ui_stall_starter_lot_taken,The starter lot is in your godown.,,,48,The stall’s notice after taking the welcome-back lot (Phase 20a)
+ui_share_stats,Share my stats,,,24,"Settings’ row, and the preview’s title (F18, Phase 21)"
+ui_share_stats_about,"Your game numbers, as text",,,40,The caption under Share my stats (Phase 21)
+ui_share,Share,,,16,The stats preview’s button (F18 AC1; Phase 21)
+ui_share_deal,Share deal,,,16,"The deal result’s button, after a sale at a profit (F12; Phase 21)"
+ui_share_deal_text,"{item}: bought for {paid}, sold for {price}. Game money. No real money. Bazaar Boss",,,120,The words sent with the deal card (TRD §5.3; Phase 21)
+ui_share_failed_title,Couldn’t share,,,24,"The card when a share fails (F12, F18; Phase 21)"
+ui_share_failed_deal,Nothing was sent. Your phone may be out of space or have no app to share with.,,,96,"The same card, after Share deal (Phase 21)"
+ui_share_failed_stats,Nothing was sent. Your phone may have no app to share with.,,,72,"The same card, after Share my stats (Phase 21)"
+ui_card_bought,Bought,,,12,"The deal card’s picture, over what it cost (Phase 21)"
+ui_card_sold,Sold,,,12,"The deal card’s picture, on the price tag (Phase 21)"
+ui_game_name,Bazaar Boss,,,16,"The game’s name, on the deal card’s picture (Phase 21)"

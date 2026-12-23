@@ -50,9 +50,10 @@ class LongestFillsTest {
                 fills.fill("Restored your backup from {time}."));
         assertEquals("Your progress from 28 Sep 2099 is here.", fills.fill("Your progress from {date} is here."));
         assertEquals("Found 9999 of 9999 items", fills.fill("Found {n} of {total} items"));
+        assertEquals("bought for ₹99,99,999, sold for ₹99,99,999", fills.fill("bought for {paid}, sold for {price}"));
         // Phase 17 adds {rival}: a rival dealer's name, at its longest.
         assertEquals(Arrays.asList("price", "n", "percent", "item", "customer", "condition", "progress", "target",
-                "time", "date", "total", "rival"), LongestFills.NAMES);
+                "time", "date", "total", "rival", "paid"), LongestFills.NAMES);
     }
 
     /** Phase 17: {rival} is the longest rival's name in any voice, never another family's line. */

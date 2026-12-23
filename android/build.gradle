@@ -107,6 +107,8 @@ dependencies {
     // The dev tools exist in debug builds only (LLD §1); src/release has a no-op hook.
     debugImplementation project(':devtools')
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    // For its FileProvider (F12; TRD §4.7). libGDX's backend already ships it; named here so our code may use it.
+    implementation 'androidx.core:core:1.17.0'
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"

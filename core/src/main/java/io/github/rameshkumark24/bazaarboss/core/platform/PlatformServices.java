@@ -5,8 +5,8 @@ import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
 import java.io.File;
 
 /**
- * What the phone, or the desktop window, does for the game (LLD §3.1). android and lwjgl3 implement it. The
- * hand-offs (share, email, browser) arrive with their phases.
+ * What the phone, or the desktop window, does for the game (LLD §3.1). android and lwjgl3 implement it. Each hand-off
+ * (share, email, browser) is the player's own action, and the game reads nothing back from it (TRD §5.3; CR13).
  */
 public interface PlatformServices {
 
@@ -73,6 +73,20 @@ public interface PlatformServices {
      * the render thread, and the game shows the address.
      */
     void composeEmail(String to, String subject, String body, Runnable noApp);
+
+    /**
+     * Opens the share sheet with this picture and these words, the player's own action (F12; TRD §5.3). The picture must
+     * be in {@code cacheDir()/share}, the only folder another app may read, and only this file, once the player picks
+     * one (TRD §4.7). If the sheet can't open, {@code failed} runs on the render thread. Cancelling it isn't a failure,
+     * and the game never hears of it.
+     */
+    void shareImage(File png, String text, Runnable failed);
+
+    /** Opens the share sheet with these words alone (F18); the same otherwise. */
+    void shareText(String text, Runnable failed);
+
+    /** The app's cache folder: Android never backs it up and may empty it. The deal cards shared (TRD §4.7). */
+    File cacheDir();
 
     /** The app's private files folder: the save lives in its {@code save/} (TRD §4.7). */
     File filesDir();

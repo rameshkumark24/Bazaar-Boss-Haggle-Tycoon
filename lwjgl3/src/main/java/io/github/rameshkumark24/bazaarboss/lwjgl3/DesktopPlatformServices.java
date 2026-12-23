@@ -105,6 +105,24 @@ final class DesktopPlatformServices implements PlatformServices {
         }
     }
 
+    /** No share sheet on the desktop: the game says "Couldn't share", which is how that card is seen here. */
+    @Override
+    public void shareImage(File png, String text, Runnable failed) {
+        Gdx.app.log("BazaarBoss", "to share: " + png + ": " + text);
+        failed.run();
+    }
+
+    @Override
+    public void shareText(String text, Runnable failed) {
+        Gdx.app.log("BazaarBoss", "to share: " + text);
+        failed.run();
+    }
+
+    @Override
+    public File cacheDir() {
+        return new File(filesDir(), "cache");
+    }
+
     @Override
     public FileSaveDisk.Replace replace() {
         // Windows can't rename over a file, so a replacing move, atomic where the disk allows (SV-4).

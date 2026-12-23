@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
@@ -67,7 +68,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         launch = new Launch(platform, writer);
         launch.load();
-        screens = new Screens(platform, launch, devTools == null ? null : () -> devTools.open(new Dev()));
+        screens = new Screens(platform, launch, new Sharing(platform, fonts),
+                devTools == null ? null : () -> devTools.open(new Dev()));
         rebuild();
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {

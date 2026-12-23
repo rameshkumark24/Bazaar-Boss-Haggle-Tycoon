@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -131,6 +132,11 @@ final class Launch {
     /** Every screen's flow; null while a newer save blocks the game. */
     Flows flows() {
         return flows;
+    }
+
+    /** Share my stats' exact words now (F18), the best deal's item in the chosen voice. */
+    String statsText() {
+        return game.records().statsText(Strings::text, platform.versions().shown());
     }
 
     /** What the loader found in a newer save; null otherwise. */

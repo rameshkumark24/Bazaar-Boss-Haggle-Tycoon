@@ -2841,7 +2841,13 @@ Started 2026-12-23 on `phase-21-sharing`, cut from `main` after Phase 20b merged
 - **Play time and the text, in `logic`:** `records.PlayClock` counts it, and `app.BazaarBossGame` passes it every tap and each trip to the background. `DayCommands.upgrade` fixes the time to the shop. `records.StatsText` is the eleven lines, asked for through `RecordsCommands.statsText`; it counts today's deals, which the records learn of only as the day ends. **The versions' line has a comma, not TRD's "·"**, which our fonts lack too.
 - **Only a sale at a profit is `shareable`** (`DealResult`).
 
-**Done · left:** play time, and the text's `logic` · the text's preview, the picture, sharing, the proof.
+- **The port and the file provider:** `PlatformServices.shareImage`, `shareText` and `cacheDir`; `share_paths.xml` names `cache/share/` and nothing else (`tools`' `FileProviderGuardTest`). The read is granted on both intents, with the picture as the clip (HO-4).
+- **The picture** (`core.share.DealCardPicture`) is built from the screens' own components, off screen, always at M text and 3 pixels a dp, so every phone draws the same card. **The awning's hairlines, fixed in passing:** each scallop's soft top edge drew a faint arc over its stripe, on the stall too, seen once the card was zoomed. The scallop is now drawn first (`Scenery.Awning`).
+- **Sharing** (`core.share.Sharing`): the art worker draws the item and writes the PNG; the card itself is the render thread's. Tap to sheet was 0.4 s on the emulator. One share at a time; a second tap within a second opens no second sheet.
+- **A card's file is named after the moment it's shared,** not 1, 2, 3 as first built: after the clean-up those began again at 1, and an app that remembers a picture by its address could have shown the old card.
+- **The result's card** moved out of `HaggleScreen` into `ResultCard`, with Share deal beside Continue. "Couldn't share" comes over the result, and closing it brings the result back.
+
+**Done · left:** play time, the text and its preview, the picture, sharing · the proof on the emulator, and the docs as built.
 
 ## Phase 22 — First launch and Settings
 
