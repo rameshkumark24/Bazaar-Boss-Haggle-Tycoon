@@ -5,7 +5,9 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import java.util.HashSet;
@@ -80,6 +82,12 @@ final class IdRules {
             }
             for (TeaserDef teaser : pack.teasers()) {
                 wanted.put(teaser.lineId(), "teasers.json, teaser " + teaser.id());
+            }
+            for (SpecialDef special : pack.specials()) {
+                wanted.put(special.lineId(), "specials.json, special " + special.id());
+            }
+            for (RegularDef regular : pack.regulars()) {
+                wanted.put(regular.nameLineId(), "customers.json, regular " + regular.id());
             }
         }
         return wanted;

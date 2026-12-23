@@ -135,6 +135,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
     @Override
     public void resume() {
+        launch.backOnScreen();
         Gdx.graphics.requestRendering();
     }
 

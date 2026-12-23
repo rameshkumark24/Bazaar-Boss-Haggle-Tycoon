@@ -120,14 +120,6 @@ final class JsonFields {
         return object.get(key).isNull() ? null : object(key);
     }
 
-    /** A list or map whose feature this build doesn't have yet: it must be empty. */
-    void requireEmpty(String key, String arrivesWith) throws SaveFormatException {
-        JsonValue value = object.get(key);
-        if (!(value.isArray() || value.isObject()) || value.size != 0) {
-            throw new SaveFormatException(where(key) + " holds something this build can't read yet: " + arrivesWith);
-        }
-    }
-
     private static boolean named(String[] keys, String name) {
         for (String key : keys) {
             if (key.equals(name)) {

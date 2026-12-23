@@ -1,8 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
 /**
- * The player's one next goal, as a screen shows it (PRD F7). At the stall it's the shop's bar, "Shop: ₹5,000 of
- * ₹25,000": until the first profit it holds only Periyappa's gift, and says so (F7 AC1); once full, it stays full,
+ * The player's one next goal, as a screen shows it (PRD F7). At the stall it's the shop's bar, "Shop: ₹1,600 of
+ * ₹8,000": until the first profit it holds only Periyappa's gift, and says so (F7 AC1); once full, it stays full,
  * and the upgrade comes at day end. After the shop, the goal is finding every item, then beating the best deal: the
  * showroom has no bar to fill until an update brings it (Q7).
  */

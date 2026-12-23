@@ -30,6 +30,7 @@ public final class Tuning {
     private final Stall stall;
     private final Auction auction;
     private final Floor floor;
+    private final ComeBackTuning comeBack;
 
     /**
      * @param conditionBp what condition 1 to 5 leaves of an item's value, in basis points
@@ -43,7 +44,7 @@ public final class Tuning {
      */
     public Tuning(long startingCash, int[] conditionBp, int scrapMarginBp, int bohniBp, int walkAwaySpreadBp,
             int[] rarityWeights, int godownLimit, Reputation reputation, Goal goal, Stall stall, Auction auction,
-            Floor floor) {
+            Floor floor, ComeBackTuning comeBack) {
         Check.arg(startingCash >= 1, "the starting cash is at least ₹1");
         Check.arg(conditionBp.length == 5, "one value for each condition, 1 to 5");
         for (int bp : conditionBp) {
@@ -65,6 +66,7 @@ public final class Tuning {
         Check.arg(stall != null, "tuning has its stall numbers");
         Check.arg(auction != null, "tuning has its auction numbers");
         Check.arg(floor != null, "tuning has its floor numbers");
+        Check.arg(comeBack != null, "tuning has its come-back numbers");
         Check.arg(godownLimit >= auction.lotMax(), "the godown takes at least one lot");
         this.startingCash = startingCash;
         this.conditionBp = conditionBp.clone();
@@ -78,6 +80,7 @@ public final class Tuning {
         this.stall = stall;
         this.auction = auction;
         this.floor = floor;
+        this.comeBack = comeBack;
     }
 
     public long startingCash() {
@@ -140,11 +143,16 @@ public final class Tuning {
         return floor;
     }
 
+    /** Today's special, welcome back and the regulars (Phase 20a). */
+    public ComeBackTuning comeBack() {
+        return comeBack;
+    }
+
     @Override
     public String toString() {
         return "Tuning{cash " + startingCash + ", condition " + Arrays.toString(conditionBp) + ", scrap margin "
                 + scrapMarginBp + ", bohni " + bohniBp + ", spread " + walkAwaySpreadBp + ", godown " + godownLimit + ", " + reputation + ", "
-                + goal + ", " + stall + ", " + auction + ", " + floor + "}";
+                + goal + ", " + stall + ", " + auction + ", " + floor + ", " + comeBack + "}";
     }
 
     /**

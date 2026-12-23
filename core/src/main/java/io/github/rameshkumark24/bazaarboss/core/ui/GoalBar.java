@@ -15,7 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 
 /**
- * DESIGN §2.7's goal bar (a Meter): "Shop: ₹5,000 of ₹25,000" in caption, over an 8 dp divider track with a text
+ * DESIGN §2.7's goal bar (a Meter): "Shop: ₹1,600 of ₹8,000" in caption, over an 8 dp divider track with a text
  * fill (PRD F7). The words carry the numbers, so the fill is never read alone (DESIGN §6). Values change instantly.
  * It sits on the stall, under the top bar (Phase 14), and on the kanakku, under the day's profit (Phase 19). After
  * the shop it counts the items found, then names the best deal to beat, and a second line says what an update brings
@@ -75,7 +75,7 @@ public final class GoalBar extends Table {
         }
     }
 
-    /** "Shop: ₹5,000 of ₹25,000": ₹ and Indian grouping (TRD §4.2). */
+    /** "Shop: ₹1,600 of ₹8,000": ₹ and Indian grouping (TRD §4.2). */
     public static String words(long progress, long target) {
         return money(Strings.GOAL, progress, target);
     }

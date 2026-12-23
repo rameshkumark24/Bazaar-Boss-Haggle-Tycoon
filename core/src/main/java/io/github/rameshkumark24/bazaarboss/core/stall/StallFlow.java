@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.logic.day.StarterLotView;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -14,9 +15,11 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
  */
 public final class StallFlow extends ScreenFlow<StallDisplay> {
 
-    /** The cards over the stall when cash is low (F11; Phase 20), one at a time. */
+    /** The cards over the stall that the game opens or answers, one at a time. */
     public enum Card {
-        /** The three ways out: Periyappa's loan, scrap, or a cheap-seller day. */
+        /** The welcome-back lot (F6 AC6; Phase 20a). */
+        STARTER_LOT,
+        /** Low on cash (F11; Phase 20): the three ways out, Periyappa's loan, scrap, or a cheap-seller day. */
         WAYS_OUT,
         /** The loan's terms, read before it's taken. */
         LOAN_TERMS
@@ -36,11 +39,15 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     private Runnable toAuction = () -> { };
     /** Opens the godown: nothing to save, so at once (Phase 18). */
     private Runnable toGodown = () -> { };
+    /** Asks the phone what day it is, as each in-game day starts (LC-7; Phase 20a). */
+    private Runnable noteDay = () -> { };
+    /** The date was looked at while a step was saving: that step's stall is made again. */
+    private boolean dayNoted;
 
     public StallFlow(Game game) {
         super(game);
         this.shown = game.stall().current();
-        lowCash();
+        chooseCard();
     }
 
     /** What serving a customer does once it's saved: their haggle, over the stall. */
@@ -64,6 +71,11 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
      */
     public void onKanakku(Runnable action) {
         toKanakku = action;
+    }
+
+    /** What looks at the phone's date as a new in-game day starts: midnight may have passed in play. */
+    public void onNewDay(Runnable action) {
+        noteDay = action;
     }
 
     /** What runs when a day ends, once its last commit is saved. */
@@ -93,10 +105,27 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
 
     /** "Go to the auction" (F5 AC1): the morning's lot is made, and its peek opens over the stall once saved. */
     public void goToAuction(Object tapped) {
-        if (!canAct()) {
+        if (canAct()) {
+            toTheHammer(game.auction().open(shown.turn()), tapped);
+        }
+    }
+
+    /**
+     * Today's special (F6 AC4; DR26; Phase 20a): the visitor's haggle, or the lot's auction, opens over the stall once
+     * it's saved as claimed, so a kill can't bring it twice.
+     */
+    public void claimSpecial() {
+        if (!canAct() || !shown.special().canClaim()) {
             return;
         }
-        Outcome<AuctionStep> outcome = game.auction().open(shown.turn());
+        if (shown.special().lot()) {
+            toTheHammer(game.comeBack().openLot(shown.turn()), null);
+        } else {
+            submit(game.comeBack().meetVisitor(shown.turn()), null);
+        }
+    }
+
+    private void toTheHammer(Outcome<AuctionStep> outcome, Object tapped) {
         if (outcome.isOk()) {
             hold(outcome.view().turn(), toAuction, tapped);
         } else {
@@ -142,7 +171,34 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     /** "Start Day N+1": a new morning (F6 AC7). */
     public void startNextDay(Object tapped) {
         if (canAct()) {
+            noteDay.run();
             submit(game.stall().startNextDay(shown.turn()), tapped);
+        }
+    }
+
+    /**
+     * The phone's date was looked at again, as the game came back on screen (LC-7): a new special, a welcome-back lot,
+     * or "back tomorrow" shows at once. Under a haggle nothing changes: its Continue brings the stall as it is by then.
+     */
+    public void dayNoted() {
+        if (isBusy()) {
+            dayNoted = true;
+        } else if (!shown.haggling()) {
+            show(game.stall().current());
+        }
+    }
+
+    /** "Starter lot: ₹330": the welcome-back lot again (F6 AC6). */
+    public void starterLot() {
+        if (canAct() && shown.starterLot() != null) {
+            open(Card.STARTER_LOT);
+        }
+    }
+
+    /** "Take it for ₹330": the lot is in the godown, once saved. */
+    public void takeStarterLot(Object tapped) {
+        if (canAct() && card == Card.STARTER_LOT) {
+            submit(game.comeBack().takeStarterLot(shown.turn()), tapped);
         }
     }
 
@@ -183,10 +239,18 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
     }
 
-    /** A card's safe choice, back's too: the terms go back to the ways out, and those close. Nothing changes. */
+    /**
+     * A card's safe choice, back's too: the terms go back to the ways out, and those close. "Not now" is saved the
+     * first time, so the lot never opens by itself again, and it stays at the stall.
+     */
     public void closeCard() {
-        if (canAct() && card != null) {
-            open(card == Card.LOAN_TERMS ? Card.WAYS_OUT : null);
+        if (!canAct() || card == null) {
+            return;
+        }
+        boolean answered = card == Card.STARTER_LOT && shown.starterLot().opensByItself();
+        open(card == Card.LOAN_TERMS ? Card.WAYS_OUT : null);
+        if (answered) {
+            submit(game.comeBack().putOffStarterLot(shown.turn()), null);
         }
     }
 
@@ -215,9 +279,13 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     }
 
     private void show(StallStep step) {
+        if (dayNoted) {
+            dayNoted = false;
+            step = game.stall().current();
+        }
         boolean ended = step.evening() && !shown.evening();
         shown = step;
-        lowCash();
+        chooseCard();
         if (display != null) {
             display.render(step);
             display.showCard(card);
@@ -227,6 +295,21 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
         if (step.haggling()) {
             toHaggle.run();
+        }
+    }
+
+    /** The welcome-back lot comes first, by itself once a return; then the ways out. */
+    private void chooseCard() {
+        StarterLotView lot = shown.starterLot();
+        if (lot != null && lot.opensByItself() && !shown.haggling()) {
+            card = Card.STARTER_LOT;
+            return;
+        }
+        if (card == Card.STARTER_LOT && lot == null) {
+            card = null;
+        }
+        if (card != Card.STARTER_LOT) {
+            lowCash();
         }
     }
 

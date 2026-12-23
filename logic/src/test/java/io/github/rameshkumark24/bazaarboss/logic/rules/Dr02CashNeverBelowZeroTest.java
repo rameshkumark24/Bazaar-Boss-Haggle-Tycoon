@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
@@ -129,6 +130,12 @@ class Dr02CashNeverBelowZeroTest {
         for (CustomerTypeDef type : PACK.customerTypes()) {
             if (type.nameLineId().equals(view.customerLineId())) {
                 return type.personalityId();
+            }
+        }
+        // A regular the player has dealt with goes by their own name (F3; Phase 20a), and haggles as their type does.
+        for (RegularDef regular : PACK.regulars()) {
+            if (regular.nameLineId().equals(view.customerLineId())) {
+                return PACK.customerType(regular.customerTypeId()).personalityId();
             }
         }
         throw new IllegalStateException("no customer type named " + view.customerLineId());

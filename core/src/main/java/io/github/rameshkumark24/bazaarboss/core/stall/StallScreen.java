@@ -52,8 +52,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     private StallStep step;
     private Banner notice;
-    /** The low-cash card that's up, or null (F11; Phase 20). */
-    private ModalCard lowCash;
+    /** The flow's card that's up, or null: low cash (F11; Phase 20), or the welcome-back lot (Phase 20a). */
+    private ModalCard card;
 
     /** @param onSettings the gear: the app pushes Settings over the stall */
     public StallScreen(Styles styles, StallFlow flow, PlatformServices platform, ModalQueue modals,
@@ -110,7 +110,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     /** Back on top, the haggle or Settings gone: the stall as it stands. */
     @Override
     public void shown() {
-        lowCash = null;
+        card = null;
         flow.attach(this);
     }
 
@@ -140,7 +140,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         gear.setBusy(busy, false);
         content.godownButton().setBusy(busy, false);
         content.helpButton().setBusy(busy, false);
-        GameButton action = lowCash == null ? null : (GameButton) lowCash.findActor(LowCashCards.ACTION);
+        content.starterLotButton().setBusy(busy, false);
+        GameButton action = card == null ? null : (GameButton) card.findActor(LowCashCards.ACTION);
         if (action != null) {
             action.setBusy(busy, action == tapped);
         }
@@ -153,31 +154,44 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         }
     }
 
-    /** The ways out when broke, or the loan's terms (F11). While another screen covers the stall, it waits. */
+    /**
+     * The ways out when broke, or the loan's terms (F11), or the welcome-back lot (F6 AC6). While another screen covers
+     * the stall, it waits.
+     */
     @Override
     public void showCard(StallFlow.Card which) {
         if (which == null) {
-            if (lowCash != null) {
-                lowCash = null;
+            if (card != null) {
+                card = null;
                 hideCard();
             }
         } else if (getParent() != null && !step.kanakkuOpen()) {
-            lowCash = which == StallFlow.Card.WAYS_OUT ? LowCashCards.ways(styles, step.lowCash(), flow)
-                    : LowCashCards.terms(styles, step.lowCash(), flow);
-            showCard(lowCash);
+            card = cardOf(which);
+            showCard(card);
+        }
+    }
+
+    private ModalCard cardOf(StallFlow.Card which) {
+        switch (which) {
+            case STARTER_LOT:
+                return StarterLotCard.of(styles, platform, step.starterLot(), flow);
+            case WAYS_OUT:
+                return LowCashCards.ways(styles, step.lowCash(), flow);
+            default:
+                return LowCashCards.terms(styles, step.lowCash(), flow);
         }
     }
 
     /** Back at the stall, with no card up: "Leave the game?" (F15 AC6; APP-FLOW §1.7). Stay is back's own. */
     public void askLeave() {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.LEAVE_TITLE))
+        ModalCard leave = new ModalCard(styles, Strings.text(Strings.LEAVE_TITLE))
                 .line(Strings.text(saved() ? Strings.LEAVE_BODY : Strings.LEAVE_UNSAVED), Type.BODY,
                         Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY))
+        leave.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY))
                 .onTap(this::hideCard));
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_GAME))
+        leave.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_GAME))
                 .onTap(() -> Gdx.app.exit()));
-        showCard(card.onBack(this::hideCard).done());
+        showCard(leave.onBack(this::hideCard).done());
     }
 
     /** An empty slot: the items it can take, to choose one for it (F6 AC2, HE-7). Close is back's. */
@@ -195,10 +209,10 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         }
         ScrollPane list = new ScrollPane(items);
         list.setScrollingDisabled(true, false);
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.PUT_ON_DISPLAY)).content(list);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CLOSE))
+        ModalCard choose = new ModalCard(styles, Strings.text(Strings.PUT_ON_DISPLAY)).content(list);
+        choose.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CLOSE))
                 .onTap(this::hideCard));
-        showCard(card.onBack(this::hideCard).done());
+        showCard(choose.onBack(this::hideCard).done());
     }
 
     /** A displayed item comes off at once: it can be put back, so nothing asks first (DESIGN §7). */
@@ -220,6 +234,16 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void help() {
         flow.help();
+    }
+
+    @Override
+    public void special() {
+        flow.claimSpecial();
+    }
+
+    @Override
+    public void starterLot() {
+        flow.starterLot();
     }
 
     /** The panel by the day's phase: the morning's line and "Open the stall"; "Close for the day"; the evening. */
@@ -257,8 +281,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         invalidate();
     }
 
-    private void showCard(ModalCard card) {
-        modals.show(card);
+    private void showCard(ModalCard next) {
+        modals.show(next);
         applyControls();
         Gdx.graphics.requestRendering();
     }
@@ -278,5 +302,6 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         gear.setDisabled(!open);
         content.godownButton().setDisabled(!open);
         content.helpButton().setDisabled(!open);
+        content.starterLotButton().setDisabled(!open);
     }
 }

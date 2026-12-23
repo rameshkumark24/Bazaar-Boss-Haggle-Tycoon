@@ -19,6 +19,7 @@ public final class Auction {
     public static final String PLAYER = "player";
 
     private final long lotSeq;
+    private final boolean special;
     private final Lot lot;
     private final List<RivalState> rivals;
     private final long openingBid;
@@ -31,11 +32,13 @@ public final class Auction {
 
     /**
      * @param lotSeq the lot's id, from the save's counter
+     * @param special whether the lot is Today's special (DR26), an auction beside the morning's own
      * @param openingBid where bidding opens: the first bid is at least this
      * @param currentBid the last bid; the opening bid while nobody has bid
      */
-    public Auction(long lotSeq, Lot lot, List<RivalState> rivals, long openingBid, long currentBid, String leader,
-            int peekRemainingMs, int countdownMs, AuctionStatus status, boolean paused) {
+    public Auction(long lotSeq, boolean special, Lot lot, List<RivalState> rivals, long openingBid,
+            long currentBid, String leader, int peekRemainingMs, int countdownMs,
+            AuctionStatus status, boolean paused) {
         Check.arg(lotSeq >= 1, "ids come from the save's counter, from 1");
         Check.arg(lot != null && status != null && leader != null, "an auction has a lot, a status and a leader");
         Check.arg(!rivals.isEmpty(), "an auction has its rivals");
@@ -43,6 +46,7 @@ public final class Auction {
         Check.arg(!NOBODY.equals(leader) || currentBid == openingBid, "nobody leads only before the first bid");
         Check.arg(peekRemainingMs >= 0 && countdownMs >= 0, "time left is never negative");
         this.lotSeq = lotSeq;
+        this.special = special;
         this.lot = lot;
         this.rivals = Collections.unmodifiableList(new ArrayList<>(rivals));
         this.openingBid = openingBid;
@@ -56,6 +60,11 @@ public final class Auction {
 
     public long lotSeq() {
         return lotSeq;
+    }
+
+    /** Whether the lot is Today's special: leaving it says so first (HE-13). */
+    public boolean special() {
+        return special;
     }
 
     public Lot lot() {

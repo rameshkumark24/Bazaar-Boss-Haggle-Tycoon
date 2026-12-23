@@ -36,7 +36,7 @@ public final class Evenings {
         first((seq, document) -> last[0] = document);
         String document = new String(last[0], StandardCharsets.UTF_8);
         String json = document.substring(document.indexOf('\n') + 1);
-        String full = json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":25000");
+        String full = json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":8000");
         return resumed(dir, withHeader(full), sink);
     }
 

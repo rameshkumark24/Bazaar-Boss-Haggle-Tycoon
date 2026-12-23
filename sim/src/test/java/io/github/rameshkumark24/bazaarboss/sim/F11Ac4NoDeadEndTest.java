@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * F11 AC4 and DR4, with the game's own content: thousands of whole market days, every habit with every way with money,
- * and nobody is ever left with nothing to do (Phase 20). And K26: every morning's lot finds a bidder.
+ * and nobody is ever left with nothing to do (Phase 20). And K26: every morning's lot finds a bidder. And F7 AC5: the
+ * shop comes when the PRD promises it (K31).
  */
 class F11Ac4NoDeadEndTest {
 
@@ -27,7 +28,7 @@ class F11Ac4NoDeadEndTest {
     @BeforeAll
     static void playTheDays() throws IOException, ContentFormatException {
         ContentPack pack = ContentPackReader.fromSources(read("content/items.json"), read("content/customers.json"),
-                read("content/rivals.json"), read("content/teasers.json"),
+                read("content/rivals.json"), read("content/teasers.json"), read("content/specials.json"),
                 read("content/market.json"), read("content/tuning.json"));
         market = MarketDays.run(pack, MarketDays.GAMES, MarketDays.DAYS);
         lots = LotPrices.run(pack, LotPrices.LOTS);
@@ -61,6 +62,12 @@ class F11Ac4NoDeadEndTest {
         assertTrue(loans > 100, "only " + loans + " loans");
         assertTrue(added > 10, "with a loan open and nothing left (K10), only " + added + " times");
         assertTrue(cheapDays > 100, "only " + cheapDays + " cheap-seller days");
+    }
+
+    /** F7 AC5 and Q9 (K31): a careful player who closes deals has the shop after 30 to 45 minutes of play. */
+    @Test
+    void f7_ac5_theShopComesInHalfAnHourToThreeQuarters() {
+        assertTrue(market.onPace(), market.paceVerdict());
     }
 
     /** K26: bidding never opens above what a rival could spend, so a lot is never left unsold. */

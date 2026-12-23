@@ -190,6 +190,6 @@ public final class Play {
 
     /** The same save, its goal bar full: the evening offers the upgrade. */
     public static Game withTheBarFull(RecordingSink sink, RecordingSink after) {
-        return edited(sink, after, json -> json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":25000"));
+        return edited(sink, after, json -> json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":8000"));
     }
 }

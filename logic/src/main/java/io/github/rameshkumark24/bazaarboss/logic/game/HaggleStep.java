@@ -23,9 +23,10 @@ public final class HaggleStep {
     private final GoalView goal;
     private final String hintId;
     private final NextCustomerView next;
+    private final boolean lastToday;
 
     private HaggleStep(Shared shared, HaggleView haggle, DealResult deal, WalkedAway walkedAway,
-            NextCustomerView next) {
+            NextCustomerView next, boolean lastToday) {
         Check.arg((haggle != null ? 1 : 0) + (deal != null ? 1 : 0) + (walkedAway != null ? 1 : 0) == 1,
                 "a step is exactly one of a haggle, a deal result or a walk-away");
         Check.arg(haggle == null || next == null, "who comes next shows on a result, never during a haggle");
@@ -37,6 +38,7 @@ public final class HaggleStep {
         this.deal = deal;
         this.walkedAway = walkedAway;
         this.next = next;
+        this.lastToday = lastToday;
     }
 
     /** What every step carries, whatever it shows. */
@@ -55,17 +57,20 @@ public final class HaggleStep {
     }
 
     static HaggleStep ofHaggle(Shared shared, HaggleView haggle) {
-        return new HaggleStep(shared, haggle, null, null, null);
+        return new HaggleStep(shared, haggle, null, null, null, false);
     }
 
-    /** @param next the first customer waiting at the stall, or null: that was the day's last */
-    static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomerView next) {
-        return new HaggleStep(shared, null, deal, null, next);
+    /**
+     * @param next the first customer waiting at the stall, or null: nobody waits
+     * @param lastToday whether that was the day's last customer; not after a special visitor in the morning (DR26)
+     */
+    static HaggleStep ofDeal(Shared shared, DealResult deal, NextCustomerView next, boolean lastToday) {
+        return new HaggleStep(shared, null, deal, null, next, lastToday);
     }
 
-    /** @param next the first customer waiting at the stall, or null: that was the day's last */
-    static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomerView next) {
-        return new HaggleStep(shared, null, null, walkedAway, next);
+    /** The same for a walk-away, {@code next} and {@code lastToday} as {@link #ofDeal} has them. */
+    static HaggleStep ofWalkedAway(Shared shared, WalkedAway walkedAway, NextCustomerView next, boolean lastToday) {
+        return new HaggleStep(shared, null, null, walkedAway, next, lastToday);
     }
 
     public TurnRef turn() {
@@ -101,8 +106,13 @@ public final class HaggleStep {
         return hintId;
     }
 
-    /** On a result, the first customer waiting at the stall (F2 AC13); null during a haggle, or after the day's last. */
+    /** On a result, the first customer waiting at the stall (F2 AC13); null during a haggle, or when nobody waits. */
     public NextCustomerView next() {
         return next;
+    }
+
+    /** On a result, whether that was the day's last customer (DR40): the evening comes next. */
+    public boolean lastToday() {
+        return lastToday;
     }
 }

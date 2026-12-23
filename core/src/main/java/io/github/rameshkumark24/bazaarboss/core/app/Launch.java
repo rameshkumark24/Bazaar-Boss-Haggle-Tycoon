@@ -42,6 +42,8 @@ final class Launch {
     /** The restored backup's last write, and the last day played, as the cards say them (CL-3). */
     private String restoredTime = "";
     private String welcomeDate = "";
+    /** Asks the phone what day it is, once there's a game. */
+    private Runnable lookAtDate;
     /** Whether the first frame has cleared the loading marker. */
     private boolean loadEnded;
 
@@ -69,10 +71,12 @@ final class Launch {
         SystemClock clock = new SystemClock();
         Game game = start(loaded, writer.sinkFor(results, platform::post), clock, version);
         welcomeDate = Dates.format(game.lastPlayedEpochDay());
-        game.notePlayed(clock);
+        game.comeBack().noteDay(clock);
         markSeen(seen);
         game.warmUp();
         flows = new Flows(game, results);
+        lookAtDate = () -> game.comeBack().noteDay(clock);
+        flows.stall.onNewDay(lookAtDate);
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         flows.stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
@@ -96,6 +100,14 @@ final class Launch {
                 return Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), version);
             default:
                 throw new IllegalStateException("a newer save never reaches a game: " + loaded.kind());
+        }
+    }
+
+    /** The game is back on screen, perhaps days later: the phone's date again (LC-7; Phase 20a). */
+    void backOnScreen() {
+        if (flows != null) {
+            lookAtDate.run();
+            flows.stall.dayNoted();
         }
     }
 

@@ -30,7 +30,13 @@ final class Fixtures {
             + " \"callBackConcedeBp\": 5000, \"pleasedFromMood\": 40,"
             + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"buys\": false, \"sells\": true, \"gender\": \"f\","
-            + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}]}";
+            + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}],"
+            + " \"regulars\": [{\"id\": \"regular_seller\", \"customerTypeId\": \"seller\","
+            + " \"nameLineId\": \"customer_regular_seller\"}]}";
+    static final String SPECIALS = "{\"specials\": [{\"id\": \"brass_lot\", \"lineId\": \"special_brass_lot\","
+            + " \"lotCategoryId\": \"brass\", \"customerTypeId\": null, \"bringsItemId\": null}, {\"id\": \"lamp\","
+            + " \"lineId\": \"special_lamp\", \"lotCategoryId\": null, \"customerTypeId\": \"seller\","
+            + " \"bringsItemId\": \"lamp\"}]}";
     static final String TEASERS = "{\"teasers\": [{\"id\": \"brings_lamp\", \"lineId\": \"teaser_brings_lamp\","
             + " \"customerTypeId\": \"seller\", \"wantsCategoryId\": null, \"bringsItemId\": \"lamp\"}]}";
     static final String RIVALS = "{\"rivals\": [{\"id\": \"murugan\", \"nameLineId\": \"rival_murugan\","
@@ -49,7 +55,8 @@ final class Fixtures {
             + " \"countdownMs\": 5000, \"lotMin\": 3, \"lotMax\": 5, \"peekShown\": 2, \"bidSteps\": [50, 100],"
             + " \"openingBp\": 3300, \"estimateErrorBp\": 2000, \"favouriteBp\": 2500, \"rivalWaitMinMs\": 800,"
             + " \"rivalWaitMaxMs\": 2500}, \"floor\": {\"brokeBelow\": 500, \"loan\": 1000,"
-            + " \"repayShareBp\": 2000}}}";
+            + " \"repayShareBp\": 2000}, \"comeBack\": {\"welcomeGapDays\": 3, \"starterItems\": 4,"
+            + " \"starterPriceBp\": 3000, \"visitorOffBp\": 1500, \"regularEveryDays\": 2}}}";
     static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";
     static final String NOT_IN_MENUS = "win cash\nhurry\noops\n";
     static final String ALLOWED = "Game money. No real money.\n";
@@ -68,6 +75,9 @@ final class Fixtures {
         "rival_murugan,Murugan,,,16,A rival's name",
         "rival_selvi,Selvi,,,16,A rival's name",
         "teaser_brings_lamp,Tomorrow: a lamp.,Naalaikku: oru lamp.,Kal: ek lamp.,80,Tomorrow's teaser",
+        "customer_regular_seller,Regular seller,,,24,A regular's name",
+        "special_brass_lot,A brass lot.,Oru brass lot.,Ek peetal ka lot.,80,Today's special",
+        "special_lamp,A lamp is here.,Oru lamp vandhirukku.,Ek lamp aaya hai.,80,Today's special",
     };
 
     /** The strings.csv line of the first row a test adds: after the header and the base rows. */
@@ -93,7 +103,8 @@ final class Fixtures {
     /** The passing content/, with these rows added to strings.csv. */
     static ContentSources sources(String... rows) {
         return new ContentSources(csv(rows).getBytes(StandardCharsets.UTF_8), ITEMS, CUSTOMERS, RIVALS, TEASERS,
-                MARKET, TUNING, NEVER, NOT_IN_MENUS, ALLOWED, null, ContentValidator.bakedFont(), Collections.<String>emptyList());
+                SPECIALS, MARKET, TUNING, NEVER, NOT_IN_MENUS, ALLOWED, null, ContentValidator.bakedFont(),
+                Collections.<String>emptyList());
     }
 
     static Problems release(String... rows) {

@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.day.Kanakku;
+import io.github.rameshkumark24.bazaarboss.logic.day.StarterLot;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
@@ -22,12 +23,15 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
+import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Godown;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reads the save's JSON back into the state (TRD §4.5), with the same literal keys {@link StateWriter} writes.
@@ -77,8 +81,8 @@ final class StateReader {
     }
 
     private static DayState day(JsonValue value) throws SaveFormatException {
-        JsonFields f = JsonFields.of(value, "day", "phase", "auction", "reveal", "visits", "haggle", "deals",
-                "specialId", "bohniDone", "toCome", "kanakku", "cheapSellersToday", "cheapSellersNext");
+        JsonFields f = JsonFields.of(value, "day", "phase", "auction", "auctionDone", "reveal", "visits", "haggle",
+                "deals", "bohniDone", "toCome", "kanakku", "cheapSellersToday", "cheapSellersNext", "starterLot");
         JsonValue auction = f.nullableObject("auction");
         JsonValue reveal = f.nullableObject("reveal");
         List<Visit> visits = new ArrayList<>();
@@ -91,10 +95,28 @@ final class StateReader {
         if (phase == null) {
             throw new SaveFormatException("day.phase is unknown: " + f.string("phase"));
         }
-        return new DayState(phase, auction == null ? null : auction(auction), reveal == null ? null : reveal(reveal),
-                visits, haggle == null ? null : haggle(haggle), deals, f.nullableString("specialId"), f.bool("bohniDone"),
-                JsonFields.strings(f.array("toCome"), "day.toCome"), kanakku(f.nullableObject("kanakku")),
-                f.bool("cheapSellersToday"), f.bool("cheapSellersNext"));
+        return new DayState(phase, auction == null ? null : auction(auction), f.bool("auctionDone"),
+                reveal == null ? null : reveal(reveal), visits, haggle == null ? null : haggle(haggle), deals,
+                f.bool("bohniDone"), JsonFields.strings(f.array("toCome"), "day.toCome"),
+                kanakku(f.nullableObject("kanakku")), f.bool("cheapSellersToday"), f.bool("cheapSellersNext"),
+                starterLot(f.nullableObject("starterLot")));
+    }
+
+    /** The welcome-back lot, waiting to be taken (DR28; Phase 20a), or null. */
+    private static StarterLot starterLot(JsonValue value) throws SaveFormatException {
+        if (value == null) {
+            return null;
+        }
+        JsonFields f = JsonFields.of(value, "day.starterLot", "items", "price", "seen");
+        return new StarterLot(offeredItems(f.array("items")), f.longValue("price"), f.bool("seen"));
+    }
+
+    private static List<OfferedItem> offeredItems(JsonValue list) throws SaveFormatException {
+        List<OfferedItem> items = new ArrayList<>();
+        for (JsonValue item = list.child(); item != null; item = item.next()) {
+            items.add(offeredItem(item));
+        }
+        return items;
     }
 
     private static List<DealRecord> deals(JsonValue list, String where) throws SaveFormatException {
@@ -131,12 +153,8 @@ final class StateReader {
 
     /** The morning's auction (TRD §4.5; Phase 17). */
     private static Auction auction(JsonValue value) throws SaveFormatException {
-        JsonFields f = JsonFields.of(value, "day.auction", "lotSeq", "lot", "peekIndices", "rivals", "openingBid",
-                "currentBid", "leader", "peekRemainingMs", "countdownMs", "status", "paused");
-        List<OfferedItem> items = new ArrayList<>();
-        for (JsonValue item = f.array("lot").child(); item != null; item = item.next()) {
-            items.add(offeredItem(item));
-        }
+        JsonFields f = JsonFields.of(value, "day.auction", "lotSeq", "special", "lot", "peekIndices", "rivals",
+                "openingBid", "currentBid", "leader", "peekRemainingMs", "countdownMs", "status", "paused");
         List<Integer> peek = new ArrayList<>();
         for (JsonValue index = f.array("peekIndices").child(); index != null; index = index.next()) {
             if (!index.isLong()) {
@@ -154,9 +172,9 @@ final class StateReader {
         if (status == null) {
             throw new SaveFormatException("day.auction.status is unknown: " + f.string("status"));
         }
-        return new Auction(f.longValue("lotSeq"), new Lot(items, peek), rivals, f.longValue("openingBid"),
-                f.longValue("currentBid"), f.string("leader"), f.intValue("peekRemainingMs"),
-                f.intValue("countdownMs"), status, f.bool("paused"));
+        return new Auction(f.longValue("lotSeq"), f.bool("special"), new Lot(offeredItems(f.array("lot")), peek),
+                rivals, f.longValue("openingBid"), f.longValue("currentBid"), f.string("leader"),
+                f.intValue("peekRemainingMs"), f.intValue("countdownMs"), status, f.bool("paused"));
     }
 
     /** A won lot coming out of its bag (TRD §4.5; Phase 18): the items out so far, by their godown ids. */
@@ -234,12 +252,26 @@ final class StateReader {
 
     private static Records records(JsonValue value) throws SaveFormatException {
         JsonFields f = JsonFields.of(value, "records", "bestDealEver", "discovered", "regulars", "lastSpecialEpochDay",
-                "maxEpochDaySeen", "lastWelcomeBackEpochDay", "pendingTeaserId");
-        f.requireEmpty("regulars", "regulars arrive with F3");
+                "maxEpochDaySeen", "pendingTeaserId");
+        Map<String, RegularMemory> regulars = new HashMap<>();
+        for (JsonValue regular = f.object("regulars").child(); regular != null; regular = regular.next()) {
+            if (regulars.put(regular.name(), regular(regular)) != null) {
+                throw new SaveFormatException("records.regulars names " + regular.name() + " twice");
+            }
+        }
         JsonValue best = f.nullableObject("bestDealEver");
         return new Records(best == null ? null : deal(best, "records.bestDealEver"),
-                JsonFields.strings(f.array("discovered"), "discovered"), f.longValue("lastSpecialEpochDay"),
-                f.longValue("maxEpochDaySeen"), f.longValue("lastWelcomeBackEpochDay"), f.nullableString("pendingTeaserId"));
+                JsonFields.strings(f.array("discovered"), "discovered"), regulars,
+                f.longValue("lastSpecialEpochDay"), f.longValue("maxEpochDaySeen"),
+                f.nullableString("pendingTeaserId"));
+    }
+
+    /** A regular's last deal (F3 AC2; Phase 20a). */
+    private static RegularMemory regular(JsonValue value) throws SaveFormatException {
+        JsonFields f = JsonFields.of(value, "a regular's last deal", "itemDefId", "price", "theyBought", "soldFake",
+                "day");
+        return new RegularMemory(f.string("itemDefId"), f.longValue("price"), f.bool("theyBought"),
+                f.bool("soldFake"), f.intValue("day"));
     }
 
     private static Stats stats(JsonValue value) throws SaveFormatException {

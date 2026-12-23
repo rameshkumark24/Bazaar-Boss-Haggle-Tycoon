@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.LowCashView;
@@ -26,8 +27,9 @@ import java.util.List;
 
 /**
  * One player, playing whole market days through the game's own commands (F11 AC4; Phase 20): the morning's auction, the
- * customers, the evening, and the ways out when broke. It sees what a player sees, haggles in its own way ({@link Haggler})
- * and has one way with money. After every step at the stall it checks that something can still be done.
+ * customers, the evening, and the ways out when broke. It claims each calendar day's special, and takes the lot that
+ * welcomes it back (Phase 20a). It sees what a player sees, haggles in its own way ({@link Haggler}) and has one
+ * way with money. After every step at the stall it checks that something can still be done.
  */
 final class SimulatedPlayer {
 
@@ -39,7 +41,7 @@ final class SimulatedPlayer {
          * when broke.
          */
         CAREFUL,
-        /** Never goes to the auction; otherwise careful. */
+        /** Never goes to an auction, a special one either; otherwise careful. */
         STALL_ONLY,
         /**
          * Tries to go broke: pays any price, bids all the cash on any lot, and scraps everything each morning and
@@ -70,6 +72,9 @@ final class SimulatedPlayer {
         int loans;
         int addedToLoans;
         int cheapSellerDays;
+        /** Today's specials claimed, and welcome-back lots taken (Phase 20a). */
+        int specials;
+        int starterLots;
         /** The longest run of days with no deal at all. */
         int longestDry;
         int deadEnds;
@@ -77,6 +82,9 @@ final class SimulatedPlayer {
         int shopDay;
         int haggles;
         int hagglesToShop;
+        /** How long a person would have taken ({@link PlayTime}), and by the time the stall became a shop. */
+        long playMs;
+        long playMsToShop;
         long endCash;
     }
 
@@ -86,10 +94,13 @@ final class SimulatedPlayer {
     /** More steps than any day has: past it, a day that never ends is a bug. */
     private static final int MAX_STEPS_A_DAY = 2_000;
 
-    private static final Clock NO_TIME = new Clock() {
+    /** The player's phone: only its date matters here, and only {@link #sitDown} moves it. */
+    private static final class PhoneDate implements Clock {
+        private long epochDay;
+
         @Override
         public long nowUtcMs() {
-            return 0;
+            return epochDay * Dates.MS_PER_DAY;
         }
 
         @Override
@@ -101,11 +112,17 @@ final class SimulatedPlayer {
         public int zoneOffsetMs(long utcMs) {
             return 0;
         }
-    };
+    }
+
+    /** One sitting's market days: about half an hour, and one sitting a calendar day [A]. */
+    private static final int DAYS_A_SITTING = 8;
+    /** Every so many sittings comes after a break long enough to be welcomed back (DR28). */
+    private static final int SITTINGS_TO_A_BREAK = 3;
 
     private final ContentPack pack;
     private final Haggler haggler;
     private final Purse purse;
+    private final PhoneDate date = new PhoneDate();
     private final Game game;
     private final Ledger ledger = new Ledger();
     private boolean broke;
@@ -119,7 +136,7 @@ final class SimulatedPlayer {
         this.pack = pack;
         this.haggler = haggler;
         this.purse = purse;
-        this.game = Game.newGame(pack, NO_TIME, (seq, document) -> { }, seed, 1);
+        this.game = Game.newGame(pack, date, (seq, document) -> { }, seed, 1);
     }
 
     /** Plays a new game on this seed for this many days. */
@@ -154,6 +171,7 @@ final class SimulatedPlayer {
         HaggleStep step = game.haggle().current();
         if (step.haggle() == null) {
             ledger.haggles++;
+            ledger.playMs += PlayTime.RESULT_MS;
             if (step.deal() != null) {
                 ledger.deals++;
                 dealsToday++;
@@ -162,6 +180,7 @@ final class SimulatedPlayer {
             ok(game.haggle().continueToNext(game.turn()));
             return;
         }
+        ledger.playMs += PlayTime.MOVE_MS;
         Habit.Move move = Habits.nextIn(game, haggler.against(step.haggle()));
         if (!purse.wastes() && step.haggle().buying() && (tooDear(step.haggle(), move) || overstocked)) {
             ok(game.haggle().walkAway(game.turn()));
@@ -205,6 +224,7 @@ final class SimulatedPlayer {
             ledger.lotsWon += step.result().playerWon() ? 1 : 0;
             ledger.noSales += step.result().winner() == AuctionView.Leader.NOBODY ? 1 : 0;
             bidLimit = -1;
+            ledger.playMs += PlayTime.RESULT_MS;
             ok(game.auction().continueToStall(game.turn()));
             return;
         }
@@ -216,9 +236,10 @@ final class SimulatedPlayer {
         if (least.refusal() == null && least.amount() <= bidLimit) {
             ok(game.auction().bid(game.turn(), least.amount()));
         }
-        while (game.auction().advance(game.turn(), AuctionCommands.MAX_TICK_MS) == AuctionCommands.Ticked.CLOCK) {
-            // Nothing for the player to do until the price, or who leads, changes.
-        }
+        // Nothing for the player to do until the price, or who leads, changes.
+        do {
+            ledger.playMs += AuctionCommands.MAX_TICK_MS;
+        } while (game.auction().advance(game.turn(), AuctionCommands.MAX_TICK_MS) == AuctionCommands.Ticked.CLOCK);
     }
 
     /** The most this player bids, from what the peek shows of the lot. */
@@ -240,6 +261,7 @@ final class SimulatedPlayer {
             ok(game.reveal().all(game.turn()));
             return;
         }
+        ledger.playMs += step.items().size() * PlayTime.REVEAL_ITEM_MS + PlayTime.SORT_MS;
         List<Long> scrap = new ArrayList<>();
         if (purse.wastes()) {
             for (OwnedItemView item : step.items()) {
@@ -251,11 +273,13 @@ final class SimulatedPlayer {
 
     private void kanakku() {
         DayStep step = game.day().current();
+        ledger.playMs += PlayTime.KANAKKU_MS;
         if (step.tierUp() != null) {
             ok(game.day().dismissTierUp(game.turn()));
         } else if (step.canUpgrade()) {
             ledger.shopDay = step.dayNumber();
             ledger.hagglesToShop = ledger.haggles;
+            ledger.playMsToShop = ledger.playMs;
             ok(game.day().upgrade(game.turn()));
         } else {
             ok(game.day().close(game.turn()));
@@ -264,6 +288,7 @@ final class SimulatedPlayer {
 
     private void stall() {
         StallStep stall = game.stall().current();
+        ledger.playMs += PlayTime.STALL_TAP_MS;
         LowCashView low = stall.lowCash();
         ledger.timesBroke += low != null && !broke ? 1 : 0;
         broke = low != null;
@@ -273,6 +298,16 @@ final class SimulatedPlayer {
             return;
         }
         if (low != null && takeAWayOut(low)) {
+            return;
+        }
+        if (stall.starterLot() != null && stall.starterLot().affordable() && !stall.starterLot().godownFull()) {
+            ledger.starterLots++;
+            ok(game.comeBack().takeStarterLot(game.turn()));
+            return;
+        }
+        if (stall.special().canClaim() && (purse != Purse.STALL_ONLY || !stall.special().lot())) {
+            ledger.specials++;
+            ok(stall.special().lot() ? game.comeBack().openLot(game.turn()) : game.comeBack().meetVisitor(game.turn()));
             return;
         }
         if (stall.evening()) {
@@ -285,6 +320,7 @@ final class SimulatedPlayer {
                 ok(game.auction().open(game.turn()));
             }
         } else if (!fillTheDisplay(stall)) {
+            ledger.playMs += PlayTime.HAGGLE_OPENS_MS;
             ok(game.stall().serve(game.turn(), stall.waiting().get(0).visitId()));
         }
     }
@@ -322,6 +358,16 @@ final class SimulatedPlayer {
         dealsToday = 0;
         ledger.endCash = stall.cash();
         ok(game.stall().startNextDay(game.turn()));
+        sitDown();
+    }
+
+    /** A new market day, perhaps in a new sitting: the next calendar day's, or after a break. */
+    private void sitDown() {
+        if (ledger.days % DAYS_A_SITTING == 0) {
+            int sitting = ledger.days / DAYS_A_SITTING;
+            date.epochDay += sitting % SITTINGS_TO_A_BREAK == 0 ? pack.tuning().comeBack().welcomeGapDays() : 1;
+        }
+        game.comeBack().noteDay(date);
     }
 
     /** Puts something in the first empty slot, as an empty display brings no buyers (F6 AC8); false with none to put. */

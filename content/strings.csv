@@ -31,6 +31,12 @@ reason_call_back.m,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {p
 reason_call_back.f,"Okay okay, come back! {price}, done.","Okay okay, vaanga! {price}, mudichidalaam.","Achha theek hai, aao! {price}, pakka.",60,"Spoken: the customer calls the player back with a better price (DR14)"
 reason_bohni.m,"Bohni, boss! {price}, for luck.","Bohni, boss! {price}, raasikkaaga.","Bohni hai, boss! {price}, shagun ke liye.",60,"Spoken: a buyer’s first price before the stall’s first sale of the day, its bohni (PRD F2)"
 reason_bohni.f,"Bohni, boss! {price}, for luck.","Bohni, boss! {price}, raasikkaaga.","Bohni hai, boss! {price}, shagun ke liye.",60,"Spoken: a buyer’s first price before the stall’s first sale of the day, its bohni (PRD F2)"
+reason_regular_bought.m,"You again, boss! {item}: a good buy.",Marubadiyum neengala! {item}: nalla porul.,"Phir aap, boss! {item}: badhiya cheez thi.",60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they bought it, and it was genuine"
+reason_regular_bought.f,"You again, boss! {item}: a good buy.",Marubadiyum neengala! {item}: nalla porul.,"Phir aap, boss! {item}: badhiya cheez thi.",60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they bought it, and it was genuine"
+reason_regular_found_out.m,You again! ‘{item}’ was a fake!,Marubadiyum neengala! ‘{item}’ duplicate!,Phir aap! ‘{item}’ nakli maal tha!,60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they bought it, and it was a fake"
+reason_regular_found_out.f,You again! ‘{item}’ was a fake!,Marubadiyum neengala! ‘{item}’ duplicate!,Phir aap! ‘{item}’ nakli maal tha!,60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they bought it, and it was a fake"
+reason_regular_sold.m,"You again, boss! {item}: I sold it too cheap!","Neengala, boss! {item}: kammiyaa koduthutten!","Phir aap, boss! {item}: saste mein de diya!",60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they sold it to the player"
+reason_regular_sold.f,"You again, boss! {item}: I sold it too cheap!","Neengala, boss! {item}: kammiyaa koduthutten!","Phir aap, boss! {item}: saste mein de diya!",60,"Spoken: a regular’s first line, about the last deal with them (F3 AC2, Phase 20a): they sold it to the player"
 reason_creep.m,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
 reason_creep.f,You barely moved.,Neenga konjam kooda nagarala.,Aap toh hile hi nahi.,60,Reason row: the offer moved very little toward the deal
 reason_fair_move.m,A fair move. He’s listening.,Nalla move. Kekkuraaru.,Sahi move. Woh sun raha hai.,60,Reason row: a fair step toward the deal
@@ -60,6 +66,9 @@ customer_shrewd_trader,Shrewd trader,,,24,Customer type name
 customer_busy_shopper,Busy shopper,,,24,Customer type name
 customer_antique_collector,Antique collector,,,24,Customer type name
 customer_smooth_talker,Smooth talker,,,24,Customer type name
+customer_regular_trader,Regular trader,,,24,"A regular’s name, once the player has dealt with them (F3, Phase 20a)"
+customer_regular_shopper,Regular shopper,,,24,"A regular’s name (F3, Phase 20a)"
+customer_regular_collector,Regular collector,,,24,"A regular’s name (F3, Phase 20a)"
 rival_murugan,Murugan,,,16,"A rival dealer’s name, at the morning auction (F5, Phase 17)"
 rival_selvi,Selvi,,,16,"A rival dealer’s name, at the morning auction (F5, Phase 17)"
 item_brass_lamp,Brass lamp,,,24,Item name
@@ -242,6 +251,16 @@ teaser_brings_saree,Tomorrow: a seller brings a silk saree.,Naalaikku: oru silk 
 teaser_brings_watch,Tomorrow: a smooth talker brings a pocket watch. Look closely.,Naalaikku: oru pocket watch virkka varudhu. Nalla paarunga.,Kal: bikne ke liye ek pocket watch aayegi. Gaur se dekhna.,80,Tomorrow’s teaser (DR27)
 teaser_brings_compass,Tomorrow: a collector brings a ship’s compass to sell.,Naalaikku: oru ship’s compass virkka varudhu.,Kal: bikne ke liye ek ship’s compass aayega.,80,Tomorrow’s teaser (DR27)
 teaser_brings_robot,Tomorrow: a trader brings a wind-up tin robot.,Naalaikku: oru tin robot virkka varudhu.,Kal: bikne ke liye ek tin robot aayega.,80,Tomorrow’s teaser (DR27)
+special_toy_lot,A toy shop is closing. Its lot is all toys.,Oru toy shop moodudhu. Andha lot-la ellaame toys.,Ek khilone ki dukaan band ho rahi hai. Lot mein sab khilone.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_wall_clock,A trader is moving house. The old wall clock must go.,Oru trader veedu maaraanga. Wall clock-a vikkanum.,Ek trader ghar badal rahi hai. Purani wall clock bikni hai.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_brass_lot,A brass workshop is clearing out. Its lot is all brass.,Oru brass workshop kaali panraanga. Lot-la ellaame brass.,Ek peetal ka workshop khaali ho raha hai. Lot mein sab peetal.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_door_knocker,"A collector has two door knockers, and sells one.",Oru collector-kitta rendu door knocker. Onnu virkkaraanga.,Ek collector ke paas do door knocker hain. Ek bechni hai.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_kitchen_lot,An old hotel is closing its kitchen. Its lot is all kitchen things.,Oru pazhaya hotel kitchen moodudhu. Lot-la ellaame kitchen porul.,Ek purane hotel ki rasoi band ho rahi hai. Lot mein sab rasoi ka.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_table_radio,A seller needs cash today. The radio must go.,Oruthar-ukku innaikku cash venum. Radio-va vikkanum.,Ek aadmi ko aaj cash chahiye. Uska radio bikna hai.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_cloth_lot,A cloth shop is clearing old stock. Its lot is all cloth.,Oru thuni kadai pazhaya stock-a kaali pannudhu. Ellaame thuni.,Kapde ki dukaan purana stock nikaal rahi hai. Lot mein sab kapda.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_fountain_pen,A seller found an old fountain pen in a drawer.,Oruthar drawer-la pazhaya fountain pen kandupudichaaru.,Ek aadmi ko daraaz mein purana fountain pen mila.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_home_lot,An old bungalow is being cleared. Its lot is all for the home.,Oru pazhaya bungalow kaali aagudhu. Lot-la ellaame veettu porul.,Ek purana bungalow khaali ho raha hai. Lot mein sab ghar ka.,80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
+special_jewellery_box,A trader has a jewellery box that sits unused.,Oru trader-kitta use aagaadha jewellery box irukku.,"Ek trader ke paas ek jewellery box hai, jo khaali pada hai.",80,"Today’s special, on the stall (F6 AC4, DR26, Phase 20a)"
 hint_buying,"Buy below the market price, sell above it: the difference is your profit. All ₹ here is game money.","Market price-ku kammiya vaangi, adhigama vikkunga: andha vithiyaasam dhaan profit. Inga ellaa ₹-um game money.","Market price se kam mein khareedo, zyada mein becho: wahi farak aapka profit hai. Yahan ka saara ₹ game money hai.",120,"Hint, the first haggle, buying: what a profit is. The first hint, so it says the ₹ is game money (PRD F1, CR1)"
 hint_patience,"Each round uses some patience, and an insulting offer uses more. At zero, the customer walks away.","Ovvoru round-um konjam patience edukkum, avamaanamaana offer innum adhigama. Zero aanaa customer poyiduvaanga.","Har round mein thoda patience jaata hai, aur insult wale offer mein zyada. Zero pe customer chale jaate hain.",120,"Hint, the first haggle: what ends a haggle badly (PRD F2)"
 hint_selling,Selling: start above the market price and come down slowly. Anything above what you paid is profit.,"Vikkum bodhu: market price-ku mela start panni, medhuva kammi pannunga. Neenga kuduthadhukku mela ellaam profit.","Bechte waqt: market price se upar shuru karo, dheere dheere neeche aao. Jo diya usse upar sab profit hai.",120,"Hint, the first haggle selling: ask above the market price (PRD F2)"
@@ -445,3 +464,17 @@ ui_cheap_set_tomorrow,It’s tomorrow.,,,32,"Under Cheap-seller day, already cho
 ui_cheap_no_cash,Sellers need at least {price} in cash.,,,48,"Under Cheap-seller day, with too little cash for any seller (Phase 20)"
 ui_cheap_notice_today,A cheap-seller day: sellers today bring things you can afford.,,,80,"The stall’s notice once it’s chosen, in the morning (F11 AC3, Phase 20)"
 ui_cheap_notice_tomorrow,A cheap-seller day: sellers tomorrow bring things you can afford.,,,80,"The stall’s notice once it’s chosen, later in the day (F11 AC3, Phase 20)"
+ui_special,Today’s special,,,24,"The stall’s heading over today’s special (F6 AC1, Phase 20a)"
+ui_special_lot,Everything in it is genuine.,,,48,"Under a special lot: a tap opens its auction (DR26, Phase 20a)"
+ui_special_visitor,"Genuine, and they’ll go lower than usual.",,,48,"Under a special visitor: a tap opens the haggle (DR26, Phase 20a)"
+ui_special_morning,Comes in the morning.,,,48,"Under a special that can’t come now: a lot after the stall opens, or either in the evening (Phase 20a)"
+ui_special_no_room,Make room in your godown first.,,,48,"Under a special with the godown full (HE-8, Phase 20a)"
+ui_special_tomorrow,Today’s special: back tomorrow.,,,48,"The stall, once today’s special is claimed, or while the phone’s date is a day or two back (DR26, Phase 20a)"
+ui_leave_special_title,Leave?,,,16,"Leaving a special lot’s auction asks first (HE-13, Phase 20a)"
+ui_leave_special_body,Today’s special lot goes to the rivals.,,,64,"What leaving a special lot costs (HE-13, Phase 20a)"
+ui_starter_lot_body,Here’s a cheap starter lot.,,,48,"The welcome-back card, under “Welcome back” (F6 AC6, DR28, Phase 20a)"
+ui_starter_lot_price,All genuine. {price} for the lot.,,,48,"The welcome-back card, under its items (Phase 20a)"
+ui_starter_lot_take,Take it for {price},,,24,The welcome-back card’s button (Phase 20a)
+ui_not_now,Not now,,,16,The welcome-back card’s other button: the lot waits at the stall (Phase 20a)
+ui_starter_lot,Starter lot: {price},,,24,"The stall’s button while the welcome-back lot waits (F6 AC6, Phase 20a)"
+ui_stall_starter_lot_taken,The starter lot is in your godown.,,,48,The stall’s notice after taking the welcome-back lot (Phase 20a)

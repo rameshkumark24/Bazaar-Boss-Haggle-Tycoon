@@ -14,9 +14,10 @@ import java.util.List;
 /**
  * Today (TRD §4.5; PRD F6, DR40): the morning, then trading, then the evening. While trading, the customers
  * planned for today arrive a few at a time and wait at the stall; the player serves one at a time. The day's
- * visits and deals stay until it ends (TRD §4.8). The morning's auction stays until the stall opens: it says the
- * morning's auction is done (Phase 17). A lot the player won there is revealed and sorted before anything else
- * (Phase 18). Today's special is absent until its phase, and the save writes it as null.
+ * visits and deals stay until it ends (TRD §4.8). The morning's auction stays until the stall opens (Phase 17), or
+ * until a special lot's follows it: a special is one more auction, beside the morning's own, and a special visitor
+ * may be met before the stall opens (DR26; Phase 20a). A lot the player won is revealed and sorted before anything
+ * else (Phase 18). The welcome-back lot waits here too, for as many days as the player likes (DR28).
  */
 public final class DayState {
 
@@ -26,7 +27,8 @@ public final class DayState {
     private final List<Visit> visits;
     private Haggle haggle;
     private final List<DealRecord> deals;
-    private final String specialId;
+    private boolean auctionDone;
+    private StarterLot starterLot;
     private boolean bohniDone;
     private final List<String> toCome;
     private Kanakku kanakku;
@@ -35,6 +37,8 @@ public final class DayState {
 
     /**
      * @param auction this morning's auction, running or over, or null: none yet, or the stall has opened
+     * @param auctionDone whether the morning's own auction has opened, which it does once (PRD §7.6): a special
+     *     lot's is one more, and doesn't count
      * @param reveal the lot won there, coming out of its bag or waiting to be sorted, or null
      * @param haggle the haggle in progress, or null
      * @param bohniDone whether the stall has made today's first sale, its bohni (PRD F2)
@@ -42,24 +46,27 @@ public final class DayState {
      * @param kanakku the finished day's accounts, in the evening only; null otherwise (F10)
      * @param cheapSellersToday whether every seller today asks what the player can pay (F11 AC3)
      * @param cheapSellersNext whether tomorrow's do
+     * @param starterLot the welcome-back lot, waiting to be taken, or null (DR28)
      */
-    public DayState(DayPhase phase, Auction auction, Reveal reveal, List<Visit> visits, Haggle haggle,
-            List<DealRecord> deals, String specialId, boolean bohniDone, List<String> toCome,
-            Kanakku kanakku, boolean cheapSellersToday, boolean cheapSellersNext) {
+    public DayState(DayPhase phase, Auction auction, boolean auctionDone, Reveal reveal, List<Visit> visits,
+            Haggle haggle, List<DealRecord> deals, boolean bohniDone, List<String> toCome, Kanakku kanakku,
+            boolean cheapSellersToday, boolean cheapSellersNext, StarterLot starterLot) {
         this.phase = phase;
         this.auction = auction;
+        this.auctionDone = auctionDone;
         this.reveal = reveal;
         this.visits = new ArrayList<>(visits);
         this.haggle = haggle;
         this.deals = new ArrayList<>(deals);
-        this.specialId = specialId;
         this.bohniDone = bohniDone;
         this.toCome = new ArrayList<>(toCome);
         this.kanakku = kanakku;
         this.cheapSellersToday = cheapSellersToday;
         this.cheapSellersNext = cheapSellersNext;
+        this.starterLot = starterLot;
         Check.arg(haggle == null || visitOrNull(haggle.visitId()) != null, "a haggle belongs to one of today's visits");
-        Check.arg(auction == null || phase == DayPhase.MORNING, "an auction is the morning's");
+        Check.arg((auction == null && !auctionDone) || phase == DayPhase.MORNING, "an auction is the morning's");
+        Check.arg(auction == null || auction.special() || auctionDone, "the morning's own auction is its one");
         Check.arg((kanakku != null) == (phase == DayPhase.EVENING), "the evening has its kanakku, and only the evening");
         Check.arg(reveal == null || (auction != null && auction.lotSeq() == reveal.lotSeq()),
                 "a reveal is of this morning's lot");
@@ -79,10 +86,23 @@ public final class DayState {
         return auction;
     }
 
-    /** The morning's auction opens (F5 AC1): one a morning (PRD §7.6). */
+    /** Whether the morning's own auction has opened: it does once, and only in the morning (F5 AC1). */
+    public boolean auctionDone() {
+        return auctionDone;
+    }
+
+    /**
+     * An auction opens: the morning's own (F5 AC1), one a morning (PRD §7.6), or a special lot's, one more (DR26).
+     * The one before it is over, and a lot won there is sorted.
+     */
     public void startAuction(Auction opened) {
         Check.state(phase == DayPhase.MORNING, "the auction is the morning's, not the " + phase.id() + "'s");
-        Check.state(auction == null, "one auction a morning");
+        Check.state(auction == null || !auction.status().running(), "one auction at a time");
+        Check.state(reveal == null, "a won lot is sorted before another auction");
+        if (!opened.special()) {
+            Check.state(!auctionDone, "one auction a morning");
+            auctionDone = true;
+        }
         auction = opened;
     }
 
@@ -93,7 +113,7 @@ public final class DayState {
 
     /** The hammer fell to the player: their lot waits in its bag (F5 AC5). */
     public void startReveal() {
-        Check.state(auction != null && reveal == null, "one lot a morning, revealed once");
+        Check.state(auction != null && reveal == null, "one lot at a time, revealed once");
         reveal = Reveal.of(auction);
     }
 
@@ -110,10 +130,6 @@ public final class DayState {
 
     public List<DealRecord> deals() {
         return Collections.unmodifiableList(deals);
-    }
-
-    public String specialId() {
-        return specialId;
     }
 
     /** The customer types still to arrive today, in the order they come. */
@@ -161,6 +177,7 @@ public final class DayState {
         Check.state(reveal == null, "a won lot is sorted before the stall opens");
         // Opening the stall skips the auction, or follows it: either way the morning's is done with (Phase 17).
         auction = null;
+        auctionDone = false;
         phase = DayPhase.TRADING;
         toCome.clear();
         toCome.addAll(plan);
@@ -215,10 +232,11 @@ public final class DayState {
 
     /**
      * A customer is served, and their haggle opens. A waiting customer whose item went is served afresh, as the
-     * visit that replaces them, with the same id (HE-7).
+     * visit that replaces them, with the same id (HE-7). A special visitor never waits: they're met at once, in the
+     * morning too (DR26).
      */
     public void serve(Visit visit, Haggle opened) {
-        Check.state(phase == DayPhase.TRADING, "customers are served while the stall trades");
+        Check.state(phase != DayPhase.EVENING, "nobody is served once the day is done");
         Check.state(haggle == null, "one haggle at a time");
         Check.arg(opened.visitId() == visit.id(), "the haggle is this visit's");
         Check.arg(visit.status() == VisitStatus.HAGGLING, "the visit's haggle is open");
@@ -296,6 +314,23 @@ public final class DayState {
     /** Whether tomorrow's do. */
     public boolean cheapSellersNext() {
         return cheapSellersNext;
+    }
+
+    /** The welcome-back lot, waiting to be taken, or null (F6 AC6, DR28). */
+    public StarterLot starterLot() {
+        return starterLot;
+    }
+
+    /** The player is back after a gap: a cheap lot waits for them, once a return (DR28). */
+    public void offerStarterLot(StarterLot lot) {
+        Check.state(starterLot == null, "one starter lot waits at a time");
+        starterLot = lot;
+    }
+
+    /** The starter lot is the player's: nothing waits. */
+    public void takeStarterLot() {
+        Check.state(starterLot != null, "no starter lot waits");
+        starterLot = null;
     }
 
     /** The finished day's accounts, in the evening; null otherwise (F10). */

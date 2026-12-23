@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.day.Kanakku;
+import io.github.rameshkumark24.bazaarboss.logic.day.StarterLot;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
@@ -15,12 +16,14 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
 import io.github.rameshkumark24.bazaarboss.logic.player.PlayerState;
 import io.github.rameshkumark24.bazaarboss.logic.records.Records;
+import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.records.Stats;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Writes the state as the save's JSON (TRD §4.5). Every key is a string literal, written in a fixed order, and
@@ -106,6 +109,7 @@ final class StateWriter {
         json.object("day");
         json.set("phase", day.phase().id());
         auction(json, day.auction());
+        json.set("auctionDone", day.auctionDone());
         reveal(json, day.reveal());
         json.array("visits");
         for (Visit visit : day.visits()) {
@@ -118,12 +122,29 @@ final class StateWriter {
             deal(json, null, deal);
         }
         json.pop();
-        nullableString(json, "specialId", day.specialId());
         json.set("bohniDone", day.bohniDone());
         strings(json, "toCome", day.toCome());
         kanakku(json, day.kanakku());
         json.set("cheapSellersToday", day.cheapSellersToday());
         json.set("cheapSellersNext", day.cheapSellersNext());
+        starterLot(json, day.starterLot());
+        json.pop();
+    }
+
+    /** The welcome-back lot, waiting to be taken (TRD §4.5; Phase 20a), or null. */
+    private static void starterLot(JsonWriter json, StarterLot lot) throws IOException {
+        if (lot == null) {
+            json.json("starterLot", "null");
+            return;
+        }
+        json.object("starterLot");
+        json.array("items");
+        for (OfferedItem item : lot.items()) {
+            offeredItem(json, null, item);
+        }
+        json.pop();
+        json.set("price", lot.price());
+        json.set("seen", lot.seen());
         json.pop();
     }
 
@@ -172,6 +193,7 @@ final class StateWriter {
         }
         json.object("auction");
         json.set("lotSeq", auction.lotSeq());
+        json.set("special", auction.special());
         json.array("lot");
         for (OfferedItem item : auction.lot().items()) {
             offeredItem(json, null, item);
@@ -308,11 +330,25 @@ final class StateWriter {
             deal(json, "bestDealEver", records.bestDealEver());
         }
         strings(json, "discovered", records.discovered());
-        json.object("regulars").pop();
+        json.object("regulars");
+        for (Map.Entry<String, RegularMemory> regular : records.regulars().entrySet()) {
+            regular(json, regular.getKey(), regular.getValue());
+        }
+        json.pop();
         json.set("lastSpecialEpochDay", records.lastSpecialEpochDay());
         json.set("maxEpochDaySeen", records.maxEpochDaySeen());
-        json.set("lastWelcomeBackEpochDay", records.lastWelcomeBackEpochDay());
         nullableString(json, "pendingTeaserId", records.pendingTeaserId());
+        json.pop();
+    }
+
+    /** A regular's last deal (TRD §4.5; Phase 20a). */
+    private static void regular(JsonWriter json, String id, RegularMemory memory) throws IOException {
+        json.object(id);
+        json.set("itemDefId", memory.itemDefId());
+        json.set("price", memory.price());
+        json.set("theyBought", memory.theyBought());
+        json.set("soldFake", memory.soldFake());
+        json.set("day", memory.day());
         json.pop();
     }
 

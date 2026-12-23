@@ -27,6 +27,7 @@ public final class AuctionView {
     }
 
     private final AuctionStatus status;
+    private final boolean special;
     private final boolean paused;
     private final int lotSize;
     private final List<Item> shown;
@@ -44,6 +45,7 @@ public final class AuctionView {
     private AuctionView(Auction auction, ContentPack pack, long cash, int godownCount) {
         Tuning.Auction tuning = pack.tuning().auction();
         this.status = auction.status();
+        this.special = auction.special();
         this.paused = auction.paused();
         this.lotSize = auction.lot().size();
         List<Item> items = new ArrayList<>();
@@ -96,6 +98,11 @@ public final class AuctionView {
 
     public boolean peeking() {
         return status == AuctionStatus.PEEK;
+    }
+
+    /** Today's special lot: leaving it loses it for the day, and the confirmation says so (HE-13; DR26). */
+    public boolean special() {
+        return special;
     }
 
     /** Paused: the screen covers the lot (HE-11) and nothing moves (F5 AC8). */

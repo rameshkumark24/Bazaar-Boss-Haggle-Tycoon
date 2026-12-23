@@ -15,7 +15,7 @@
       "markupSwingBp": 3000
     },
     "goal": {
-      "shopTarget": 25000,
+      "shopTarget": 8000,
       "giftHeadStartBp": 2000
     },
     "stall": {
@@ -42,6 +42,13 @@
       "brokeBelow": 500,
       "loan": 1000,
       "repayShareBp": 2000
+    },
+    "comeBack": {
+      "welcomeGapDays": 3,
+      "starterItems": 4,
+      "starterPriceBp": 3000,
+      "visitorOffBp": 1500,
+      "regularEveryDays": 2
     }
   }
 }

@@ -3,11 +3,13 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
@@ -69,8 +71,9 @@ final class Customers {
                 continue;
             }
             day.takeNextToCome();
-            day.queue(buys ? buyerFor(state, pack, type, stock.get(state.rng().nextInt(stock.size())))
-                    : sellerFor(state, pack, type));
+            day.queue(Regulars.recognise(state, pack, buys
+                    ? buyerFor(state, pack, type, stock.get(state.rng().nextInt(stock.size())))
+                    : sellerFor(state, pack, type)));
             skipped = 0;
         }
     }
@@ -93,11 +96,30 @@ final class Customers {
             }
         }
         boolean bohni = served.direction() == Direction.BUYS && !state.day().bohniDone();
-        state.day().serve(served, VisitFactory.openHaggle(served, bohni));
+        String remembers = Regulars.openingLine(state, served);
+        meet(state, served, remembers == null ? VisitFactory.openHaggle(served, bohni)
+                : VisitFactory.openHaggle(served, remembers));
+        return true;
+    }
+
+    /**
+     * Today's special visitor (DR26): met at once, ahead of anyone waiting, with their genuine item at a better price
+     * than their type's usual.
+     */
+    static void meetSpecial(GameState state, ContentPack pack, SpecialDef special) {
+        CustomerTypeDef type = pack.customerType(special.customerTypeId());
+        Visit visitor = VisitFactory.specialVisitor(state.takeId(), type, pack.personality(type.personalityId()),
+                pack.item(special.bringsItemId()), pack.tuning(), pack.steps(), state.rng(),
+                state.player().reputation());
+        meet(state, visitor, VisitFactory.openHaggle(visitor));
+    }
+
+    /** The haggle opens, and its item is seen: the first of its kind counts toward "Found X of 40" (F4 AC4). */
+    private static void meet(GameState state, Visit served, Haggle haggle) {
+        state.day().serve(served, haggle);
         state.stats().noteHaggle();
         Long wanted = served.wantsItemId();
         state.records().discover(wanted == null ? served.itemDefId() : state.godown().item(wanted).itemDefId());
-        return true;
     }
 
     /**
@@ -111,9 +133,9 @@ final class Customers {
         CustomerTypeDef type = pack.customerType(teaser.customerTypeId());
         if (!teaser.wants()) {
             state.day().takeNextToCome();
-            state.day().queue(VisitFactory.walkInSeller(state.takeId(), type, pack.personality(type.personalityId()),
-                    pack.item(teaser.bringsItemId()), pack.tuning(), pack.steps(), state.rng(),
-                    state.player().reputation()));
+            state.day().queue(Regulars.recognise(state, pack, VisitFactory.walkInSeller(state.takeId(), type,
+                    pack.personality(type.personalityId()), pack.item(teaser.bringsItemId()), pack.tuning(),
+                    pack.steps(), state.rng(), state.player().reputation())));
             return;
         }
         OwnedItem wanted = null;
@@ -126,7 +148,7 @@ final class Customers {
         }
         if (wanted != null) {
             state.day().takeNextToCome();
-            state.day().queue(buyerFor(state, pack, type, wanted));
+            state.day().queue(Regulars.recognise(state, pack, buyerFor(state, pack, type, wanted)));
         }
     }
 
@@ -214,7 +236,8 @@ final class Customers {
         String category = pack.item(wanted.itemDefId()).categoryId();
         for (OwnedItem other : new Display(state.godown(), state.displaySlots(pack)).forBuyers()) {
             if (pack.item(other.itemDefId()).categoryId().equals(category)) {
-                return buyerFor(state, pack, pack.customerType(buyer.customerTypeId()), other, buyer.id());
+                Visit afresh = buyerFor(state, pack, pack.customerType(buyer.customerTypeId()), other, buyer.id());
+                return buyer.regularId() == null ? afresh : afresh.asRegular(buyer.regularId());
             }
         }
         return null;

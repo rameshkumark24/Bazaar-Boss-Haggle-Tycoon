@@ -42,7 +42,7 @@ class GameTest {
     void aSaveWrittenAgainByNewerContent_carriesThatContentVersion() throws Exception {
         Saves.newGame(42, sink);
         ContentPack newer = ContentPackReader.fromSources(Packs.source("items.json"), Packs.source("customers.json"),
-                Packs.source("rivals.json"), Packs.source("teasers.json"),
+                Packs.source("rivals.json"), Packs.source("teasers.json"), Packs.source("specials.json"),
                 Packs.source("market.json").replace("\"contentVersion\": 1", "\"contentVersion\": 2"),
                 Packs.source("tuning.json"));
         LoadOutcome loaded = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME, sink.last()),
@@ -87,14 +87,14 @@ class GameTest {
         Game game = Saves.newGame(42, sink);
         int commits = sink.commits();
         FakeClock clock = FakeClock.sliceDay();
-        game.notePlayed(clock);
+        game.comeBack().noteDay(clock);
         assertEquals(20_783L, game.state().stats().lastPlayedEpochDay());
         assertEquals(1, game.state().stats().daysPlayed());
         clock.advance(3 * Dates.MS_PER_DAY);
-        game.notePlayed(clock);
+        game.comeBack().noteDay(clock);
         assertEquals(20_786L, game.state().stats().lastPlayedEpochDay());
         assertEquals(2, game.state().stats().daysPlayed());
-        game.notePlayed(new FakeClock(FakeClock.SLICE_DAY_UTC_MS, FakeClock.IST_MS));
+        game.comeBack().noteDay(new FakeClock(FakeClock.SLICE_DAY_UTC_MS, FakeClock.IST_MS));
         assertEquals(20_786L, game.state().stats().lastPlayedEpochDay());
         assertEquals(2, game.state().stats().daysPlayed());
         assertEquals(20_783L, game.state().stats().firstPlayedEpochDay());

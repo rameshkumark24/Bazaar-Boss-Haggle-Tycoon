@@ -140,11 +140,9 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             closeResult();
             showHaggle(view, chosenOffer);
         } else if (step.deal() != null) {
-            openResult(Cards.deal(styles, step.deal(), step.next(), step.hintId(), () -> flow.next(resultButton)));
+            openResult(Cards.deal(styles, step, () -> flow.next(resultButton)));
         } else {
-            openResult(Cards.lesson(styles, step.walkedAway().lessonLineId(), step.walkedAway().reputationDelta(),
-                    step.walkedAway().reputationReasonId(), step.next(), step.hintId(),
-                    () -> flow.next(resultButton)));
+            openResult(Cards.lesson(styles, step, () -> flow.next(resultButton)));
         }
         // Behind a result card is the haggle it ended; after a restart there is none, so nothing is drawn.
         scroll.setVisible(haggleDrawn);

@@ -5,7 +5,6 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
@@ -31,6 +30,7 @@ public final class Game {
     private final DayCommands day;
     private final PlayerCommands player;
     private final RecordsCommands records;
+    private final ComeBackCommands comeBack;
     private final Steps steps;
     private long turn;
     private long lastCommitted;
@@ -49,6 +49,7 @@ public final class Game {
         this.day = new DayCommands(this);
         this.player = new PlayerCommands(this);
         this.records = new RecordsCommands(this);
+        this.comeBack = new ComeBackCommands(this);
         this.steps = new Steps(this);
     }
 
@@ -92,15 +93,6 @@ public final class Game {
         return game;
     }
 
-    /**
-     * This launch's day, read from the phone's clock: the last day played, and F18's days played. Written with
-     * the next commit, not now (TRD §4.10 step 5).
-     */
-    public void notePlayed(Clock clock) {
-        long now = clock.nowUtcMs();
-        state.stats().notePlayedOn(Dates.localEpochDay(now, clock.zoneOffsetMs(now)));
-    }
-
     /** The last day played, as saved, before this launch notes its own: Welcome back's date. */
     public long lastPlayedEpochDay() {
         return state.stats().lastPlayedEpochDay();
@@ -132,6 +124,11 @@ public final class Game {
     /** The ways out when broke: Periyappa's loan and a cheap-seller day (Phase 20). */
     public PlayerCommands player() {
         return player;
+    }
+
+    /** The phone's calendar day, Today's special and the welcome-back lot (Phase 20a). */
+    public ComeBackCommands comeBack() {
+        return comeBack;
     }
 
     /** The morning auction's commands (Phase 17). */

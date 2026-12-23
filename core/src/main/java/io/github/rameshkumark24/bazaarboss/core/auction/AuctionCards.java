@@ -30,10 +30,15 @@ final class AuctionCards {
         return finish(styles, card, Strings.RESUME, onResume);
     }
 
-    /** "Leave the auction?" (DR18; DESIGN §6): Stay is the safe choice, and back's. */
-    static ModalCard leave(Styles styles, Runnable onLeave, Runnable onStay) {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.LEAVE_AUCTION_TITLE))
-                .line(Strings.text(Strings.LEAVE_AUCTION_BODY), Type.BODY, Palette.TEXT);
+    /**
+     * "Leave the auction?" (DR18; DESIGN §6): Stay is the safe choice, and back's. Leaving Today's special says what it
+     * costs: the lot goes to the rivals, and today has no other (HE-13; Phase 20a).
+     */
+    static ModalCard leave(Styles styles, boolean special, Runnable onLeave, Runnable onStay) {
+        ModalCard card = new ModalCard(styles,
+                Strings.text(special ? Strings.LEAVE_SPECIAL_TITLE : Strings.LEAVE_AUCTION_TITLE))
+                .line(Strings.text(special ? Strings.LEAVE_SPECIAL_BODY : Strings.LEAVE_AUCTION_BODY), Type.BODY,
+                        Palette.TEXT);
         card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY)).onTap(onStay));
         GameButton leave = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_AUCTION))
                 .onTap(onLeave);

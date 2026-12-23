@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
+import io.github.rameshkumark24.bazaarboss.logic.day.SpecialView;
+import io.github.rameshkumark24.bazaarboss.logic.day.StarterLotView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import io.github.rameshkumark24.bazaarboss.logic.player.LowCashView;
@@ -27,19 +29,14 @@ public final class StallStep {
     private final boolean kanakkuOpen;
     private final String noticeLineId;
     private final Stock stock;
-    private final boolean auctionAvailable;
-    private final boolean auctionDone;
-    private final LowCashView lowCash;
-    private final long loanLeft;
+    private final Offers offers;
 
     /**
      * @param covered whether another screen is over the stall: a haggle, the auction, or a won lot (Phase 18)
-     * @param lowCash the ways out while the player is broke, or null (F11)
-     * @param loanLeft what's still to pay back of Periyappa's loan, ₹, or 0
      */
     StallStep(TurnRef turn, long cash, int reputation, int dayNumber, DayPhase phase, GoalView goal, Stock stock,
             List<Waiting> waiting, boolean haggling, boolean covered, boolean kanakkuOpen, String noticeLineId,
-            boolean auctionAvailable, boolean auctionDone, LowCashView lowCash, long loanLeft) {
+            Offers offers) {
         this.turn = turn;
         this.cash = cash;
         this.reputation = reputation;
@@ -52,10 +49,7 @@ public final class StallStep {
         this.covered = covered;
         this.kanakkuOpen = kanakkuOpen;
         this.noticeLineId = noticeLineId;
-        this.auctionAvailable = auctionAvailable;
-        this.auctionDone = auctionDone;
-        this.lowCash = lowCash;
-        this.loanLeft = loanLeft;
+        this.offers = offers;
     }
 
     public TurnRef turn() {
@@ -141,22 +135,32 @@ public final class StallStep {
 
     /** The morning's auction is still to come: "Go to the auction" beside "Open the stall" (PRD F5; Phase 17). */
     public boolean auctionAvailable() {
-        return auctionAvailable;
+        return offers.auctionAvailable;
     }
 
     /** This morning's auction is over: "Next auction: tomorrow morning" (APP-FLOW row 5, its empty state). */
     public boolean auctionDone() {
-        return auctionDone;
+        return offers.auctionDone;
+    }
+
+    /** Today's special (F6 AC1, AC4): what it is, and whether it can be claimed now. */
+    public SpecialView special() {
+        return offers.special;
+    }
+
+    /** The welcome-back lot, waiting to be taken, or null (F6 AC6; DR28). */
+    public StarterLotView starterLot() {
+        return offers.starterLot;
     }
 
     /** The low-cash card while the player is broke, or null (F11 AC1, AC5): "Periyappa can help". */
     public LowCashView lowCash() {
-        return lowCash;
+        return offers.lowCash;
     }
 
     /** What's still to pay back of Periyappa's loan, ₹: 0 with none open (DR3). */
     public long loanLeft() {
-        return loanLeft;
+        return offers.loanLeft;
     }
 
     /** "Close for the day" is there: trading, between customers (DR40). */
@@ -205,6 +209,31 @@ public final class StallStep {
             this.limit = limit;
             this.found = found;
             this.foundOf = foundOf;
+        }
+    }
+
+    /** What the stall has going besides its customers: the auctions, today's special, and the ways back in or out. */
+    static final class Offers {
+        private final boolean auctionAvailable;
+        private final boolean auctionDone;
+        private final SpecialView special;
+        private final StarterLotView starterLot;
+        private final LowCashView lowCash;
+        private final long loanLeft;
+
+        /**
+         * @param starterLot the welcome-back lot, or null
+         * @param lowCash the ways out while the player is broke, or null (F11)
+         * @param loanLeft what's still to pay back of Periyappa's loan, ₹, or 0
+         */
+        Offers(boolean auctionAvailable, boolean auctionDone, SpecialView special, StarterLotView starterLot,
+                LowCashView lowCash, long loanLeft) {
+            this.auctionAvailable = auctionAvailable;
+            this.auctionDone = auctionDone;
+            this.special = special;
+            this.starterLot = starterLot;
+            this.lowCash = lowCash;
+            this.loanLeft = loanLeft;
         }
     }
 

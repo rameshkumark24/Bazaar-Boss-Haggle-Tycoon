@@ -178,7 +178,7 @@ final class HaggleMiddle extends Table {
             reasonRow.setActor(reason);
         }
         patience.show(haggle.patience(), haggle.patienceMax());
-        speech.say(said == null ? "" : Strings.price(haggle.aboutCustomer(said.reasonId()), said.price()));
+        speech.say(said == null ? "" : said(haggle, said));
         picture.show(haggle.artKit());
         item.setText(Strings.text(haggle.itemLineId()));
         // Nothing differs from a genuine one until a found clue gives it away (F4: never without an inspection).
@@ -191,5 +191,12 @@ final class HaggleMiddle extends Table {
         }
         goods.showPrice(priceCaption(haggle), haggle.priceOnTable());
         history.show(haggle);
+    }
+
+    /** What the customer says with this price: a regular's first line names the item of the last deal (F3 AC2). */
+    static String said(HaggleView haggle, HaggleView.Line line) {
+        String words = Strings.price(haggle.aboutCustomer(line.reasonId()), line.price());
+        String remembered = haggle.rememberedItemLineId();
+        return remembered == null ? words : Strings.fill(words, "item", Strings.text(remembered));
     }
 }

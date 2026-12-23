@@ -102,7 +102,7 @@ public final class Strings {
     public static final String NEXT_SELLING = "ui_next_selling";
     public static final String NEXT_BUYING = "ui_next_buying";
     public static final String NEXT_DAY_OVER = "ui_next_day_over";
-    /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
+    /** The goal bar's words: "Shop: ₹1,600 of ₹8,000" (F7; Phase 12a). */
     public static final String GOAL = "ui_goal";
     /** The goal's other words (F7; Q7; Phase 19): the gift named, and what comes after the shop. */
     public static final String GOAL_GIFT = "ui_goal_gift";
@@ -194,6 +194,20 @@ public final class Strings {
     public static final String ESTIMATE = "ui_estimate";
     public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
+    // Today's special and the welcome-back lot (PRD F6 AC4, AC6; Phase 20a).
+    public static final String SPECIAL = "ui_special";
+    public static final String SPECIAL_LOT = "ui_special_lot";
+    public static final String SPECIAL_VISITOR = "ui_special_visitor";
+    public static final String SPECIAL_MORNING = "ui_special_morning";
+    public static final String SPECIAL_NO_ROOM = "ui_special_no_room";
+    public static final String SPECIAL_TOMORROW = "ui_special_tomorrow";
+    public static final String LEAVE_SPECIAL_TITLE = "ui_leave_special_title";
+    public static final String LEAVE_SPECIAL_BODY = "ui_leave_special_body";
+    public static final String STARTER_LOT = "ui_starter_lot";
+    public static final String STARTER_LOT_BODY = "ui_starter_lot_body";
+    public static final String STARTER_LOT_PRICE = "ui_starter_lot_price";
+    public static final String STARTER_LOT_TAKE = "ui_starter_lot_take";
+    public static final String NOT_NOW = "ui_not_now";
     // Low cash and Periyappa's loan (PRD F11; Phase 20).
     public static final String PERIYAPPA_CAN_HELP = "ui_periyappa_can_help";
     public static final String LOW_CASH = "ui_low_cash";

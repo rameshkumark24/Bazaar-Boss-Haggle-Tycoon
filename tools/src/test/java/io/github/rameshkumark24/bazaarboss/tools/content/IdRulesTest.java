@@ -90,9 +90,9 @@ class IdRulesTest {
                 "\"concedeBp\": 4294971296"))), "content/*.json", "concedeBp", "out of range");
         String tuning = Fixtures.TUNING.replace("6000", "4294973296"); // would wrap to 6000, which Tuning accepts
         fails(release(new ContentSources(Fixtures.csv().getBytes(StandardCharsets.UTF_8), Fixtures.ITEMS,
-                Fixtures.CUSTOMERS, Fixtures.RIVALS, Fixtures.TEASERS, Fixtures.MARKET, tuning, Fixtures.NEVER, Fixtures.NOT_IN_MENUS, Fixtures.ALLOWED,
-                null, ContentValidator.bakedFont(), Collections.<String>emptyList())),
-                "content/*.json", "conditionBp", "out of range");
+                Fixtures.CUSTOMERS, Fixtures.RIVALS, Fixtures.TEASERS, Fixtures.SPECIALS, Fixtures.MARKET,
+                tuning, Fixtures.NEVER, Fixtures.NOT_IN_MENUS, Fixtures.ALLOWED, null, ContentValidator.bakedFont(),
+                Collections.<String>emptyList())), "content/*.json", "conditionBp", "out of range");
     }
 
     @Test
