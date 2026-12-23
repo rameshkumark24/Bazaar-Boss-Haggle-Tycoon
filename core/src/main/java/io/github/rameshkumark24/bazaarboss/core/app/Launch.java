@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SaveFolder;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -42,8 +43,9 @@ final class Launch {
     /** The restored backup's last write, and the last day played, as the cards say them (CL-3). */
     private String restoredTime = "";
     private String welcomeDate = "";
-    /** Asks the phone what day it is, once there's a game. */
-    private Runnable lookAtDate;
+    private final SystemClock clock = new SystemClock();
+    /** Null while a newer save blocks it. */
+    private Game game;
     /** Whether the first frame has cleared the loading marker. */
     private boolean loadEnded;
 
@@ -68,21 +70,19 @@ final class Launch {
         cards.addAll(LaunchRouter.cards(loaded.kind(), seen.present()));
         // The writer's answers reach the game once, then each flow (Phase 15a), connected once they exist.
         SaveResults results = new SaveResults();
-        SystemClock clock = new SystemClock();
-        Game game = start(loaded, writer.sinkFor(results, platform::post), clock, version);
+        game = start(loaded, writer.sinkFor(results, platform::post), version);
         welcomeDate = Dates.format(game.lastPlayedEpochDay());
         game.comeBack().noteDay(clock);
         markSeen(seen);
         game.warmUp();
         flows = new Flows(game, results);
-        lookAtDate = () -> game.comeBack().noteDay(clock);
-        flows.stall.onNewDay(lookAtDate);
+        flows.stall.onNewDay(() -> game.comeBack().noteDay(clock));
         // A day's end rotates the backups, after its last commit: the writer's queue keeps the order (SV-8).
         flows.stall.onDayEnded(() -> writer.rotateBackups(false, new RotationLog(), platform::post));
     }
 
     /** The game this load gives: the saved one, a backup's, or a new one. */
-    private Game start(LoadOutcome loaded, SaveSink sink, SystemClock clock, int version) {
+    private Game start(LoadOutcome loaded, SaveSink sink, int version) {
         switch (loaded.kind()) {
             case LOADED:
             case REPAIRED:
@@ -105,9 +105,23 @@ final class Launch {
 
     /** The game is back on screen, perhaps days later: the phone's date again (LC-7; Phase 20a). */
     void backOnScreen() {
-        if (flows != null) {
-            lookAtDate.run();
+        if (game != null) {
+            game.comeBack().noteDay(clock);
             flows.stall.dayNoted();
+        }
+    }
+
+    /** A tap, anywhere: the time near one is play (F18; MS-4). */
+    void tapped() {
+        if (game != null) {
+            game.records().noteTap(clock);
+        }
+    }
+
+    /** The game goes to the background: play stops until the next tap (MS-4). */
+    void leaving() {
+        if (game != null) {
+            game.records().noteLeft(clock);
         }
     }
 
@@ -118,6 +132,11 @@ final class Launch {
     /** Every screen's flow; null while a newer save blocks the game. */
     Flows flows() {
         return flows;
+    }
+
+    /** Share my stats' exact words now (F18), the best deal's item in the chosen voice. */
+    String statsText() {
+        return game.records().statsText(Strings::text, platform.versions().shown());
     }
 
     /** What the loader found in a newer save; null otherwise. */

@@ -22,6 +22,19 @@ class DatesTest {
         assertEquals(expected, Dates.format(epochDay));
     }
 
+    /** Share my stats' dates, which sort as text (CL-3; Phase 21). */
+    @ParameterizedTest(name = "day {0} is {1}")
+    @CsvSource({
+        "0, 1970-01-01",
+        "20783, 2026-11-26",
+        "19782, 2024-02-29",
+        "20820, 2027-01-02",
+        "11017, 2000-03-01",
+    })
+    void aDayReadsInIso(long epochDay, String expected) {
+        assertEquals(expected, Dates.formatIso(epochDay));
+    }
+
     /** A backup's last write, on the restored card: the phone's clock, 12-hour, lower-case am and pm (Phase 13). */
     @ParameterizedTest(name = "{0} ms at offset {1} is {2}")
     @CsvSource({

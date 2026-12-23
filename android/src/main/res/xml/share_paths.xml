@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The one folder another app can ever read, and only a file the player shares (TRD §4.7, flag 1): the deal cards in
+  the cache. Never files/, where the save is. tools' FileProviderGuardTest fails the build on anything else here.
+-->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

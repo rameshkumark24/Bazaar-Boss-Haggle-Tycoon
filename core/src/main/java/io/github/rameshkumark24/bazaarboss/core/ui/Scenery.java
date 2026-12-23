@@ -50,10 +50,12 @@ public final class Scenery {
             for (int i = 0; i < stripes; i++) {
                 float x = getX() + i * width;
                 boolean red = i % 2 == 0;
-                styles.drawables.solid(red ? Palette.SCENE_AWNING : Palette.SCENE_PAPER).draw(batch, x, bandY, width,
-                        BAND);
+                // The scallop first: the stripe then covers its rounded top, whose soft edge left a hairline across
+                // the stripe when it came last (Phase 21, seen on the deal card).
                 styles.drawables.rounded(Radius.R8, red ? Palette.SCENE_AWNING : Palette.SCENE_PAPER).draw(batch, x,
                         getY(), width, STRIPE);
+                styles.drawables.solid(red ? Palette.SCENE_AWNING : Palette.SCENE_PAPER).draw(batch, x, bandY, width,
+                        BAND);
             }
         }
     }

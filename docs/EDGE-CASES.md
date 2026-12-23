@@ -571,8 +571,9 @@ DV-9 (TalkBack) is in §4.
 - **Trigger:** a new or freshly reset phone starts at a wrong date, such as 1970 or its factory date, until it gets network time.
 - **Unhandled:** Share my stats says "First played: 1970-01-01". Check 1 counts that tester as still playing, and the welcome-back gap looks like decades.
 - **Should:** a date earlier than the build's own date counts as unknown. The stats say "unknown" until the first real date fills it in.
+- **As built** (*Phase 21*, `records.Stats`): "the build's own date" is one fixed day, 24 Nov 2026, before which no build existed, so an old date never depends on which build reads it. The first real date fills in "First played" and isn't counted as another day played. A date more than a day ahead of the phone's, left by a clock that was fast, reads "unknown" too.
 - **Fix in:** `logic`.
-- **Half open** (*Phase 20a*): with welcome back built, a phone corrected from 1970 to today gives a new player one cheap starter lot, and nothing worse. The stats' half is Phase 21's.
+- **Accepted** (*Phase 20a*): with welcome back built, a phone corrected from 1970 to today gives a new player one cheap starter lot, and nothing worse.
 - **Reproduce:** before the first launch, `"$ADB" shell settings put global auto_time 0` and `"$ADB" shell cmd alarm set-time 86400000`. (`set-time` was verified with another date; it needs no root.) Restore the date afterwards.
 
 #### TC-2 · "Welcome back" for a brand-new player — 6 · v1 · 11
@@ -607,6 +608,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Trigger:** "Restored your backup from <time>", "Your progress from <last played date> is here" and the Share my stats dates are formatted with the phone's locale.
 - **Unhandled:** Tamil or Hindi month names, or non-Latin digits (DV-1): blanks on screen, and stats in mixed formats the owner can't sort.
 - **Should:** on screen, one fixed English format, such as "24 Nov 2026". In Share my stats, ISO dates ("2026-11-24"). Both use `Locale.ROOT`.
+- **Handled:** on screen in Phase 13; in the stats in Phase 21, where every line is the same under `mr-IN`, `bn-IN`, `ur-IN`, `ar-EG` and `tr-TR` (`StatsTextTest`).
 - **Fix in:** `logic`.
 - **Reproduce:** DV-1's unit test, extended to dates.
 
@@ -790,16 +792,17 @@ MN-6 (a refund while the theme is equipped) is in §4.
 #### MS-3 · Start over or a reinstall resets a tester's stats — 9 · Owner; v1 · 15
 - **Trigger:** a tester starts over, or reinstalls, mid-test.
 - **Unhandled:** "First played" moves to the restart, so Check 1 reads a loyal tester as new.
-- **Should:** the day-0 message asks testers not to. The stats text shows the date this game began (`createdAtUtcMs`) next to the first-played date, so a restart is visible.
+- **Should:** the day-0 message asks testers not to. A restart shows as a later "First played" (*Phase 21, the owner, 2026-12-23: a second line for the date this game began was dropped. Start over wipes the stats with the rest, so the two dates would always be equal*).
 - **Fix in:** `owner`, `logic`.
-- **Reproduce:** play, Start over, play, then send stats: the two dates differ.
+- **Reproduce:** play, Start over on a later day, then send stats: "First played" is the later day.
 
 #### MS-4 · Time with the game open but untouched counts as play — 9 · v1 · 11
 - **Trigger:** `playTimeMs` counts time in the foreground (TRD §4.2). A tester leaves the game open on the stall while cooking, and some phones never turn the screen off.
 - **Unhandled:** "Play time to shop" grows, and Check 3 compares that number with the simulator's.
 - **Should:** play time counts only within 60 s of the last tap (§5, F-10).
 - **Fix in:** `logic` (with the injected clock), `core`.
-- **Reproduce:** a unit test with a fake clock: ten idle minutes add one minute.
+- **As built** (*Phase 21*, `records.PlayClock`): each tap adds the time since the last one, up to 60 s; going to the background adds the same and forgets the tap, so nothing counts until the next. The next commit writes it, so a kill loses at most the play since the last save.
+- **Reproduce:** a unit test with a fake clock: ten idle minutes add one minute (`PlayClockTest`).
 
 #### MS-5 · The prediction is adjusted after the data arrives — 6 · Owner
 - **Trigger:** Check 3 compares testers with "the simulator's prediction, which is written down before the test starts" (PRD §12.2).
@@ -875,6 +878,7 @@ The waitlist's bots are MS-1.
 - **Should:** the card keeps "Game money. No real money." (F12). It never says "earn", "win" or "cash", and never looks like a payment receipt or a banknote.
 - **Fix in:** `core` (the card), checked in a DESIGN review.
 - **Reproduce:** DESIGN §10's checklist, on the card at the size it's shared.
+- **Handled in Phase 21 (2026-12-23):** the card and its words both say "Game money. No real money.", beside the coin. It has no date, name, link or ID, and its file holds nothing but the picture (`SharingTest`). The awning and the paper price tag make it a game's, not a receipt's (`shots/p21-card-from-device.png`).
 
 #### AB-2 · Testers or friends post reviews — 9 · Owner
 - **Trigger:** well-meaning testers or friends rate the game on Play (CR8, RESEARCH L-9).
@@ -906,7 +910,7 @@ The waitlist's bots are MS-1.
 | OP-4 | 5 | The upload key, or 2-step access to the Google account, is lost → no updates until Google resets the key, which takes days | CR11: the key in a password manager plus an offline copy; 2-step backup codes stored offline | owner | — | Owner |
 | LC-7 | 4 | The game sits in the background for days without being killed → the checks that run at launch (Today's special, welcome back, DR26) are skipped on return | Run them on resume too | `core`. **Done (Phase 20a):** `Launch.backOnScreen`, from the game's `resume()`; `ComeBackFlowTest`, and by hand on the emulator | `cmd alarm set-time` 3 days ahead while it's in the background (§7) | v1 · 11 |
 | DC-3 | 4 | Two phones on one Google account → two separate games; a restore picks one phone's backup | Designed: no sync (TRD §11, decision 2). The restore card names the date | — | — | Designed |
-| HO-4 | 4 | A second share overwrites `deal-card.png` before the first app reads it, or the read grant doesn't reach the target through the chooser → the wrong card, or a blank one | A new file name per share, deleted at launch once over an hour old; the grant on both intents, with `ClipData` (from memory) | `android` | Share twice quickly, to two apps | v1 · 11 |
+| HO-4 | 4 | A second share overwrites `deal-card.png` before the first app reads it, or the read grant doesn't reach the target through the chooser → the wrong card, or a blank one | A new file name per share, deleted at launch once over an hour old; the grant on both intents, with `ClipData`. *Built in Phase 21:* the name is the moment of the share, so it's never used again; Android's Print preview read the picture through the grant, from the debug and the release build. **"Couldn't share" is rare on a real phone:** Android's own sheet opens even with no app to offer, so a full phone is the likelier cause | `android`, `core.share` | Share twice quickly, to two apps. The failure: a file named `share` in the app's `cache/`, or `pm disable-user com.android.intentresolver` on an emulator, then `pm enable` | v1 · 11 |
 | ST-5 | 4 | Play's pre-launch crawler sees one blank view and flags accessibility → noise in the report | Read it; the known limit is in PRD §5 | Play Console | — | v1 · 16 |
 | OP-5 | 4 | The owner renames their GitHub account → the privacy URL in every build, and on Play, breaks (TRD §6.1) | Never rename it; it's as permanent as the app ID | owner | — | Owner |
 | AB-5 | 4 | A break-in on GitHub swaps the waitlist form link for a phishing form | 2-step verification on GitHub (CR11) | owner | — | Owner |

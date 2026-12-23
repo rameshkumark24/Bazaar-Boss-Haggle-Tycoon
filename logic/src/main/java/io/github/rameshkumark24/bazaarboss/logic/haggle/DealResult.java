@@ -12,6 +12,7 @@ public final class DealResult {
 
     private final String itemDefId;
     private final String itemLineId;
+    private final String artKit;
     private final boolean bought;
     private final long price;
     private final long costBasis;
@@ -25,9 +26,10 @@ public final class DealResult {
     private final long loanRepaid;
     private final long loanLeft;
 
-    private DealResult(DealRecord deal, String itemLineId, String verdictLineId, long loanLeft) {
+    private DealResult(DealRecord deal, ItemDef item, String verdictLineId, long loanLeft) {
         this.itemDefId = deal.itemDefId();
-        this.itemLineId = itemLineId;
+        this.itemLineId = item.nameLineId();
+        this.artKit = item.artKit();
         this.bought = deal.direction() == Direction.SELLS;
         this.price = deal.price();
         this.costBasis = deal.costBasis();
@@ -51,7 +53,7 @@ public final class DealResult {
     public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef customer, long loanLeft) {
         String verdict = deal.direction() == Direction.SELLS ? customer.verdictBuyLineId()
                 : customer.verdictSellLineId();
-        return new DealResult(deal, item.nameLineId(), customer.gender().variant(verdict), loanLeft);
+        return new DealResult(deal, item, customer.gender().variant(verdict), loanLeft);
     }
 
     public String itemDefId() {
@@ -60,6 +62,11 @@ public final class DealResult {
 
     public String itemLineId() {
         return itemLineId;
+    }
+
+    /** How the item is drawn: its shape and material (DESIGN §2.7, 14), for the deal card's picture (F12). */
+    public String artKit() {
+        return artKit;
     }
 
     /** Whether the player bought: the result then shows the cost, not a profit. */
@@ -134,8 +141,8 @@ public final class DealResult {
         return loanLeft;
     }
 
-    /** The deal card arrives in Phase 21. */
+    /** Whether it can be shared as a deal card (F12): a sale at a profit. A purchase has no "sold" price yet. */
     public boolean shareable() {
-        return false;
+        return !bought && profit > 0;
     }
 }

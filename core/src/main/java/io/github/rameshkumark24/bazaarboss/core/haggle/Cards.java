@@ -26,6 +26,8 @@ final class Cards {
 
     /** The name of each card's action button, so the screen can show it busy while its commit runs. */
     static final String ACTION = "action";
+    /** The name of the deal's Share button, which only a sale at a profit has (F12). */
+    static final String SHARE = "share";
 
     private Cards() {
     }
@@ -34,11 +36,12 @@ final class Cards {
      * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss, and what of it paid back
      * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its
      * reason (F8 AC1); the verdict, the price they'd have gone to (DR7); who comes next (F2 AC13); and last, any
-     * first-time hint, which Continue dismisses (F1).
+     * first-time hint, which Continue dismisses (F1). A sale at a profit can be shared (F12), beside Continue, which
+     * stays the one primary.
      *
      * @param step the result owed, a deal's: its hint may be null
      */
-    static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue) {
+    static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue, Runnable onShare) {
         DealResult deal = step.deal();
         ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE))
                 .line(Strings.fill(Strings.price(deal.bought() ? UiLine.YOU_PAID : UiLine.YOU_SOLD, deal.price()),
@@ -61,6 +64,12 @@ final class Cards {
                 .line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
         next(card, step);
         hint(styles, card, step.hintId());
+        if (deal.shareable()) {
+            GameButton share = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.SHARE_DEAL))
+                    .onTap(onShare);
+            share.setName(SHARE);
+            card.action(share);
+        }
         return finish(styles, card, UiLine.CONTINUE, onContinue);
     }
 

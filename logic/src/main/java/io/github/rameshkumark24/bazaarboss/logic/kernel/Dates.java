@@ -36,6 +36,19 @@ public final class Dates {
 
     /** A day as "26 Nov 2026". */
     public static String format(long epochDay) {
+        long[] date = civil(epochDay);
+        return Long.toString(date[2]) + " " + MONTHS[(int) date[1] - 1] + " " + Long.toString(date[0]);
+    }
+
+    /** A day as "2026-11-26" (ISO 8601): Share my stats' dates, which sort as text (CL-3). */
+    public static String formatIso(long epochDay) {
+        long[] date = civil(epochDay);
+        return Long.toString(date[0]) + (date[1] < 10 ? "-0" : "-") + Long.toString(date[1])
+                + (date[2] < 10 ? "-0" : "-") + Long.toString(date[2]);
+    }
+
+    /** The day's year, month (1 to 12) and day of the month. */
+    private static long[] civil(long epochDay) {
         // Howard Hinnant's civil_from_days, in whole numbers: days since 1 Mar 0000 split into 400-year eras.
         long z = Math.addExact(epochDay, 719_468L);
         long era = Math.floorDiv(z, 146_097L);
@@ -46,6 +59,6 @@ public final class Dates {
         long day = dayOfYear - (153 * monthFromMarch + 2) / 5 + 1;
         int month = (int) (monthFromMarch < 10 ? monthFromMarch + 3 : monthFromMarch - 9);
         long year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0);
-        return Long.toString(day) + " " + MONTHS[month - 1] + " " + Long.toString(year);
+        return new long[] {year, month, day};
     }
 }

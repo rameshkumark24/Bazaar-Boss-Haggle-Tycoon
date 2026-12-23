@@ -463,17 +463,18 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 
 ### F12 · Deal card — share a win
 **Does:**
-- On a deal result, Share makes an image card showing:
+- On the result of a sale at a profit, Share makes an image card showing:
   - the item
   - bought ₹200 → sold ₹1,800
   - the coin icon
   - the game's name
   - "Game money. No real money."
 - Android's share sheet sends it wherever the player chooses.
+- **Only a sale at a profit has Share** (*Phase 21*): a purchase has no "sold" price yet, and a loss isn't a win.
 - **This is the first feature to cut if v1 runs late.**
 
 **Acceptance**
-1. Given a deal result, when I tap Share, then Android's share chooser opens with the card.
+1. Given the result of a sale at a profit, when I tap Share, then Android's share chooser opens with the card.
 2. Given I cancel the chooser, then nothing is sent.
 3. Given the card, then it shows "Game money. No real money." and the coin icon. It carries no personal data, no IDs, no tracking link and no banknote image.
 
@@ -604,6 +605,8 @@ The next launch is a first launch.
   - current tier
   - play time to reach the shop
   - app and save versions
+- **A date that can't be right reads "unknown"** (*Phase 21*): a new phone's clock can start in 1970 (EDGE-CASES TC-1).
+- **Start over begins the numbers again** (*Phase 21*): a restart shows as a later "First played".
 - **Play time** counts only time within 60 seconds of the last tap [A], so a game left open but untouched doesn't inflate it.
 - Testers use it to report. It's also how the success checks are measured (§12.2).
 
@@ -1277,7 +1280,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*; whether a cheap-seller day is on or set for tomorrow, *Phase 20*; a welcome-back lot waiting to be taken, *Phase 20a*), Periyappa's loan and what each sale paid back of it (*Phase 20*), stats, when this game began (its faces are drawn from that number too, *Phase 20a; named by doc check 9*), the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed, each regular's last deal (the item, its price, which way it went, and whether it was a fake), and the calendar days of the last special claimed and the latest date seen (*Phase 20a*) | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the second in a folder Android never backs up | Nobody | Until uninstall | Contract | No: nothing about the player |
 | Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
-| Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
+| Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet. The image waits in the app's cache, and goes at the first launch more than an hour later (*Phase 21*) | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
 | Report or support email: the sender's address, the message, and anything they chose to include (versions, crash note) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
 | Closed testers' email addresses | Run the closed test | Play Console's tester list | Google | Removed after the production launch | They agreed to test | — |
 | Crash and freeze reports | Fix crashes | Play Console (Android vitals) | Google, which collects them through Android from players who allow usage & diagnostics | Google's retention | Google's own collection | No. *Confirmed 2026-12-10 (Q16):* Google's guidance defines collecting as transmitting data off the device from the app, and the game has no internet permission, so it transmits nothing. The form was submitted as "No data collected or shared" |
@@ -1574,3 +1577,5 @@ How each part is measured:
 | 2026-12-23 | **F7, Q9: the shop's target is ₹8,000, not ₹25,000** (BUILD-PLAN K31). The simulator now also counts minutes of play, by guesses for how long a person takes over each step [A]. At ₹25,000 a careful player who closes deals had the shop after 71–95 minutes; at ₹8,000 it's about 41, inside the 30–45 this feature promises (*it said 36, from a sample of 10 games; 300 games a player say 41: Phase 20a*). The bar still starts 20% full: Periyappa's gift is ₹1,600 of it. Phase 29 and the closed test (Check 3) still settle it. |
 | 2026-12-23 | Phase 20a, as built. **F3:** three regulars, their names, faces and first lines. **F6 AC4, DR26:** ten specials, a lot or a visitor by the date, claimed by opening it; a special lot is one more auction that day (§7.6). **F6 AC6, DR28:** the welcome-back lot after 3 calendar days, offered once and then waiting. **The data table:** game progress also keeps each regular's last deal, a waiting welcome-back lot, and the dates of the last special and the last day seen. The regulars are characters in the game, and all of it stays on the phone, like the rest of the save. |
 | 2026-12-23 | Doc check 9 (after Phases 19a, 20 and 20a; *accepted by the owner the same day*). No product change; the text now says what's built. **Phase 20a's own choices stay:** opening the special uses it up (F6 AC4), and each new game shows other faces (F3). **F5, §7.6:** a special lot is a second auction that day, and a special visitor one customer more than 5–8. **F3:** a special visitor is never a regular. **DR28:** the starter lot may push the godown past its limit, and moving the phone's date can bring more than one, which is accepted (H5-1). **§6:** the starter-lot card, and five dev screens. **The data table** names when this game began, a field it covered only as game progress; it stays on the phone, like the rest of the save. There is no new SDK, permission or web view. |
+| 2026-12-23 | Phase 21, decided by the owner before the build. **F12:** only a sale at a profit can be shared. **F18:** a date that can't be right reads "unknown"; a restart shows as a later "First played", with no second line for it. |
+| 2026-12-23 | Phase 21, as built. **F12:** Share deal, on the result, beside Continue; the card shows F12's list and nothing more. **F18:** eleven lines, shown first in Settings. On a new install, Haggles and Days played read 1, since the first seller is already haggling (F1). **The data table:** the deal cards shared in the last hour stay in the app's cache. No new data, permission or SDK. |

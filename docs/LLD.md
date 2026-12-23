@@ -62,7 +62,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `NextCustomerView` (*Phase 12a*), `Meeting` (who a haggle is with: the name, the face's seed, the item a regular brings up; *Phase 20a*), `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
 | **auction** | `Lot`, `Auction`, `RivalState`, `Reveal`, sort decisions · Auction, Reveal, Sort · `OpenAuction`, `PlaceBid`, `AuctionTick`, pause and resume, `LeaveAuction` (Phase 17, as `game.AuctionCommands`; skipping it is the stall's `openStall`), `RevealNext`, `RevealAll`, `DecideSort` (Phase 18, as `game.RevealCommands`) | `LotFactory`, `AuctionView` (the peek too), `AuctionResult`, `RevealRules.costs` (*Phase 18; the Reveal and Sort show `stock.OwnedItemView`s, in `game.RevealStep`, so there's no `RevealView`*) | Visits; the calendar |
 | **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `KanakkuView`, `StallView` (composed from the others' views; built in Phase 14 as `game.StallStep`, with the stall's commands in `game.StallCommands`, §3.1; it shows the morning too, so there's no `MorningView`: *doc check 9*), `SpecialView`, `StarterLotView` (*Phase 20a*; `ClaimSpecial` is `game.ComeBackCommands`) | Another feature's state, except through its exposed API |
-| **records** | `Stats`, `Records`, regulars' memory, hints seen · — · `DismissHint`, `ShareStats` (no commit) | `Records.noteDeal`, `discover`, `RegularMemory` (each regular's last deal; *Phase 20a*), `StatsText` | Everything else: it's a sink |
+| **records** | `Stats`, `Records`, regulars' memory, hints seen · — · `DismissHint`, `ShareStats` (no commit) | `Records.noteDeal`, `discover`, `RegularMemory` (each regular's last deal; *Phase 20a*), `StatsText` (Share my stats, word for word) and `PlayClock` (what counts as play; *both Phase 21*) | Everything else: it's a sink |
 | **game** (use cases) | `GameState` (the root), `TurnRef`, owed results, save health · — · Dispatches every command | The `Game` façade, views, `Outcome`, `SaveSink` (a port it declares) | libGDX; files; Android |
 | **persist** (data access) | The file format, `SaveCodec`, `SaveMigrator`, `Invariants`, `Repairs`, `SaveLoader`, `ContentPackReader` · — · — | `SaveLoader.load`, `SaveCodec.encode`, `LoadOutcome`, the `SaveFiles` port | Screens; the rules (it stores state, never decides) |
 | **shop** *(purchases, after G3)* | Owned product IDs, the cosmetic catalogue · Shop · `Buy`, `Restore` | `Catalogue`, `Entitlements`, `ShopView`, the `BillingPort` | **Cash, stock, reputation, progress (DR36)** |
@@ -72,6 +72,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 - `core.app`: the shell, router and back
 - `core.ui`: the DESIGN components
 - `core.text`, `core.art`, `core.audio`
+- `core.share`: the deal card and what leaves through the share sheet (*Phase 21*)
 - `core.persist`: the writer, files and settings
 - `core.platform`: the ports
 
@@ -108,10 +109,11 @@ c:\Bazaar Boss Haggle Tycoon\
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a) · what more than one feature draws (Phase 18): GoodsRow (the item, its worth and the tag) · ClueList · Purse (the coin and the cash) · Scenery (the awning and the counter) · ScrapCard · ListMiddle (a middle with one long list, only its rows in view drawn) · SackPicture · DropIn (the reveal's falling item) · TapListener (a row's tap) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
 │  ├─ text/ (Strings: the loading, the voices and the filling of a line · UiLine: the screens' line IDs, only a list, apart since Phase 20b)  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/  persist/  platform/
+│  ├─ share/ (Phase 21)  Sharing (one share at a time, and which thread does what) · DealCardPicture (the card, drawn off screen) · ShareFiles (cache/share/: a new name each time, an hour's worth kept) · ShareCards (the stats' preview and "Couldn't share")
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
 │                        auction/ (Phase 17): AuctionScreen · AuctionMiddle (the rivals, the lot, the price and the time bar) · AuctionCards · AuctionDisplay · AuctionFlow, the frame's clock and each tap, its step shown once saved (TapGuard); the won lot (Phase 18): RevealScreen · RevealDisplay · RevealFlow, the bag's pace · SortScreen · SortDisplay · SortFlow, the marks until they're confirmed · LotTile
 │                        godown/ (Phase 18): GodownScreen (the list) · GodownCards (its filter, order and item cards) · GodownDisplay · GodownFlow, the filter, the order and each command · ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
-│                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle)
+│                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle) · PauseCard (Phase 15a) and ResultCard (Phase 21: the deal's or Lesson's card and its two buttons), both out of HaggleScreen
 │                        kanakku/ (Phase 19): KanakkuScreen (the teaser and the buttons in its panel, and the tier-up card) · KanakkuMiddle (the day, in `KanakkuView.PARTS`' order) · KanakkuDisplay · KanakkuFlow, the upgrade, its card and Continue
 │                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · SlotTile · LowCashCards (Phase 20: the ways out and the loan's terms) · SpecialRow and StarterLotCard (Phase 20a) · StallCardFlow (Phase 20b, out of StallFlow: which card is up, and the cards' taps) · StallCards (Phase 20b, out of StallScreen: the card for each) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
@@ -331,7 +333,7 @@ public final class HaggleCommands {
 // DayCommands (Phase 19): current() · upgrade(t) · dismissTierUp(t) → DayStep (the KanakkuView, the goal, the owed TierUpView) · close(t) → StallStep. The day itself ends in StallCommands.endDay, in the commit of its last Continue or "Close for the day"; the next morning is the stall's startNextDay
 // PlayerCommands (Phase 20): takeLoan(t) · cheapSellerDay(t) → StallStep. Whether the player is broke is on every StallStep: lowCash() is the LowCashView, or null; not before a won lot is sorted
 // ComeBackCommands (Phase 20a), as game.comeBack(): noteDay(clock), which commits nothing · meetVisitor(t) → StallStep, the haggle open · openLot(t) → AuctionStep · takeStarterLot(t) · putOffStarterLot(t) → StallStep. What the stall shows of them is on every StallStep: a SpecialView, and a StarterLotView or null
-// RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText()   (statsText commits nothing)
+// RecordsCommands: dismiss(t, owedId) · dismissHint(t, hintId) · statsText(words, app) · noteTap(clock) · noteLeft(clock)   (the last three commit nothing; as built, Phase 21)
 
 // logic.persist ───────────────────────────────────────────────────────────────
 public final class SaveCodec {
@@ -358,8 +360,9 @@ public final class SaveLoader {
 public interface PlatformServices {                 // android and lwjgl3 implement it
     float   fontScale();                            // Android's font scale: the default text size step (DESIGN §2.2)
     float   density();                              // screen pixels per dp: the stage's units (TD-37)
-    HandOff shareImage(FileHandle png, String text);   // a chooser (TRD §5.3)
-    HandOff shareText(String text);
+    void    shareImage(File png, String text, Runnable failed);   // a chooser (TRD §5.3); as built (Phase 21): failed runs on the render thread when nothing takes it, as composeEmail's noApp does
+    void    shareText(String text, Runnable failed);
+    File    cacheDir();                             // the app's cache: the deal cards in share/, the one folder the FileProvider exposes (Phase 21)
     void    composeEmail(String to, String subject, String body, Runnable noApp);   // HO-1; as built (Phase 13): ACTION_SENDTO, and noApp runs on the render thread when no email app takes it, so the game shows the address
     HandOff openUrl(String https);
     HandOff openStoreListing();
@@ -404,7 +407,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 **Threads** (TRD §8):
 - The render thread owns `GameState`.
 - The writer thread only ever sees bytes.
-- The art worker (*Phase 11*; `core.ui.style.ArtWorker`, named for the faces until Phase 15 drew items on it too) only draws canvases from a look, a mood and a size, or an art kit and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL.
+- The art worker (*Phase 11*; `core.ui.style.ArtWorker`, named for the faces until Phase 15 drew items on it too) only draws canvases from a look, a mood and a size, or an art kit and a size, and hands Pixmaps back through `post`. It never sees `GameState` or GL. *Since Phase 21* it also writes a deal card's PNG and deletes the old ones.
 - Android's main thread (intents, billing and ad callbacks) and the save writer hand work over with `PlatformServices.post`, never `Gdx.app.postRunnable`: a duplicate launcher repoints `Gdx.app` at itself, and its queue never runs (LC-1).
 - Nothing is shared and mutable across threads.
 
@@ -415,7 +418,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 | `Clock` | `FakeClock` | Wall time forward and back, time zones, monotonic time (TC-1, TC-2, MS-4) |
 | `Rng` | `Rng.seeded(n)` | Exact replays (§7.1) |
 | `SaveFiles`, `SaveSink` | `MemorySaveFiles`, `FaultySaveFiles` | A kill at each write step, a full disk, a failed rename, damaged bytes (SV-1 to SV-9) |
-| `PlatformServices` | `RecordingPlatform` | `NO_APP`; the exact text handed to a share or an email, to check it holds no IDs |
+| `PlatformServices` | `RecordingPlatform` (`core`'s tests; *built in Phase 21*) | Nothing takes the hand-off (`noApp`); the exact text and picture handed to a share, to check they hold no IDs. An email's waits for Phase 25 |
 | `Haptics`, `Sfx` | Recording fakes | Mute and vibration rules (F14) |
 | `BillingPort` | `FakeBilling` | Approve, decline, pending then approve, refund, the same purchase delivered twice |
 | `AdPort` | `FakeAds` | No fill, earned, closed early, killed mid-ad |
@@ -525,7 +528,8 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Validation | `persist.Invariants` and `Repairs` for the save; `tools.ContentValidator` for content | **One parser for content:** `persist.ContentPackReader` is what the game loads *and* what the validator checks | The game, the build |
 | The API client | `logic.game.Game` | The only door to the rules | Screens, `sim`, `devtools` |
 | Hand-offs | `core.platform.PlatformServices` | Share, email, browser, Play listing | Settings, Deal result, the launch cards |
-| Test helpers | `logic/src/test`: `FakeClock`, `MemorySaveFiles` (files in memory, with the marker and what was moved), `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*), and `FaultySaveFiles`, real files that fail a marker write or a move on cue: it lives in `core` because it wraps `FileSaveFiles` (*Phase 13*) | — | Every test level |
+| Sharing | `core.share.Sharing` (*Phase 21*) | A deal's card with its words, or the stats: one share at a time, a second tap within a second ignored, the slow parts on the art worker, and "it failed" back on the render thread | Deal result, Settings |
+| Test helpers | `logic/src/test`: `FakeClock`, `MemorySaveFiles` (files in memory, with the marker and what was moved), `FixtureBuilder` (valid saves, CRC and all), `Replays` (lists `replays/*.txt` and plays them through `game.Replay`). `core/src/test`: `Content` (the real pack and strings), `Clocks.SLICE_DAY`, the one fixed clock (*Phase 11a*), and `FaultySaveFiles`, real files that fail a marker write or a move on cue: it lives in `core` because it wraps `FileSaveFiles` (*Phase 13*); `RecordingPlatform` and `PlainSharing`, sharing with a blank card and no second thread (*Phase 21*) | — | Every test level |
 | Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9). It stops at the first check that fails, a hash that differs or a command the rules refuse, and reports where, rather than playing on against the wrong state (Phase 11's code review) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6). The files stay `logic`'s test fixtures; `devtools` carries a copy as resources (its `copyReplays` task), so only debug builds and the desktop window have them. A replay's game runs on the replays' own day (the slice day) and versionCode 1, so its hashes don't depend on the build that plays it |
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |
