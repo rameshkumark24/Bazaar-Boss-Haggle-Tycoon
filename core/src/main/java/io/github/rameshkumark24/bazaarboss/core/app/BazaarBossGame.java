@@ -68,7 +68,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         // The voice and the text size the player chose, before anything is drawn (F16).
         settings = new PlayerSettings(new PreferencesSettings(Gdx.app.getPreferences(PreferencesSettings.NAME)),
                 Strings::load);
-        settings.onTextSize(this::rebuild);
+        settings.onNewLook(this::rebuild);
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
         launch = new Launch(platform, writer);
         launch.load();
@@ -204,8 +204,7 @@ public class BazaarBossGame extends ApplicationAdapter {
 
         @Override
         public void useVoice(Voice voice) {
-            settings.chooseVoice(voice);
-            rebuild();
+            settings.changeVoice(voice);
         }
     }
 

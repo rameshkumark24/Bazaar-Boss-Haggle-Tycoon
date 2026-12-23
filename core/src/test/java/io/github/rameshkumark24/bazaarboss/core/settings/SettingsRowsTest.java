@@ -3,15 +3,19 @@ package io.github.rameshkumark24.bazaarboss.core.settings;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.rameshkumark24.bazaarboss.core.persist.Settings;
 import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** v1's Settings (PRD F16; BUILD-PLAN Phase 7): the two pages, then both versions (F16 AC4). */
+/** v1's Settings (PRD F16; BUILD-PLAN Phases 7, 21 and 22): the rows, each with its value now, and what a tap does. */
 class SettingsRowsTest {
 
     @BeforeEach
@@ -19,39 +23,82 @@ class SettingsRowsTest {
         Content.useVoice(Voice.ENGLISH);
     }
 
-    /** Phase 7's CODE test: the view shows the app's version and the save's. */
+    /** F16's list, in its order. Report a bug and Start over are Phase 25's. */
+    @Test
+    void everyRowInOrder() {
+        List<String> titles = new ArrayList<>();
+        for (SettingsRows.Row row : rows(Settings.FRESH, TextSize.M)) {
+            titles.add(row.title);
+        }
+        assertEquals(Arrays.asList("Voice", "Sound", "Vibration", "Text size", "Privacy policy", "Terms",
+                "Credits & licences", "App version", "Save version", "Share my stats"), titles);
+    }
+
+    /** F16 AC2: each setting says what it is now, in English, whatever the voice (PRD §7.7). */
+    @Test
+    void eachSettingShowsItsValue() {
+        assertEquals("On. Tap to mute.", row("Sound", Settings.FRESH, TextSize.M).caption);
+        assertEquals("On. Tap to turn off.", row("Vibration", Settings.FRESH, TextSize.M).caption);
+        Settings changed = Settings.FRESH.withVoice(Voice.HINGLISH).withSound(false).withVibration(false);
+        assertEquals("Hinglish. Tap to change.", row("Voice", changed, TextSize.M).caption);
+        assertEquals("Off. Tap to turn on.", row("Sound", changed, TextSize.M).caption);
+        assertEquals("Off. Tap to turn on.", row("Vibration", changed, TextSize.M).caption);
+        assertEquals("Extra large. Tap to change.", row("Text size", changed, TextSize.XL).caption);
+    }
+
+    @Test
+    void eachSettingHasItsOwnTap() {
+        assertEquals(SettingsRows.Tap.VOICE, row("Voice", Settings.FRESH, TextSize.M).tap);
+        assertEquals(SettingsRows.Tap.SOUND, row("Sound", Settings.FRESH, TextSize.M).tap);
+        assertEquals(SettingsRows.Tap.VIBRATION, row("Vibration", Settings.FRESH, TextSize.M).tap);
+        assertEquals(SettingsRows.Tap.TEXT_SIZE, row("Text size", Settings.FRESH, TextSize.M).tap);
+        assertEquals(SettingsRows.Tap.CREDITS, row("Credits & licences", Settings.FRESH, TextSize.M).tap);
+    }
+
+    /** Phase 7's CODE test: the view shows the app's version and the save's (F16 AC4). */
     @Test
     void theViewShowsBothVersions() {
-        List<SettingsRows.Row> rows = SettingsRows.of(new AppVersions(1, "0.0.1"), Game.saveFormat());
-        assertEquals("App version", rows.get(2).title);
-        assertEquals("0.0.1 (1)", rows.get(2).caption);
-        assertEquals("Save version", rows.get(3).title);
-        assertEquals("1", rows.get(3).caption);
-        assertNull(rows.get(2).url, "a version only shows; it opens nothing");
-        assertNull(rows.get(3).url);
+        SettingsRows.Row app = row("App version", Settings.FRESH, TextSize.M);
+        assertEquals("0.0.1 (1)", app.caption);
+        assertNull(app.url, "a version only shows; it opens nothing");
+        assertEquals(SettingsRows.Tap.NONE, app.tap);
+        SettingsRows.Row save = row("Save version", Settings.FRESH, TextSize.M);
+        assertEquals("1", save.caption);
+        assertNull(save.url);
+        assertEquals(SettingsRows.Tap.NONE, save.tap);
     }
 
     /** TRD §5.4, §6.1: the addresses every build carries, which are never moved. */
     @Test
     void thePagesOpenTheirPermanentAddresses() {
-        List<SettingsRows.Row> rows = SettingsRows.of(new AppVersions(1, "0.0.1"), 1);
-        assertEquals(5, rows.size());
-        assertEquals("Privacy policy", rows.get(0).title);
-        assertEquals("https://rameshkumark24.github.io/bazaar-boss/privacy/", rows.get(0).url);
-        assertEquals("Terms", rows.get(1).title);
-        assertEquals("https://rameshkumark24.github.io/bazaar-boss/terms/", rows.get(1).url);
-        assertEquals("Opens in your browser", rows.get(0).caption);
-        assertEquals(SettingsRows.Tap.PAGE, rows.get(0).tap);
-        assertEquals(SettingsRows.Tap.PAGE, rows.get(1).tap);
+        SettingsRows.Row privacy = row("Privacy policy", Settings.FRESH, TextSize.M);
+        assertEquals("https://rameshkumark24.github.io/bazaar-boss/privacy/", privacy.url);
+        assertEquals("Opens in your browser", privacy.caption);
+        assertEquals(SettingsRows.Tap.PAGE, privacy.tap);
+        SettingsRows.Row terms = row("Terms", Settings.FRESH, TextSize.M);
+        assertEquals("https://rameshkumark24.github.io/bazaar-boss/terms/", terms.url);
+        assertEquals(SettingsRows.Tap.PAGE, terms.tap);
     }
 
-    /** F18: after the versions, as PRD F16 lists it. A tap shows the stats; nothing is sent from the row itself. */
+    /** F18: a tap shows the stats; nothing is sent from the row itself. */
     @Test
     void shareMyStatsShowsThemFirst() {
-        SettingsRows.Row stats = SettingsRows.of(new AppVersions(1, "0.0.1"), 1).get(4);
-        assertEquals("Share my stats", stats.title);
+        SettingsRows.Row stats = row("Share my stats", Settings.FRESH, TextSize.M);
         assertEquals("Your game numbers, as text", stats.caption);
         assertEquals(SettingsRows.Tap.STATS, stats.tap);
         assertNull(stats.url, "it opens no page");
+    }
+
+    private static List<SettingsRows.Row> rows(Settings now, TextSize size) {
+        return SettingsRows.of(now, size, new AppVersions(1, "0.0.1"), Game.saveFormat());
+    }
+
+    private static SettingsRows.Row row(String title, Settings now, TextSize size) {
+        for (SettingsRows.Row row : rows(now, size)) {
+            if (row.title.equals(title)) {
+                return row;
+            }
+        }
+        throw new AssertionError("no row called " + title);
     }
 }

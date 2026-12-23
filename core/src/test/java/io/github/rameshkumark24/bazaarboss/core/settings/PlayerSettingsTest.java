@@ -61,7 +61,7 @@ class PlayerSettingsTest {
     private PlayerSettings launch() {
         file = file.afterARestart();
         PlayerSettings settings = new PlayerSettings(new PreferencesSettings(file), spoken::add);
-        settings.onTextSize(() -> rebuilt++);
+        settings.onNewLook(() -> rebuilt++);
         return settings;
     }
 }

@@ -13,7 +13,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
-import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
@@ -64,7 +63,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.flow = flow;
         this.modals = modals;
 
-        gear = GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
+        gear = gear(onSettings);
         purse = new Purse(styles);
         top.add(gear).left();
         top.add().expandX();

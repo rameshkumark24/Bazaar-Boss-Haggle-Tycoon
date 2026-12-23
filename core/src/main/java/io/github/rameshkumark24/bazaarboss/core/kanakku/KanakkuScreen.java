@@ -38,6 +38,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
 
     private final KanakkuFlow flow;
     private final ModalQueue modals;
+    private final GameButton gear;
     private final Purse purse;
     private final Cell<Actor> errorRow;
     private final KanakkuMiddle day;
@@ -49,14 +50,16 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     private final GameButton upgrade;
     private ModalCard card;
 
-    public KanakkuScreen(Styles styles, KanakkuFlow flow, PlatformServices platform, ModalQueue modals) {
+    /** @param onSettings the gear: the app pushes Settings over this screen */
+    public KanakkuScreen(Styles styles, KanakkuFlow flow, PlatformServices platform, ModalQueue modals,
+            Runnable onSettings) {
         super(styles);
         this.flow = flow;
         this.modals = modals;
+        gear = gear(onSettings);
         purse = new Purse(styles);
-        // As tall as a bar with an icon button, so the cash stays where every other screen has it.
-        top.add().height(Space.S48);
-        top.add(new DfLabel(styles, Strings.text(UiLine.KANAKKU), Type.TITLE, Palette.TEXT)).left().expandX();
+        top.add(gear).left();
+        top.add().expandX();
         top.add(purse).right();
         Table middle = new Table();
         middle.top().left();
@@ -132,6 +135,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
 
     @Override
     public void busy(boolean busy, Object tapped) {
+        gear.setBusy(busy, false);
         next.setBusy(busy, next == tapped);
         later.setBusy(busy, later == tapped);
         upgrade.setBusy(busy, upgrade == tapped);
@@ -170,6 +174,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     /** The controls rest while the card is up, so one marigold button shows at a time (DESIGN §10, 3). */
     private void applyControls() {
         boolean resting = card != null;
+        gear.setDisabled(resting);
         next.setDisabled(resting);
         later.setDisabled(resting);
         upgrade.setDisabled(resting);

@@ -72,7 +72,7 @@ final class KanakkuMiddle extends Table {
 
     /** "Best deal today", what it was bought and sold for (F10 AC1); or that there was none, and what's next. */
     private void bestDeal(int dayNumber, KanakkuView day) {
-        part(text(Strings.count(UiLine.DAY, dayNumber), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
+        part(text(Strings.count(UiLine.KANAKKU, dayNumber), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
         KanakkuView.Deal best = day.best();
         if (best == null) {
             boolean none = day.deals().isEmpty();

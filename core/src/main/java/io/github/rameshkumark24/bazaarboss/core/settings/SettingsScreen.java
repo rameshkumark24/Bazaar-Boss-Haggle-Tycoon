@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.settings;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -20,49 +21,56 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
-import java.util.List;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import java.util.function.Supplier;
 
 /**
- * v1's Settings (APP-FLOW row 9; PRD F16; Phase 7), from the Pause card: the back arrow and the title, then
- * DESIGN's list rows. Privacy policy and Terms open in the browser; with no browser, a card shows the address to
- * type in elsewhere. The app's and the save's versions show as captions. Share my stats shows its exact words in a card
- * first (F18; Phase 21). Back, and the arrow, go one level up,
- * to the haggle, still paused (BackDispatcher). The middle scrolls, and never sideways (DESIGN §6).
+ * v1's Settings (APP-FLOW row 9; PRD F16; Phase 7, the rest in Phase 22), from a gear or the Pause card: the back arrow
+ * and the title, then DESIGN's list rows. The voice and the text size each open a card of choices, and a choice makes
+ * every open screen again, this one on top (DV-7); sound and vibration change at a tap. Privacy policy and Terms open in
+ * the browser; with no browser, a card shows the address to type in elsewhere. Credits & licences opens over it. The
+ * app's and the save's versions show as captions. Share my stats shows its exact words in a card first (F18; Phase 21).
+ * Back, and the arrow, go one level up, to the screen it came from, a haggle still paused (BackDispatcher). The middle
+ * scrolls, and never sideways (DESIGN §6).
  */
 public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Screen {
 
     private final Styles styles;
     private final PlatformServices platform;
     private final ModalQueue modals;
+    private final PlayerSettings settings;
     private final Supplier<String> stats;
     private final Sharing sharing;
+    private final Runnable credits;
     private final Table top = new Table();
+    private final Table list = new Table();
     private final ScrollPane scroll;
     private Insets insets = Insets.NONE;
 
     /**
      * @param stats Share my stats' words, as the game stands when it's asked
+     * @param credits opens Credits & licences over this screen
      * @param back what the arrow does: one level up, as back does
      */
-    public SettingsScreen(Styles styles, PlatformServices platform, ModalQueue modals, List<SettingsRows.Row> rows,
-            Supplier<String> stats, Sharing sharing, Runnable back) {
+    public SettingsScreen(Styles styles, PlatformServices platform, ModalQueue modals, PlayerSettings settings,
+            Supplier<String> stats, Sharing sharing, Runnable credits, Runnable back) {
         this.styles = styles;
         this.platform = platform;
         this.modals = modals;
+        this.settings = settings;
         this.stats = stats;
         this.sharing = sharing;
+        this.credits = credits;
         setFillParent(true);
         GameButton up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(back);
         top.add(up).left();
         top.add(new DfLabel(styles, Strings.text(UiLine.SETTINGS), Type.TITLE, Palette.TEXT)).left()
                 .padLeft(Space.S8).expandX();
-        Table list = new Table();
         list.top().left();
-        for (SettingsRows.Row row : rows) {
-            list.add(new ListRow(styles, row.title, row.caption, tap(row))).growX().row();
-        }
+        fill();
         scroll = new ScrollPane(list);
         scroll.setScrollingDisabled(true, false);
         scroll.setOverscroll(false, true);
@@ -70,9 +78,40 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
         addActor(scroll);
     }
 
+    /** The rows, with each setting as it is now. */
+    private void fill() {
+        list.clearChildren();
+        for (SettingsRows.Row row : SettingsRows.of(settings.now(), textSize(), platform.versions(),
+                Game.saveFormat())) {
+            list.add(new ListRow(styles, row.title, row.caption, tap(row))).growX().row();
+        }
+        Gdx.graphics.requestRendering();
+    }
+
+    private TextSize textSize() {
+        return settings.textSize(platform.fontScale());
+    }
+
     /** What a tap on this row does, or null: it only shows a value. */
     private Runnable tap(SettingsRows.Row row) {
         switch (row.tap) {
+            case VOICE:
+                return () -> modals.show(SettingsCards.voice(styles, settings.now().voice(), this::choose,
+                        modals::hide));
+            case SOUND:
+                return () -> {
+                    settings.setSound(!settings.now().soundOn());
+                    fill();
+                };
+            case VIBRATION:
+                return () -> {
+                    settings.setVibration(!settings.now().vibrationOn());
+                    fill();
+                };
+            case TEXT_SIZE:
+                return () -> modals.show(SettingsCards.textSize(styles, textSize(), this::choose, modals::hide));
+            case CREDITS:
+                return credits;
             case PAGE:
                 return () -> platform.openUrl(row.url, () -> showAddress(row.url));
             case STATS:
@@ -81,6 +120,20 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
             default:
                 return null;
         }
+    }
+
+    /** This voice from now on: every open screen is made again in it, so nothing here is used after. */
+    private void choose(Voice voice) {
+        modals.hide();
+        if (voice != settings.now().voice()) {
+            settings.changeVoice(voice);
+        }
+    }
+
+    /** This text size, the same way (DV-7). Even the one in use is kept: from now on it's the player's, not Android's. */
+    private void choose(TextSize size) {
+        modals.hide();
+        settings.chooseTextSize(size);
     }
 
     /** The stats, every word that would be sent (F18 AC1). Share sends exactly these; Close is back's choice. */

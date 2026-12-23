@@ -1,12 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.core.godown;
 
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
-import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.RowsCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
@@ -100,11 +99,7 @@ final class GodownCards {
         return Strings.items(UiLine.ITEMS_ONE, UiLine.ITEMS_SOME, count);
     }
 
-    /** These rows under what the card has, scrolling when they don't fit (XL text), then Close. */
     private static ModalCard card(Styles styles, ModalCard card, Table rows, GodownFlow flow) {
-        ScrollPane list = new ScrollPane(rows);
-        list.setScrollingDisabled(true, false);
-        return card.content(list).action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CLOSE))
-                .onTap(flow::closeCard)).onBack(flow::closeCard).done();
+        return RowsCard.of(styles, card, rows, flow::closeCard);
     }
 }

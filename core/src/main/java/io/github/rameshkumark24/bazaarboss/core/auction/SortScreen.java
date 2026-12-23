@@ -40,6 +40,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
     private final SortFlow flow;
     private final PlatformServices platform;
     private final ModalQueue modals;
+    private final GameButton gear;
     private final Purse purse;
     private final Cell<Actor> errorRow;
     private final Table places = new Table();
@@ -53,13 +54,17 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
     private RevealStep step;
     private ModalCard card;
 
-    public SortScreen(Styles styles, SortFlow flow, PlatformServices platform, ModalQueue modals) {
+    /** @param onSettings the gear: the app pushes Settings over this screen */
+    public SortScreen(Styles styles, SortFlow flow, PlatformServices platform, ModalQueue modals,
+            Runnable onSettings) {
         super(styles);
         this.flow = flow;
         this.platform = platform;
         this.modals = modals;
+        gear = gear(onSettings);
         purse = new Purse(styles);
-        top.add().height(Space.S48).expandX();
+        top.add(gear).left();
+        top.add().expandX();
         top.add(purse).right();
 
         DfLabel title = new DfLabel(styles, Strings.text(UiLine.SORT_TITLE), Type.TITLE, Palette.TEXT);
@@ -168,6 +173,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
 
     @Override
     public void busy(boolean busy, Object tapped) {
+        gear.setBusy(busy, false);
         keepAll.setBusy(busy, keepAll == tapped);
         keepAllText.setBusy(busy, keepAllText == tapped);
         scrap.setBusy(busy, false);
@@ -187,6 +193,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
     /** The controls rest while the card is up, so one marigold button shows at a time (DESIGN §10, 3). */
     private void applyControls() {
         boolean resting = card != null;
+        gear.setDisabled(resting);
         keepAll.setDisabled(resting);
         keepAllText.setDisabled(resting);
         scrap.setDisabled(resting);

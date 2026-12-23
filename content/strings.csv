@@ -300,7 +300,7 @@ ui_close_day,Close for the day,,,24,"The stall’s text button while trading: an
 ui_day_done,Day {n} done,,,24,"The stall’s evening: the day is over (F6 AC7; a placeholder for the kanakku until Phase 19)"
 ui_evening,That’s the day. Start the next when you’re ready.,,,80,"The stall’s line in the evening, under “Day N done” (F6 AC7, Phase 14)"
 ui_start_day,Start Day {n},,,24,"The stall’s button in the evening: the next morning (F6 AC7, Phase 14)"
-ui_kanakku,Kanakku,,,16,"The day-end screen’s title: kanakku is its name in every voice (F10, Q2, Phase 19)"
+ui_kanakku,"Kanakku, day {n}",,,24,"The day-end screen’s name and day, first in its middle: kanakku is its name in every voice (F10, Q2, Phase 19; with the day since Phase 22)"
 ui_best_today,Best deal today,,,32,"The kanakku’s first part (F10 AC1, Phase 19)"
 ui_no_deals,No deals today,,,32,"The kanakku’s first part on a day without deals (F10, Phase 19)"
 ui_no_deals_body,Tomorrow brings new customers.,,,64,"Under “No deals today” (F10, Phase 19)"

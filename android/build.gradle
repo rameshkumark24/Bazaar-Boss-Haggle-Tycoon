@@ -142,6 +142,29 @@ androidComponents {
     }
 }
 
+// Every library the release ships is in Credits & licences (PRD F16 AC3): the ones other libraries bring too, so a
+// new dependency without its line in content/licences/credits.json fails the build.
+def checkCredits = tasks.register('checkCredits', JavaExec) {
+    group = 'verification'
+    description = 'Checks that Credits & licences covers every library in the release.'
+    classpath = configurations.manifestGuard
+    defaultCharacterEncoding = 'UTF-8'
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.guards.CreditsGuard'
+    def content = rootProject.file('content').absolutePath
+    inputs.dir(rootProject.file('content/licences')).withPropertyName('licences')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
+    argumentProviders.add({
+        [content] + configurations.releaseRuntimeClasspath.incoming.resolutionResult.allComponents
+                .collect { it.id }
+                .findAll { it instanceof ModuleComponentIdentifier }
+                .collect { "${it.group}:${it.module}".toString() }
+                .toSet().sort()
+    } as CommandLineArgumentProvider)
+}
+tasks.named('check') {
+    dependsOn checkCredits
+}
+
 // libGDX ships its native library inside jars, one per CPU type (ABI).
 // This task unpacks each into the folder the Android build packages.
 abstract class CopyGdxNatives extends DefaultTask {

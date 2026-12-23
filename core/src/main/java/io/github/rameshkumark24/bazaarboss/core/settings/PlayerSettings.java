@@ -16,7 +16,7 @@ public final class PlayerSettings {
     private final SettingsStore store;
     private final Consumer<Voice> speak;
     private Settings now;
-    private Runnable onTextSize = () -> { };
+    private Runnable onNewLook = () -> { };
 
     /** @param speak loads a voice's lines: at once with the saved one, then on each change */
     public PlayerSettings(SettingsStore store, Consumer<Voice> speak) {
@@ -26,9 +26,9 @@ public final class PlayerSettings {
         speak.accept(now.voice());
     }
 
-    /** What a new text size does: every open screen is laid out again (DV-7). */
-    public void onTextSize(Runnable action) {
-        onTextSize = action;
+    /** What a new text size, or another voice from Settings, does: every open screen is made again (DV-7). */
+    public void onNewLook(Runnable action) {
+        onNewLook = action;
     }
 
     public Settings now() {
@@ -40,10 +40,16 @@ public final class PlayerSettings {
         return now.textSize() == null ? TextSize.forFontScale(fontScale) : now.textSize();
     }
 
-    /** Characters speak this voice from now on: every line shown next is in it (PRD §7.7). */
+    /** The voice picker's tap: characters speak this voice from now on (F1 AC2). */
     public void chooseVoice(Voice voice) {
         change(now.withVoice(voice));
         speak.accept(voice);
+    }
+
+    /** Another voice, from Settings: the lines on the open screens change too, the current one among them (F13 AC2). */
+    public void changeVoice(Voice voice) {
+        chooseVoice(voice);
+        onNewLook.run();
     }
 
     /** Sound on, or muted (F14). Nothing makes a sound until Phase 23. */
@@ -58,7 +64,7 @@ public final class PlayerSettings {
 
     public void chooseTextSize(TextSize size) {
         change(now.withTextSize(size));
-        onTextSize.run();
+        onNewLook.run();
     }
 
     private void change(Settings next) {

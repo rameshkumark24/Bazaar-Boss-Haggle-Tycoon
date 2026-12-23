@@ -31,11 +31,16 @@ public final class ContentTool {
         Path content = Paths.get(args[1]);
         ContentValidator.Mode mode = build ? ContentValidator.Mode.DEBUG : ContentValidator.Mode.RELEASE;
         ContentValidator.Result result = ContentValidator.validate(ContentSources.fromDir(content), mode);
+        Problems licenceProblems = new Problems();
+        String credits = Licences.build(content, ContentValidator.bakedFont(), licenceProblems);
         PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8.name());
         for (Problems.Problem problem : result.problems().all()) {
             out.println(problem);
         }
-        int errors = result.problems().count(true);
+        for (Problems.Problem problem : licenceProblems.all()) {
+            out.println(problem);
+        }
+        int errors = result.problems().count(true) + licenceProblems.count(true);
         int warnings = result.problems().count(false);
         out.println("Content: " + result.rows().size() + " lines, " + errors + " error" + (errors == 1 ? "" : "s")
                 + ", " + warnings + " warning" + (warnings == 1 ? "" : "s") + " (" + mode.name().toLowerCase(Locale.ROOT)
@@ -45,6 +50,7 @@ public final class ContentTool {
         }
         if (build) {
             ContentBuilder.write(result, Paths.get(args[2]));
+            ContentBuilder.write(Paths.get(args[2]).resolve(Licences.FOLDER).resolve(Licences.FILE), credits);
             out.println("Content: wrote pack.json and the three voices' strings to " + args[2]);
         }
     }

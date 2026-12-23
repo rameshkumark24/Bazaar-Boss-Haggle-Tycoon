@@ -1,0 +1,57 @@
+{
+  "entries": [
+    {
+      "name": "Roboto",
+      "licence": "SIL Open Font License 1.1",
+      "by": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)"
+    },
+    {
+      "name": "Rozha One",
+      "licence": "SIL Open Font License 1.1",
+      "by": "Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com)."
+    },
+    { "name": "Material Symbols", "licence": "Apache License 2.0", "by": "Google" },
+    {
+      "name": "libGDX",
+      "licence": "Apache License 2.0",
+      "by": "The libGDX authors. Parts of it carry their own notices, below.",
+      "covers": ["com.badlogicgames.gdx"]
+    },
+    { "name": "ETC1, inside libGDX", "licence": "Apache License 2.0", "by": "Copyright 2009 Google Inc." },
+    {
+      "name": "Base64Coder, inside libGDX",
+      "licence": "Apache License 2.0",
+      "by": "Copyright 2003-2010 Christian d'Heureuse, Inventec Informatik AG, Zurich, Switzerland"
+    },
+    { "name": "stb_image, inside libGDX", "licence": "Public domain", "by": "Sean Barrett" },
+    {
+      "name": "AndroidX libraries",
+      "licence": "Apache License 2.0",
+      "by": "The Android Open Source Project",
+      "covers": ["androidx."]
+    },
+    {
+      "name": "Kotlin, kotlinx.coroutines and JetBrains annotations",
+      "licence": "Apache License 2.0",
+      "by": "JetBrains",
+      "covers": ["org.jetbrains", "org.jetbrains.kotlin", "org.jetbrains.kotlinx"]
+    },
+    {
+      "name": "Guava's ListenableFuture",
+      "licence": "Apache License 2.0",
+      "by": "Google",
+      "covers": ["com.google.guava"]
+    },
+    {
+      "name": "JSpecify",
+      "licence": "Apache License 2.0",
+      "by": "The JSpecify Authors",
+      "covers": ["org.jspecify"]
+    }
+  ],
+  "texts": [
+    { "title": "SIL Open Font License 1.1", "file": "../fonts/OFL-Roboto.txt" },
+    { "title": "Apache License 2.0", "file": "../fonts/LICENSE-MaterialSymbols.txt" },
+    { "title": "Notices for parts of libGDX", "file": "libgdx-notices.txt" }
+  ]
+}
