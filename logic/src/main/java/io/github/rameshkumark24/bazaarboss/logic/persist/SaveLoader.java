@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.logic.persist;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
@@ -130,46 +131,9 @@ public final class SaveLoader {
 
     /** Content the save names but this pack doesn't have: it came from newer content (TRD §4.10, step 4). */
     private static String unknownContent(GameState state, ContentPack pack) {
-        for (Visit visit : state.day().visits()) {
-            if (!pack.hasCustomerType(visit.customerTypeId())) {
-                return "unknown customer type " + visit.customerTypeId();
-            }
-            if (visit.brings() != null && !pack.hasItem(visit.brings().itemDefId())) {
-                return "unknown item " + visit.brings().itemDefId();
-            }
-            if (visit.regularId() != null && pack.regular(visit.regularId()) == null) {
-                return "unknown regular " + visit.regularId();
-            }
-        }
-        Auction auction = state.day().auction();
-        if (auction != null) {
-            for (OfferedItem item : auction.lot().items()) {
-                if (!pack.hasItem(item.itemDefId())) {
-                    return "unknown item " + item.itemDefId() + ", in this morning's lot";
-                }
-            }
-            for (RivalState rival : auction.rivals()) {
-                if (!pack.hasRival(rival.rivalDefId())) {
-                    return "unknown rival " + rival.rivalDefId();
-                }
-            }
-        }
-        for (String typeId : state.day().toCome()) {
-            if (!pack.hasCustomerType(typeId)) {
-                return "unknown customer type " + typeId + ", still to come today";
-            }
-        }
-        for (DealRecord deal : state.day().deals()) {
-            if (!pack.hasItem(deal.itemDefId())) {
-                return "unknown item " + deal.itemDefId();
-            }
-        }
-        if (state.day().kanakku() != null) {
-            for (DealRecord deal : state.day().kanakku().deals()) {
-                if (!pack.hasItem(deal.itemDefId())) {
-                    return "unknown item " + deal.itemDefId() + ", in the kanakku";
-                }
-            }
+        String today = unknownToday(state.day(), pack);
+        if (today != null) {
+            return today;
         }
         for (OwnedItem item : state.godown().items()) {
             if (!pack.hasItem(item.itemDefId())) {
@@ -185,8 +149,51 @@ public final class SaveLoader {
             return comeBack;
         }
         String teaserId = state.records().pendingTeaserId();
-        if (teaserId != null && pack.teaser(teaserId) == null) {
-            return "unknown teaser " + teaserId;
+        return teaserId != null && pack.teaser(teaserId) == null ? "unknown teaser " + teaserId : null;
+    }
+
+    /** The same, for the day under way: its customers, the morning's auction, its deals and its kanakku. */
+    private static String unknownToday(DayState day, ContentPack pack) {
+        for (Visit visit : day.visits()) {
+            if (!pack.hasCustomerType(visit.customerTypeId())) {
+                return "unknown customer type " + visit.customerTypeId();
+            }
+            if (visit.brings() != null && !pack.hasItem(visit.brings().itemDefId())) {
+                return "unknown item " + visit.brings().itemDefId();
+            }
+            if (visit.regularId() != null && pack.regular(visit.regularId()) == null) {
+                return "unknown regular " + visit.regularId();
+            }
+        }
+        Auction auction = day.auction();
+        if (auction != null) {
+            for (OfferedItem item : auction.lot().items()) {
+                if (!pack.hasItem(item.itemDefId())) {
+                    return "unknown item " + item.itemDefId() + ", in this morning's lot";
+                }
+            }
+            for (RivalState rival : auction.rivals()) {
+                if (!pack.hasRival(rival.rivalDefId())) {
+                    return "unknown rival " + rival.rivalDefId();
+                }
+            }
+        }
+        for (String typeId : day.toCome()) {
+            if (!pack.hasCustomerType(typeId)) {
+                return "unknown customer type " + typeId + ", still to come today";
+            }
+        }
+        for (DealRecord deal : day.deals()) {
+            if (!pack.hasItem(deal.itemDefId())) {
+                return "unknown item " + deal.itemDefId();
+            }
+        }
+        if (day.kanakku() != null) {
+            for (DealRecord deal : day.kanakku().deals()) {
+                if (!pack.hasItem(deal.itemDefId())) {
+                    return "unknown item " + deal.itemDefId() + ", in the kanakku";
+                }
+            }
         }
         return null;
     }

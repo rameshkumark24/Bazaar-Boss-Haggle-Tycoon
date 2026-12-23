@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.settings;
 
 import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -37,10 +38,10 @@ public final class SettingsRows {
     /** The rows, in order, for this build and this save format. */
     public static List<Row> of(AppVersions versions, int saveFormat) {
         List<Row> rows = new ArrayList<>();
-        rows.add(new Row(Strings.text(Strings.PRIVACY_POLICY), Strings.text(Strings.OPENS_IN_BROWSER), PRIVACY_URL));
-        rows.add(new Row(Strings.text(Strings.TERMS), Strings.text(Strings.OPENS_IN_BROWSER), TERMS_URL));
-        rows.add(new Row(Strings.text(Strings.APP_VERSION), versions.shown(), null));
-        rows.add(new Row(Strings.text(Strings.SAVE_VERSION), String.valueOf(saveFormat), null));
+        rows.add(new Row(Strings.text(UiLine.PRIVACY_POLICY), Strings.text(UiLine.OPENS_IN_BROWSER), PRIVACY_URL));
+        rows.add(new Row(Strings.text(UiLine.TERMS), Strings.text(UiLine.OPENS_IN_BROWSER), TERMS_URL));
+        rows.add(new Row(Strings.text(UiLine.APP_VERSION), versions.shown(), null));
+        rows.add(new Row(Strings.text(UiLine.SAVE_VERSION), String.valueOf(saveFormat), null));
         return Collections.unmodifiableList(rows);
     }
 }

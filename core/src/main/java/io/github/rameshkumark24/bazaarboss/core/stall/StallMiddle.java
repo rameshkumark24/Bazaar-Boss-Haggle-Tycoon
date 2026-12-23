@@ -1,11 +1,13 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
@@ -99,21 +101,14 @@ final class StallMiddle extends Table {
         this.platform = platform;
         this.taps = taps;
         day = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
-        reputation = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
-        reputation.setWrap(true, Align.left);
-        found = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
-        found.setWrap(true, Align.left);
-        loan = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT);
-        loan.setWrap(true, Align.left);
-        help = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.PERIYAPPA_CAN_HELP))
+        reputation = wrapped("", Type.CAPTION, Palette.TEXT_MUTED);
+        found = wrapped("", Type.CAPTION, Palette.TEXT_MUTED);
+        loan = wrapped("", Type.CAPTION, Palette.TEXT);
+        help = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.PERIYAPPA_CAN_HELP))
                 .onTap(taps::help);
-        specialTomorrow = new DfLabel(styles, Strings.text(Strings.SPECIAL_TOMORROW), Type.CAPTION,
-                Palette.TEXT_MUTED);
-        specialTomorrow.setWrap(true, Align.left);
+        specialTomorrow = wrapped(Strings.text(UiLine.SPECIAL_TOMORROW), Type.CAPTION, Palette.TEXT_MUTED);
         starterLot = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::starterLot);
-        nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
-                Palette.TEXT_MUTED);
-        nothingToDisplay.setWrap(true, Align.left);
+        nothingToDisplay = wrapped(Strings.text(UiLine.NOTHING_TO_DISPLAY), Type.BODY, Palette.TEXT_MUTED);
         godown = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::godown);
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(slots).growX();
@@ -133,7 +128,7 @@ final class StallMiddle extends Table {
         row();
         helpRow = add((Actor) null).left();
         row();
-        add(new ActionRow(true).button(heading(Strings.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
+        add(new ActionRow(true).button(heading(UiLine.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
         row();
@@ -144,6 +139,13 @@ final class StallMiddle extends Table {
         specialLaterRow = add((Actor) null).growX().left();
         row();
         add().padBottom(Space.S16);
+    }
+
+    /** A line that wraps in the middle's width. */
+    private DfLabel wrapped(String text, Type type, Color colour) {
+        DfLabel label = new DfLabel(styles, text, type, colour);
+        label.setWrap(true, Align.left);
+        return label;
     }
 
     /** It rests while a card is up, and while a step saves. */
@@ -174,15 +176,15 @@ final class StallMiddle extends Table {
     }
 
     void show(StallStep step) {
-        day.setText(Strings.count(step.shop() ? Strings.SHOP_DAY : Strings.DAY, step.dayNumber()));
-        reputation.setText(Strings.count(Strings.REPUTATION, step.reputation()));
+        day.setText(Strings.count(step.shop() ? UiLine.SHOP_DAY : UiLine.DAY, step.dayNumber()));
+        reputation.setText(Strings.count(UiLine.REPUTATION, step.reputation()));
         found.setText(Strings.found(step.found(), step.foundOf()));
         showRow(foundRow, step.goal().kind() == GoalView.Kind.FIND_ALL ? null : found, Space.S4);
-        loan.setText(Strings.price(Strings.LOAN_LEFT, step.loanLeft()));
+        loan.setText(Strings.price(UiLine.LOAN_LEFT, step.loanLeft()));
         showRow(loanRow, step.loanLeft() > 0 ? loan : null, Space.S4);
         showRow(helpRow, step.lowCash() != null ? help : null, Space.S12);
         if (step.starterLot() != null) {
-            starterLot.setText(Strings.price(Strings.STARTER_LOT, step.starterLot().price()));
+            starterLot.setText(Strings.price(UiLine.STARTER_LOT, step.starterLot().price()));
         }
         showRow(starterLotRow, step.starterLot() != null ? starterLot : null, Space.S12);
         showSpecial(step.special());
@@ -229,14 +231,14 @@ final class StallMiddle extends Table {
             SlotTile tile;
             if (item == null) {
                 int at = slot.slot();
-                tile = new SlotTile(styles, Strings.text(Strings.EMPTY_SLOT),
-                        somethingToPut ? Strings.text(Strings.SLOT_PUT_ON) : "",
+                tile = new SlotTile(styles, Strings.text(UiLine.EMPTY_SLOT),
+                        somethingToPut ? Strings.text(UiLine.SLOT_PUT_ON) : "",
                         somethingToPut ? () -> taps.emptySlot(at) : null);
             } else if (item.spokenFor()) {
-                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(Strings.SLOT_SPOKEN_FOR),
+                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(UiLine.SLOT_SPOKEN_FOR),
                         null);
             } else {
-                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(Strings.SLOT_TAKE_OFF),
+                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(UiLine.SLOT_TAKE_OFF),
                         () -> taps.displayed(item));
             }
             // Columns of equal width: a long name wraps inside its tile, never widening the counter.
@@ -252,7 +254,7 @@ final class StallMiddle extends Table {
         if (line.isEmpty()) {
             return;
         }
-        waiting.add(heading(Strings.WAITING)).left().padBottom(Space.S8).row();
+        waiting.add(heading(UiLine.WAITING)).left().padBottom(Space.S8).row();
         for (StallStep.Waiting customer : line) {
             String caption = customer.itemLineId() == null ? "" : Strings.text(customer.itemLineId());
             long visit = customer.visitId();
@@ -267,7 +269,7 @@ final class StallMiddle extends Table {
     /** "Busy shopper, buying from you": the haggle screen's own words for who's here (Phase 12a). */
     static String whoLine(StallStep.Waiting customer) {
         boolean playerBuying = customer.who().selling();
-        return Strings.fill(Strings.text(playerBuying ? Strings.SELLING_TO_YOU : Strings.BUYING_FROM_YOU),
+        return Strings.fill(Strings.text(playerBuying ? UiLine.SELLING_TO_YOU : UiLine.BUYING_FROM_YOU),
                 "customer", Strings.text(customer.who().customerLineId()));
     }
 

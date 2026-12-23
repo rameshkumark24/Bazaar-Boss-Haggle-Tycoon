@@ -5,6 +5,7 @@ import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.art.SackArt;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
@@ -21,7 +22,7 @@ import io.github.rameshkumark24.bazaarboss.logic.day.SpecialView;
 final class SpecialRow extends Table {
 
     SpecialRow(Styles styles, PlatformServices platform, SpecialView special, Runnable onTap) {
-        add(new DfLabel(styles, Strings.text(Strings.SPECIAL), Type.LABEL, Palette.TEXT)).left()
+        add(new DfLabel(styles, Strings.text(UiLine.SPECIAL), Type.LABEL, Palette.TEXT)).left()
                 .padBottom(Space.S8).row();
         ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW)
                 .show(special.lot() ? SackArt.FULL : special.artKit());
@@ -35,13 +36,13 @@ final class SpecialRow extends Table {
     static String captionId(SpecialView special) {
         switch (special.when()) {
             case NOW:
-                return special.lot() ? Strings.SPECIAL_LOT : Strings.SPECIAL_VISITOR;
+                return special.lot() ? UiLine.SPECIAL_LOT : UiLine.SPECIAL_VISITOR;
             case IN_THE_MORNING:
-                return Strings.SPECIAL_MORNING;
+                return UiLine.SPECIAL_MORNING;
             case NO_ROOM:
-                return Strings.SPECIAL_NO_ROOM;
+                return UiLine.SPECIAL_NO_ROOM;
             default:
-                return Strings.SPECIAL_TOMORROW;
+                return UiLine.SPECIAL_TOMORROW;
         }
     }
 }

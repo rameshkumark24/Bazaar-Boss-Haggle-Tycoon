@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
-import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 
 /**
  * What leads where (APP-FLOW §1; out of {@link Screens} since Phase 19a): what each flow opens over the screen it's
@@ -50,7 +50,7 @@ final class ScreenLinks {
             flows.stall.backAtStall(step);
             screens.close();
         });
-        flows.sort.onInspect(id -> inspectOwn(id, Strings.BACK_TO_LOT));
+        flows.sort.onInspect(id -> inspectOwn(id, UiLine.BACK_TO_LOT));
     }
 
     /** Serving a customer opens their haggle over the stall; its Continue brings the stall back (F6 AC3). */
@@ -74,7 +74,7 @@ final class ScreenLinks {
             flows.godown.begin();
             screens.openGodown();
         });
-        flows.godown.onInspect(id -> inspectOwn(id, Strings.BACK_TO_GODOWN));
+        flows.godown.onInspect(id -> inspectOwn(id, UiLine.BACK_TO_GODOWN));
         flows.godown.onBackAtStall(step -> {
             flows.stall.backAtStall(step);
             screens.close();

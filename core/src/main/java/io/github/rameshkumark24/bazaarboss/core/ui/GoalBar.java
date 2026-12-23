@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -56,7 +57,7 @@ public final class GoalBar extends Table {
             add(track).growX().height(TRACK).padTop(Space.S4).row();
         }
         if (laid != GoalView.Kind.SHOP) {
-            note.setText(Strings.text(laid == GoalView.Kind.FIND_ALL ? Strings.SHOWROOM : Strings.MORE_UPDATES));
+            note.setText(Strings.text(laid == GoalView.Kind.FIND_ALL ? UiLine.SHOWROOM : UiLine.MORE_UPDATES));
             add(note).growX().left().padTop(Space.S4).row();
         }
         invalidateHierarchy();
@@ -66,18 +67,18 @@ public final class GoalBar extends Table {
     public static String words(GoalView goal) {
         switch (goal.kind()) {
             case SHOP:
-                return goal.giftOnly() ? money(Strings.GOAL_GIFT, goal.progress(), goal.target())
+                return goal.giftOnly() ? money(UiLine.GOAL_GIFT, goal.progress(), goal.target())
                         : words(goal.progress(), goal.target());
             case FIND_ALL:
-                return Strings.of(Strings.GOAL_ALL, goal.progress(), goal.target());
+                return Strings.of(UiLine.GOAL_ALL, goal.progress(), goal.target());
             default:
-                return Strings.price(Strings.GOAL_BEST, goal.progress());
+                return Strings.price(UiLine.GOAL_BEST, goal.progress());
         }
     }
 
     /** "Shop: ₹1,600 of ₹8,000": ₹ and Indian grouping (TRD §4.2). */
     public static String words(long progress, long target) {
-        return money(Strings.GOAL, progress, target);
+        return money(UiLine.GOAL, progress, target);
     }
 
     private static String money(String id, long progress, long target) {

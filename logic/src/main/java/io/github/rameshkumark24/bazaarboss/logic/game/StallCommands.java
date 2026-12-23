@@ -2,8 +2,8 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPlanner;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
@@ -44,7 +44,7 @@ public final class StallCommands {
             return Outcome.rejected(refused);
         }
         GameState state = game.state();
-        Tuning.Stall stall = game.pack().tuning().stall();
+        StallTuning stall = game.pack().tuning().stall();
         // What the last kanakku promised comes first, so it happens whatever the player does next (DR27).
         TeaserDef teaser = game.pack().teaser(state.records().pendingTeaserId());
         state.records().keepTeaser();
@@ -163,14 +163,11 @@ public final class StallCommands {
 
     /** The turn, the stall on screen, and the day's phase, when one is needed. */
     private Rejected refuse(TurnRef turn, DayPhase phase) {
-        if (!game.isCurrent(turn)) {
-            return Rejected.STALE_TURN;
-        }
-        GameState state = game.state();
-        if (!game.atStall() || (phase != null && state.day().phase() != phase)) {
+        Rejected refused = game.refuseAtStall(turn);
+        if (refused == null && phase != null && game.state().day().phase() != phase) {
             return Rejected.NOT_AVAILABLE;
         }
-        return null;
+        return refused;
     }
 
     private Display display() {

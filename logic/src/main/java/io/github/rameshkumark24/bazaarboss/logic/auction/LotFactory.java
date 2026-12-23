@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.auction;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
@@ -30,7 +31,7 @@ public final class LotFactory {
     }
 
     private static Lot make(List<ItemDef> from, boolean genuine, Tuning tuning, Rng rng) {
-        Tuning.Auction auction = tuning.auction();
+        AuctionTuning auction = tuning.auction();
         int size = auction.lotMin() + rng.nextInt(auction.lotMax() - auction.lotMin() + 1);
         List<OfferedItem> items = new ArrayList<>();
         for (int i = 0; i < size; i++) {

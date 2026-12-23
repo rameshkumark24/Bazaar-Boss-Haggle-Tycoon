@@ -7,7 +7,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
 import io.github.rameshkumark24.bazaarboss.logic.auction.LotFactory;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Auctions;
@@ -31,7 +31,7 @@ class Dr15ALotIsFixedBeforeThePeekTest {
 
     @Test
     void dr15_aLotHoldsItsSize_andThePeekShowsPartOfIt_eachItemAsOftenAsAnother() {
-        Tuning.Auction tuning = Auctions.PACK.tuning().auction();
+        AuctionTuning tuning = Auctions.PACK.tuning().auction();
         int[] shownAt = new int[tuning.lotMax()];
         int[] sizes = new int[tuning.lotMax() + 1];
         for (long seed = 1; seed <= 3_000; seed++) {

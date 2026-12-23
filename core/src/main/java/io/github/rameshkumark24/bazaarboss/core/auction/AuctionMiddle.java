@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
@@ -62,7 +63,7 @@ final class AuctionMiddle extends Table {
         top().left();
         errorRow = add((Actor) null).growX();
         row();
-        add(label(Strings.text(Strings.AUCTION_TITLE), Type.TITLE, Palette.TEXT)).growX().left().row();
+        add(label(Strings.text(UiLine.AUCTION_TITLE), Type.TITLE, Palette.TEXT)).growX().left().row();
         Table faces = new Table();
         for (int i = 0; i < styles.rivalFaces.size(); i++) {
             RivalTile tile = new RivalTile(styles, platform, i);
@@ -77,7 +78,7 @@ final class AuctionMiddle extends Table {
         // The price on the bazaar's price tag (component 4; DESIGN §10, 15), and the countdown on its row, so at XL
         // text on a small phone the clock is in view with the price, not below the fold (§10, 12; Phase 17's proof).
         priceTag = new PriceTag(styles);
-        priceTag.setCaption(Strings.text(Strings.PRICE_NOW));
+        priceTag.setCaption(Strings.text(UiLine.PRICE_NOW));
         clockLabel = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
         Table priceRow = new Table();
         priceRow.add(priceTag).left().bottom();
@@ -149,11 +150,11 @@ final class AuctionMiddle extends Table {
         countdownFullMs = countdownFull;
         peekText = new String[peekFullMs / 1_000 + 2];
         for (int i = 0; i < peekText.length; i++) {
-            peekText[i] = Strings.count(Strings.PEEK_LEFT, i);
+            peekText[i] = Strings.count(UiLine.PEEK_LEFT, i);
         }
         countdownText = new String[countdownFull / 100 + 2];
         for (int i = 0; i < countdownText.length; i++) {
-            countdownText[i] = Strings.fill(Strings.text(Strings.COUNTDOWN), "n",
+            countdownText[i] = Strings.fill(Strings.text(UiLine.COUNTDOWN), "n",
                     String.format(Locale.ROOT, "%d.%d", i / 10, i % 10));
         }
     }
@@ -161,11 +162,11 @@ final class AuctionMiddle extends Table {
     private void showLot(AuctionView view) {
         lotItems.clearChildren();
         if (lotHidden) {
-            lotLine.setText(Strings.text(Strings.LOT_COVERED));
+            lotLine.setText(Strings.text(UiLine.LOT_COVERED));
             return;
         }
         if (!view.peeking()) {
-            lotLine.setText(Strings.count(Strings.LOT_SIZE, view.lotSize()));
+            lotLine.setText(Strings.count(UiLine.LOT_SIZE, view.lotSize()));
             return;
         }
         for (AuctionView.Item item : view.shown()) {
@@ -177,7 +178,7 @@ final class AuctionMiddle extends Table {
             row.add(words).growX().left();
             lotItems.add(row).growX().left().padTop(Space.ROW).row();
         }
-        lotItems.add(label(Strings.count(Strings.PEEK_UNSEEN, view.lotSize() - view.shown().size()), Type.BODY,
+        lotItems.add(label(Strings.count(UiLine.PEEK_UNSEEN, view.lotSize() - view.shown().size()), Type.BODY,
                 Palette.TEXT_MUTED)).growX().left().padTop(Space.ROW).row();
     }
 
@@ -185,11 +186,11 @@ final class AuctionMiddle extends Table {
     static String leaderLine(AuctionView view) {
         switch (view.leader()) {
             case PLAYER:
-                return Strings.text(Strings.YOU_LEAD);
+                return Strings.text(UiLine.YOU_LEAD);
             case RIVAL:
-                return Strings.rival(Strings.RIVAL_LEADS, view.leaderNameLineId());
+                return Strings.rival(UiLine.RIVAL_LEADS, view.leaderNameLineId());
             default:
-                return Strings.price(Strings.OPENING_BID, view.price());
+                return Strings.price(UiLine.OPENING_BID, view.price());
         }
     }
 
@@ -219,8 +220,8 @@ final class AuctionMiddle extends Table {
             face.show(rival.rivalDefId().hashCode(), rival.woman(),
                     rival.leads() ? LineId.MOOD_PLEASED : rival.out() ? LineId.MOOD_ANNOYED : LineId.MOOD_FIRM);
             name.setText(Strings.text(rival.nameLineId()));
-            word.setText(Strings.text(rival.leads() ? Strings.RIVAL_LEADING
-                    : rival.out() ? Strings.RIVAL_OUT : Strings.RIVAL_BIDDING));
+            word.setText(Strings.text(rival.leads() ? UiLine.RIVAL_LEADING
+                    : rival.out() ? UiLine.RIVAL_OUT : UiLine.RIVAL_BIDDING));
         }
     }
 

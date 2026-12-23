@@ -2,21 +2,18 @@ package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
-import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
-import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
@@ -63,7 +60,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.flow = flow;
         this.modals = modals;
 
-        gear = GameButton.icon(styles, Icons.SETTINGS, Strings.text(Strings.SETTINGS)).onTap(onSettings);
+        gear = GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
         purse = new Purse(styles);
         top.add(gear).left();
         top.add().expandX();
@@ -85,9 +82,9 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
             }
         });
         // Opening the stall skips the auction: the morning offers both, side by side (APP-FLOW §2.2; Phase 17).
-        skip = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.OPEN_STALL));
+        skip = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.OPEN_STALL));
         skip.onTap(() -> flow.open(skip));
-        close = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CLOSE_DAY));
+        close = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CLOSE_DAY));
         close.onTap(() -> flow.closeForTheDay(close));
         flow.attach(this);
     }
@@ -159,60 +156,30 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
      * the stall, it waits.
      */
     @Override
-    public void showCard(StallFlow.Card which) {
+    public void showCard(StallCardFlow.Card which) {
         if (which == null) {
             if (card != null) {
                 card = null;
                 hideCard();
             }
         } else if (getParent() != null && !step.kanakkuOpen()) {
-            card = cardOf(which);
+            card = StallCards.of(which, styles, platform, step, flow.cards());
             showCard(card);
-        }
-    }
-
-    private ModalCard cardOf(StallFlow.Card which) {
-        switch (which) {
-            case STARTER_LOT:
-                return StarterLotCard.of(styles, platform, step.starterLot(), flow);
-            case WAYS_OUT:
-                return LowCashCards.ways(styles, step.lowCash(), flow);
-            default:
-                return LowCashCards.terms(styles, step.lowCash(), flow);
         }
     }
 
     /** Back at the stall, with no card up: "Leave the game?" (F15 AC6; APP-FLOW §1.7). Stay is back's own. */
     public void askLeave() {
-        ModalCard leave = new ModalCard(styles, Strings.text(Strings.LEAVE_TITLE))
-                .line(Strings.text(saved() ? Strings.LEAVE_BODY : Strings.LEAVE_UNSAVED), Type.BODY,
-                        Palette.TEXT);
-        leave.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY))
-                .onTap(this::hideCard));
-        leave.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_GAME))
-                .onTap(() -> Gdx.app.exit()));
-        showCard(leave.onBack(this::hideCard).done());
+        showCard(StallCards.leave(styles, saved(), this::hideCard));
     }
 
     /** An empty slot: the items it can take, to choose one for it (F6 AC2, HE-7). Close is back's. */
     @Override
     public void emptySlot(int slot) {
-        Table items = new Table();
-        for (StallStep.Item item : step.canPutOn()) {
-            long id = item.itemId();
-            ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit());
-            items.add(new ListRow(styles, picture, Strings.text(item.itemLineId()), Strings.condition(item.condition()),
-                    () -> {
-                        hideCard();
-                        flow.putOnDisplay(id, slot, null);
-                    })).growX().row();
-        }
-        ScrollPane list = new ScrollPane(items);
-        list.setScrollingDisabled(true, false);
-        ModalCard choose = new ModalCard(styles, Strings.text(Strings.PUT_ON_DISPLAY)).content(list);
-        choose.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CLOSE))
-                .onTap(this::hideCard));
-        showCard(choose.onBack(this::hideCard).done());
+        showCard(StallCards.putOnDisplay(styles, platform, step.canPutOn(), itemId -> {
+            hideCard();
+            flow.putOnDisplay(itemId, slot, null);
+        }, this::hideCard));
     }
 
     /** A displayed item comes off at once: it can be put back, so nothing asks first (DESIGN §7). */
@@ -233,7 +200,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     @Override
     public void help() {
-        flow.help();
+        flow.cards().help();
     }
 
     @Override
@@ -243,26 +210,26 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     @Override
     public void starterLot() {
-        flow.starterLot();
+        flow.cards().starterLot();
     }
 
     /** The panel by the day's phase: the morning's line and "Open the stall"; "Close for the day"; the evening. */
     private void showPanel(StallStep at) {
         panel.clearChildren();
         if (at.morning() && at.auctionAvailable()) {
-            panel.add(line(Strings.text(Strings.MORNING_AUCTION), Type.BODY)).growX().left().row();
-            primary.setText(Strings.text(Strings.GO_TO_AUCTION));
+            panel.add(line(Strings.text(UiLine.MORNING_AUCTION), Type.BODY)).growX().left().row();
+            primary.setText(Strings.text(UiLine.GO_TO_AUCTION));
             panel.add(new ActionRow(false).button(skip).button(primary)).growX().padTop(Space.S16);
         } else if (at.morning()) {
-            panel.add(line(Strings.text(at.auctionDone() ? Strings.AUCTION_DONE : Strings.MORNING), Type.BODY))
+            panel.add(line(Strings.text(at.auctionDone() ? UiLine.AUCTION_DONE : UiLine.MORNING), Type.BODY))
                     .growX().left().row();
-            primary.setText(Strings.text(Strings.OPEN_STALL));
+            primary.setText(Strings.text(UiLine.OPEN_STALL));
             panel.add(new ActionRow(false).button(primary)).growX().padTop(Space.S16);
         } else if (at.evening()) {
             // The kanakku has been seen, and the next day waits for the player (F6 AC7; Phase 19).
-            panel.add(line(Strings.count(Strings.DAY_DONE, at.dayNumber()), Type.TITLE)).growX().left().row();
-            panel.add(line(Strings.text(Strings.EVENING), Type.BODY)).growX().left().padTop(Space.S8).row();
-            primary.setText(Strings.count(Strings.START_DAY, at.dayNumber() + 1L));
+            panel.add(line(Strings.count(UiLine.DAY_DONE, at.dayNumber()), Type.TITLE)).growX().left().row();
+            panel.add(line(Strings.text(UiLine.EVENING), Type.BODY)).growX().left().padTop(Space.S8).row();
+            primary.setText(Strings.count(UiLine.START_DAY, at.dayNumber() + 1L));
             panel.add(new ActionRow(false).button(primary)).growX().padTop(Space.S16);
         } else {
             panel.add(new ActionRow(true).button(close)).growX();

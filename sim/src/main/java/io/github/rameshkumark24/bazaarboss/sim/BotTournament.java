@@ -4,7 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.game.Habit;
 import io.github.rameshkumark24.bazaarboss.logic.game.HabitMatch;
 import io.github.rameshkumark24.bazaarboss.logic.game.Habits;
@@ -47,7 +47,7 @@ public final class BotTournament {
             personalities.add(type.personalityId());
         }
         TournamentResult result = new TournamentResult(Habits.ALL, personalities);
-        Tuning.Reputation reputation = pack.tuning().reputation();
+        ReputationTuning reputation = pack.tuning().reputation();
         for (CustomerTypeDef type : pack.customerTypes()) {
             PersonalityDef personality = pack.personality(type.personalityId());
             for (Direction direction : directions(type)) {

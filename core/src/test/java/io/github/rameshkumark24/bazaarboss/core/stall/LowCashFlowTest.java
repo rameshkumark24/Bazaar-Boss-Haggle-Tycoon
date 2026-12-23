@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
-import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow.Card;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallCardFlow.Card;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Evenings;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
@@ -54,14 +54,14 @@ class LowCashFlowTest {
     void f11_goingBrokeOpensTheWaysOutOnce_andTheButtonBringsThemBack() {
         broke(320);
         assertEquals(Card.WAYS_OUT, display.card);
-        stall.closeCard();
+        stall.cards().close();
         assertNull(display.card);
         assertNotNull(display.rendered.lowCash(), "still broke, so Periyappa can help stays on the stall");
         stall.startNextDay("start");
         committed();
         assertTrue(display.rendered.morning());
         assertNull(display.card, "it doesn't open by itself again: it never nags");
-        stall.help();
+        stall.cards().help();
         assertEquals(Card.WAYS_OUT, display.card);
     }
 
@@ -70,11 +70,11 @@ class LowCashFlowTest {
     void f11_theTermsComeFirst_andCancelGoesBackToTheWaysOut() {
         broke(320);
         int before = commits.size();
-        stall.takeLoan("take");
+        stall.cards().takeLoan("take");
         assertEquals(before, commits.size(), "nothing is borrowed from the first card");
-        stall.loanTerms();
+        stall.cards().loanTerms();
         assertEquals(Card.LOAN_TERMS, display.card);
-        stall.closeCard();
+        stall.cards().close();
         assertEquals(Card.WAYS_OUT, display.card);
         assertEquals(before, commits.size());
         assertEquals(320, display.rendered.cash());
@@ -84,10 +84,10 @@ class LowCashFlowTest {
     @Test
     void f11_takingTheLoan_addsItsCashOnce() {
         broke(320);
-        stall.loanTerms();
+        stall.cards().loanTerms();
         int before = commits.size();
-        stall.takeLoan("take");
-        stall.takeLoan("take");
+        stall.cards().takeLoan("take");
+        stall.cards().takeLoan("take");
         assertEquals(before + 1, commits.size());
         assertTrue(display.busy);
         assertEquals(Card.LOAN_TERMS, display.card, "it stays until the loan is saved");
@@ -106,15 +106,15 @@ class LowCashFlowTest {
         broke(320);
         assertEquals("Tomorrow’s sellers bring things you can afford.",
                 LowCashCards.cheapDayLine(display.rendered.lowCash()));
-        stall.cheapSellerDay();
+        stall.cards().cheapSellerDay();
         assertNull(display.card);
         committed();
         assertEquals("ui_cheap_notice_tomorrow", display.rendered.noticeLineId());
         assertNull(display.card, "still broke, but they've already chosen");
         assertEquals("It’s tomorrow.", LowCashCards.cheapDayLine(display.rendered.lowCash()));
         int before = commits.size();
-        stall.help();
-        stall.cheapSellerDay();
+        stall.cards().help();
+        stall.cards().cheapSellerDay();
         assertEquals(before, commits.size(), "it's set once");
     }
 
@@ -132,7 +132,7 @@ class LowCashFlowTest {
     @Test
     void f11_scrapSomething_opensTheGodown() {
         broke(320);
-        stall.scrapSomething();
+        stall.cards().scrapSomething();
         assertNull(display.card);
         assertEquals(1, godowns);
     }
@@ -141,7 +141,7 @@ class LowCashFlowTest {
     @Test
     void aRebuiltScreenShowsTheSameCard() {
         broke(320);
-        stall.loanTerms();
+        stall.cards().loanTerms();
         FakeDisplay rebuilt = new FakeDisplay();
         stall.attach(rebuilt);
         assertEquals(Card.LOAN_TERMS, rebuilt.card);

@@ -236,7 +236,7 @@ class StallFlowTest {
         }
 
         @Override
-        public void showCard(StallFlow.Card card) {
+        public void showCard(StallCardFlow.Card card) {
             assertNull(card, "nobody in these games is broke");
         }
 

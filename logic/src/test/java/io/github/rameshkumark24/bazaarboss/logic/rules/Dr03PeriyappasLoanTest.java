@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.Floor;
 import io.github.rameshkumark24.bazaarboss.logic.player.Loan;
@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class Dr03PeriyappasLoanTest {
 
     /** The tuning file's own shape, with numbers easy to check by hand. */
-    private static final Tuning.Floor NUMBERS = new Tuning.Floor(500, 1_000, 2_000);
+    private static final FloorTuning NUMBERS = new FloorTuning(500, 1_000, 2_000);
 
     private static PlayerState player(long cash, Loan loan) {
         return new PlayerState(cash, 50, "stall", 4, 6_000, true, loan);

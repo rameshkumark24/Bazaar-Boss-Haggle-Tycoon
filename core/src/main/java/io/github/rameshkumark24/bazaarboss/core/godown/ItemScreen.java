@@ -8,6 +8,7 @@ import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ClueList;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
@@ -52,9 +53,9 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
     public ItemScreen(Styles styles, ItemFlow flow, PlatformServices platform) {
         super(styles);
         this.flow = flow;
-        up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(flow::close);
+        up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(flow::close);
         top.add(up).left();
-        top.add(new DfLabel(styles, Strings.text(Strings.INSPECT), Type.TITLE, Palette.TEXT)).left()
+        top.add(new DfLabel(styles, Strings.text(UiLine.INSPECT), Type.TITLE, Palette.TEXT)).left()
                 .padLeft(Space.S8).expandX();
 
         picture = new ItemPicture(styles, platform, ItemPicture.LARGE);
@@ -78,7 +79,7 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
         middle(middle);
 
         cost = wrapped(Type.BODY, Palette.TEXT);
-        look = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LOOK_CLOSER));
+        look = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.LOOK_CLOSER));
         look.onTap(() -> {
             if (moreToFind) {
                 flow.look(look);
@@ -113,21 +114,21 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
         picture.show(inspect.artKit());
         name.setText(Strings.text(inspect.itemLineId()));
         condition.setText(Strings.condition(inspect.condition()));
-        paid.setText(Strings.price(Strings.PAID_FOR_IT, step.item().paid()));
+        paid.setText(Strings.price(UiLine.PAID_FOR_IT, step.item().paid()));
         // Nothing says fake until a found clue gives it away (F4); then its worth is its scrap value.
         if (inspect.knownFake()) {
-            fake.setText(Strings.price(Strings.FAKE, step.item().scrapValue()));
+            fake.setText(Strings.price(UiLine.FAKE, step.item().scrapValue()));
             fakeRow.setActor(fake).padTop(Space.S8);
         } else {
             fake.setText("");
             fakeRow.clearActor();
             fakeRow.padTop(0);
         }
-        item.showPrice(Strings.text(inspect.knownFake() ? Strings.SCRAP_VALUE : Strings.MARKET_PRICE),
+        item.showPrice(Strings.text(inspect.knownFake() ? UiLine.SCRAP_VALUE : UiLine.MARKET_PRICE),
                 step.marketPrice());
         clues.show(inspect);
-        cost.setText(Strings.text(moreToFind ? Strings.LOOK_FREE : Strings.ALL_CHECKED));
-        look.setText(Strings.text(moreToFind ? Strings.LOOK_CLOSER : flow.backLineId()));
+        cost.setText(Strings.text(moreToFind ? UiLine.LOOK_FREE : UiLine.ALL_CHECKED));
+        look.setText(Strings.text(moreToFind ? UiLine.LOOK_CLOSER : flow.backLineId()));
         invalidate();
     }
 

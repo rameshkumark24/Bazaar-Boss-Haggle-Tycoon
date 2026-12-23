@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.haggle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
@@ -36,7 +37,7 @@ final class OfferHistory extends Table {
         this.styles = styles;
         this.flow = flow;
         top().left();
-        earlier = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.EARLIER_OFFERS))
+        earlier = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.EARLIER_OFFERS))
                 .onTap(this::expand);
     }
 
@@ -115,8 +116,8 @@ final class OfferHistory extends Table {
     /** Whose price it was: "He asked" and "You offered" when buying; "He offered" and "You asked" when selling. */
     static String rowId(HaggleView haggle, boolean byPlayer) {
         if (byPlayer) {
-            return haggle.buying() ? Strings.YOU_OFFERED : Strings.YOU_ASKED;
+            return haggle.buying() ? UiLine.YOU_OFFERED : UiLine.YOU_ASKED;
         }
-        return haggle.aboutCustomer(haggle.buying() ? Strings.ASKED : Strings.OFFERED);
+        return haggle.aboutCustomer(haggle.buying() ? UiLine.ASKED : UiLine.OFFERED);
     }
 }

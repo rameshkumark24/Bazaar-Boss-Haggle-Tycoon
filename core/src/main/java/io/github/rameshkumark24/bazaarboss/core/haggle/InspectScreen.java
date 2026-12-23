@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ClueList;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
@@ -70,9 +71,9 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         this.modals = modals;
         pauseCard = new PauseCard(styles, flow, modals, onSettings);
 
-        up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(flow::closeInspect);
+        up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(flow::closeInspect);
         top.add(up).left();
-        top.add(new DfLabel(styles, Strings.text(Strings.INSPECT), Type.TITLE, Palette.TEXT)).left()
+        top.add(new DfLabel(styles, Strings.text(UiLine.INSPECT), Type.TITLE, Palette.TEXT)).left()
                 .padLeft(Space.S8).expandX();
 
         picture = new ItemPicture(styles, platform, ItemPicture.LARGE);
@@ -96,7 +97,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
         patience = new PatienceMeter(styles);
         cost = wrapped(new DfLabel(styles, "", Type.BODY, Palette.TEXT));
-        look = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LOOK_CLOSER));
+        look = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.LOOK_CLOSER));
         look.onTap(this::lookOrBack);
         panel.add(patience).growX().left().row();
         panel.add(cost).growX().left().padTop(Space.S8).row();
@@ -138,7 +139,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         condition.setText(Strings.condition(inspect.condition()));
         // Nothing says fake until a found clue gives it away (F4); then its worth is its scrap value.
         if (inspect.knownFake()) {
-            fake.setText(Strings.price(Strings.FAKE, view.marketPrice()));
+            fake.setText(Strings.price(UiLine.FAKE, view.marketPrice()));
             fakeRow.setActor(fake).padTop(Space.S8);
         } else {
             fake.setText("");
@@ -149,7 +150,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         clues.show(inspect);
         patience.show(view.patience(), view.patienceMax());
         cost.setText(Strings.text(costLineId(view)));
-        look.setText(Strings.text(inspect.moreToFind() ? Strings.LOOK_CLOSER : Strings.BACK_TO_HAGGLE));
+        look.setText(Strings.text(inspect.moreToFind() ? UiLine.LOOK_CLOSER : UiLine.BACK_TO_HAGGLE));
         applyControls();
         invalidate();
     }
@@ -160,9 +161,9 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
      */
     static String costLineId(HaggleView haggle) {
         if (!haggle.inspect().moreToFind()) {
-            return Strings.ALL_CHECKED;
+            return UiLine.ALL_CHECKED;
         }
-        return haggle.aboutCustomer(haggle.lookEndsHaggle() ? Strings.LOOK_LAST : Strings.LOOK_COSTS);
+        return haggle.aboutCustomer(haggle.lookEndsHaggle() ? UiLine.LOOK_LAST : UiLine.LOOK_COSTS);
     }
 
     private void lookOrBack() {

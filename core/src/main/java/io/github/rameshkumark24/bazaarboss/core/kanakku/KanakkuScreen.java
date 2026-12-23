@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
@@ -55,7 +56,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
         purse = new Purse(styles);
         // As tall as a bar with an icon button, so the cash stays where every other screen has it.
         top.add().height(Space.S48);
-        top.add(new DfLabel(styles, Strings.text(Strings.KANAKKU), Type.TITLE, Palette.TEXT)).left().expandX();
+        top.add(new DfLabel(styles, Strings.text(UiLine.KANAKKU), Type.TITLE, Palette.TEXT)).left().expandX();
         top.add(purse).right();
         Table middle = new Table();
         middle.top().left();
@@ -67,11 +68,11 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
         middle(middle);
         teaser = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
         teaser.setWrap(true, Align.left);
-        next = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CONTINUE));
+        next = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE));
         next.onTap(() -> flow.next(next));
-        later = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CONTINUE));
+        later = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CONTINUE));
         later.onTap(() -> flow.next(later));
-        upgrade = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.UPGRADE));
+        upgrade = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.UPGRADE));
         upgrade.onTap(() -> flow.upgrade(upgrade));
         panel.add(teaser).growX().left().row();
         panel.add(actions).growX().padTop(Space.S16);
@@ -152,15 +153,15 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
      * one button is back's too. The shop link of F21 joins it in Phase 37.
      */
     private ModalCard tierUpCard(TierUpView tierUp) {
-        ModalCard made = new ModalCard(styles, Strings.text(Strings.TIER_UP))
-                .line(Strings.of(Strings.TIER_UP_SLOTS, tierUp.slotsBefore(), tierUp.slotsNow()), Type.BODY,
+        ModalCard made = new ModalCard(styles, Strings.text(UiLine.TIER_UP))
+                .line(Strings.of(UiLine.TIER_UP_SLOTS, tierUp.slotsBefore(), tierUp.slotsNow()), Type.BODY,
                         Palette.TEXT);
         GoalView goal = flow.shown().goal();
         if (goal.kind() == GoalView.Kind.FIND_ALL) {
-            made.line(Strings.fill(Strings.text(Strings.TIER_UP_GOAL), "total", Long.toString(goal.target())),
+            made.line(Strings.fill(Strings.text(UiLine.TIER_UP_GOAL), "total", Long.toString(goal.target())),
                     Type.BODY, Palette.TEXT);
         }
-        GameButton action = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CONTINUE));
+        GameButton action = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE));
         action.setName(ACTION);
         action.onTap(() -> flow.dismissTierUp(action));
         return made.action(action).onBack(() -> flow.dismissTierUp(action)).done();

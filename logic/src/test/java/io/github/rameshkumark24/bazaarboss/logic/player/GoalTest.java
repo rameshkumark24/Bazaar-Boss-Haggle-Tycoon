@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.GoalTuning;
 import org.junit.jupiter.api.Test;
 
 /** The goal bar (PRD F7; Phase 12a): Periyappa's head start once, then only a sale's profit fills it. */
 class GoalTest {
 
-    private static final Tuning.Goal NUMBERS = new Tuning.Goal(25_000, 2_000);
+    private static final GoalTuning NUMBERS = new GoalTuning(25_000, 2_000);
 
     @Test
     void theGiftIsItsShareOfTheTarget_givenOnce() {

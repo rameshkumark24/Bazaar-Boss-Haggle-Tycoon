@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveCodec;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFormat;
@@ -237,6 +238,14 @@ public final class Game {
 
     boolean isCurrent(TurnRef seen) {
         return seen != null && seen.value() == turn;
+    }
+
+    /**
+     * Why a command given at the stall can't run, or null when it can: the screen showed an older turn (IN-1), or the
+     * game isn't at the stall. What else the command needs is its own to check.
+     */
+    Rejected refuseAtStall(TurnRef seen) {
+        return !isCurrent(seen) ? Rejected.STALE_TURN : atStall() ? null : Rejected.NOT_AVAILABLE;
     }
 
     /** What the haggle's screen and the stall show now. */

@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.haggle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
@@ -39,8 +40,8 @@ final class Cards {
      */
     static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue) {
         DealResult deal = step.deal();
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.DEAL_DONE))
-                .line(Strings.fill(Strings.price(deal.bought() ? Strings.YOU_PAID : Strings.YOU_SOLD, deal.price()),
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE))
+                .line(Strings.fill(Strings.price(deal.bought() ? UiLine.YOU_PAID : UiLine.YOU_SOLD, deal.price()),
                         "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
         if (!deal.bought()) {
             long profit = deal.profit();
@@ -57,10 +58,10 @@ final class Cards {
             card.line(reputation, Type.BODY, Palette.TEXT);
         }
         card.line(Strings.price(deal.verdictLineId(), deal.verdictPrice()), Type.BODY, Palette.TEXT_MUTED)
-                .line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+                .line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
         next(card, step);
         hint(styles, card, step.hintId());
-        return finish(styles, card, Strings.CONTINUE, onContinue);
+        return finish(styles, card, UiLine.CONTINUE, onContinue);
     }
 
     /**
@@ -95,11 +96,11 @@ final class Cards {
     /** The same, for a fake the player had found out ({@code knownFake}), against its scrap value. */
     static String marketLine(boolean bought, long gain, boolean knownFake) {
         if (gain == 0) {
-            return Strings.text(knownFake ? Strings.AT_SCRAP : Strings.AT_MARKET);
+            return Strings.text(knownFake ? UiLine.AT_SCRAP : UiLine.AT_MARKET);
         }
         boolean below = bought == gain > 0;
-        String id = knownFake ? (below ? Strings.BELOW_SCRAP : Strings.ABOVE_SCRAP)
-                : (below ? Strings.BELOW_MARKET : Strings.ABOVE_MARKET);
+        String id = knownFake ? (below ? UiLine.BELOW_SCRAP : UiLine.ABOVE_SCRAP)
+                : (below ? UiLine.BELOW_MARKET : UiLine.ABOVE_MARKET);
         return Strings.price(id, Math.abs(gain));
     }
 
@@ -116,9 +117,9 @@ final class Cards {
      */
     static String nextLine(NextCustomerView next) {
         if (next == null) {
-            return Strings.text(Strings.NEXT_DAY_OVER);
+            return Strings.text(UiLine.NEXT_DAY_OVER);
         }
-        return Strings.fill(Strings.text(next.selling() ? Strings.NEXT_SELLING : Strings.NEXT_BUYING), "customer",
+        return Strings.fill(Strings.text(next.selling() ? UiLine.NEXT_SELLING : UiLine.NEXT_BUYING), "customer",
                 Strings.text(next.customerLineId()));
     }
 
@@ -127,7 +128,7 @@ final class Cards {
      * change, with its reason: bad faith shows here too (F8 AC1). The result hands over the customer's own row.
      */
     static ModalCard lesson(Styles styles, HaggleStep step, Runnable onContinue) {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.NO_DEAL))
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_DEAL))
                 .line(Strings.text(step.walkedAway().lessonLineId()), Type.BODY, Palette.TEXT);
         String reputation = reputationLine(step.walkedAway().reputationDelta(),
                 step.walkedAway().reputationReasonId());
@@ -136,7 +137,7 @@ final class Cards {
         }
         next(card, step);
         hint(styles, card, step.hintId());
-        return finish(styles, card, Strings.CONTINUE, onContinue);
+        return finish(styles, card, UiLine.CONTINUE, onContinue);
     }
 
     /** "+₹80 profit" or "−₹365 loss": the word always comes with the colour (DESIGN §2.3, rule 2). */
@@ -146,8 +147,8 @@ final class Cards {
 
     /** "₹84 went to Periyappa's loan. ₹556 still to pay back.", or that it's all paid back (DR3; Phase 20). */
     static String loanLine(long repaid, long left) {
-        return Strings.price(Strings.LOAN_REPAID, repaid) + " "
-                + (left > 0 ? Strings.price(Strings.LOAN_STILL, left) : Strings.text(Strings.LOAN_CLEARED));
+        return Strings.price(UiLine.LOAN_REPAID, repaid) + " "
+                + (left > 0 ? Strings.price(UiLine.LOAN_STILL, left) : Strings.text(UiLine.LOAN_CLEARED));
     }
 
     /** "−3 reputation: lowballed a collector.", or null when reputation didn't move (F8 AC1). */
@@ -160,16 +161,16 @@ final class Cards {
      * "Pause (Resume · Settings)"). Back is Resume.
      */
     static ModalCard pause(Styles styles, HaggleView haggle, boolean saved, Runnable onResume, Runnable onSettings) {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.PAUSED))
                 .line(Strings.text(haggle.aboutCustomer(pauseBodyId(saved))), Type.BODY, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.SETTINGS))
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.SETTINGS))
                 .onTap(onSettings));
-        return finish(styles, card, Strings.RESUME, onResume);
+        return finish(styles, card, UiLine.RESUME, onResume);
     }
 
     /** The Pause card's line: it says the haggle is saved only when it is (F15 AC4). */
     static String pauseBodyId(boolean saved) {
-        return saved ? Strings.PAUSED_BODY : Strings.PAUSED_UNSAVED_BODY;
+        return saved ? UiLine.PAUSED_BODY : UiLine.PAUSED_UNSAVED_BODY;
     }
 
     private static ModalCard finish(Styles styles, ModalCard card, String actionId, Runnable action) {

@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
@@ -57,7 +58,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         this.flow = flow;
         this.modals = modals;
         this.onSettings = onSettings;
-        pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
+        pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(UiLine.PAUSE)).onTap(flow::pause);
         purse = new Purse(styles);
         top.add(pause).left();
         top.add().expandX();
@@ -66,7 +67,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         middle(content);
         panelLine = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
         panelLine.setWrap(true, Align.left);
-        leave = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.LEAVE)).onTap(flow::askLeave);
+        leave = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.LEAVE)).onTap(flow::askLeave);
         panel.add(panelLine).growX().left().row();
         panel.add(actions).growX().padTop(Space.S16);
         flow.attach(this);
@@ -118,7 +119,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         AuctionView view = now.auction();
         content.show(view, pauseUp || leaveUp);
         showBids(view);
-        panelLine.setText(view.peeking() ? Strings.text(Strings.BIDDING_OPENS) : "");
+        panelLine.setText(view.peeking() ? Strings.text(UiLine.BIDDING_OPENS) : "");
         applyControls();
         invalidate();
     }
@@ -202,15 +203,15 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     /** "Bid ₹1,400", or why it can't: "You lead", "Not enough cash", "Godown full" (DR17, HE-4, HE-8). */
     static String bidLabel(AuctionView.Bid bid) {
         if (bid.refusal() == Rejected.LEADING) {
-            return Strings.text(Strings.YOU_LEAD);
+            return Strings.text(UiLine.YOU_LEAD);
         }
         if (bid.refusal() == Rejected.OVER_CASH) {
-            return Strings.text(Strings.NOT_ENOUGH_CASH);
+            return Strings.text(UiLine.NOT_ENOUGH_CASH);
         }
         if (bid.refusal() == Rejected.GODOWN_FULL) {
-            return Strings.text(Strings.GODOWN_FULL);
+            return Strings.text(UiLine.GODOWN_FULL);
         }
-        return Strings.price(Strings.BID, bid.amount());
+        return Strings.price(UiLine.BID, bid.amount());
     }
 
     /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */

@@ -32,7 +32,7 @@ class StringsTest {
     @Test
     void everyWordTheUiUsesHasItsRowOrItsPair() throws IllegalAccessException {
         Map<String, String> english = Content.table(Voice.ENGLISH);
-        List<String> ids = constants(Strings.class);
+        List<String> ids = constants(UiLine.class);
         assertFalse(ids.isEmpty());
         for (String id : ids) {
             boolean pair = english.containsKey(id + ".m") && english.containsKey(id + ".f");
@@ -47,7 +47,7 @@ class StringsTest {
         assertEquals("Woh ₹380 mein de deta.", Strings.price(LineId.VERDICT_BUY + ".m", 380));
         assertEquals("Woh ₹380 mein de deti.", Strings.price(LineId.VERDICT_BUY + ".f", 380));
         // The game's own words are English in every voice (F13).
-        assertEquals("Walk away", Strings.text(Strings.WALK_AWAY));
+        assertEquals("Walk away", Strings.text(UiLine.WALK_AWAY));
         Content.useVoice(Voice.TANGLISH);
         assertEquals("₹380-ku kuduthiruppaanga.", Strings.price(LineId.VERDICT_BUY + ".f", 380));
     }
@@ -73,10 +73,10 @@ class StringsTest {
 
     @Test
     void pricesComeWithTheRupeeAndIndianGrouping() {
-        assertEquals("Offer ₹1,25,000", Strings.price(Strings.OFFER, 125_000));
+        assertEquals("Offer ₹1,25,000", Strings.price(UiLine.OFFER, 125_000));
         assertEquals("He’d have taken ₹380.", Strings.price(LineId.VERDICT_BUY + ".m", 380));
         assertEquals("She’d have taken ₹380.", Strings.price(LineId.VERDICT_BUY + ".f", 380));
-        assertEquals("3 left", Strings.count(Strings.PATIENCE_LEFT, 3));
+        assertEquals("3 left", Strings.count(UiLine.PATIENCE_LEFT, 3));
     }
 
     @Test

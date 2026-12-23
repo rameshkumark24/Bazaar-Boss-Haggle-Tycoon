@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.AppVersions;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
@@ -48,23 +49,23 @@ final class NewerSaveScreen extends WidgetGroup implements ScreenRouter.Screen {
     }
 
     private void showBlock() {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.NEWER_SAVE_TITLE))
-                .line(Strings.text(Strings.NEWER_SAVE), Type.BODY, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.WRITE_TO_US))
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NEWER_SAVE_TITLE))
+                .line(Strings.text(UiLine.NEWER_SAVE), Type.BODY, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.WRITE_TO_US))
                 .onTap(this::writeToUs));
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.UPDATE_ON_PLAY))
+        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.UPDATE_ON_PLAY))
                 .onTap(this::updateOnPlay));
         layer.show(card.onBack(() -> Gdx.app.exit()).done());
     }
 
     private void updateOnPlay() {
         platform.openUrl(Contact.PLAY_APP, () -> platform.openUrl(Contact.PLAY_WEB,
-                () -> showAddress(Strings.NO_PLAY_TITLE, Strings.NO_PLAY, Contact.PLAY_WEB)));
+                () -> showAddress(UiLine.NO_PLAY_TITLE, UiLine.NO_PLAY, Contact.PLAY_WEB)));
     }
 
     private void writeToUs() {
         platform.composeEmail(Contact.EMAIL, SUBJECT, body(platform.versions(), found),
-                () -> showAddress(Strings.NO_EMAIL_TITLE, Strings.NO_EMAIL, Contact.EMAIL));
+                () -> showAddress(UiLine.NO_EMAIL_TITLE, UiLine.NO_EMAIL, Contact.EMAIL));
     }
 
     /** No app took it: the address, to use on another device. Close, and back, come back to the block. */
@@ -73,7 +74,7 @@ final class NewerSaveScreen extends WidgetGroup implements ScreenRouter.Screen {
         ModalCard card = new ModalCard(styles, Strings.text(titleId))
                 .line(Strings.text(bodyId), Type.BODY, Palette.TEXT)
                 .line(address, Type.LABEL, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CLOSE)).onTap(close));
+        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CLOSE)).onTap(close));
         layer.show(card.onBack(close).done());
         Gdx.graphics.requestRendering();
     }

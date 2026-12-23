@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
@@ -61,10 +62,10 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         this.flow = flow;
         this.platform = platform;
         this.modals = modals;
-        up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(flow::close);
+        up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(flow::close);
         purse = new Purse(styles);
         top.add(up).left();
-        top.add(new DfLabel(styles, Strings.text(Strings.GODOWN), Type.TITLE, Palette.TEXT)).left().padLeft(Space.S8)
+        top.add(new DfLabel(styles, Strings.text(UiLine.GODOWN), Type.TITLE, Palette.TEXT)).left().padLeft(Space.S8)
                 .expandX();
         top.add(purse).right();
 
@@ -112,11 +113,11 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         way = null;
         if (godown.empty()) {
             // "Empty" wins over "filtered" (EF-2): the way to fill it, and nothing to filter.
-            showEmpty(new SackPicture(styles, platform).show(0, 1), Strings.text(Strings.GODOWN_EMPTY),
-                    Strings.text(Strings.GODOWN_EMPTY_BODY), Strings.BACK_TO_STALL, flow::close);
+            showEmpty(new SackPicture(styles, platform).show(0, 1), Strings.text(UiLine.GODOWN_EMPTY),
+                    Strings.text(UiLine.GODOWN_EMPTY_BODY), UiLine.BACK_TO_STALL, flow::close);
         } else if (godown.filteredToNothing()) {
-            showEmpty(null, Strings.text(Strings.NO_MATCH),
-                    Strings.items(Strings.NO_MATCH_ONE, Strings.NO_MATCH_SOME, godown.held()), Strings.CLEAR_FILTER,
+            showEmpty(null, Strings.text(UiLine.NO_MATCH),
+                    Strings.items(UiLine.NO_MATCH_ONE, UiLine.NO_MATCH_SOME, godown.held()), UiLine.CLEAR_FILTER,
                     () -> flow.filterBy(null));
         } else {
             for (OwnedItemView item : godown.items()) {
@@ -178,7 +179,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         counts.add(line(Strings.found(godown.found(), godown.foundOf()), Type.CAPTION, Palette.TEXT_MUTED)).growX()
                 .left().padTop(Space.S4).row();
         if (godown.full()) {
-            counts.add(line(Strings.text(Strings.MAKE_ROOM), Type.BODY, Palette.TEXT)).growX().left()
+            counts.add(line(Strings.text(UiLine.MAKE_ROOM), Type.BODY, Palette.TEXT)).growX().left()
                     .padTop(Space.S8).row();
         }
     }
@@ -187,14 +188,14 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     private ListRow row(OwnedItemView item) {
         ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit());
         ListRow row = new ListRow(styles, picture, Strings.text(item.itemLineId()), Strings.condition(item.condition()),
-                () -> flow.choose(item)).end(Strings.price(Strings.PAID, item.paid()));
+                () -> flow.choose(item)).end(Strings.price(UiLine.PAID, item.paid()));
         if (item.knownFake()) {
-            row.note(Strings.price(Strings.FAKE, item.scrapValue()));
+            row.note(Strings.price(UiLine.FAKE, item.scrapValue()));
         }
         if (item.reserved()) {
-            row.note(Strings.text(Strings.SLOT_SPOKEN_FOR));
+            row.note(Strings.text(UiLine.SLOT_SPOKEN_FOR));
         } else if (item.onDisplay()) {
-            row.note(Strings.text(Strings.DISPLAY));
+            row.note(Strings.text(UiLine.DISPLAY));
         }
         return row;
     }

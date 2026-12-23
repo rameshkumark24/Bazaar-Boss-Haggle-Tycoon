@@ -4,18 +4,23 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ComeBackTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
+import io.github.rameshkumark24.bazaarboss.logic.content.GoalTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
 import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
@@ -91,57 +96,50 @@ public final class ContentPackReader {
     public static ContentPack read(String packJson) throws ContentFormatException {
         try {
             JsonFields pack = JsonFields.of(parse(packJson, "pack.json"), "pack", PACK_KEYS);
-            List<CategoryDef> categories = new ArrayList<>();
-            for (JsonValue category = pack.array("categories").child(); category != null; category = category.next()) {
-                categories.add(category(category));
-            }
-            List<ClueDef> clues = new ArrayList<>();
+            List<CategoryDef> categories = list(pack, "categories", ContentPackReader::category);
             Map<String, ClueDef> cluesById = new HashMap<>();
-            for (JsonValue clue = pack.array("clues").child(); clue != null; clue = clue.next()) {
-                ClueDef def = clue(clue);
-                if (cluesById.put(def.id(), def) != null) {
-                    throw new ContentFormatException("two clues share the id " + def.id());
-                }
-                clues.add(def);
-            }
-            List<ItemDef> items = new ArrayList<>();
-            for (JsonValue item = pack.array("items").child(); item != null; item = item.next()) {
-                items.add(item(item, cluesById));
-            }
-            List<PersonalityDef> personalities = new ArrayList<>();
-            for (JsonValue personality = pack.array("personalities").child(); personality != null;
-                    personality = personality.next()) {
-                personalities.add(personality(personality));
-            }
-            List<CustomerTypeDef> types = new ArrayList<>();
-            for (JsonValue type = pack.array("customerTypes").child(); type != null; type = type.next()) {
-                types.add(customerType(type));
-            }
-            List<RivalDef> rivals = new ArrayList<>();
-            for (JsonValue rival = pack.array("rivals").child(); rival != null; rival = rival.next()) {
-                rivals.add(rival(rival));
-            }
-            List<TeaserDef> teasers = new ArrayList<>();
-            for (JsonValue teaser = pack.array("teasers").child(); teaser != null; teaser = teaser.next()) {
-                teasers.add(teaser(teaser));
-            }
-            List<SpecialDef> specials = new ArrayList<>();
-            for (JsonValue special = pack.array("specials").child(); special != null; special = special.next()) {
-                specials.add(special(special));
-            }
-            List<RegularDef> regulars = new ArrayList<>();
-            for (JsonValue regular = pack.array("regulars").child(); regular != null; regular = regular.next()) {
-                regulars.add(regular(regular));
-            }
-            return new ContentPack(pack.intValue("contentVersion"), categories, clues, items, personalities, types,
-                    rivals, teasers, specials, regulars, steps(pack.array("bazaarSteps")),
-                    tuning(pack.object("tuning")));
+            List<ClueDef> clues = clues(pack, cluesById);
+            return new ContentPack(pack.intValue("contentVersion"), categories, clues,
+                    list(pack, "items", item -> item(item, cluesById)),
+                    list(pack, "personalities", ContentPackReader::personality),
+                    list(pack, "customerTypes", ContentPackReader::customerType),
+                    list(pack, "rivals", ContentPackReader::rival),
+                    list(pack, "teasers", ContentPackReader::teaser),
+                    list(pack, "specials", ContentPackReader::special),
+                    list(pack, "regulars", ContentPackReader::regular),
+                    steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
         } catch (SaveFormatException e) {
             throw new ContentFormatException(e.getMessage(), e);
         } catch (IllegalArgumentException e) {
             // The domain's own checks: a range, a reference, a duplicate. Content is data, so it's reported.
             throw new ContentFormatException(e.getMessage(), e);
         }
+    }
+
+    /** How one entry of a list is read. */
+    private interface EntryReader<T> {
+        T read(JsonValue entry) throws SaveFormatException;
+    }
+
+    /** One of the pack's lists, in its own order. */
+    private static <T> List<T> list(JsonFields pack, String key, EntryReader<T> reader) throws SaveFormatException {
+        List<T> entries = new ArrayList<>();
+        for (JsonValue entry = pack.array(key).child(); entry != null; entry = entry.next()) {
+            entries.add(reader.read(entry));
+        }
+        return entries;
+    }
+
+    /** The clues, by ID too: the items name theirs. */
+    private static List<ClueDef> clues(JsonFields pack, Map<String, ClueDef> byId)
+            throws SaveFormatException, ContentFormatException {
+        List<ClueDef> clues = list(pack, "clues", ContentPackReader::clue);
+        for (ClueDef clue : clues) {
+            if (byId.put(clue.id(), clue) != null) {
+                throw new ContentFormatException("two clues share the id " + clue.id());
+            }
+        }
+        return clues;
     }
 
     /**
@@ -336,19 +334,19 @@ public final class ContentPackReader {
         return withWhere("tuning", () -> new Tuning(tuning.longValue("startingCash"), conditionBp,
                 tuning.intValue("scrapMarginBp"), tuning.intValue("bohniBp"), tuning.intValue("walkAwaySpreadBp"),
                 rarityWeights, tuning.intValue("godownLimit"),
-                new Tuning.Reputation(reputation.intValue("start"), reputation.intValue("fairDeal"),
+                new ReputationTuning(reputation.intValue("start"), reputation.intValue("fairDeal"),
                         reputation.intValue("badFaith"), reputation.intValue("patienceStep"),
                         reputation.intValue("markupSwingBp")),
-                new Tuning.Goal(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp")),
-                new Tuning.Stall(stall.intValue("displaySlots"), stall.intValue("shopDisplaySlots"),
+                new GoalTuning(goal.longValue("shopTarget"), goal.intValue("giftHeadStartBp")),
+                new StallTuning(stall.intValue("displaySlots"), stall.intValue("shopDisplaySlots"),
                         stall.intValue("customersMin"),
                         stall.intValue("customersMax"), stall.intValue("waitingAtOnce")),
-                new Tuning.Auction(auction.intValue("peekMs"), auction.intValue("countdownMs"),
+                new AuctionTuning(auction.intValue("peekMs"), auction.intValue("countdownMs"),
                         auction.intValue("lotMin"), auction.intValue("lotMax"), auction.intValue("peekShown"), bidSteps,
                         auction.intValue("openingBp"), auction.intValue("estimateErrorBp"),
                         auction.intValue("favouriteBp"), auction.intValue("rivalWaitMinMs"),
                         auction.intValue("rivalWaitMaxMs")),
-                new Tuning.Floor(floor.longValue("brokeBelow"), floor.longValue("loan"),
+                new FloorTuning(floor.longValue("brokeBelow"), floor.longValue("loan"),
                         floor.intValue("repayShareBp")),
                 new ComeBackTuning(comeBack.intValue("welcomeGapDays"), comeBack.intValue("starterItems"),
                         comeBack.intValue("starterPriceBp"), comeBack.intValue("visitorOffBp"),

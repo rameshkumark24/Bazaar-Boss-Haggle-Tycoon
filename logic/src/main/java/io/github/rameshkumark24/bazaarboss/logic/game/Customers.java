@@ -4,8 +4,8 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
@@ -50,7 +50,7 @@ final class Customers {
      */
     static void arrive(GameState state, ContentPack pack) {
         DayState day = state.day();
-        Tuning.Stall stall = pack.tuning().stall();
+        StallTuning stall = pack.tuning().stall();
         Display display = new Display(state.godown(), state.displaySlots(pack));
         int skipped = 0;
         while (day.waiting().size() < stall.waitingAtOnce() && !day.toCome().isEmpty()) {

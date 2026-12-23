@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoodsRow;
@@ -71,28 +72,28 @@ final class KanakkuMiddle extends Table {
 
     /** "Best deal today", what it was bought and sold for (F10 AC1); or that there was none, and what's next. */
     private void bestDeal(int dayNumber, KanakkuView day) {
-        part(text(Strings.count(Strings.DAY, dayNumber), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
+        part(text(Strings.count(UiLine.DAY, dayNumber), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
         KanakkuView.Deal best = day.best();
         if (best == null) {
             boolean none = day.deals().isEmpty();
-            part(text(Strings.text(none ? Strings.NO_DEALS : Strings.NO_PROFIT), Type.TITLE, Palette.TEXT), Space.S4);
+            part(text(Strings.text(none ? UiLine.NO_DEALS : UiLine.NO_PROFIT), Type.TITLE, Palette.TEXT), Space.S4);
             if (none || day.onlyBought()) {
-                part(text(Strings.text(none ? Strings.NO_DEALS_BODY : Strings.NO_PROFIT_BODY), Type.BODY,
+                part(text(Strings.text(none ? UiLine.NO_DEALS_BODY : UiLine.NO_PROFIT_BODY), Type.BODY,
                         Palette.TEXT_MUTED), Space.S4);
             }
             return;
         }
-        part(text(Strings.text(Strings.BEST_TODAY), Type.TITLE, Palette.TEXT), Space.S4);
+        part(text(Strings.text(UiLine.BEST_TODAY), Type.TITLE, Palette.TEXT), Space.S4);
         DfLabel name = text(Strings.text(best.itemLineId()), Type.LABEL, Palette.TEXT);
-        DfLabel bought = text(Strings.price(Strings.BOUGHT_FOR, best.cost()), Type.CAPTION, Palette.TEXT_MUTED);
-        DfLabel sold = text(Strings.price(Strings.SOLD_FOR, best.price()), Type.CAPTION, Palette.TEXT_MUTED);
+        DfLabel bought = text(Strings.price(UiLine.BOUGHT_FOR, best.cost()), Type.CAPTION, Palette.TEXT_MUTED);
+        DfLabel sold = text(Strings.price(UiLine.SOLD_FOR, best.price()), Type.CAPTION, Palette.TEXT_MUTED);
         Table named = new Table();
         named.add(name).growX().left().row();
         named.add(bought).growX().left().padTop(Space.S4).row();
         named.add(sold).growX().left().padTop(Space.S4).row();
         GoodsRow goods = new GoodsRow(new ItemPicture(styles, platform, ItemPicture.LARGE).show(best.artKit()), named,
                 new PriceTag(styles), null, name, bought, sold);
-        goods.showPrice(Strings.text(Strings.TAG_PROFIT), best.profit());
+        goods.showPrice(Strings.text(UiLine.TAG_PROFIT), best.profit());
         part(goods, Space.S12);
     }
 
@@ -101,7 +102,7 @@ final class KanakkuMiddle extends Table {
         long profit = step.kanakku().profit();
         Color color = profit > 0 ? Palette.PROFIT : profit < 0 ? Palette.LOSS : Palette.TEXT;
         Table row = new Table();
-        row.add(text(Strings.text(profit < 0 ? Strings.DAY_LOSS : Strings.DAY_PROFIT), Type.LABEL, Palette.TEXT))
+        row.add(text(Strings.text(profit < 0 ? UiLine.DAY_LOSS : UiLine.DAY_PROFIT), Type.LABEL, Palette.TEXT))
                 .growX().left();
         row.add(new DfLabel(styles, IndianNumberFormat.rupees(Math.abs(profit)), Type.LABEL, color)).right();
         part(row, Space.S16);
@@ -109,12 +110,12 @@ final class KanakkuMiddle extends Table {
         goal.show(step.goal());
         part(goal, Space.S8);
         if (step.canUpgrade()) {
-            part(text(Strings.text(Strings.UPGRADE_READY), Type.BODY, Palette.TEXT), Space.S8);
+            part(text(Strings.text(UiLine.UPGRADE_READY), Type.BODY, Palette.TEXT), Space.S8);
         }
     }
 
     private void reputation(DayStep step) {
-        part(text(Strings.count(Strings.REPUTATION, step.reputation()), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
+        part(text(Strings.count(UiLine.REPUTATION, step.reputation()), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
         String why = step.kanakku().foundOutReasonId();
         if (why != null) {
             part(text(Strings.signed(why, step.kanakku().foundOutChange()), Type.BODY, Palette.TEXT), Space.S4);
@@ -126,7 +127,7 @@ final class KanakkuMiddle extends Table {
         if (day.deals().isEmpty()) {
             return;
         }
-        part(text(Strings.text(Strings.TODAYS_DEALS), Type.LABEL, Palette.TEXT), Space.BETWEEN);
+        part(text(Strings.text(UiLine.TODAYS_DEALS), Type.LABEL, Palette.TEXT), Space.BETWEEN);
         float gap = Space.S8;
         for (KanakkuView.Deal deal : day.deals()) {
             part(row(deal), gap);
@@ -137,10 +138,10 @@ final class KanakkuMiddle extends Table {
     /** The best deal ever: today's, as the first part showed it; an earlier one; or where it will show (F10). */
     private void bestEver(KanakkuView day) {
         boolean today = day.bestEverIsToday();
-        part(text(Strings.text(today ? Strings.BEST_EVER_TODAY : Strings.BEST_EVER), Type.LABEL, Palette.TEXT),
+        part(text(Strings.text(today ? UiLine.BEST_EVER_TODAY : UiLine.BEST_EVER), Type.LABEL, Palette.TEXT),
                 Space.BETWEEN);
         if (day.bestEver() == null) {
-            part(text(Strings.text(day.soldBefore() ? Strings.BEST_EVER_NONE : Strings.FIRST_DEAL), Type.BODY,
+            part(text(Strings.text(day.soldBefore() ? UiLine.BEST_EVER_NONE : UiLine.FIRST_DEAL), Type.BODY,
                     Palette.TEXT_MUTED), Space.S4);
         } else if (!today) {
             part(row(day.bestEver()), Space.S8);
@@ -149,15 +150,15 @@ final class KanakkuMiddle extends Table {
 
     /** A deal: its item, what it was bought and sold for, and a sale's profit or loss with its word. */
     private ListRow row(KanakkuView.Deal deal) {
-        String paid = Strings.price(Strings.BOUGHT_FOR, deal.cost());
+        String paid = Strings.price(UiLine.BOUGHT_FOR, deal.cost());
         ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(deal.artKit());
         ListRow row = new ListRow(styles, picture, Strings.text(deal.itemLineId()),
-                deal.bought() ? paid : paid + " " + Strings.price(Strings.SOLD_FOR, deal.price()), null);
+                deal.bought() ? paid : paid + " " + Strings.price(UiLine.SOLD_FOR, deal.price()), null);
         if (!deal.bought()) {
             row.end(Strings.profit(deal.profit()), deal.profit() < 0 ? Palette.LOSS : Palette.PROFIT);
         }
         if (deal.foundOut()) {
-            row.note(Strings.text(Strings.FOUND_OUT));
+            row.note(Strings.text(UiLine.FOUND_OUT));
         }
         return row;
     }

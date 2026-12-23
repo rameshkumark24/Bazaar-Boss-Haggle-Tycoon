@@ -62,6 +62,17 @@ public final class ContentPack {
         this.regulars = Collections.unmodifiableList(new ArrayList<>(regulars));
         this.steps = steps;
         this.tuning = tuning;
+        indexItems();
+        indexPeople();
+        Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
+                + " give one \"sells\": true");
+        checkTeasers();
+        checkSpecials();
+        checkRegulars();
+    }
+
+    /** The categories, the clues and the items by ID: each ID once, each item's own in the pack, and no clue unused. */
+    private void indexItems() {
         for (CategoryDef category : categories) {
             Check.arg(categoriesById.put(category.id(), category) == null, "two categories share the id " + category.id());
         }
@@ -82,6 +93,10 @@ public final class ContentPack {
         for (ClueDef clue : clues) {
             Check.arg(cluesUsed.contains(clue.id()), "no item has the clue " + clue.id() + ": use it, or take it out");
         }
+    }
+
+    /** The personalities, the customer types and the rivals by ID: each ID once, and what each names is in the pack. */
+    private void indexPeople() {
         for (PersonalityDef personality : personalities) {
             Check.arg(personalitiesById.put(personality.id(), personality) == null, "two personalities share " + personality.id());
         }
@@ -98,11 +113,6 @@ public final class ContentPack {
                 Check.arg(categoriesById.containsKey(categoryId), rival.id() + " loves no known category, " + categoryId);
             }
         }
-        Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
-                + " give one \"sells\": true");
-        checkTeasers();
-        checkSpecials();
-        checkRegulars();
     }
 
     /**

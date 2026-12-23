@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
-import io.github.rameshkumark24.bazaarboss.logic.day.StarterLotView;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -15,20 +14,8 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
  */
 public final class StallFlow extends ScreenFlow<StallDisplay> {
 
-    /** The cards over the stall that the game opens or answers, one at a time. */
-    public enum Card {
-        /** The welcome-back lot (F6 AC6; Phase 20a). */
-        STARTER_LOT,
-        /** Low on cash (F11; Phase 20): the three ways out, Periyappa's loan, scrap, or a cheap-seller day. */
-        WAYS_OUT,
-        /** The loan's terms, read before it's taken. */
-        LOAN_TERMS
-    }
-
+    private final StallCardFlow cards;
     private StallStep shown;
-    private Card card;
-    /** Whether the ways out were already shown since the player went broke: they open by themselves once (F11 AC1). */
-    private boolean helpShown;
     /** Opens the haggle of the customer just served: the app pushes its screen. */
     private Runnable toHaggle = () -> { };
     /** The day ended: the app rotates the backups after its last commit (TRD §4.10; SV-8). */
@@ -47,7 +34,8 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     public StallFlow(Game game) {
         super(game);
         this.shown = game.stall().current();
-        chooseCard();
+        this.cards = new StallCardFlow(game, this);
+        cards.choose();
     }
 
     /** What serving a customer does once it's saved: their haggle, over the stall. */
@@ -87,13 +75,18 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
     public void attach(StallDisplay screen) {
         display = screen;
         screen.render(shown);
-        screen.showCard(card);
+        screen.showCard(cards.up());
         screen.busy(isBusy(), null);
         screen.saveHealth(game.saveHealth());
     }
 
     public StallStep shown() {
         return shown;
+    }
+
+    /** The cards over the stall that the game opens or answers: low cash, the loan and the welcome-back lot. */
+    public StallCardFlow cards() {
+        return cards;
     }
 
     /** "Open the stall": trading begins, and the first customers arrive (F6 AC3; DR40). */
@@ -188,82 +181,17 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
     }
 
-    /** "Starter lot: ₹330": the welcome-back lot again (F6 AC6). */
-    public void starterLot() {
-        if (canAct() && shown.starterLot() != null) {
-            open(Card.STARTER_LOT);
-        }
-    }
-
-    /** "Take it for ₹330": the lot is in the godown, once saved. */
-    public void takeStarterLot(Object tapped) {
-        if (canAct() && card == Card.STARTER_LOT) {
-            submit(game.comeBack().takeStarterLot(shown.turn()), tapped);
-        }
-    }
-
-    /** "Periyappa can help": the ways out again (F11 AC5). */
-    public void help() {
-        if (canAct() && shown.lowCash() != null) {
-            open(Card.WAYS_OUT);
-        }
-    }
-
-    /** The loan's row: its terms, before anything is borrowed (F11 AC2). */
-    public void loanTerms() {
-        if (canAct() && card == Card.WAYS_OUT) {
-            open(Card.LOAN_TERMS);
-        }
-    }
-
-    /** "Take the loan": the cash arrives at once (F11 AC2). */
-    public void takeLoan(Object tapped) {
-        if (canAct() && card == Card.LOAN_TERMS) {
-            submit(game.player().takeLoan(shown.turn()), tapped);
-        }
-    }
-
-    /** The scrap row: the godown, where what to scrap is chosen. */
-    public void scrapSomething() {
-        if (canAct() && card == Card.WAYS_OUT) {
-            open(null);
-            goToGodown();
-        }
-    }
-
-    /** The cheap-seller row: the next day to open brings sellers the player can pay (F11 AC3). */
-    public void cheapSellerDay() {
-        if (canAct() && card == Card.WAYS_OUT) {
-            open(null);
-            submit(game.player().cheapSellerDay(shown.turn()), null);
-        }
-    }
-
-    /**
-     * A card's safe choice, back's too: the terms go back to the ways out, and those close. "Not now" is saved the
-     * first time, so the lot never opens by itself again, and it stays at the stall.
-     */
-    public void closeCard() {
-        if (!canAct() || card == null) {
-            return;
-        }
-        boolean answered = card == Card.STARTER_LOT && shown.starterLot().opensByItself();
-        open(card == Card.LOAN_TERMS ? Card.WAYS_OUT : null);
-        if (answered) {
-            submit(game.comeBack().putOffStarterLot(shown.turn()), null);
-        }
-    }
-
     /** The haggle's Continue, once saved: the stall as it now stands, perhaps in its evening. */
     public void backAtStall(StallStep step) {
         show(step);
     }
 
-    private boolean canAct() {
+    boolean canAct() {
         return !isBusy();
     }
 
-    private void submit(Outcome<StallStep> outcome, Object tapped) {
+    /** A command the stall sent: its step shows once it's saved. */
+    void submit(Outcome<StallStep> outcome, Object tapped) {
         if (outcome.isOk()) {
             StallStep step = outcome.view();
             hold(step.turn(), () -> {
@@ -285,10 +213,10 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
         boolean ended = step.evening() && !shown.evening();
         shown = step;
-        chooseCard();
+        cards.choose();
         if (display != null) {
             display.render(step);
-            display.showCard(card);
+            display.showCard(cards.up());
         }
         if (ended) {
             dayEnded.run();
@@ -298,38 +226,10 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
         }
     }
 
-    /** The welcome-back lot comes first, by itself once a return; then the ways out. */
-    private void chooseCard() {
-        StarterLotView lot = shown.starterLot();
-        if (lot != null && lot.opensByItself() && !shown.haggling()) {
-            card = Card.STARTER_LOT;
-            return;
-        }
-        if (card == Card.STARTER_LOT && lot == null) {
-            card = null;
-        }
-        if (card != Card.STARTER_LOT) {
-            lowCash();
-        }
-    }
-
-    /** Going broke opens the ways out, once; being broke no longer closes them (F11 AC1). */
-    private void lowCash() {
-        if (shown.lowCash() == null) {
-            card = null;
-            helpShown = false;
-        } else if (!helpShown && !shown.haggling()) {
-            card = Card.WAYS_OUT;
-            helpShown = true;
-        } else if (card == Card.LOAN_TERMS && !shown.lowCash().canBorrow()) {
-            card = Card.WAYS_OUT;
-        }
-    }
-
-    private void open(Card next) {
-        card = next;
+    /** The card up has changed, and nothing else: {@link StallCardFlow}. */
+    void showCard() {
         if (display != null) {
-            display.showCard(card);
+            display.showCard(cards.up());
         }
     }
 }

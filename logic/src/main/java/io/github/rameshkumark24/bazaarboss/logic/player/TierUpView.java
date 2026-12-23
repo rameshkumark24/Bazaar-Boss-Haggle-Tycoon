@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 
 /** The tier-up card (PRD F7 AC3): the stall is a shop now, and what that brings. It's shown once, plainly. */
 public final class TierUpView {
@@ -14,7 +14,7 @@ public final class TierUpView {
     }
 
     /** The one step v1 has: from the stall to the shop. */
-    public static TierUpView toShop(Tuning.Stall numbers) {
+    public static TierUpView toShop(StallTuning numbers) {
         return new TierUpView(Tier.STALL.displaySlots(numbers), Tier.SHOP.displaySlots(numbers));
     }
 

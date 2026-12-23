@@ -9,10 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
-import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow.Card;
+import io.github.rameshkumark24.bazaarboss.core.stall.StallCardFlow.Card;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.MovingClock;
-import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.day.StarterLotView;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -96,7 +96,7 @@ class ComeBackFlowTest {
         haggle.next("continue");
         committed();
         assertTrue(display.rendered.morning());
-        assertEquals(Strings.SPECIAL_TOMORROW, SpecialRow.captionId(display.rendered.special()));
+        assertEquals(UiLine.SPECIAL_TOMORROW, SpecialRow.captionId(display.rendered.special()));
         int after = commits.size();
         stall.claimSpecial();
         assertEquals(after, commits.size(), "once a day");
@@ -122,7 +122,7 @@ class ComeBackFlowTest {
         assertEquals(Card.STARTER_LOT, display.card);
         StarterLotView lot = display.rendered.starterLot();
         int before = commits.size();
-        stall.closeCard();
+        stall.cards().close();
         assertEquals(before + 1, commits.size(), "\"Not now\" is saved, so a restart doesn't open it again");
         assertNull(display.card);
         committed();
@@ -131,10 +131,10 @@ class ComeBackFlowTest {
         stall.open("open");
         committed();
         assertNull(display.card, "it never opens by itself again");
-        stall.starterLot();
+        stall.cards().starterLot();
         assertEquals(Card.STARTER_LOT, display.card);
         int looked = commits.size();
-        stall.closeCard();
+        stall.cards().close();
         assertNull(display.card);
         assertEquals(looked, commits.size(), "only the first answer is saved");
     }
@@ -143,8 +143,8 @@ class ComeBackFlowTest {
     void f06_ac6_takingTheLot_putsItInTheGodown_onceItsSaved() {
         backOnScreen(3);
         StallStep before = display.rendered;
-        stall.takeStarterLot("take");
-        stall.takeStarterLot("take");
+        stall.cards().takeStarterLot("take");
+        stall.cards().takeStarterLot("take");
         assertTrue(display.busy);
         assertEquals(Card.STARTER_LOT, display.card, "it stays until it's saved");
         committed();
@@ -160,7 +160,7 @@ class ComeBackFlowTest {
     void lc07_theDateADayBack_showsBackTomorrow() {
         assertTrue(display.rendered.special().canClaim());
         backOnScreen(-1);
-        assertEquals(Strings.SPECIAL_TOMORROW, SpecialRow.captionId(display.rendered.special()));
+        assertEquals(UiLine.SPECIAL_TOMORROW, SpecialRow.captionId(display.rendered.special()));
         assertNull(display.card);
         backOnScreen(1);
         assertTrue(display.rendered.special().canClaim());

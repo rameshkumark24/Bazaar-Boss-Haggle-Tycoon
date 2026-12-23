@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.Test;
  */
 class Dr23ReputationFromTheNextCustomerTest {
 
-    private static final Tuning.Reputation NUMBERS = Haggles.PACK.tuning().reputation();
+    private static final ReputationTuning NUMBERS = Haggles.PACK.tuning().reputation();
 
     /** The same game, its reputation set to this while the first seller haggles. */
     private static Game withReputation(long seed, int reputation, RecordingSink into) {
