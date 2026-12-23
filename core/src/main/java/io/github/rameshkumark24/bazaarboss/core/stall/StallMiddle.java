@@ -88,7 +88,10 @@ final class StallMiddle extends Table {
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
     private final Cell<Actor> nothingRow;
     private final Table waiting = new Table();
-    /** Today's special right under the counter while it can be claimed; one that can't comes after the customers. */
+    /**
+     * Today's special right under the counter while it can be claimed; one that can't comes after the customers, and
+     * so does any on Day 1, whose hint says to tap a customer (Phase 22).
+     */
     private final Cell<Actor> specialRow;
     private final Cell<Actor> specialLaterRow;
     /** The customers' row: no height between customers, or outside trading. */
@@ -186,7 +189,7 @@ final class StallMiddle extends Table {
             starterLot.setText(Strings.price(UiLine.STARTER_LOT, step.starterLot().price()));
         }
         showRow(starterLotRow, step.starterLot() != null ? starterLot : null, Space.S12);
-        showSpecial(step.special());
+        showSpecial(step.special(), step.dayNumber() > 1);
         showSlots(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
@@ -202,13 +205,14 @@ final class StallMiddle extends Table {
     }
 
     /** Today's special: a row to tap, one that says when it comes, or, once claimed, a line by the day (DR26). */
-    private void showSpecial(SpecialView special) {
+    private void showSpecial(SpecialView special, boolean beforeCustomers) {
         boolean gone = special.when() == SpecialView.When.BACK_TOMORROW;
+        boolean first = special.canClaim() && beforeCustomers;
+        SpecialRow row = gone ? null
+                : new SpecialRow(styles, platform, special, special.canClaim() ? taps::special : null);
         showRow(specialTomorrowRow, gone ? specialTomorrow : null, Space.S4);
-        showRow(specialRow, special.canClaim() ? new SpecialRow(styles, platform, special, taps::special) : null,
-                Space.BETWEEN);
-        showRow(specialLaterRow, gone || special.canClaim() ? null
-                : new SpecialRow(styles, platform, special, null), Space.BETWEEN);
+        showRow(specialRow, first ? row : null, Space.BETWEEN);
+        showRow(specialLaterRow, first ? null : row, Space.BETWEEN);
     }
 
     /** This in the row, so far below the one above; or nothing, and no height. */
