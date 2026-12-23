@@ -2868,7 +2868,7 @@ Started 2026-12-23 on `phase-21-sharing`, cut from `main` after Phase 20b merged
 
 ## Phase 22 — First launch and Settings
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: A fresh install opens on the voice picker, and one tap starts the first haggle, with the first offer inside 30 seconds. Settings has everything F16 lists.
 
@@ -2907,6 +2907,19 @@ DEPENDS ON: Phases 14, 8 and 7.
 PLAN MODE: No.
 
 PROGRESS:
+
+Started 2026-12-23 on `phase-22-first-launch-and-settings`, cut from `main` after Phase 21 merged (PR #45). The plan:
+
+1. **The settings store** (`core.settings`): `bb-settings`, TRD §4.6's five values, behind the `SettingsStore` port. The voice and the text size apply from the first frame.
+2. **Launch routing and the voice picker** (`core.firstrun`): no save file means the picker, whatever the settings say (SV-9). The new game is made, and saved, only when a voice is tapped, so a game killed on the picker opens on it again.
+3. **EF-1:** if the first seller leaves without a deal, Continue brings the second one at once; after a second haggle without a deal the stall opens anyway, with one hint.
+4. **Settings in full:** the voice, sound, vibration and text size rows, over the ones there are. A new text size rebuilds every open screen, with Settings back on top (DV-7).
+5. **Credits and licences:** a page under Settings, with the full OFL and Apache texts.
+6. **The gear** on Sort, the godown and the kanakku.
+7. **The rest of the hints.**
+8. **The proof:** the stopwatch on a fresh install, on both emulators, and every state's screenshot at M and at XL on 316 dp.
+
+**Kept out, by the contract:** what plays a sound or a pulse, and the stall's mute button (Phase 23). The rows here save the choice.
 
 ## Phase 23 — Sound, haptics, back and resume everywhere
 
