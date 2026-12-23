@@ -2768,7 +2768,7 @@ PLAN MODE: No.
 
 PROGRESS:
 
-Started 2026-12-23 on `phase-20b-refactor`, cut from `main` after doc check 9 merged (PR #43).
+Started 2026-12-23 on `phase-20b-refactor`, cut from `main` after doc check 9 merged (PR #43). In `main` since the same day (PR #44).
 
 - **`Tuning`:** 470 lines → 157. `GoalTuning` (38), `StallTuning` (61), `AuctionTuning` (115), `ReputationTuning` (71) and `FloorTuning` (45) are classes of their own. `tuning.json` is unchanged.
 - **`Strings`:** 422 → 135, the loading, the voices and the filling of a line. The 258 word IDs are `core.text.UiLine` (299), which is only a list.
@@ -2787,7 +2787,7 @@ Started 2026-12-23 on `phase-20b-refactor`, cut from `main` after doc check 9 me
 
 ## Phase 21 — Sharing: the deal card and Share my stats
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Share on a deal result opens Android's chooser with a card that says "Game money. No real money." Share my stats shows its exact text first, then opens the chooser.
 
@@ -2798,7 +2798,7 @@ BUILD:
 - **`records.StatsText`**, exactly TRD §5.3's lines:
   - `Locale.ROOT` and ISO dates (CL-3); an impossible date reads "unknown" (TC-1)
   - play time counts only within 60 s of a tap (MS-4). **The counting itself is this phase's too** (*doc check 9*): `playTimeMs` and `playTimeToShopMs` are in the save, but nothing adds to them yet, so today they stay 0 and empty. The time to the shop is fixed at the upgrade. Phase 29 (K31) and Check 3 rely on both
-  - the date this game began, so a restart shows (MS-3)
+  - ~~the date this game began, so a restart shows (MS-3)~~: dropped by the owner, 2026-12-23 (PROGRESS)
 - **The Share my stats preview** in Settings: two taps away, and zeros on a fresh install.
 - **"Couldn't share"** when nothing takes the share.
 
@@ -2823,6 +2823,22 @@ DEPENDS ON: Phases 14, 19 and 20b (*20b: doc check 9*).
 PLAN MODE: Yes: data leaves the phone through the share sheet.
 
 PROGRESS:
+
+Started 2026-12-23 on `phase-21-sharing`, cut from `main` after Phase 20b merged (PR #44). The plan, approved by the owner the same day:
+
+1. **Play time** (`logic.records`): time counts only within 60 s of a tap; the time to the shop is fixed at the upgrade.
+2. **The stats' text** (`records.StatsText`): fixed lines, ISO dates, "unknown" for an impossible date, zeros on a new install. Its preview in Settings.
+3. **The deal card's picture:** 1080 × 1080, with the item, both prices, the coin, the name and "Game money. No real money."
+4. **Sharing:** a new file each time in `cache/share/`; files older than an hour go at launch; a FileProvider that can read only that folder; "Couldn't share" when it fails.
+5. **The proof:** tests for the exact text and for no IDs, then every state on the emulator.
+
+**Decided by the owner before the build (2026-12-23), all as recommended:**
+- **"₹200 → ₹1,800":** no font of ours has "→". The card draws the arrow as a shape; text says "bought for ₹200, sold for ₹1,800" (PRD F12, TRD §5.3).
+- **Only a sale at a profit can be shared:** a purchase has no "sold" price (PRD F12).
+- **MS-3's restart line is left out.** Start over (Phase 25) wipes the stats with the rest, so it would always equal "First played". A restart still shows, as a later "First played" (EDGE-CASES MS-3).
+- **AndroidX Core 1.17.0 is named in `android/build.gradle`,** for its FileProvider. The app already ships it, through libGDX's backend, so nothing is downloaded and the app doesn't grow.
+
+**Done · left:** nothing built yet · all five.
 
 ## Phase 22 — First launch and Settings
 
@@ -3721,9 +3737,9 @@ PROGRESS:
   - **Found for later phases:** nothing counts play time yet (Phase 21); K21 had lost its phase (now 23); K32 is new.
   - **The numbers:** M2 has 22 phases, not 20, so it's on its estimate, not ahead of it (the sessions table).
   - **Accepted by the owner (2026-12-23), all as recommended:** Phase 20b comes before Phase 21; and Phase 20a's own choices stay: opening the special uses it up, and each new game shows other faces.
-- **Phase 20b is DONE** (2026-12-23), on `phase-20b-refactor`: `Tuning`, `Strings` and the stall's two classes have room for Phases 21, 22 and 25, and two repeated checks have one home each. Nothing a player sees changed: the same walk on `main` and on this build gives the same screens, pixel for pixel. Every DONE WHEN passes, on the emulator only.
+- **Phase 20b is DONE** (2026-12-23), and in `main` (PR #44): `Tuning`, `Strings` and the stall's two classes have room for Phases 21, 22 and 25, and two repeated checks have one home each. Nothing a player sees changed: the same walk on `main` and on this build gives the same screens, pixel for pixel. Every DONE WHEN passes, on the emulator only.
 - **On the phone, for Phase 20b:** nothing new to see. Play a day as usual; anything that looks or behaves differently is a bug.
-- **Next:** merge `phase-20b-refactor`; then Phase 21, sharing.
+- **Now:** Phase 21, sharing, on `phase-21-sharing`. Its PROGRESS has the plan and what's left.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.

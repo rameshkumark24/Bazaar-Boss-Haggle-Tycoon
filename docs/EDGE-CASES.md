@@ -790,9 +790,9 @@ MN-6 (a refund while the theme is equipped) is in §4.
 #### MS-3 · Start over or a reinstall resets a tester's stats — 9 · Owner; v1 · 15
 - **Trigger:** a tester starts over, or reinstalls, mid-test.
 - **Unhandled:** "First played" moves to the restart, so Check 1 reads a loyal tester as new.
-- **Should:** the day-0 message asks testers not to. The stats text shows the date this game began (`createdAtUtcMs`) next to the first-played date, so a restart is visible.
+- **Should:** the day-0 message asks testers not to. A restart shows as a later "First played" (*Phase 21, the owner, 2026-12-23: a second line for the date this game began was dropped. Start over wipes the stats with the rest, so the two dates would always be equal*).
 - **Fix in:** `owner`, `logic`.
-- **Reproduce:** play, Start over, play, then send stats: the two dates differ.
+- **Reproduce:** play, Start over on a later day, then send stats: "First played" is the later day.
 
 #### MS-4 · Time with the game open but untouched counts as play — 9 · v1 · 11
 - **Trigger:** `playTimeMs` counts time in the foreground (TRD §4.2). A tester leaves the game open on the stall while cooking, and some phones never turn the screen off.

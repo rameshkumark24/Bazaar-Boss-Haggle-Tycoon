@@ -463,17 +463,18 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 
 ### F12 · Deal card — share a win
 **Does:**
-- On a deal result, Share makes an image card showing:
+- On the result of a sale at a profit, Share makes an image card showing:
   - the item
   - bought ₹200 → sold ₹1,800
   - the coin icon
   - the game's name
   - "Game money. No real money."
 - Android's share sheet sends it wherever the player chooses.
+- **Only a sale at a profit has Share** (*Phase 21*): a purchase has no "sold" price yet, and a loss isn't a win.
 - **This is the first feature to cut if v1 runs late.**
 
 **Acceptance**
-1. Given a deal result, when I tap Share, then Android's share chooser opens with the card.
+1. Given the result of a sale at a profit, when I tap Share, then Android's share chooser opens with the card.
 2. Given I cancel the chooser, then nothing is sent.
 3. Given the card, then it shows "Game money. No real money." and the coin icon. It carries no personal data, no IDs, no tracking link and no banknote image.
 
@@ -604,6 +605,8 @@ The next launch is a first launch.
   - current tier
   - play time to reach the shop
   - app and save versions
+- **A date that can't be right reads "unknown"** (*Phase 21*): a new phone's clock can start in 1970 (EDGE-CASES TC-1).
+- **Start over begins the numbers again** (*Phase 21*): a restart shows as a later "First played".
 - **Play time** counts only time within 60 seconds of the last tap [A], so a game left open but untouched doesn't inflate it.
 - Testers use it to report. It's also how the success checks are measured (§12.2).
 
@@ -1574,3 +1577,4 @@ How each part is measured:
 | 2026-12-23 | **F7, Q9: the shop's target is ₹8,000, not ₹25,000** (BUILD-PLAN K31). The simulator now also counts minutes of play, by guesses for how long a person takes over each step [A]. At ₹25,000 a careful player who closes deals had the shop after 71–95 minutes; at ₹8,000 it's about 41, inside the 30–45 this feature promises (*it said 36, from a sample of 10 games; 300 games a player say 41: Phase 20a*). The bar still starts 20% full: Periyappa's gift is ₹1,600 of it. Phase 29 and the closed test (Check 3) still settle it. |
 | 2026-12-23 | Phase 20a, as built. **F3:** three regulars, their names, faces and first lines. **F6 AC4, DR26:** ten specials, a lot or a visitor by the date, claimed by opening it; a special lot is one more auction that day (§7.6). **F6 AC6, DR28:** the welcome-back lot after 3 calendar days, offered once and then waiting. **The data table:** game progress also keeps each regular's last deal, a waiting welcome-back lot, and the dates of the last special and the last day seen. The regulars are characters in the game, and all of it stays on the phone, like the rest of the save. |
 | 2026-12-23 | Doc check 9 (after Phases 19a, 20 and 20a; *accepted by the owner the same day*). No product change; the text now says what's built. **Phase 20a's own choices stay:** opening the special uses it up (F6 AC4), and each new game shows other faces (F3). **F5, §7.6:** a special lot is a second auction that day, and a special visitor one customer more than 5–8. **F3:** a special visitor is never a regular. **DR28:** the starter lot may push the godown past its limit, and moving the phone's date can bring more than one, which is accepted (H5-1). **§6:** the starter-lot card, and five dev screens. **The data table** names when this game began, a field it covered only as game progress; it stays on the phone, like the rest of the save. There is no new SDK, permission or web view. |
+| 2026-12-23 | Phase 21, decided by the owner before the build. **F12:** only a sale at a profit can be shared. **F18:** a date that can't be right reads "unknown"; a restart shows as a later "First played", with no second line for it. |
