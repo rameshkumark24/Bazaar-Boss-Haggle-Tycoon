@@ -173,7 +173,8 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Report a problem / Report this line | none | Modal: Settings; long-press a line | Er: no email app → the address is shown (F19 AC5). The crash-note option appears only when a note exists | — | 15 |
 | — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
 | — | Backup restored · New game started (couldn't read any save) · **Newer save (block)** · **Welcome back** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
-| — | Dev: text and content test · Dev: haggle lab · Dev: face sheet · Dev: golden replays (Phase 11) | development builds only | Dev menu | — | — | 1–3 · 6 |
+| — | Welcome back: the starter lot | none | Modal: on the stall, by itself once a return of 3 or more calendar days [A]; then "Starter lot: ₹X" on the stall, until it's taken (*Phase 20a; added by doc check 9*) | E: never opens without a lot · Er: too little cash, or a full godown: the button says so. After a restore onto a new phone it can follow the launch card, which has the same title, "Welcome back"; both are true, so both show · O: n/a | — | 11 |
+| — | Dev: text and content test · Dev: haggle lab · Dev: face sheet · Dev: golden replays (Phase 11) · Dev: item sheet (Phase 15) | development builds only | Dev menu | — | — | 1–3 · 6 |
 | 11 | Workshop | none | Push: stall; a notification | E: no slots in use · Er: — · O: n/a | Restoration item gone → stall, with a note (§1.6) | after G3 |
 | 12 | Assistants | none | Push: stall | E: none hired | — | after G3 |
 | 13 | Welcome back (what finished while away) | none | Launch, after time away | E: nothing finished → skipped | — | after G3 |
@@ -287,7 +288,7 @@ The old flow took **5**:
 |---|---|---|
 | A one-day-old backup on a new phone looks like lost progress | The "Your progress from <date>" card | **Applied** [A] (§4, 5) |
 | They come back mid-haggle after days away | The same customer, the same round. One line acknowledges it: "Still deciding?" [A] | Designed |
-| **v1 content runs out:** the shop reached, all 40 items found | **No next goal.** Days still play, but the bar has nowhere to go — PRD Check 1's day 7 is exactly when this can hit | **Recommended** (§4, 4c) |
+| **v1 content runs out:** the shop reached, all 40 items found | **No next goal.** Days still play, but the bar has nowhere to go — PRD Check 1's day 7 is exactly when this can hit | **Built in Phase 19** (§4, 4c; PRD Q7): "Find all 40 items", then "Beat your best deal" (*doc check 9: it still said Recommended*) |
 | Notifications would pull them back | v1 has none on purpose: Check 1 measures coming back by choice | Designed |
 
 ### 2.4 Journey 4 — the first purchase (the purchases release, PRD F21)

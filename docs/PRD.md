@@ -5,10 +5,10 @@
 > - To change the product, change this file first and add a line to the [change log](#change-log). Then change the code.
 > - How the game is built (engine, file formats, code) belongs in the TRD, not here.
 >
-> **Where things stand (2026-11-24):**
-> - No game code exists yet.
-> - The Business verdict says **test first**: a one-week waitlist test decides whether v1 is built at all (§12.1). Before starting the build, check that §12.1 records the test's result.
-> - The waitlist page is built ([site/README.md](../site/README.md)). It waits for the owner's Google Form link and contact email.
+> **Where things stand (2026-12-23; *rewritten by doc check 9: it said no game code existed*):**
+> - The game is being built, phase by phase. [BUILD-PLAN.md](BUILD-PLAN.md) → CURRENT STATE says what's done and what's next.
+> - The waitlist test was skipped by the owner; its page and form stay live as the launch waitlist (§12.1).
+> - G1 was played on 2026-12-14 and didn't pass. The owner chose one rework of the haggle, then the rest of v1. G2 and G3 are the next measures (§12.3).
 >
 > **Labels:**
 > - Unmarked means decided — the plan of record.
@@ -221,7 +221,7 @@ Each feature lists four things:
 
 - **The collector buys and sells,** and loves certain categories of items (decided by the owner 2026-12-06). Buying from a collector, an insulting lowball on an item they love costs reputation (DR22), shown on the deal result or the Lesson. Selling to a collector, they pay more for what they love.
 - **The con artist** sells only fakes, each with a giveaway clue (decided by the owner 2026-12-06; built in Phase 15). He opens high and comes down fast, but never below about a genuine one's worth, so a quick deal that looks like a bargain still buys a fake: only an Inspect saves you. *Until Phase 15 his items were genuine, and the same haggle punished accepting without knowing the worth.*
-- 2–3 regulars come back and remember your last deal. *Phase 20a, as built:* three, a trader, a shopper and a collector, each coming every second in-game day [A]. A regular is one of the day's customers, not one more. Once you've dealt with them, they have their own name ("Regular trader"), keep one face for the whole game, and open with your last deal: what they bought, what they sold you, or the fake you sold them. They say what they got or gave, never what you paid (§7.2). Everyone else gets a new face each visit, and two games never deal the same faces in the same order.
+- 2–3 regulars come back and remember your last deal. *Phase 20a, as built:* three, a trader, a shopper and a collector, each coming every second in-game day [A]. A regular is one of the day's customers, not one more, and a special visitor is never a regular (*doc check 9*). Once you've dealt with them, they have their own name ("Regular trader"), keep one face for the whole game, and open with your last deal: what they bought, what they sold you, or the fake you sold them. They say what they got or gave, never what you paid (§7.2). Everyone else gets a new face each visit, and two games never deal the same faces in the same order.
 - Women and men appear as both traders and customers.
 
 **Acceptance**
@@ -273,7 +273,7 @@ Each feature lists four things:
 
 ### F5 · The kabadi auction (lite) and the lot reveal
 **Does:**
-- One auction each in-game morning.
+- One auction each in-game morning. On a calendar day whose special is a lot, that lot has its own auction beside it (F6 AC4, §7.6; *doc check 9*).
 - A 10-second peek at part of the lot, then live bidding against 2 rival dealers. Each rival has a budget, a risk appetite and favourite categories. The peek is a look, not an Inspect: it shows each item and its condition, and a fake looks genuine, to the player and the rivals alike (*Phase 17; written here by doc check 7*).
 - The winner pays. The gunny bag empties itself item by item — tap to speed it up. That's the **Reveal**.
 - Then comes the **Sort** list: every item starts as Keep, and the player picks any junk to scrap. *Why two screens:* a fast tap through the show must never land on Scrap (APP-FLOW.md §4).
@@ -299,7 +299,7 @@ Each feature lists four things:
 - let rivals see more than the peek
 - change a lot after it's made
 - tie a lot to anything the player spent or watched
-- hold more than one auction a day, or have more than 2 rivals, in v1
+- hold more than one auction a day (a special lot's aside, F6 AC4), or have more than 2 rivals, in v1
 - have rivals bluff
 - run godown-clearance auctions
 
@@ -827,9 +827,10 @@ The next launch is a first launch.
 | Newer save (blocks play) | "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us** [A] |
 | New game started | "Couldn't read your save or its backups, so a new game has started." Report a problem opens prefilled with "lost progress" (the card's button arrives with Report a problem, BUILD-PLAN Phase 25) |
 | Welcome back | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
+| Welcome back, the starter lot | "Welcome back. Here's a cheap starter lot.", its items and its price, with **Take it for ₹X** and **Not now**. Opens by itself once a return; after that, from "Starter lot: ₹X" on the stall (F6 AC6, DR28; *Phase 20a; added by doc check 9*) |
 | Leave the game? / Leave the auction? | Back-button confirmations |
 
-Development builds also carry four dev screens (a text-and-content test, the haggle lab, the face sheet and the golden replays). Release builds don't.
+Development builds also carry five dev screens (a text-and-content test, the haggle lab, the face sheet, the item sheet and the golden replays; *the item sheet since Phase 15, counted by doc check 9*). Release builds don't.
 
 **Screens that arrive later**
 
@@ -934,7 +935,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
   - If the date goes back by 1–2 days, nothing new appears until it passes the last date seen.
   - A jump back of **more than 2 days** counts as a clock correction: the special resets to today. *Why:* a phone whose date was wrong by a year mustn't lose specials for a year. Gaming this only changes the cheater's own game (H5-1). *(Decided 2026-11-24.)*
 - **DR27 · A teaser is a promise.** What tomorrow's teaser names happens the next in-game day [A]. *Phase 19, as built:* a teaser names a customer, and what they want to buy or bring to sell. The evening picks only one that can come true, so someone "wants something in brass" only if the player holds brass that isn't a fake they've found out. That customer is the next day's first. **Inspecting never breaks it** (*Phase 19's review fix*): if all the player has in the category turns out to be fake that evening, the customer still comes for it, and what to ask for it is the player's choice (DR22). *The one exception:* the player scraps the last such item before opening the stall; then that customer type comes as on any day.
-- **DR28 · Returning is welcomed, never punished.** After a gap, one "Welcome back. Here's a cheap starter lot." [A — the gap's length is a tuning number]. Never a guilt message, and never in a new game (*Phase 20a*). Taking the lot is a purchase like any other: it needs the cash and room in the godown.
+- **DR28 · Returning is welcomed, never punished.** After a gap, one "Welcome back. Here's a cheap starter lot." [A — the gap's length is a tuning number]. Never a guilt message, and never in a new game (*Phase 20a*). Taking the lot is a purchase like any other: it needs the cash and room in the godown. With any room at all, its four items may push the godown past its limit, as a won lot may (§7.6). Moving the phone's date forward brings a lot too, and moving it back and forward again brings another: that's accepted, since it only changes the player's own game (H5-1). (*Both written down by doc check 9.*)
 - **DR29 · The day ends on a high.** The kanakku leads with the best deal and ends on tomorrow's teaser. A loss is a "Lesson: …", never the last word, and never the "best deal".
 - **DR40 · The day's customers.** A day plans 5–8 customers [A], and every customer type comes at least once each day, so every week meets every personality, women and men (F3 AC3). Up to 3 wait at the stall at once [A]; as each haggle ends, the next of the day arrive to fill the line. A buyer asks for an item on display that nobody else has asked for, and holds it from then until they're served or leave, so it's never promised twice; a customer who only buys, with nothing on display for them, comes later in the day, or not that day. The player chooses whom to serve (F6 AC3). The day ends at Continue after the last customer's result, or when the player taps **"Close for the day"**: anyone still waiting leaves quietly, with no reputation change, and nobody else comes that day. Bohni comes back each morning. *Why:* AC3's "not served by the end of the day" needs a way to end a day early; without one, a player who wants to stop has to serve everyone. Every type each day fixes K16, where a week could miss the rushed buyer. *(Decided by the owner, 2026-12-14, Phase 14; when customers arrive, every type each day and the buyer's hold were worked out in item 4.)*
 
@@ -945,7 +946,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 | Auctions per in-game day | 1, and one more on a calendar day whose special is a lot (*Phase 20a*) | More, with godown auctions |
 | Rivals per auction | 2 | 2–4 |
 | Peek | 10 seconds | +10 s with a rewarded ad, once per auction [A] |
-| Customers per in-game day | 5–8 [A] | |
+| Customers per in-game day | 5–8 [A], and one more when the player meets a special visitor (*Phase 20a; written here by doc check 9*) | |
 | Rounds per haggle | Until patience runs out; patience is set per personality [A] | |
 | "Last price?" | Once per haggle [A] | |
 | Call-backs after a walk-away | Once per haggle [A] | |
@@ -1273,7 +1274,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Visitors' IP address and browser details | Serve the page and the form; security | GitHub's and Google's servers; we never see them | GitHub (hosts the page and logs IPs "for security purposes"); Google (Forms) | Their own retention | Their terms | — |
 | Requests log: who asked (email), what, when, what was done | Keep the promises (7 days; 48 h / 1 month; DPDP 90 days) and show they were kept | A private Google Sheet | Google | 12 months after closing | Legal duty | — |
 | **v1 — the game** | | | | | | |
-| Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*; whether a cheap-seller day is on or set for tomorrow, *Phase 20*; a welcome-back lot waiting to be taken, *Phase 20a*), Periyappa's loan and what each sale paid back of it (*Phase 20*), stats, the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed, each regular's last deal (the item, its price, which way it went, and whether it was a fake), and the calendar days of the last special claimed and the latest date seen (*Phase 20a*) | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
+| Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*; whether a cheap-seller day is on or set for tomorrow, *Phase 20*; a welcome-back lot waiting to be taken, *Phase 20a*), Periyappa's loan and what each sale paid back of it (*Phase 20*), stats, when this game began (its faces are drawn from that number too, *Phase 20a; named by doc check 9*), the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed, each regular's last deal (the item, its price, which way it went, and whether it was a fake), and the calendar days of the last special claimed and the latest date seen (*Phase 20a*) | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the second in a folder Android never backs up | Nobody | Until uninstall | Contract | No: nothing about the player |
 | Settings: voice, sound, vibration, text size | Same | Same | Same | Same | Same | No |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
@@ -1572,3 +1573,4 @@ How each part is measured:
 | 2026-12-22 | Phase 20, as built. **F11:** the low-cash card opens by itself once each time the player goes broke; what counts as broke is judged on what the player can see; a cheap-seller day is the next day to open. **DR3, DR4:** with a loan open, no stock, and less cash than any seller could take, Periyappa adds to the same loan, so there's always a way forward (BUILD-PLAN K10). **DR9:** a seller at an affordable price never asks less than scrap and its margin. **The data table:** game progress also keeps Periyappa's loan, what each sale paid back, and a cheap-seller day. They stay on the phone, like the rest of the save, and are only game money. |
 | 2026-12-23 | **F7, Q9: the shop's target is ₹8,000, not ₹25,000** (BUILD-PLAN K31). The simulator now also counts minutes of play, by guesses for how long a person takes over each step [A]. At ₹25,000 a careful player who closes deals had the shop after 71–95 minutes; at ₹8,000 it's about 41, inside the 30–45 this feature promises (*it said 36, from a sample of 10 games; 300 games a player say 41: Phase 20a*). The bar still starts 20% full: Periyappa's gift is ₹1,600 of it. Phase 29 and the closed test (Check 3) still settle it. |
 | 2026-12-23 | Phase 20a, as built. **F3:** three regulars, their names, faces and first lines. **F6 AC4, DR26:** ten specials, a lot or a visitor by the date, claimed by opening it; a special lot is one more auction that day (§7.6). **F6 AC6, DR28:** the welcome-back lot after 3 calendar days, offered once and then waiting. **The data table:** game progress also keeps each regular's last deal, a waiting welcome-back lot, and the dates of the last special and the last day seen. The regulars are characters in the game, and all of it stays on the phone, like the rest of the save. |
+| 2026-12-23 | Doc check 9 (after Phases 19a, 20 and 20a). No product change; the text now says what's built. **F5, §7.6:** a special lot is a second auction that day, and a special visitor one customer more than 5–8. **F3:** a special visitor is never a regular. **DR28:** the starter lot may push the godown past its limit, and moving the phone's date can bring more than one, which is accepted (H5-1). **§6:** the starter-lot card, and five dev screens. **The data table** names when this game began, a field it covered only as game progress; it stays on the phone, like the rest of the save. There is no new SDK, permission or web view. |

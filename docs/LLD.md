@@ -26,7 +26,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | A repository per entity | There's one document (TD-04). One `SaveFiles` port covers it |
 | An event bus | It hides control flow. The only asynchronous edge is the save writer's callback, posted to the render thread |
 | A presenter or view-model per screen | The views `logic` returns already *are* the view-models. A second layer would copy them |
-| A use-case class per command | Commands are grouped per feature (`HaggleCommands` and so on): ~25 commands, 6 classes |
+| A use-case class per command | Commands are grouped per feature (`HaggleCommands` and so on): about 35 commands, 9 classes (*counted by doc check 9; planned as ~25 and 6*) |
 | Mappers between layers | Views are built once, in the feature that owns the rule. The codec is the only other mapping |
 | Server layers, an ORM, reactive streams | No server, no database, one thread owns the state (TRD §8) |
 | Interfaces for domain classes | Only outside services and test seams get interfaces. `Rng` is a concrete class with a seed: the seed is the seam |
@@ -45,7 +45,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | `core` | Yes | The libGDX game: the app shell, the DESIGN components, art, text, sound, screens per feature, the save writer, and the platform ports | `logic`, libGDX |
 | `android` | Yes | `AndroidLauncher`, the port implementations, FileProvider, the crash handler, the manifest and backup rules | `core`, AndroidX Core |
 | `lwjgl3` | No | The desktop window, with stub ports that log | `core`, `devtools` |
-| `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the golden replays, the text test, the fixture loader (not built yet). **New:** a module, so release builds can't contain them (PRD §6) | `core` |
+| `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the item sheet (Phase 15), the golden replays, the text test, the fixture loader (not built yet). **New:** a module, so release builds can't contain them (PRD §6) | `core` |
 | `sim` | No | The simulator: the bot tournament (DR11), playing `logic.game`'s habits since Phase 11; the buy-to-scrap bot (Phase 18); whole market days through `Game`'s commands, for F11 AC4, and the lots' prices (`MarketDays`, `LotPrices`; Phase 20); the minutes of play to the shop, for F7 AC5 (`PlayTime`; K31), which Check 3 compares with the testers' | `logic` |
 | `tools` | No | The content validator and builder, the font baker, and the repo-wide guard tests (§7) | `logic` (to parse content exactly as the game will), gdx-freetype |
 
@@ -56,12 +56,12 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | Feature | Owns: entities · screens · commands | Exposes to other modules | Must never reach into |
 |---|---|---|---|
 | **kernel** (shared) | `Money`, `Bp`, `BazaarSteps`, `IndianNumberFormat`, `Dates`, `Clock`, `Rng`, `Outcome`, `Rejected`, `Check` · — · — (*doc check 7: `Ids` and `Limits` were planned and never needed; `GameState.takeId` gives ids, and each fixed limit lives with its rule, §2.4*) | Everything in it | Any other package |
-| **content** | The read-only pack: `ContentPack`, `ItemDef`, `ClueDef`, `PersonalityDef`, `CustomerTypeDef`, `RegularDef`, `RivalDef`, `TierDef`, `MarketDef`, `TeaserDef`, `SpecialDef`, `LineId`, `Voice` · — · — | Lookups by permanent ID; `LineId`s | Game state; text (the words live in `core.text`) |
+| **content** | The read-only pack: `ContentPack`, `ItemDef`, `ClueDef`, `PersonalityDef`, `CustomerTypeDef`, `RegularDef`, `RivalDef`, `TeaserDef`, `SpecialDef`, `Tuning`, `LineId`, `Voice` · — · — (*doc check 9: `TierDef` and `MarketDef` were planned and never needed; the tiers are `player.Tier`, and `market.json` holds only the bazaar's price steps*) | Lookups by permanent ID; `LineId`s | Game state; text (the words live in `core.text`) |
 | **stock** | `OwnedItem`, `OfferedItem`, `Godown`, `Display`, clues and inspection, scrap · Inspect, Godown · `Inspect`, `PutOnDisplay`, `TakeOffDisplay`, `Scrap` | `ItemFactory`, `Godown`'s add, remove and reserve, `ScrapRules` (`priceOf`, `canScrap`, `scrap`), `InspectView`, `GodownView`, `OwnedItemView` | Cash (asks `player`); visits and haggles |
 | **player** | `PlayerState`: cash, the loan, reputation, the tier, goal progress · Low cash, Tier-up · `TakeLoan`, `CheapSellerDay`, `Upgrade` | `Wallet`, `Loan`, `Floor`, `LowCashView`, `Goal` and its `GoalView`, `Reputation`, `Tier`, `TierUpView` | Items, visits, auctions |
 | **haggle** | `Visit`, `Haggle`, `Offer`, verdicts, lessons, personalities · Haggle, Deal result, Pause · `ServeVisit`, `Offer`, `Quick`, `AskLastPrice`, `Accept`, `WalkAway` | `VisitFactory`, `HaggleView`, `NextCustomerView` (*Phase 12a*), `Meeting` (who a haggle is with: the name, the face's seed, the item a regular brings up; *Phase 20a*), `DealResult`, `WalkedAway`, `BadFaith` | The auction; the calendar; the clock (DR12) |
 | **auction** | `Lot`, `Auction`, `RivalState`, `Reveal`, sort decisions · Auction, Reveal, Sort · `OpenAuction`, `PlaceBid`, `AuctionTick`, pause and resume, `LeaveAuction` (Phase 17, as `game.AuctionCommands`; skipping it is the stall's `openStall`), `RevealNext`, `RevealAll`, `DecideSort` (Phase 18, as `game.RevealCommands`) | `LotFactory`, `AuctionView` (the peek too), `AuctionResult`, `RevealRules.costs` (*Phase 18; the Reveal and Sort show `stock.OwnedItemView`s, in `game.RevealStep`, so there's no `RevealView`*) | Visits; the calendar |
-| **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `MorningView`, `KanakkuView`, `StallView` (composed from the others' views; built in Phase 14 as `game.StallStep`, with the stall's commands in `game.StallCommands`, §3.1), `SpecialView`, `StarterLotView` (*Phase 20a*; `ClaimSpecial` is `game.ComeBackCommands`) | Another feature's state, except through its exposed API |
+| **day** | `DayState`, the day plan, Today's special, teasers, welcome back, the kanakku · Stall (its states), Kanakku · `StartDay`, `EndDay`, `ClaimSpecial` | `KanakkuView`, `StallView` (composed from the others' views; built in Phase 14 as `game.StallStep`, with the stall's commands in `game.StallCommands`, §3.1; it shows the morning too, so there's no `MorningView`: *doc check 9*), `SpecialView`, `StarterLotView` (*Phase 20a*; `ClaimSpecial` is `game.ComeBackCommands`) | Another feature's state, except through its exposed API |
 | **records** | `Stats`, `Records`, regulars' memory, hints seen · — · `DismissHint`, `ShareStats` (no commit) | `Records.noteDeal`, `discover`, `RegularMemory` (each regular's last deal; *Phase 20a*), `StatsText` | Everything else: it's a sink |
 | **game** (use cases) | `GameState` (the root), `TurnRef`, owed results, save health · — · Dispatches every command | The `Game` façade, views, `Outcome`, `SaveSink` (a port it declares) | libGDX; files; Android |
 | **persist** (data access) | The file format, `SaveCodec`, `SaveMigrator`, `Invariants`, `Repairs`, `SaveLoader`, `ContentPackReader` · — · — | `SaveLoader.load`, `SaveCodec.encode`, `LoadOutcome`, the `SaveFiles` port | Screens; the rules (it stores state, never decides) |
@@ -84,7 +84,7 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ CLAUDE.md · build.gradle · settings.gradle · gradle.properties · gradlew · .githooks/pre-push (§8)
 ├─ docs/                 PRD · TRD · APP-FLOW · DESIGN · EDGE-CASES · MONETISATION · LLD · IDEA · RESEARCH · COMPETITORS
 │  └─ design/            palette.py · palette.json (generated by palette.py; read by a test, §9)
-├─ content/              sources: strings.csv · items.json · customers.json · rivals.json · tiers.json · market.json
+├─ content/              sources: strings.csv · items.json · customers.json · rivals.json · market.json
 │                        tuning.json · teasers.json · specials.json · banned/*.txt · ids-ever-shipped.txt
 │                        fonts/: the TTFs, their licences, SHA256SUMS (the baker's pins, TRD §1.2)
 ├─ assets/               built by tools from content/ and the fonts; never edited by hand
@@ -93,7 +93,8 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ kernel/  content/  stock/  player/  haggle/  auction/  day/  records/
 │  ├─ game/              Game · GameState · TurnRef · HaggleCommands · HaggleStep · RecordsCommands · OwedResult · SaveSink · SaveHealth · SaveProblem · NewGame · Steps (Phase 19a: what the haggle's screen and the stall show now, out of `Game`; every other screen's step is made by its own commands)
 │  │                     the stall (Phase 14): StallCommands · StallStep · Customers (the line: arrivals, serving, HE-7)
-│  │                     the auction (Phase 17): AuctionCommands · AuctionStep
+│  │                     the auction (Phase 17): AuctionCommands · AuctionStep · RevealCommands · RevealStep (Phase 18: the Reveal and Sort)
+│  │                     the stock (Phase 15, 18): StockCommands · GodownStep · ItemStep · the day's end (Phase 19): DayCommands · DayStep · low cash (Phase 20): PlayerCommands (*these four named by doc check 9*)
 │  │                     coming back (Phase 20a): ComeBackCommands (the phone's day, Today's special, the welcome-back lot) · Regulars (who comes back, their first line, every customer's face)
 │  │                     the habits and the lab (Phase 11): Habit · Habits · HabitTable · HabitMatch · HaggleLab · Replay
 │  ├─ persist/           SaveFormat · SaveCodec · SaveLoader · SaveFiles · LoadOutcome · Invariants · Repairs · ContentPackReader
@@ -101,7 +102,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ shop/              (purchases) Catalogue · Entitlements · BillingPort
 │  └─ ads/               (M4) AdGate · AdCap · RewardNonce · Consent · AdPort
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
-│  └─ resources/         saves/v<N>.json · replays/*.txt · fixtures/screens/<screen>-<state>.json
+│  └─ resources/         saves/v<N>.json · replays/*.txt (*fixtures/screens/ was planned and isn't built: §7.3; doc check 9*)
 ├─ core/src/main/java/…/core/
 │  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: each screen made, the stack's rebuild, back's table) · ScreenLinks (Phase 19a: what each flow opens and closes, by the part of the day) · Flows (Phase 19a: every screen's flow, made once for the game) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22 adds the first launch) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
@@ -249,9 +250,9 @@ A screen never repeats a rule. It renders what the view says, such as `HaggleVie
 | DR39 notifications | `notify` (after G3) | Not designed yet |
 
 The rest of PRD §7 is placed the same way:
-- **§7.6, the maximums:** each fixed limit lives with its rule: one "Last price?" and one call-back a visit in the save (`Haggle.lastPriceUsed`, `Visit.calledBack`), two rivals in `content.ContentPack.RIVALS_PER_AUCTION`, one auction a morning in `game.AuctionCommands.open`. Tunable numbers are in content (`tuning.json`). *Doc check 7: it named a `kernel.Limits` that was never built, and nothing repeats a limit.*
+- **§7.6, the maximums:** each fixed limit lives with its rule: one "Last price?" and one call-back a visit in the save (`Haggle.lastPriceUsed`, `Visit.calledBack`), two rivals in `content.ContentPack.RIVALS_PER_AUCTION`, one auction a morning in `game.AuctionCommands.open`, and a special lot's beside it, once a calendar day, in `game.ComeBackCommands.openLot` (*Phase 20a; doc check 9*). Tunable numbers are in content (`tuning.json`). *Doc check 7: it named a `kernel.Limits` that was never built, and nothing repeats a limit.*
 - **§7.7, conflicts:** back goes to `core.app.BackDispatcher`'s one policy table (APP-FLOW §1.7), from Phase 7; until then, `core.haggle.HaggleFlow.back()` holds the slice's rows. The rest go to the rules above.
-- **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own; from Phase 14 the stall at the bottom, from Phase 15 Inspect over the haggle, and from Phase 17 the auction over the stall) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `LaunchRouter` arrives with Phase 22's first launch; until then `core.app.Screens` chooses the first screen, as it makes every other (*Phase 17a*).
+- **The router, from Phase 7:** `core.app.ScreenRouter` holds the stack of screens (the haggle at the bottom, Settings pushed over it, the newer-save block as a root of its own; from Phase 14 the stall at the bottom, from Phase 15 Inspect over the haggle, and from Phase 17 the auction over the stall) and owns the stage's root; `core.app.ModalQueue` shows one card at a time over the top screen and queues the next; `core.app.BackDispatcher` asks the top screen, or the card over it, for its row of APP-FLOW §1.7 and runs that safe choice. Screens and cards render and report taps; none decides what back does. `core.app.LaunchRouter` chooses the launch cards since Phase 13, and gets the first launch in Phase 22; until then `core.app.Screens` chooses the first screen, as it makes every other (*Phase 17a; doc check 9*).
 - **Inspect shares the haggle's flow (Phase 15):** `core.haggle.InspectScreen` is a second `HaggleDisplay` over the haggle. `HaggleFlow` keeps whether it's open (UI state, so a rebuilt stack opens it again and a restart doesn't), sends each "Look closer" through the same TapGuard, and closes it when a look takes the customer's last point, so the haggle under it shows the Lesson (HE-12). Back on it closes it, unless a look is saving.
 - **§7.10, never twice:** `game` (one commit per command, the turn check, owed results), plus the named rule for each item: the special in `Specials`, the found counter in `Records.discover`, hints in `records.Hints`, saved as seen by `RecordsCommands.dismissHint` (*Phase 12a*).
 
@@ -528,7 +529,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | Golden replays | `logic.game.Replay` (Phase 11; it was test code, and the phone made the third copy): parses a replay, applies its commands through `Game`, and reads a save's hash, its header CRC (Phase 9). It stops at the first check that fails, a hash that differs or a command the rules refuse, and reports where, rather than playing on against the wrong state (Phase 11's code review) | — | `logic`'s and `core`'s replay tests; the dev menu, which prints the hashes on the phone (LLD §7.5, slice 6). The files stay `logic`'s test fixtures; `devtools` carries a copy as resources (its `copyReplays` task), so only debug builds and the desktop window have them. A replay's game runs on the replays' own day (the slice day) and versionCode 1, so its hashes don't depend on the build that plays it |
 | Habits | `logic.game.Habit`, `Habits`, `HabitTable` and `HabitMatch` (Phase 11; they were `sim`'s): a habit plays the same way against everyone, from what the screen shows, through the real rules. Moved, not copied, though the rule above says copy on the second use: the lab must play the tournament's exact habits, or tuning in it would mislead | — | `sim`'s tournament (DR11); the haggle lab |
 | The haggle lab | `logic.game.HaggleLab` (Phase 11): one habit against a customer type, an item, a way and a seed, round by round, **with the walk-away price**; and a week of customers by personality and gender (F3 AC3) | — | `devtools` only, by the guard (§2.3): its `LabScreen`, and the `FaceSheetScreen` for each type's look. A week is 56 customers, 8 a day [A] (the kanakku's most, TRD §4.9) for 7 days, through the real `Game`, the player taking each price the cash covers |
-| Faces | `core.art.FaceKit` (Phase 11): a `Look` from a visit's seed and the customer's gender, and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10). The dev screens draw their own (`devtools.DevFaces`), never the styles', which hold the haggle screen's customer | — | `MoodFace`; the lab's face sheet |
+| Faces | `core.art.FaceKit` (Phase 11): a `Look` from a face's seed and the customer's gender (*Phase 20a:* the seed, from `game.Regulars`, mixes the visit's ID, or a regular's, with `GameState.createdAtUtcMs`. **So nothing may ever rewrite that field, a migration included:** every face in that game would change; *written down by doc check 9*), and the face for a look and a mood, in the kit's parts (DESIGN §2.7, component 5). `core.ui.style.FaceTextures`, held by `Styles`, draws a customer's five on a worker and uploads them on the render thread (TRD §4.10). The dev screens draw their own (`devtools.DevFaces`), never the styles', which hold the haggle screen's customer | — | `MoodFace`; the lab's face sheet |
 | Items' drawings | `core.art.ItemKit` and `ItemShapes` (Phase 15): an art kit, `shape:material`, drawn as one of 14 silhouettes in its material's colour (DESIGN §2.7, component 14). `core.ui.style.ItemTextures`, held by `Styles`, draws each kind and size once on the art worker, uploads it on the render thread, and keeps it for the styles' life: at most 40 kinds at the screens' sizes, about 4 MB at density 2. The dev tools' item sheet draws its own | — | `core.ui.ItemPicture`; the item sheet |
 | Drawn textures | `core.art.CanvasTextureData` (Phase 11): a managed `TextureData` that keeps the recipe of its canvas and draws it again whenever libGDX reloads textures, after a lost GL context (K15, LC-5) | — | `Drawables`, the tag, the faces, the items |
 
@@ -543,8 +544,8 @@ The writer keeps at most one pending document. A newer one replaces an older one
 
 Every number comes from TRD §0:
 - the save is ~15 KB, at most 50 KB
-- the godown holds at most 60, plus one lot (≤ 8)
-- 5–8 customers a day, at most ~8 rounds each, 2 rivals
+- the godown holds at most 60, plus one lot (≤ 5)
+- 5–8 customers a day, and a special visitor at most (*Phase 20a*), at most ~8 rounds each, 2 rivals
 - 40 items (150+ later); ~1,500 lines per voice
 - targets: tap to reaction ≤ 100 ms at p95; a frame ≤ 33 ms; the save loads in ≤ 100 ms
 
@@ -554,7 +555,7 @@ Every number comes from TRD §0:
 | 2 | **Launch:** the save, then the content and words | Three files of ≤ 50 KB each; the pack (~0.5 MB of JSON); two voices' strings | Header and CRC before parsing; migrate step by step; repair; build the indexes once | Save ≤ 100 ms: a 50 KB save is checked and decoded at p95 16 ms on `LowEnd_A9` (Phase 5). The 0.5 MB pack takes p95 26–50 ms on the emulators; a cheap phone is measured in Phase 29. The strings are small. **Measured in Phase 6** (debug build, emulator): about 4 s from the tap, of which the window ~2 s, the styles ~0.4 s and the screen with its face ~1 s (the art drawn in code, row 13), the fonts 0.2 s and the save 0.1 s (BUILD-PLAN K6) | `ContentPack`'s hash maps by permanent ID, built once and iterated in pack order (TRD §4.3). Only the chosen voice and English load (TRD §12) |
 | 3 | **The auction tick**, every frame while bidding | `Auction` with 2 `RivalState`s | Each rival decides from its fixed estimate, budget and risk; the step is at most 100 ms (HE-5) | O(rivals) = 2, well under 0.1 ms a frame. A commit at each bid (DR17), the peek's end, the hammer, a pause and a resume; never for the clock alone. The frame's tick makes no view (`AuctionCommands.advance`), and the screen's figures are cached text (*Phase 17*) | — |
 | 4 | **A haggle round** | `Visit`, `Haggle`, the personality's numbers | Respond, move mood and patience, pick the reason line | O(1), plus choosing among ≤ ~20 lines | Lines by `LineId` (hash map) |
-| 5 | **Planning a day; making a lot** | The market's lists of customer types and items | Weighted choice; drawing a lot is sampling without replacement | 5–8 visits × (≤ 8 types + 40 items) ≈ 400 steps; a lot is ≤ 8 draws from 40. Once a day | `ContentIndex` |
+| 5 | **Planning a day; making a lot** | The market's lists of customer types and items | Weighted choice; drawing a lot is sampling without replacement | 5–8 visits × (≤ 8 types + 40 items) ≈ 400 steps; a lot is 3–5 draws from 40. Once a day, twice with a special lot | `ContentPack`'s lists and its maps by ID (*doc check 9: `ContentIndex` was planned and never needed*) |
 | 6 | **The godown list** | ≤ ~70 `OwnedItem`s | Filter by category, then sort by key, then `id` | O(n log n) ≈ 450 comparisons, **only when the screen opens or the filter changes**, never per frame. Rows are built once, and only those in view are drawn: `core.ui.ListMiddle` passes on what the scroll pane says is in view (*Phase 18:* without it every frame drew all 60, at nearly four times the CPU time) | The soft limit keeps n small (F9). At 600 (TRD §12), a recycled list that draws only visible rows |
 | 7 | **Item lookups all day** | `Godown`'s hash map by `id`; display slots as an array | Direct lookup | O(1) | Rebuilt at load, kept in step by every add and remove |
 | 8 | **Records:** best deal, found counter, hints, regulars | Best deal: one record. `discovered` and hints: sorted ID lists. Regulars: a sorted map | Compare once per deal; binary search, then insert | O(1) per deal; O(log n) for n ≤ 40 (150 later) or ≤ ~30 | These *are* the deduplication: once per item, once per hint (§7.10) |
@@ -575,7 +576,7 @@ Every number comes from TRD §0:
 | List | Its limit |
 |---|---|
 | The godown | 60, plus one lot |
-| Today's deals | 8; copied into the kanakku at day end, cleared the next morning |
+| Today's deals | 9, with a special visitor's; copied into the kanakku at day end, cleared the next morning |
 | Items found | 40 (150+ later) |
 | Hints seen | ~30 |
 | Regulars | 3 |
@@ -585,7 +586,7 @@ Every number comes from TRD §0:
 **The rules that keep it this way:**
 - No sorting, filtering or `new` inside `render` or `act`.
 - No `contains` or `indexOf` inside a loop over another list: build a set first.
-- No scanning a list when an index exists (`ContentIndex`, `Godown`'s map).
+- No scanning a list when an index exists (`ContentPack`'s maps, `Godown`'s map).
 
 ---
 
@@ -665,7 +666,7 @@ Here an "endpoint" is a command, and the "real test database" is real files. Eac
 **How the agent runs it, with CLAUDE.md's verified commands:**
 1. Start the emulator in the background, and wait for boot with the loop in CLAUDE.md.
 2. `./gradlew :android:installDebug`.
-3. **Put the screen's fixture in place.** Fixtures are save files: `logic/src/test/resources/fixtures/screens/<screen>-<state>.json`, built by `FixtureBuilder` with a valid header and CRC. Every state is reachable without a single tap, through the real load path:
+3. **Put the screen's fixture in place.** Fixtures are save files with a valid header and CRC. *As practised (doc check 9):* each phase has made its own for its proof and not kept them; the committed `fixtures/screens/` folder and its `FixtureBuilder` were planned and aren't built. Every state is reachable without a single tap, through the real load path:
 
    ```bash
    "$ADB" push <fixture> /data/local/tmp/f.json
@@ -740,7 +741,7 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 | CODE | `./gradlew :logic:test`; `./gradlew check` runs everything | `BUILD SUCCESSFUL`; every rule's test named in the output |
 | INTEGRATION | `./gradlew check`; `aapt2 dump permissions` on the built APK; on the device, `adb shell cat` on the save, which must be refused | The same, plus the permission list |
 | USER | Start the emulator · wait for boot · `installDebug` · fixture through `run-as` · `am start -W` · `exec-out screencap` · EDGE-CASES §7's settings commands | A PNG per screen and state in `shots/`, each with the 16 answers |
-| PRODUCT | The USER commands, then your phone (installing over USB isn't verified yet) | The milestone report: what to test, the known issues, then wait for "go" |
+| PRODUCT | The USER commands, then your phone, over USB (verified 2026-12-13; CLAUDE.md) | The milestone report: what to test, the known issues, then wait for "go" |
 
 ---
 
@@ -748,7 +749,7 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 
 | Environment | What it is | Who uses it |
 |---|---|---|
-| **dev** | The desktop window (`:lwjgl3:run`, not verified yet: U19) and the debug build on the emulator. Debug builds carry `devtools` and the `.dev` suffix (TD-30) | The agent, every slice |
+| **dev** | The desktop window (`:lwjgl3:run`, verified in Phase 4) and the debug build on the emulator. Debug builds carry `devtools` and the `.dev` suffix (TD-30) | The agent, every slice |
 | **preview** | Play's internal testing track, then the closed track: release builds signed with the upload key | You, then the testers (CR17) |
 | **production** | Google Play, India only, as a staged rollout: 20%, then 50%, then 100% [A] (TRD §10) | Players |
 

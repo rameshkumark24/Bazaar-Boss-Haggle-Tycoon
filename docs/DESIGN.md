@@ -369,7 +369,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 ## 7. The words on screen
 
 **Rules:**
-- **Buttons start with a verb that names the action:** "Offer ₹340", "Accept ₹400", "Walk away", "Inspect", "Scrap 3 items", "Keep all", "Start Day 5", "Close for the day", "Upgrade to shop", "Share deal", "Send report", "Delete my game". Never "OK", "Submit" or "Learn more" on their own.
+- **Buttons start with a verb that names the action:** "Offer ₹340", "Accept ₹400", "Walk away", "Inspect", "Scrap 3 items", "Keep all", "Start Day 5", "Close for the day", "Upgrade to a shop", "Share deal", "Send report", "Delete my game". Never "OK", "Submit" or "Learn more" on their own.
 - **Errors say what to do next.** No "Oops", no "Something went wrong", no exclamation marks.
 - **No "Successfully".** Autosaves say nothing at all. No "Please" in routine steps. Sentence case.
 - **Empty states** say what goes here, and offer one action.
