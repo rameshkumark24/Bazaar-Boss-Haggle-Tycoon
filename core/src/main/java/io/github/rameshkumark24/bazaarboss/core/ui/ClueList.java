@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -22,7 +23,7 @@ public final class ClueList extends Table {
 
     public ClueList(Styles styles) {
         this.styles = styles;
-        add(new DfLabel(styles, Strings.text(Strings.CLUES), Type.LABEL, Palette.TEXT)).left().row();
+        add(new DfLabel(styles, Strings.text(UiLine.CLUES), Type.LABEL, Palette.TEXT)).left().row();
         add(rows).growX().padTop(Space.S12);
     }
 
@@ -33,7 +34,7 @@ public final class ClueList extends Table {
             Table row = new Table();
             row.add(new DfLabel(styles, Strings.clueKind(clue.kindId()), Type.CAPTION, Palette.TEXT_MUTED)).left()
                     .row();
-            String said = Strings.text(clue.found() ? clue.lineId() : Strings.NOT_CHECKED);
+            String said = Strings.text(clue.found() ? clue.lineId() : UiLine.NOT_CHECKED);
             row.add(wrapped(said, clue.found() ? Palette.TEXT : Palette.TEXT_MUTED)).growX().left().padTop(Space.S4)
                     .row();
             if (clue.givesAway()) {
@@ -41,7 +42,7 @@ public final class ClueList extends Table {
                 Table away = new Table();
                 away.add(new DfLabel(styles, String.valueOf(Icons.ERROR), Type.ICON, Palette.LOSS)).top()
                         .padRight(Space.GAP);
-                away.add(wrapped(Strings.text(Strings.GIVES_AWAY), Palette.LOSS)).growX().left();
+                away.add(wrapped(Strings.text(UiLine.GIVES_AWAY), Palette.LOSS)).growX().left();
                 row.add(away).growX().left().padTop(Space.S4);
             }
             rows.add(row).growX().left().padTop(first ? 0 : Space.S16).row();

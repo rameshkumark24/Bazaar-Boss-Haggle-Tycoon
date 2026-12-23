@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.DropIn;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
@@ -63,7 +64,7 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
         top.add(purse).right();
 
         sack = new SackPicture(styles, platform);
-        DfLabel title = new DfLabel(styles, Strings.text(Strings.REVEAL_TITLE), Type.TITLE, Palette.TEXT);
+        DfLabel title = new DfLabel(styles, Strings.text(UiLine.REVEAL_TITLE), Type.TITLE, Palette.TEXT);
         title.setWrap(true, Align.left);
         left = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
         left.setWrap(true, Align.left);
@@ -153,9 +154,9 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
             falling = place(step);
         }
         sack.show(step.left(), step.lotSize());
-        left.setText(step.allOut() ? Strings.text(Strings.REVEAL_EMPTY)
-                : Strings.count(Strings.REVEAL_LEFT, step.left()));
-        hurry.setText(Strings.text(step.allOut() ? Strings.REVEAL_TAP_SORT : Strings.REVEAL_TAP));
+        left.setText(step.allOut() ? Strings.text(UiLine.REVEAL_EMPTY)
+                : Strings.count(UiLine.REVEAL_LEFT, step.left()));
+        hurry.setText(Strings.text(step.allOut() ? UiLine.REVEAL_TAP_SORT : UiLine.REVEAL_TAP));
         invalidate();
     }
 

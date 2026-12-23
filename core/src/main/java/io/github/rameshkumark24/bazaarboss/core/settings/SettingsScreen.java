@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
@@ -40,9 +41,9 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
         this.styles = styles;
         this.modals = modals;
         setFillParent(true);
-        GameButton up = GameButton.icon(styles, Icons.BACK, Strings.text(Strings.BACK)).onTap(back);
+        GameButton up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(back);
         top.add(up).left();
-        top.add(new DfLabel(styles, Strings.text(Strings.SETTINGS), Type.TITLE, Palette.TEXT)).left()
+        top.add(new DfLabel(styles, Strings.text(UiLine.SETTINGS), Type.TITLE, Palette.TEXT)).left()
                 .padLeft(Space.S8).expandX();
         Table list = new Table();
         list.top().left();
@@ -60,10 +61,10 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
     /** No browser took the page (F16's failure): its address, to type in on another device. Close is safe. */
     void showAddress(String url) {
         Runnable close = modals::hide;
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.NO_BROWSER_TITLE))
-                .line(Strings.text(Strings.NO_BROWSER), Type.BODY, Palette.TEXT)
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_BROWSER_TITLE))
+                .line(Strings.text(UiLine.NO_BROWSER), Type.BODY, Palette.TEXT)
                 .line(url, Type.LABEL, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CLOSE)).onTap(close))
+        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CLOSE)).onTap(close))
                 .onBack(close).done();
         modals.show(card);
     }

@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -29,12 +30,12 @@ public final class ScrapCard {
     public static ModalCard of(Styles styles, List<OwnedItemView> items, long total, Runnable onScrap,
             Runnable onCancel) {
         int count = items.size();
-        String title = Strings.fill(Strings.items(Strings.SCRAP_ONE_TITLE, Strings.SCRAP_SOME_TITLE, count), "price",
+        String title = Strings.fill(Strings.items(UiLine.SCRAP_ONE_TITLE, UiLine.SCRAP_SOME_TITLE, count), "price",
                 IndianNumberFormat.rupees(total));
         Table list = new Table();
         for (OwnedItemView item : items) {
             String name = Strings.text(item.itemLineId());
-            DfLabel what = new DfLabel(styles, item.knownFake() ? Strings.fill(Strings.text(Strings.ITEM_FAKE), "item",
+            DfLabel what = new DfLabel(styles, item.knownFake() ? Strings.fill(Strings.text(UiLine.ITEM_FAKE), "item",
                     name) : name, Type.BODY, Palette.TEXT);
             what.setWrap(true, Align.left);
             list.add(what).growX().left().padBottom(Space.S4);
@@ -44,10 +45,10 @@ public final class ScrapCard {
         ScrollPane scroll = new ScrollPane(list);
         scroll.setScrollingDisabled(true, false);
         ModalCard card = new ModalCard(styles, title).content(scroll)
-                .line(Strings.text(Strings.SCRAP_FOR_GOOD), Type.BODY, Palette.TEXT_MUTED);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.CANCEL)).onTap(onCancel));
+                .line(Strings.text(UiLine.SCRAP_FOR_GOOD), Type.BODY, Palette.TEXT_MUTED);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CANCEL)).onTap(onCancel));
         GameButton scrap = GameButton.labelled(styles, GameButton.Kind.PRIMARY,
-                Strings.text(count == 1 ? Strings.SCRAP_ITEM : Strings.SCRAP_ITEMS)).onTap(onScrap);
+                Strings.text(count == 1 ? UiLine.SCRAP_ITEM : UiLine.SCRAP_ITEMS)).onTap(onScrap);
         scrap.setName(ACTION);
         return card.action(scrap).onBack(onCancel).done();
     }

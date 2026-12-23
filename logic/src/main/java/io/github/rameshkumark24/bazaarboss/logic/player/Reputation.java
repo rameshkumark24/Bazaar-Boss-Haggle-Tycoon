@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 
@@ -30,7 +31,7 @@ public final class Reputation {
      * How many more rounds of patience a customer starts with: one for each {@code patienceStep} above the
      * middle, one fewer for each below, rounded toward the middle. Their patience never starts below 1.
      */
-    public static int patienceStart(int personalityStart, int reputation, Tuning.Reputation numbers) {
+    public static int patienceStart(int personalityStart, int reputation, ReputationTuning numbers) {
         int bonus = (reputation - Tuning.REPUTATION_MIDDLE) / numbers.patienceStep();
         return Math.max(1, personalityStart + bonus);
     }
@@ -40,7 +41,7 @@ public final class Reputation {
      * narrowed by up to {@code markupSwingBp} at the top of the meter and widened as much at the bottom. A good
      * name gets a fairer first price.
      */
-    public static int openingGapBp(int personalityGapBp, int reputation, Tuning.Reputation numbers) {
+    public static int openingGapBp(int personalityGapBp, int reputation, ReputationTuning numbers) {
         long scale = Bp.WHOLE - (long) numbers.markupSwingBp() * (reputation - Tuning.REPUTATION_MIDDLE)
                 / Tuning.REPUTATION_MIDDLE;
         return (int) (personalityGapBp * scale / Bp.WHOLE);

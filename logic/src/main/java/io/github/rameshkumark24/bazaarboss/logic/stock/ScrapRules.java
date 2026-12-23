@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.stock;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import java.util.HashSet;
@@ -20,6 +21,14 @@ public final class ScrapRules {
      */
     public static long priceOf(ItemDef item) {
         return item.scrapValue();
+    }
+
+    /**
+     * Scrap value and its margin, at least ₹1 more: what buying to scrap must never beat (DR9, HE-2). A seller takes no
+     * less for an item, nor does the welcome-back lot for all of its own; each rounds it up onto the bazaar's grid.
+     */
+    public static long withMargin(long scrapValue, Tuning tuning) {
+        return Money.add(scrapValue, Math.max(1, Money.applyBp(scrapValue, tuning.scrapMarginBp())));
     }
 
     /**

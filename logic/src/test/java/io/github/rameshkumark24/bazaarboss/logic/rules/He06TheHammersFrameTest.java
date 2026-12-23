@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Auctions;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  */
 class He06TheHammersFrameTest {
 
-    private static final Tuning.Auction TUNING = Auctions.PACK.tuning().auction();
+    private static final AuctionTuning TUNING = Auctions.PACK.tuning().auction();
 
     @Test
     void he06a_aBidThenTheLastTickInOneFrame_theBidCounts() {

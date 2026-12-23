@@ -9,6 +9,6 @@ public interface StallDisplay extends ScreenFlow.Display {
     /** The stall as it stands: morning, trading or evening (PRD F6). */
     void render(StallStep step);
 
-    /** The card over the stall when cash is low (F11; Phase 20), or null for none. */
-    void showCard(StallFlow.Card card);
+    /** The card over the stall: low cash (F11), or the welcome-back lot (F6 AC6); or null for none. */
+    void showCard(StallCardFlow.Card card);
 }

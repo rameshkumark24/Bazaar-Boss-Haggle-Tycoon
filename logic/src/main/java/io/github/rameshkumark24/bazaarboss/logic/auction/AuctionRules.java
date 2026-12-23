@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.auction;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
@@ -58,7 +59,7 @@ public final class AuctionRules {
     }
 
     private static Auction open(long lotSeq, boolean special, Lot lot, ContentPack pack, Rng rng) {
-        Tuning.Auction tuning = pack.tuning().auction();
+        AuctionTuning tuning = pack.tuning().auction();
         long step = tuning.bidStep(0);
         List<RivalState> rivals = new ArrayList<>();
         long leastBudget = Long.MAX_VALUE;
@@ -95,13 +96,13 @@ public final class AuctionRules {
     }
 
     /** The least the next bid can be: the opening bid, or the price now and the smallest step. */
-    public static long nextBid(Auction auction, Tuning.Auction tuning) {
+    public static long nextBid(Auction auction, AuctionTuning tuning) {
         return Auction.NOBODY.equals(auction.leader()) ? auction.openingBid()
                 : Money.add(auction.currentBid(), tuning.bidStep(0));
     }
 
     /** What bid button {@code i} bids: the first is the least the next bid can be (APP-FLOW §2.2). */
-    public static long bidAmount(Auction auction, Tuning.Auction tuning, int i) {
+    public static long bidAmount(Auction auction, AuctionTuning tuning, int i) {
         return Money.add(nextBid(auction, tuning), tuning.bidStep(i) - tuning.bidStep(0));
     }
 
@@ -111,7 +112,7 @@ public final class AuctionRules {
      * bid, and only in whole steps (DR17).
      */
     static Rejected refusal(Auction auction, long rupees, long cash, int godownCount, Tuning numbers) {
-        Tuning.Auction tuning = numbers.auction();
+        AuctionTuning tuning = numbers.auction();
         if (auction.status() != AuctionStatus.BIDDING || auction.paused()) {
             return Rejected.NOT_AVAILABLE;
         }
@@ -139,7 +140,7 @@ public final class AuctionRules {
      */
     public static Rejected placeBid(Auction auction, long rupees, long cash, int godownCount, ContentPack pack,
             Rng rng) {
-        Tuning.Auction tuning = pack.tuning().auction();
+        AuctionTuning tuning = pack.tuning().auction();
         Rejected refused = refusal(auction, rupees, cash, godownCount, pack.tuning());
         if (refused != null) {
             return refused;
@@ -162,7 +163,7 @@ public final class AuctionRules {
         if (auction.paused() || !auction.status().running()) {
             return Tick.NOTHING;
         }
-        Tuning.Auction tuning = pack.tuning().auction();
+        AuctionTuning tuning = pack.tuning().auction();
         if (auction.status() == AuctionStatus.PEEK) {
             int left = auction.peekRemainingMs() - elapsedMs;
             if (left > 0) {
@@ -247,7 +248,7 @@ public final class AuctionRules {
      * [A]; one who wouldn't stops for good, since prices only rise.
      */
     private static void drawWaits(Auction auction, ContentPack pack, Rng rng) {
-        Tuning.Auction tuning = pack.tuning().auction();
+        AuctionTuning tuning = pack.tuning().auction();
         long next = nextBid(auction, tuning);
         for (RivalState rival : auction.rivals()) {
             if (rival.out() || rival.rivalDefId().equals(auction.leader())) {

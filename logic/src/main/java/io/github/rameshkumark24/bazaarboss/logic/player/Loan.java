@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
@@ -32,7 +32,7 @@ public final class Loan {
     }
 
     /** The loan once Periyappa lends again: a new one, or the open one, bigger by as much. It stays one loan. */
-    static Loan lend(Loan open, Tuning.Floor numbers, int day) {
+    static Loan lend(Loan open, FloorTuning numbers, int day) {
         return open == null ? new Loan(numbers.loan(), 0, numbers.repayShareBp(), day)
                 : new Loan(Money.add(open.principal, numbers.loan()), open.repaid, open.repayShareBp, open.takenOnDay);
     }

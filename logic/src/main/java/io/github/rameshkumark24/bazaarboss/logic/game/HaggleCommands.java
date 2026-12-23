@@ -5,7 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.BadFaith;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
@@ -210,7 +210,7 @@ public final class HaggleCommands {
             GameState state = game.state();
             Haggle haggle = state.day().haggle();
             boolean deal = response.kind() == Response.Kind.DEAL;
-            Tuning.Reputation numbers = game.pack().tuning().reputation();
+            ReputationTuning numbers = game.pack().tuning().reputation();
             boolean fakeSold = deal && visit.direction() == Direction.BUYS && BadFaith.soldKnownFake(
                     state.godown().item(visit.wantsItemId()).knownFake(), game.steps().itemOf(visit).scrapValue(),
                     response.price());

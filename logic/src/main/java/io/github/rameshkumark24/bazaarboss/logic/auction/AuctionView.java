@@ -1,10 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.logic.auction;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public final class AuctionView {
     private final long cash;
 
     private AuctionView(Auction auction, ContentPack pack, long cash, int godownCount) {
-        Tuning.Auction tuning = pack.tuning().auction();
+        AuctionTuning tuning = pack.tuning().auction();
         this.status = auction.status();
         this.special = auction.special();
         this.paused = auction.paused();

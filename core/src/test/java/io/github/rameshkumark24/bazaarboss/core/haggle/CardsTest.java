@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -25,8 +26,8 @@ class CardsTest {
     /** F15 AC4: while the last save failed, the Pause card doesn't say the haggle is saved. */
     @Test
     void thePauseCardSaysTheHaggleIsSavedOnlyWhenItIs() {
-        assertEquals(Strings.PAUSED_BODY, Cards.pauseBodyId(true));
-        assertNotEquals(Strings.PAUSED_BODY, Cards.pauseBodyId(false), "the last save failed");
+        assertEquals(UiLine.PAUSED_BODY, Cards.pauseBodyId(true));
+        assertNotEquals(UiLine.PAUSED_BODY, Cards.pauseBodyId(false), "the last save failed");
     }
 
     /** F2 AC5; DESIGN §2.3, rule 2: a profit or a loss always says which, with a true minus sign. */

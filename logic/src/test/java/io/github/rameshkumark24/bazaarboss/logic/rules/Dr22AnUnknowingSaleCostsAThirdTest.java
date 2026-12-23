@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.KanakkuView;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
@@ -21,13 +21,13 @@ import org.junit.jupiter.api.Test;
 /** DR22, Q5: selling a fake you didn't know was one costs a third of bad faith's, as its buyer finds out that evening. */
 class Dr22AnUnknowingSaleCostsAThirdTest {
 
-    private static final Tuning.Reputation NUMBERS = Packs.slice().tuning().reputation();
+    private static final ReputationTuning NUMBERS = Packs.slice().tuning().reputation();
 
     @Test
     void aThird_andAtLeastOne() {
         assertEquals(-1, NUMBERS.foundOut(), "a third of " + NUMBERS.badFaith());
-        assertEquals(-4, new Tuning.Reputation(50, 1, -12, 25, 3_000).foundOut());
-        assertEquals(-1, new Tuning.Reputation(50, 1, -1, 25, 3_000).foundOut(), "never nothing");
+        assertEquals(-4, new ReputationTuning(50, 1, -12, 25, 3_000).foundOut());
+        assertEquals(-1, new ReputationTuning(50, 1, -1, 25, 3_000).foundOut(), "never nothing");
     }
 
     @Test

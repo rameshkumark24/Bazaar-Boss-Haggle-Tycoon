@@ -4,7 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionStatus;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Reveal;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
@@ -31,7 +31,30 @@ final class Invariants {
     }
 
     /** @param stall the stall's numbers (the tuning file's): its display slots, and how many wait at once */
-    static void check(GameState state, Tuning.Stall stall) throws SaveFormatException {
+    static void check(GameState state, StallTuning stall) throws SaveFormatException {
+        long highest = highestId(state);
+        if (state.day().auction() != null) {
+            auction(state);
+        }
+        if (state.day().reveal() != null) {
+            reveal(state);
+        }
+        reservations(state);
+        display(state, state.player().tier().displaySlots(stall));
+        if (state.nextId() <= highest) {
+            throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
+        }
+        phase(state, stall.waitingAtOnce());
+        if (state.owed().size() > 1) {
+            throw new SaveFormatException(state.owed().size() + " results are owed: one haggle ends at a time");
+        }
+        for (OwedResult owed : state.owed()) {
+            owed(state, owed);
+        }
+    }
+
+    /** The highest ID in use, once each is found to be its own. */
+    private static long highestId(GameState state) throws SaveFormatException {
         DayState day = state.day();
         Set<Long> ids = new HashSet<>();
         long highest = 0;
@@ -51,46 +74,37 @@ final class Invariants {
         }
         if (day.auction() != null) {
             highest = Math.max(highest, claim(ids, day.auction().lotSeq(), "lot"));
-            auction(state);
         }
-        if (day.reveal() != null) {
-            reveal(state);
+        return highest;
+    }
+
+    /** What an owed result is about is still there to show (LC-3). */
+    private static void owed(GameState state, OwedResult owed) throws SaveFormatException {
+        DayState day = state.day();
+        if (day.haggle() != null) {
+            throw new SaveFormatException("a result is owed beside an open haggle: it's shown first (LC-3)");
         }
-        reservations(state);
-        display(state, state.player().tier().displaySlots(stall));
-        if (state.nextId() <= highest) {
-            throw new SaveFormatException("nextId " + state.nextId() + " isn't above the ids in use, up to " + highest);
-        }
-        phase(state, stall.waitingAtOnce());
-        if (state.owed().size() > 1) {
-            throw new SaveFormatException(state.owed().size() + " results are owed: one haggle ends at a time");
-        }
-        for (OwedResult owed : state.owed()) {
-            if (day.haggle() != null) {
-                throw new SaveFormatException("a result is owed beside an open haggle: it's shown first (LC-3)");
+        if (owed.kind() == OwedResult.Kind.AUCTION) {
+            Auction auction = day.auction();
+            if (auction == null || auction.lotSeq() != owed.lotSeq() || auction.status() != AuctionStatus.SOLD) {
+                throw new SaveFormatException("an owed auction result, lot " + owed.lotSeq() + ", isn't this"
+                        + " morning's after its hammer");
             }
-            if (owed.kind() == OwedResult.Kind.AUCTION) {
-                Auction auction = day.auction();
-                if (auction == null || auction.lotSeq() != owed.lotSeq() || auction.status() != AuctionStatus.SOLD) {
-                    throw new SaveFormatException("an owed auction result, lot " + owed.lotSeq() + ", isn't this"
-                            + " morning's after its hammer");
-                }
-            } else if (owed.kind() == OwedResult.Kind.DEAL) {
-                DealRecord deal = deal(day, owed.dealSeq());
-                if (deal == null || visit(day, deal.visitId()) == null) {
-                    throw new SaveFormatException("an owed deal, " + owed.dealSeq() + ", isn't one of today's with its visit");
-                }
-            } else if (owed.kind() == OwedResult.Kind.TIER_UP) {
-                if (state.player().tier() != Tier.SHOP || !day.kanakku().isOpen()) {
-                    throw new SaveFormatException("a tier-up is owed, but the player isn't at the kanakku with the shop"
-                            + " just reached");
-                }
-            } else {
-                Visit ended = visit(day, owed.visitId());
-                if (ended == null || ended.status() != VisitStatus.LEFT) {
-                    throw new SaveFormatException("an owed Lesson's visit, " + owed.visitId() + ", isn't one of today's"
-                            + " that left");
-                }
+        } else if (owed.kind() == OwedResult.Kind.DEAL) {
+            DealRecord deal = deal(day, owed.dealSeq());
+            if (deal == null || visit(day, deal.visitId()) == null) {
+                throw new SaveFormatException("an owed deal, " + owed.dealSeq() + ", isn't one of today's with its visit");
+            }
+        } else if (owed.kind() == OwedResult.Kind.TIER_UP) {
+            if (state.player().tier() != Tier.SHOP || !day.kanakku().isOpen()) {
+                throw new SaveFormatException("a tier-up is owed, but the player isn't at the kanakku with the shop"
+                        + " just reached");
+            }
+        } else {
+            Visit ended = visit(day, owed.visitId());
+            if (ended == null || ended.status() != VisitStatus.LEFT) {
+                throw new SaveFormatException("an owed Lesson's visit, " + owed.visitId() + ", isn't one of today's"
+                        + " that left");
             }
         }
     }

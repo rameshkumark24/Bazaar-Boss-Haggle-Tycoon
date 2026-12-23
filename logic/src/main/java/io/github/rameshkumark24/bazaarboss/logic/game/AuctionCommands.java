@@ -44,12 +44,13 @@ public final class AuctionCommands {
 
     /** "Go to the auction" (F5 AC1): the morning's lot is made, and its peek starts. One a morning (§7.6). */
     public Outcome<AuctionStep> open(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
-        }
         GameState state = game.state();
-        if (!game.atStall() || state.day().phase() != DayPhase.MORNING || state.day().auctionDone()) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        Rejected refused = game.refuseAtStall(turn);
+        if (refused == null && (state.day().phase() != DayPhase.MORNING || state.day().auctionDone())) {
+            refused = Rejected.NOT_AVAILABLE;
+        }
+        if (refused != null) {
+            return Outcome.rejected(refused);
         }
         long lotSeq = state.takeId();
         Lot lot = LotFactory.make(game.pack(), state.rng());

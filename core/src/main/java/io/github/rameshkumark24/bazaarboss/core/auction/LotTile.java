@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
@@ -50,7 +51,7 @@ final class LotTile extends Table {
         name.setTextColor(Palette.TEXT);
         condition = wrapped(Strings.condition(item.condition()), Type.CAPTION);
         // In text, not loss: loss on a tile's pressed fill is under 4.5:1 (palette.py), and the words say it.
-        fake = item.knownFake() ? wrapped(Strings.price(Strings.FAKE, item.scrapValue()), Type.BODY) : null;
+        fake = item.knownFake() ? wrapped(Strings.price(UiLine.FAKE, item.scrapValue()), Type.BODY) : null;
         if (fake != null) {
             fake.setTextColor(Palette.TEXT);
         }
@@ -73,11 +74,11 @@ final class LotTile extends Table {
     /** On Sort: a tap keeps it or marks it for scrap, and Inspect opens it. */
     LotTile sorting(OwnedItemView item, Runnable onTap, Runnable onInspect) {
         scrapValue = item.scrapValue();
-        state = wrapped(Strings.price(Strings.SCRAP_FOR, scrapValue), Type.BODY);
+        state = wrapped(Strings.price(UiLine.SCRAP_FOR, scrapValue), Type.BODY);
         stateWidth = state.oneLineWidth();
-        state.setText(Strings.price(Strings.KEEPING, scrapValue));
+        state.setText(Strings.price(UiLine.KEEPING, scrapValue));
         stateWidth = Math.max(stateWidth, state.oneLineWidth());
-        inspect = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.INSPECT))
+        inspect = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.INSPECT))
                 .onTap(onInspect);
         click = new TapListener(onTap) {
             @Override
@@ -96,7 +97,7 @@ final class LotTile extends Table {
     /** Kept, or going for scrap: in words, and with the border (DESIGN §2.3: never one alone). */
     void mark(boolean scrap) {
         marked = scrap;
-        state.setText(Strings.price(scrap ? Strings.SCRAP_FOR : Strings.KEEPING, scrapValue));
+        state.setText(Strings.price(scrap ? UiLine.SCRAP_FOR : UiLine.KEEPING, scrapValue));
         state.setTextColor(scrap ? Palette.TEXT : Palette.TEXT_MUTED);
         invalidateHierarchy();
     }

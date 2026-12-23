@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Auction;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Auctions;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  */
 class He04ThePlayerCantOutbidThemselvesTest {
 
-    private static final Tuning.Auction TUNING = Auctions.PACK.tuning().auction();
+    private static final AuctionTuning TUNING = Auctions.PACK.tuning().auction();
 
     @Test
     void he04_aBidTwiceInARow_theSecondIsRefused_andThePriceIsTheFirst() {

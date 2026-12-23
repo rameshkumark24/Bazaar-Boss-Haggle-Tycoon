@@ -6,11 +6,11 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
-import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.stock.ScrapRules;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +30,7 @@ public final class WelcomeBack {
 
     /**
      * The lot: common things, each of a different kind and all genuine, at a share of what they're worth. Never below
-     * what scrapping them pays, and its margin, so it's worth taking to sell (HE-2).
+     * what scrapping them pays, its margin and ₹1 over, so it's worth taking to sell (HE-2).
      */
     public static StarterLot lot(ContentPack pack, Rng rng) {
         Tuning tuning = pack.tuning();
@@ -51,7 +51,7 @@ public final class WelcomeBack {
             worth = Money.add(worth, VisitFactory.worth(item, made.condition(), tuning));
             scrap = Money.add(scrap, item.scrapValue());
         }
-        long floor = pack.steps().ceil(Money.applyBp(scrap, Bp.WHOLE + tuning.scrapMarginBp()) + 1);
+        long floor = pack.steps().ceil(Money.add(ScrapRules.withMargin(scrap, tuning), 1));
         long price = pack.steps().floor(Money.applyBp(worth, numbers.starterPriceBp()));
         return new StarterLot(items, Math.max(floor, price), false);
     }

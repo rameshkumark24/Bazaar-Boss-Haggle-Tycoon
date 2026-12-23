@@ -8,8 +8,8 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionRules;
 import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
 import io.github.rameshkumark24.bazaarboss.logic.auction.LotFactory;
 import io.github.rameshkumark24.bazaarboss.logic.auction.RivalState;
+import io.github.rameshkumark24.bazaarboss.logic.content.AuctionTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  */
 class Dr16RivalsSeeWhatThePlayerSeesTest {
 
-    private static final Tuning.Auction TUNING = Auctions.PACK.tuning().auction();
+    private static final AuctionTuning TUNING = Auctions.PACK.tuning().auction();
 
     /** Two lots that differ only in what the peek doesn't show: the same budgets and estimates, draw for draw. */
     @Test

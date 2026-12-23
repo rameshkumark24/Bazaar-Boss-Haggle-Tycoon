@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Drawables;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -48,10 +49,10 @@ public final class OfferSlider extends Table {
 
     public OfferSlider(Styles styles) {
         this.styles = styles;
-        caption = new DfLabel(styles, Strings.text(Strings.YOUR_OFFER), Type.CAPTION, Palette.TEXT_MUTED);
+        caption = new DfLabel(styles, Strings.text(UiLine.YOUR_OFFER), Type.CAPTION, Palette.TEXT_MUTED);
         valueLabel = new DfLabel(styles, "", Type.PRICE, Palette.TEXT);
-        less = GameButton.icon(styles, Icons.REMOVE, Strings.text(Strings.LOWER_OFFER)).onTap(() -> nudge(false));
-        more = GameButton.icon(styles, Icons.ADD, Strings.text(Strings.RAISE_OFFER)).onTap(() -> nudge(true));
+        less = GameButton.icon(styles, Icons.REMOVE, Strings.text(UiLine.LOWER_OFFER)).onTap(() -> nudge(false));
+        more = GameButton.icon(styles, Icons.ADD, Strings.text(UiLine.RAISE_OFFER)).onTap(() -> nudge(true));
         track = new Track();
         add(caption).colspan(3).left().row();
         add(valueLabel).colspan(3).left().padBottom(Space.S4).row();

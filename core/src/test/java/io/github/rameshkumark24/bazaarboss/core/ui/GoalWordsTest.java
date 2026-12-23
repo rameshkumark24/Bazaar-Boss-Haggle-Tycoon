@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Evenings;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import java.io.File;
@@ -39,6 +40,6 @@ class GoalWordsTest {
         game.day().upgrade(game.turn());
         int found = game.stall().current().found();
         assertEquals("Find all 40 items: " + found + " found", GoalBar.words(game.day().current().goal()));
-        assertEquals("Showroom: coming in an update", Strings.text(Strings.SHOWROOM));
+        assertEquals("Showroom: coming in an update", Strings.text(UiLine.SHOWROOM));
     }
 }

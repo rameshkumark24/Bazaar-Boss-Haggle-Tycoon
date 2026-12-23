@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
@@ -86,7 +87,7 @@ public abstract class ScreenFrame extends WidgetGroup {
         }
         saveShown = problem;
         saveBanner = problem == null ? null : new Banner(styles, Banner.Kind.ERROR,
-                Strings.text(problem == SaveProblem.STORAGE_FULL ? Strings.STORAGE_FULL : Strings.SAVE_FAILED));
+                Strings.text(problem == SaveProblem.STORAGE_FULL ? UiLine.STORAGE_FULL : UiLine.SAVE_FAILED));
         if (saveBanner != null) {
             scrollToTop();
         }

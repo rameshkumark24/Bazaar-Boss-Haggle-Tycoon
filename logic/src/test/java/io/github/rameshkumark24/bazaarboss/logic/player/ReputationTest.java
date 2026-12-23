@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.player;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import org.junit.jupiter.api.Test;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** The reputation meter (PRD F8): 0–100, and what it does to the customers who arrive. */
 class ReputationTest {
 
-    private static final Tuning.Reputation NUMBERS = Packs.slice().tuning().reputation();
+    private static final ReputationTuning NUMBERS = Packs.slice().tuning().reputation();
 
     private static PlayerState at(int reputation) {
         return new PlayerState(2_500, reputation, "stall", 1, 0, false);

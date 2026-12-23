@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.GoalTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
@@ -16,12 +16,12 @@ public final class Goal {
     }
 
     /** Periyappa's gift, ₹: how full the first bar starts (F7 AC1). */
-    public static long giftHeadStart(Tuning.Goal numbers) {
+    public static long giftHeadStart(GoalTuning numbers) {
         return Money.applyBp(numbers.shopTarget(), numbers.giftHeadStartBp());
     }
 
     /** Gives Periyappa's gift, once per game: a new game's first bar starts with it (F7 AC1). */
-    public static void giveGift(PlayerState player, Tuning.Goal numbers) {
+    public static void giveGift(PlayerState player, GoalTuning numbers) {
         if (!player.periyappaGiftGiven) {
             player.goalProgress = Math.addExact(player.goalProgress, giftHeadStart(numbers));
             player.periyappaGiftGiven = true;
@@ -29,7 +29,7 @@ public final class Goal {
     }
 
     /** The shop's bar, as a screen shows it. */
-    public static GoalView view(PlayerState player, Tuning.Goal numbers) {
+    public static GoalView view(PlayerState player, GoalTuning numbers) {
         return GoalView.shop(player.goalProgress, numbers.shopTarget(),
                 player.goalProgress <= giftHeadStart(numbers));
     }
@@ -40,7 +40,7 @@ public final class Goal {
      *
      * @param bestProfit the best deal ever's profit, ₹, or 0 before one
      */
-    public static GoalView next(PlayerState player, Tuning.Goal numbers, int found, int items, long bestProfit) {
+    public static GoalView next(PlayerState player, GoalTuning numbers, int found, int items, long bestProfit) {
         if (player.tier == Tier.STALL) {
             return view(player, numbers);
         }
@@ -48,7 +48,7 @@ public final class Goal {
     }
 
     /** Whether the bar is full and the shop still to come: the day's end offers the upgrade (F7 AC3; F10 AC4). */
-    public static boolean canUpgrade(PlayerState player, Tuning.Goal numbers) {
+    public static boolean canUpgrade(PlayerState player, GoalTuning numbers) {
         return player.tier == Tier.STALL && player.goalProgress >= numbers.shopTarget();
     }
 
@@ -56,7 +56,7 @@ public final class Goal {
      * The stall becomes a shop, once (F7 AC3). No cash is taken: it's earned. The bar counts the profit since the
      * last tier (Q6), so it starts again from ₹0, for the showroom an update brings.
      */
-    public static void upgrade(PlayerState player, Tuning.Goal numbers) {
+    public static void upgrade(PlayerState player, GoalTuning numbers) {
         Check.state(canUpgrade(player, numbers), "the upgrade comes with a full bar, once per tier");
         player.tier = Tier.SHOP;
         player.goalProgress = 0;

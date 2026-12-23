@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
@@ -80,7 +81,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         this.steps = steps;
         pauseCard = new PauseCard(styles, flow, modals, onSettings);
 
-        pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(Strings.PAUSE)).onTap(flow::pause);
+        pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(UiLine.PAUSE)).onTap(flow::pause);
         purse = new Purse(styles);
         top.add(pause).left();
         top.add().expandX();
@@ -93,10 +94,10 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             flow.choose(value);
             showOfferLabel();
         });
-        walk = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.WALK_AWAY));
+        walk = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.WALK_AWAY));
         accept = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "");
         offer = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "");
-        lastPrice = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.LAST_PRICE));
+        lastPrice = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.LAST_PRICE));
         lastPrice.onTap(() -> flow.lastPrice(lastPrice));
         chips.wrap().space(Space.GAP).wrapSpace(Space.GAP).rowLeft().left();
         walk.onTap(() -> flow.walkAway(walk));
@@ -200,7 +201,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         if (hintId != null) {
             hint = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId));
             Banner tapped = hint;
-            hint.action(Strings.text(Strings.GOT_IT), () -> flow.dismissHint(tapped));
+            hint.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(tapped));
         }
         content.showHint(hint);
         invalidate();
@@ -228,18 +229,18 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         if (slider.isEnabled() && slider.value() != chosenOffer) {
             flow.choose(slider.value());
         }
-        accept.setText(Strings.price(Strings.ACCEPT, haggle.priceOnTable()));
+        accept.setText(Strings.price(UiLine.ACCEPT, haggle.priceOnTable()));
         showOfferLabel();
     }
 
     private void showOfferLabel() {
-        offer.setText(view != null && view.godownFull() ? Strings.text(Strings.GODOWN_FULL)
+        offer.setText(view != null && view.godownFull() ? Strings.text(UiLine.GODOWN_FULL)
                 : offerLabel(slider.isEnabled(), slider.value()));
     }
 
     /** The Offer button's label: the slider's price, or none when no offer is within reach (F2 AC3). */
     static String offerLabel(boolean canOffer, long price) {
-        return canOffer ? Strings.price(Strings.OFFER, price) : Strings.text(Strings.OFFER_PLAIN);
+        return canOffer ? Strings.price(UiLine.OFFER, price) : Strings.text(UiLine.OFFER_PLAIN);
     }
 
     /**

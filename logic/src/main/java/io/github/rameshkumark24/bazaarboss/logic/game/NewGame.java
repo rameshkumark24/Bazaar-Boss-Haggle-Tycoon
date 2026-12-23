@@ -1,7 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPlanner;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
@@ -43,7 +43,7 @@ final class NewGame {
         GameState state = new GameState(versionCode, pack.contentVersion(), now, 1, Rng.seeded(seed), player,
                 Godown.empty(), day, Records.fresh(today), Stats.fresh(today), Collections.<String>emptyList(),
                 Collections.<OwedResult>emptyList());
-        Tuning.Stall stall = pack.tuning().stall();
+        StallTuning stall = pack.tuning().stall();
         String first = pack.sellers().get(0).id();
         day.open(DayPlanner.plan(state.rng(), Customers.typeIds(pack), stall.customersMin(), stall.customersMax(),
                 first));

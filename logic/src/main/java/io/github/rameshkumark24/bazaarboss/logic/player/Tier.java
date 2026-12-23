@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 
 /**
  * Where the player trades (PRD F7): v1 has the stall, then the shop. The showroom comes in an update (Q7), and
@@ -31,7 +31,7 @@ public enum Tier {
     }
 
     /** How many items it shows to buyers at once: more in the shop. */
-    public int displaySlots(Tuning.Stall numbers) {
+    public int displaySlots(StallTuning numbers) {
         return this == SHOP ? numbers.shopDisplaySlots() : numbers.displaySlots();
     }
 }

@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
@@ -149,7 +150,7 @@ public final class GameButton extends Button {
         if (busy && saysSaving && busyFor < Motion.BUSY_LABEL_AFTER) {
             busyFor += delta;
             if (busyFor >= Motion.BUSY_LABEL_AFTER) {
-                label.setText(Strings.text(Strings.SAVING));
+                label.setText(Strings.text(UiLine.SAVING));
             } else {
                 Gdx.graphics.requestRendering();
             }

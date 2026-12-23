@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.core.app.SaveResults;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
-import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
@@ -49,7 +49,7 @@ class InspectFlowTest {
         assertEquals(saved, commits.size(), "opening Inspect commits nothing: only a look costs (Q4)");
         HaggleView before = inspect.rendered.haggle();
         assertEquals(0, before.inspect().found());
-        assertEquals(before.aboutCustomer(Strings.LOOK_COSTS), InspectScreen.costLineId(before),
+        assertEquals(before.aboutCustomer(UiLine.LOOK_COSTS), InspectScreen.costLineId(before),
                 "the panel says what a look costs");
 
         flow.inspect("look");
@@ -125,7 +125,7 @@ class InspectFlowTest {
         flow.openInspect("inspect");
         HaggleStep beforeLook = inspect.rendered;
         assertEquals(1, beforeLook.haggle().patience());
-        assertEquals(beforeLook.haggle().aboutCustomer(Strings.LOOK_LAST), InspectScreen.costLineId(beforeLook.haggle()),
+        assertEquals(beforeLook.haggle().aboutCustomer(UiLine.LOOK_LAST), InspectScreen.costLineId(beforeLook.haggle()),
                 "the panel warns that this look is the customer's last point");
         flow.inspect("look");
         assertEquals(0, closed, "nothing closes before the commit");

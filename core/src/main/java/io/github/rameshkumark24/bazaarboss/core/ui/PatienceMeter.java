@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Drawables;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -25,7 +26,7 @@ public final class PatienceMeter extends HorizontalGroup {
 
     public PatienceMeter(Styles styles) {
         this.styles = styles;
-        DfLabel name = new DfLabel(styles, Strings.text(Strings.PATIENCE), Type.CAPTION, Palette.TEXT_MUTED);
+        DfLabel name = new DfLabel(styles, Strings.text(UiLine.PATIENCE), Type.CAPTION, Palette.TEXT_MUTED);
         left = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         wrap().space(Space.S8).wrapSpace(Space.S4).rowLeft().left();
         addActor(name);
@@ -40,6 +41,6 @@ public final class PatienceMeter extends HorizontalGroup {
             Image mark = new Image(styles.drawables.mark(filled, filled ? Palette.TEXT : Palette.TEXT_MUTED));
             marks.add(mark).size(Drawables.MARK).padRight(i < max - 1 ? Space.S4 : 0);
         }
-        left.setText(Strings.count(Strings.PATIENCE_LEFT, patience));
+        left.setText(Strings.count(UiLine.PATIENCE_LEFT, patience));
     }
 }

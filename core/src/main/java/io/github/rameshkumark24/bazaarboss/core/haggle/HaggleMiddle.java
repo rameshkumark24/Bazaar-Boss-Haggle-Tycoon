@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoodsRow;
@@ -80,7 +81,7 @@ final class HaggleMiddle extends Table {
         worth = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         worth.setWrap(true, Align.left);
         PriceTag tag = new PriceTag(styles);
-        inspect = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.INSPECT));
+        inspect = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.INSPECT));
         inspect.onTap(() -> flow.openInspect(inspect));
         Table named = new Table();
         named.add(item).growX().left().row();
@@ -132,7 +133,7 @@ final class HaggleMiddle extends Table {
 
     /** "Good condition, market price ₹560": the anchor a price is judged against (F2; Phase 12a). */
     static String worthLine(int condition, long marketPrice) {
-        return Strings.fill(Strings.price(Strings.WORTH, marketPrice), "condition", Strings.condition(condition));
+        return Strings.fill(Strings.price(UiLine.WORTH, marketPrice), "condition", Strings.condition(condition));
     }
 
     /**
@@ -140,12 +141,12 @@ final class HaggleMiddle extends Table {
      * logic gives as its market price (PRD F4, the owner 2026-12-15).
      */
     static String fakeWorthLine(int condition, long scrapValue) {
-        return Strings.fill(Strings.price(Strings.WORTH_FAKE, scrapValue), "condition", Strings.condition(condition));
+        return Strings.fill(Strings.price(UiLine.WORTH_FAKE, scrapValue), "condition", Strings.condition(condition));
     }
 
     /** Whose price is on the table, their price both ways: "He asks" from a seller, "She offers" from a buyer. */
     static String priceCaption(HaggleView haggle) {
-        return Strings.text(haggle.aboutCustomer(haggle.buying() ? Strings.ASKS : Strings.OFFERS));
+        return Strings.text(haggle.aboutCustomer(haggle.buying() ? UiLine.ASKS : UiLine.OFFERS));
     }
 
     /**
@@ -153,7 +154,7 @@ final class HaggleMiddle extends Table {
      * Phase 12a). The player buying means the customer is selling.
      */
     static String whoLine(boolean playerBuying, String customerLineId) {
-        return Strings.fill(Strings.text(playerBuying ? Strings.SELLING_TO_YOU : Strings.BUYING_FROM_YOU),
+        return Strings.fill(Strings.text(playerBuying ? UiLine.SELLING_TO_YOU : UiLine.BUYING_FROM_YOU),
                 "customer", Strings.text(customerLineId));
     }
 

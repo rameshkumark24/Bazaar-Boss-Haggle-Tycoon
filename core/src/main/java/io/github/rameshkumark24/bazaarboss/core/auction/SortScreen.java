@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
@@ -61,9 +62,9 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         top.add().height(Space.S48).expandX();
         top.add(purse).right();
 
-        DfLabel title = new DfLabel(styles, Strings.text(Strings.SORT_TITLE), Type.TITLE, Palette.TEXT);
+        DfLabel title = new DfLabel(styles, Strings.text(UiLine.SORT_TITLE), Type.TITLE, Palette.TEXT);
         title.setWrap(true, Align.left);
-        DfLabel body = new DfLabel(styles, Strings.text(Strings.SORT_BODY), Type.BODY, Palette.TEXT_MUTED);
+        DfLabel body = new DfLabel(styles, Strings.text(UiLine.SORT_BODY), Type.BODY, Palette.TEXT_MUTED);
         body.setWrap(true, Align.left);
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(places).growX();
@@ -76,9 +77,9 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         middle.add(counter).growX().padTop(Space.S16).padBottom(Space.S16).row();
         middle(middle);
 
-        keepAll = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.KEEP_ALL));
+        keepAll = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.KEEP_ALL));
         keepAll.onTap(() -> flow.keepAll(keepAll));
-        keepAllText = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.KEEP_ALL));
+        keepAllText = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.KEEP_ALL));
         keepAllText.onTap(() -> flow.keepAll(keepAllText));
         scrap = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "").onTap(flow::askScrap);
         panel.add(actions).growX();
@@ -144,8 +145,8 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
 
     /** "Scrap 3 items"; with every item marked, "Scrap all for ₹120" (APP-FLOW row 6b). */
     static String scrapLabel(RevealStep lot, Set<Long> marked) {
-        return marked.size() == lot.lotSize() ? Strings.price(Strings.SCRAP_ALL, lot.scrapValueOf(marked))
-                : Strings.items(Strings.SCRAP_ONE, Strings.SCRAP_SOME, marked.size());
+        return marked.size() == lot.lotSize() ? Strings.price(UiLine.SCRAP_ALL, lot.scrapValueOf(marked))
+                : Strings.items(UiLine.SCRAP_ONE, UiLine.SCRAP_SOME, marked.size());
     }
 
     @Override

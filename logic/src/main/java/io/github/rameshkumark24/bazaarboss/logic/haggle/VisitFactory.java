@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
 import io.github.rameshkumark24.bazaarboss.logic.stock.ItemFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
+import io.github.rameshkumark24.bazaarboss.logic.stock.ScrapRules;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -142,8 +143,7 @@ public final class VisitFactory {
 
     /** The least any seller takes for this item: its scrap value and the margin, at least ₹1 (DR9, HE-2). */
     static long sellerFloor(ItemDef item, Tuning tuning, BazaarSteps steps) {
-        long margin = Math.max(1, Money.applyBp(item.scrapValue(), tuning.scrapMarginBp()));
-        return steps.ceil(Money.add(item.scrapValue(), margin));
+        return steps.ceil(ScrapRules.withMargin(item.scrapValue(), tuning));
     }
 
     /** How far past their walk-away price a seller opens: their personality's gap, by the player's name (F8). */

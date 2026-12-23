@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
@@ -23,11 +24,11 @@ final class AuctionCards {
 
     /** Paused (F5 AC8): nobody bids meanwhile. Under it the lot is covered (HE-11). */
     static ModalCard pause(Styles styles, Runnable onResume, Runnable onSettings) {
-        ModalCard card = new ModalCard(styles, Strings.text(Strings.PAUSED))
-                .line(Strings.text(Strings.AUCTION_PAUSED), Type.BODY, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.SETTINGS))
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.PAUSED))
+                .line(Strings.text(UiLine.AUCTION_PAUSED), Type.BODY, Palette.TEXT);
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.SETTINGS))
                 .onTap(onSettings));
-        return finish(styles, card, Strings.RESUME, onResume);
+        return finish(styles, card, UiLine.RESUME, onResume);
     }
 
     /**
@@ -36,11 +37,11 @@ final class AuctionCards {
      */
     static ModalCard leave(Styles styles, boolean special, Runnable onLeave, Runnable onStay) {
         ModalCard card = new ModalCard(styles,
-                Strings.text(special ? Strings.LEAVE_SPECIAL_TITLE : Strings.LEAVE_AUCTION_TITLE))
-                .line(Strings.text(special ? Strings.LEAVE_SPECIAL_BODY : Strings.LEAVE_AUCTION_BODY), Type.BODY,
+                Strings.text(special ? UiLine.LEAVE_SPECIAL_TITLE : UiLine.LEAVE_AUCTION_TITLE))
+                .line(Strings.text(special ? UiLine.LEAVE_SPECIAL_BODY : UiLine.LEAVE_AUCTION_BODY), Type.BODY,
                         Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(Strings.STAY)).onTap(onStay));
-        GameButton leave = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.LEAVE_AUCTION))
+        card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.STAY)).onTap(onStay));
+        GameButton leave = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.LEAVE_AUCTION))
                 .onTap(onLeave);
         leave.setName(ACTION);
         return card.action(leave).onBack(onStay).done();
@@ -54,39 +55,39 @@ final class AuctionCards {
         ModalCard card = new ModalCard(styles, title(result));
         switch (result.winner()) {
             case PLAYER:
-                card.line(Strings.price(Strings.YOU_PAID_LOT, result.price()), Type.BODY, Palette.TEXT);
-                card.line(Strings.count(Strings.LOT_WON, result.lotSize()), Type.BODY, Palette.TEXT);
+                card.line(Strings.price(UiLine.YOU_PAID_LOT, result.price()), Type.BODY, Palette.TEXT);
+                card.line(Strings.count(UiLine.LOT_WON, result.lotSize()), Type.BODY, Palette.TEXT);
                 break;
             case RIVAL:
-                card.line(Strings.fill(Strings.rival(Strings.RIVAL_PAID, result.winnerNameLineId()), "price",
+                card.line(Strings.fill(Strings.rival(UiLine.RIVAL_PAID, result.winnerNameLineId()), "price",
                         IndianNumberFormat.rupees(result.price())),
                         Type.BODY, Palette.TEXT);
                 break;
             default:
-                card.line(Strings.text(Strings.NOBODY_BID), Type.BODY, Palette.TEXT);
+                card.line(Strings.text(UiLine.NOBODY_BID), Type.BODY, Palette.TEXT);
                 break;
         }
         for (AuctionResult.Estimate estimate : result.estimates()) {
             card.line(estimateLine(estimate), Type.BODY, Palette.TEXT_MUTED);
         }
-        card.line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
-        return finish(styles, card, result.playerWon() ? Strings.OPEN_SACK : Strings.CONTINUE, onContinue);
+        card.line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+        return finish(styles, card, result.playerWon() ? UiLine.OPEN_SACK : UiLine.CONTINUE, onContinue);
     }
 
     static String title(AuctionResult result) {
         switch (result.winner()) {
             case PLAYER:
-                return Strings.text(Strings.SOLD_TO_YOU);
+                return Strings.text(UiLine.SOLD_TO_YOU);
             case RIVAL:
-                return Strings.rival(Strings.SOLD_TO_RIVAL, result.winnerNameLineId());
+                return Strings.rival(UiLine.SOLD_TO_RIVAL, result.winnerNameLineId());
             default:
-                return Strings.text(Strings.NO_SALE);
+                return Strings.text(UiLine.NO_SALE);
         }
     }
 
     /** "Murugan thought it worth ₹3,900." (DR19). */
     static String estimateLine(AuctionResult.Estimate estimate) {
-        return Strings.fill(Strings.rival(Strings.ESTIMATE, estimate.nameLineId()), "price",
+        return Strings.fill(Strings.rival(UiLine.ESTIMATE, estimate.nameLineId()), "price",
                 IndianNumberFormat.rupees(estimate.estimate()));
     }
 

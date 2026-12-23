@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
@@ -24,21 +25,21 @@ final class LaunchCards {
         ModalCard modal;
         switch (card) {
             case RESTORED_BACKUP:
-                modal = new ModalCard(styles, Strings.text(Strings.RESTORED_TITLE))
-                        .line(Strings.fill(Strings.text(Strings.RESTORED), "time", time), Type.BODY, Palette.TEXT);
+                modal = new ModalCard(styles, Strings.text(UiLine.RESTORED_TITLE))
+                        .line(Strings.fill(Strings.text(UiLine.RESTORED), "time", time), Type.BODY, Palette.TEXT);
                 break;
             case UNREADABLE:
-                modal = new ModalCard(styles, Strings.text(Strings.UNREADABLE_TITLE))
-                        .line(Strings.text(Strings.UNREADABLE), Type.BODY, Palette.TEXT);
+                modal = new ModalCard(styles, Strings.text(UiLine.UNREADABLE_TITLE))
+                        .line(Strings.text(UiLine.UNREADABLE), Type.BODY, Palette.TEXT);
                 break;
             case WELCOME_BACK:
-                modal = new ModalCard(styles, Strings.text(Strings.WELCOME_BACK_TITLE))
-                        .line(Strings.fill(Strings.text(Strings.WELCOME_BACK), "date", date), Type.BODY, Palette.TEXT);
+                modal = new ModalCard(styles, Strings.text(UiLine.WELCOME_BACK_TITLE))
+                        .line(Strings.fill(Strings.text(UiLine.WELCOME_BACK), "date", date), Type.BODY, Palette.TEXT);
                 break;
             default:
                 throw new IllegalArgumentException("no launch card for " + card);
         }
-        return modal.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(Strings.CONTINUE))
+        return modal.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE))
                 .onTap(done)).onBack(done).done();
     }
 }

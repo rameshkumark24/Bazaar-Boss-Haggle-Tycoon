@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 
@@ -18,7 +18,7 @@ public final class Floor {
      * {@code brokeBelow} together (Q9). Both are on the player's own screens, so being broke never says what a customer
      * would take (DR7).
      */
-    public static boolean isBroke(long cash, long stockWorth, Tuning.Floor numbers) {
+    public static boolean isBroke(long cash, long stockWorth, FloorTuning numbers) {
         return Money.add(cash, stockWorth) < numbers.brokeBelow();
     }
 

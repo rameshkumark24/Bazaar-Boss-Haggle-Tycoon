@@ -144,18 +144,17 @@ public final class ComeBackCommands {
     }
 
     private Rejected refuseSpecial(TurnRef turn, boolean lot) {
-        if (!game.isCurrent(turn)) {
-            return Rejected.STALE_TURN;
+        Rejected refused = game.refuseAtStall(turn);
+        if (refused != null) {
+            return refused;
         }
         SpecialView view = specialView();
-        return game.atStall() && view.canClaim() && view.lot() == lot ? null : Rejected.NOT_AVAILABLE;
+        return view.canClaim() && view.lot() == lot ? null : Rejected.NOT_AVAILABLE;
     }
 
     private Rejected refuseStarterLot(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Rejected.STALE_TURN;
-        }
-        return game.atStall() && game.state().day().starterLot() != null ? null : Rejected.NOT_AVAILABLE;
+        Rejected refused = game.refuseAtStall(turn);
+        return refused == null && game.state().day().starterLot() == null ? Rejected.NOT_AVAILABLE : refused;
     }
 
     private Outcome<StallStep> commit(String noticeLineId) {

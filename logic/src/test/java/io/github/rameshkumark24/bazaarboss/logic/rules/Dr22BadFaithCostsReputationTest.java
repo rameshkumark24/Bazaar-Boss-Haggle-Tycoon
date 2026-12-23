@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.BadFaith;
@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  */
 class Dr22BadFaithCostsReputationTest {
 
-    private static final Tuning.Reputation NUMBERS = Haggles.PACK.tuning().reputation();
+    private static final ReputationTuning NUMBERS = Haggles.PACK.tuning().reputation();
     private static final CustomerTypeDef COLLECTOR = Haggles.PACK.customerType("antique_collector");
     private static final long LOWBALL = Haggles.STEPS.next(0);
 

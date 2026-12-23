@@ -1,6 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.player;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
@@ -60,7 +60,7 @@ public final class Wallet {
      * Periyappa lends (DR3; F11 AC2): the cash arrives at once. When a loan is open already, it grows by as much, and
      * stays one loan ({@link Floor#refuseLoan} says when he does that).
      */
-    public long receiveLoan(Tuning.Floor numbers) {
+    public long receiveLoan(FloorTuning numbers) {
         player.loan = Loan.lend(player.loan, numbers, player.dayNumber());
         player.cash = Money.add(player.cash, numbers.loan());
         return player.cash;

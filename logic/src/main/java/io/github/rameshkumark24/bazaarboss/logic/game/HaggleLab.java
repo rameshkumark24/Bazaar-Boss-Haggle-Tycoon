@@ -132,13 +132,7 @@ public final class HaggleLab {
     public static Week week(ContentPack pack, long seed) {
         // On the replays' day and version, so a week plays the same on every run.
         Game game = Game.newGame(pack, Replay.SLICE_DAY, (seq, document) -> { }, seed, Replay.VERSION_CODE);
-        Map<String, Integer> byPersonality = new LinkedHashMap<>();
-        for (PersonalityDef personality : pack.personalities()) {
-            byPersonality.put(personality.id(), 0);
-        }
-        int women = 0;
-        int men = 0;
-        Set<Long> visits = new HashSet<>();
+        WeekCount count = new WeekCount(pack);
         for (int steps = 0; steps < WEEK_STEPS_MAX; steps++) {
             if (!game.atStall()) {
                 Haggle haggle = game.state().day().haggle();
@@ -146,26 +140,8 @@ public final class HaggleLab {
                     taken(game.haggle().continueToNext(game.turn()), "continue");
                     continue;
                 }
-                // Each haggle met must be a new customer: a refused step would count the same one again, unseen.
-                if (!visits.add(haggle.visitId())) {
-                    throw new IllegalStateException("visit " + haggle.visitId() + " of the week was met twice");
-                }
-                CustomerTypeDef type = pack.customerType(game.state().day().visit(haggle.visitId()).customerTypeId());
-                byPersonality.put(type.personalityId(), byPersonality.get(type.personalityId()) + 1);
-                if (type.gender() == Gender.FEMALE) {
-                    women++;
-                } else {
-                    men++;
-                }
-                HaggleView view = game.haggle().current().haggle();
-                if (view.acceptAvailable()) {
-                    taken(game.haggle().accept(game.turn()), "accept");
-                } else {
-                    taken(game.haggle().walkAway(game.turn()), "walk away");
-                    if (game.haggle().current().haggle() != null) {
-                        taken(game.haggle().walkAway(game.turn()), "walk away from the call-back");
-                    }
-                }
+                count.met(game.state().day().visit(haggle.visitId()));
+                takeOrLeave(game);
                 continue;
             }
             StallStep stall = game.stall().current();
@@ -179,10 +155,56 @@ public final class HaggleLab {
             } else if (stall.dayNumber() < DAYS) {
                 taken(game.stall().startNextDay(game.turn()), "start the next day");
             } else {
-                return new Week(byPersonality, women, men);
+                return count.week();
             }
         }
         throw new IllegalStateException("a week of " + DAYS + " days took more than " + WEEK_STEPS_MAX + " steps");
+    }
+
+    /** The week's player: the customer's price when the cash covers it, or no deal, a call-back's either. */
+    private static void takeOrLeave(Game game) {
+        if (game.haggle().current().haggle().acceptAvailable()) {
+            taken(game.haggle().accept(game.turn()), "accept");
+            return;
+        }
+        taken(game.haggle().walkAway(game.turn()), "walk away");
+        if (game.haggle().current().haggle() != null) {
+            taken(game.haggle().walkAway(game.turn()), "walk away from the call-back");
+        }
+    }
+
+    /** Who came in the week, as it's played. */
+    private static final class WeekCount {
+        private final ContentPack pack;
+        private final Map<String, Integer> byPersonality = new LinkedHashMap<>();
+        private final Set<Long> visits = new HashSet<>();
+        private int women;
+        private int men;
+
+        WeekCount(ContentPack pack) {
+            this.pack = pack;
+            for (PersonalityDef personality : pack.personalities()) {
+                byPersonality.put(personality.id(), 0);
+            }
+        }
+
+        /** Each haggle met must be a new customer: a refused step would count the same one again, unseen. */
+        void met(Visit visit) {
+            if (!visits.add(visit.id())) {
+                throw new IllegalStateException("visit " + visit.id() + " of the week was met twice");
+            }
+            CustomerTypeDef type = pack.customerType(visit.customerTypeId());
+            byPersonality.put(type.personalityId(), byPersonality.get(type.personalityId()) + 1);
+            if (type.gender() == Gender.FEMALE) {
+                women++;
+            } else {
+                men++;
+            }
+        }
+
+        Week week() {
+            return new Week(byPersonality, women, men);
+        }
     }
 
     /** A step the week's player takes must be taken: a refusal would skew the counts without a sound. */

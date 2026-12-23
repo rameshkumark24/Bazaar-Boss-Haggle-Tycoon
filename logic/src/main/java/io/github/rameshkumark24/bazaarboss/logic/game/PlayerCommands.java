@@ -1,7 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
-import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
+import io.github.rameshkumark24.bazaarboss.logic.content.FloorTuning;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.AffordableSeller;
@@ -36,7 +36,7 @@ public final class PlayerCommands {
      * one at a time; with nothing else left, he adds to the one that's open (DR4; K10).
      */
     public Outcome<StallStep> takeLoan(TurnRef turn) {
-        Rejected refused = refuse(turn);
+        Rejected refused = game.refuseAtStall(turn);
         if (refused == null) {
             refused = Floor.refuseLoan(game.state().player(), broke(), stuck());
         }
@@ -53,7 +53,7 @@ public final class PlayerCommands {
      * that day asks what the player can pay.
      */
     public Outcome<StallStep> cheapSellerDay(TurnRef turn) {
-        Rejected refused = refuse(turn);
+        Rejected refused = game.refuseAtStall(turn);
         if (refused == null && !broke()) {
             refused = Rejected.NOT_BROKE;
         }
@@ -79,7 +79,7 @@ public final class PlayerCommands {
 
     private LowCashView view() {
         GameState state = game.state();
-        Tuning.Floor numbers = game.pack().tuning().floor();
+        FloorTuning numbers = game.pack().tuning().floor();
         Loan open = state.player().loan();
         boolean canScrap = false;
         for (OwnedItem item : state.godown().items()) {
@@ -110,12 +110,5 @@ public final class PlayerCommands {
         GameState state = game.state();
         return state.godown().items().isEmpty()
                 && state.player().cash() < AffordableSeller.leastPrice(game.pack());
-    }
-
-    private Rejected refuse(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Rejected.STALE_TURN;
-        }
-        return game.atStall() ? null : Rejected.NOT_AVAILABLE;
     }
 }

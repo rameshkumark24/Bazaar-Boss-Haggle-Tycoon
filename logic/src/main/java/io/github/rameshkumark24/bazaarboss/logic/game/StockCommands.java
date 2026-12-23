@@ -73,11 +73,12 @@ public final class StockCommands {
      * (HE-7), refuses them all.
      */
     public Outcome<StallStep> scrap(TurnRef turn, List<Long> itemIds) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected refused = game.refuseAtStall(turn);
+        if (refused == null && (itemIds.isEmpty() || !ScrapRules.canScrap(game.state().godown(), itemIds))) {
+            refused = Rejected.NOT_AVAILABLE;
         }
-        if (!game.atStall() || itemIds.isEmpty() || !ScrapRules.canScrap(game.state().godown(), itemIds)) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
+        if (refused != null) {
+            return Outcome.rejected(refused);
         }
         scrapNow(itemIds);
         game.commit();
