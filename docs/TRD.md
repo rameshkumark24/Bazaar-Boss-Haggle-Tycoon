@@ -53,7 +53,7 @@ Every later choice cites these. The user numbers come from the Business verdict 
 | The save | `game.json` plus 2 backups | **≈ 15 KB / ≤ 50 KB** each | Godown: 60 items (the Q9 limit) × ~110 B = 6.6 KB. Day state: visits, haggle, today's deals, auction ≈ 4 KB. Records ≈ 1.5 KB. Stats ≈ 0.3 KB. Keys and IDs make up the rest |
 | Settings | 1 preferences file | < 1 KB | |
 | Crash notes | ≤ 3 files | ≤ 16 KB each | Stack traces are cut at 16 KB |
-| Share cache | ≤ 1 PNG | 150–400 KB, deleted at the next launch | A 1080 × 1080 PNG of flat shapes |
+| Share cache | One PNG a share, for the last hour's shares (*as built, Phase 21; it said ≤ 1*) | About 90–110 KB each, measured over all 40 items; deleted at the first launch more than an hour later | A 1080 × 1080 PNG of flat shapes |
 | *Later:* age/consent record, ad counter, owned items | 2 preferences files | < 1 KB | |
 | **Total** | **≤ 9 files** | **≈ 200 KB, plus the transient PNG** | Under 1% of Android Auto Backup's 25 MB per app [T12] |
 
@@ -152,7 +152,7 @@ Every row costs **₹0 at 1,000 players**: nothing here charges per player.
 | Fonts and icons | **Roboto** 400/500 (Android's own face) for the UI, and **Rozha One** for what characters say. Both are SIL OFL, from Google Fonts. They're baked at build time into distance-field atlases, one per face, which draw every size of DESIGN.md's type scale at every text-size step (S, M, L, XL) and density (TD-36). **The files are pinned** (Phase 3): Roboto 400 and 500 as the static files the Google Fonts API serves (v51), and Rozha One from `github.com/google/fonts`. They live in `content/fonts/` with their licences, `content/fonts/SHA256SUMS` pins them, and the baker refuses a font that doesn't match its pin (Phase 6).<br>**The character set:** Latin, ₹, curly quotes, …, the en dash and the minus sign.<br>**Material Symbols** (Apache-2.0): only the glyphs we use (pause, add, remove, the coin, info, error), through the same distance-field baker (LLD U20).<br>**Replaces Noto Sans** (TD-26) | DESIGN.md §2.2, §2.5; L-11 (no FreeType at runtime); F13 AC3; CR6 | — |
 | Sound | Sound effects made with jsfxr (the owner's own) or CC0, as OGG, played by libGDX `Sound` | F14, CR6 | — |
 | Content | CSV and JSON in git → a build-time validator → JSON assets (§4.4) | IDEA D3; F13 AC1; DR24 | — |
-| Android library | **AndroidX Core 1.17.0** — libGDX's Android backend already brings it in (verified 2026-11-24). We'll also use its FileProvider. It adds one app-private permission (TD-24) | F12, F18 — sharing without any storage permission | Apache-2.0 |
+| Android library | **AndroidX Core 1.17.0** — libGDX's Android backend already brings it in (verified 2026-11-24). The game uses its FileProvider (*Phase 21*), so `android/build.gradle` names it at the version libGDX brings; nothing new ships. It adds one app-private permission (TD-24) | F12, F18 — sharing without any storage permission | Apache-2.0 |
 | Tests | **JUnit 5.14.5**, the newest 5.x [T31] (*from 5.14.4 in Phase 19a, the owner's yes 2026-12-22*) — used only in tests, never shipped. JUnit 6 exists but needs Java 17 | Unit tests, migration tests, guards | EPL-2.0, test-only (L-11) |
 | Simulator | A plain Java program in the `sim` module, running the real `logic` | DR11, F11 AC4, F7 AC5, Check 3 | — |
 | Desktop dev window | libGDX's LWJGL3 desktop backend — for development only, never shipped | Fast iteration on Windows; the haggle lab | — |
@@ -238,7 +238,7 @@ Hardening's rule of thumb (H4) applies. If getting around a rule only changes th
 Dashed parts arrive later: purchases right after G3, and ads at Milestone 4 only if installs pass about 3,000 a month (PRD Q19). Here is what the template's boxes become in this app:
 - **The API and the database:** there are none. The "API" is the in-process logic API (§5.2), and the "database" is files on the phone.
 - **Cache:** `cache/share/`.
-- **Background jobs:** the SaveWriter thread, the art worker (*Phase 11:* one daemon thread that draws a customer's faces, and *since Phase 15* items, as plain Java canvases, never GL or game state), plus Android's own Backup Manager.
+- **Background jobs:** the SaveWriter thread, the art worker (*Phase 11:* one daemon thread that draws a customer's faces, and *since Phase 15* items, as plain Java canvases, never GL or game state; *since Phase 21* it also writes a deal card's PNG and deletes the old ones), plus Android's own Backup Manager.
 - **Push:** none, ever. Notifications are scheduled on the phone (DR39).
 
 ```mermaid
@@ -407,6 +407,7 @@ sequenceDiagram
 | Rotating the backups (at each day end, and after a load that found something new) | The SaveWriter thread | Day-level checkpoints are what PRD F15 AC3 restores from |
 | Cleaning the share cache | At launch, on the SaveWriter thread | Temporary files never pile up |
 | Drawing a customer's five faces as they arrive (*Phase 11*), and an item the first time a screen shows it (*Phase 15*) | The art worker, one daemon thread (`core.ui.style.ArtWorker`, for `FaceTextures` and `ItemTextures`); the textures are made on the render thread | A face costs 8–33 ms on `LowEnd_A9`: drawn mid-haggle, it would drop frames (§4.10). An item at 72 dp is about half a face's pixels |
+| Sharing a deal (*Phase 21*) | The art worker draws the item and writes the PNG; the render thread draws the card once, off screen | On this PC the PNG takes 84–131 ms and the card 31–45 ms (240 ms the first time). From the tap to the share sheet: 0.4 s on `Medium_Phone_API_36.1` |
 | The Auto Backup to Drive | **Android itself:** every 24+ hours, when the phone is idle, on Wi-Fi (unless the player opted otherwise) [T12] | It's Android's job; we only supply the rules (§4.11) |
 | *Later:* local notification alarms | AlarmManager | DR39 |
 | **No queue, no scheduled job, no webhook** | — | No server exists. Play's real-time purchase notifications need a server, so we don't use them (H5-11) |
@@ -516,7 +517,7 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 |---|---|---|---|
 | Settings | libGDX Preferences `bb-settings` → Android SharedPreferences [T27] | *Not built yet: Phase 22 (doc check 9).* `voice` enum en/tanglish/hinglish · `voiceChosen` bool · `soundOn` bool · `vibrationOn` bool · `textSize` enum s/m/l/xl, or none to follow Android's font scale (DESIGN §2.2) | **Yes** (H1-10) |
 | Crash notes | `files/crash/crash-1…3.txt` | Time (UTC ms), versionCode, save formatVersion, Android SDK level, stack trace ≤ 16 KB. No IDs, no device model | **No** |
-| Share cache | `cache/share/deal-card-<n>.png`, a new name each share (HO-4; *doc check 9: it was one fixed name*). *Not built yet: Phase 21* | The deal cards shared in the last hour | No — Android never backs up the cache folder [T12] |
+| Share cache | `cache/share/deal-card-<ms>.png`, named after the moment it's shared, so no name is ever used again (HO-4; *doc check 9: it was one fixed name; built in Phase 21*) | The deal cards shared in the last hour | No — Android never backs up the cache folder [T12] |
 | *M4:* compliance | Preferences `bb-compliance` | `ageStatus` enum unknown/adult/minor · `ageAskedAtUtcMs` long or null · `consent` enum allowed/declined/withdrawn, or null · `consentAtUtcMs` long or null · `noticeVersion` int or null · `minorRecheckAtUtcMs` long or null · `adsShownToday` int · `adsCountEpochDay` long · `maxEpochDaySeen` long | **Never** (H1-10, H4-13) |
 | *Purchases:* owned items | Preferences `bb-entitlements` | `owned` a sorted set of product IDs · `lastVerifiedUtcMs` long | Yes — harmless, since it's re-checked with Play at every launch |
 
@@ -532,7 +533,7 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 | *Later:* orders | Google Play | — | Play Console. The app keeps only the owned product IDs |
 
 **⚠ Flags — the places a leak would come from, with the rule that closes each:**
-1. **FileProvider paths.** `res/xml/share_paths.xml` declares only `<cache-path name="share" path="share/"/>`. Exposing `files/` would let the share sheet reach the save. Guarded by a unit test.
+1. **FileProvider paths.** `res/xml/share_paths.xml` declares only `<cache-path name="share" path="share/"/>`. Exposing `files/` would let the share sheet reach the save. Guarded by a unit test (`tools`' `FileProviderGuardTest`, *Phase 21*), which also holds the provider unexported, granting each read, with its authority from `${applicationId}`.
 2. **Two sets of backup rules.** Android 12+ reads `dataExtractionRules`; Android 11 and older read `fullBackupContent`. Forgetting one would back up the compliance record on some phones. Both are checked (§4.11). Inside `dataExtractionRules`, `<cloud-backup>` and `<device-transfer>` are separate sections: without the second, a phone-to-phone transfer copies everything, and `allowBackup` doesn't stop it (TD-30).
 3. **The Google Form's "view results summary" setting** must be off. If it's on, respondents can see other people's answers, including their emails. This is on the owner's form checklist (site/README.md).
 4. **The report email is built field by field** (§5.3). Never "attach the save" or "dump the state".
@@ -620,7 +621,7 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 | The catch and size guards (in `tools`) | `check` | An empty catch block, even one holding a comment; a broad catch (`Throwable`, `Exception`, `RuntimeException`, `Error`) outside the four allowed places; a class over 500 lines, tests included | LLD §4.4, §9 |
 | The palette test (L-8) | `check` | `core.ui.style.Palette` differs from `docs/design/palette.json`, which `python -I docs/design/palette.py --json` writes; or other code writes a colour of its own: `new Color(…)` from numbers, a named libGDX colour other than white, a clear or tint from numbers | CLAUDE.md, DESIGN §2.3 |
 | The Android 7 API test | `check` | `logic`, `core` or `devtools` uses `java.nio.file`, `java.time`, `java.util.Base64`, `String.join` or `File.toPath`: all API 26, which `--release 8` allows (verified 2026-11-25) | F20 AC6, TD-30 |
-| The FileProvider-paths test | `check` | Any path other than `cache/share/` is exposed | §4.7, flag 1 |
+| The FileProvider-paths test (*built in Phase 21:* `FileProviderGuardTest`, on the source manifest; the merged one is Phase 25's) | `check` | Any path other than `cache/share/` is exposed; the provider is exported, or its authority is written out | §4.7, flag 1 |
 | *M4:* `checkAdIds` | Every non-release variant | It contains anything but Google's published test ad-unit IDs | CR24, H4-4 |
 | *Purchases:* the price-literal test | `check` | The shop code contains a "₹" price literal | DR37, H4-9 |
 
@@ -679,7 +680,7 @@ All of them are started from the Android main thread through `PlatformServices`.
 
 | Action | Intent | Exact contents | If nothing can handle it |
 |---|---|---|---|
-| **Share the deal card** (F12) | `ACTION_SEND`, type `image/png`, inside a chooser | `EXTRA_STREAM` = `content://io.github.rameshkumark24.bazaarboss.share/share/deal-card-<n>.png` with `FLAG_GRANT_READ_URI_PERMISSION`<br>`EXTRA_TEXT` = "{item}: bought for ₹{paid}, sold for ₹{price}. Game money. No real money. Bazaar Boss" [A — wording; *"→" went in Phase 21: no font of ours has it*] | "Couldn't share" |
+| **Share the deal card** (F12) | `ACTION_SEND`, type `image/png`, inside a chooser | `EXTRA_STREAM` = `content://io.github.rameshkumark24.bazaarboss.share/share/deal-card-<ms>.png` with `FLAG_GRANT_READ_URI_PERMISSION`, and the same file as the `ClipData`, on both the send and the chooser (HO-4). The PNG holds only its picture: `IHDR`, `IDAT`, `IEND`<br>`EXTRA_TEXT` = "{item}: bought for ₹{paid}, sold for ₹{price}. Game money. No real money. Bazaar Boss" [A — wording; *"→" went in Phase 21: no font of ours has it*] | "Couldn't share" |
 | **Share my stats** (F18) | `ACTION_SEND`, `text/plain`, inside a chooser | Exactly these lines, in this order:<br>• `Bazaar Boss stats`<br>• `First played: {date}` · `Last played: {date}`<br>• `Days played: {n}` · `Game days started / finished: {a} / {b}`<br>• `Haggles: {n} ({per day} per day played)`<br>• `Deals: {n}` · `Best deal: {item}, bought for ₹{paid}, sold for ₹{price}`<br>• `Tier: {tier}` · `Play time to shop: {mm} min`<br>• `App {versionName} ({versionCode}), save v{formatVersion}`<br><br>Nothing else. *As built (Phase 21, `records.StatsText`):* each on a line of its own, eleven in all, in English in every voice. The dates are ISO; one from before 24 Nov 2026, when no build existed, or more than a day ahead of the phone's, is `unknown` (TC-1). `{per day}` is to the nearest tenth. The best deal counts today's, before the day has ended; with no sale at a profit it's `none yet`. The time to the shop is `not yet` at the stall. No "→" and no "·": the fonts have neither | "Couldn't share" |
 | **Report a problem** (F19) | `ACTION_SENDTO`, `mailto:{game email}` | `EXTRA_SUBJECT` = "Bazaar Boss: {reason}"<br>`EXTRA_TEXT` = the reason · a free line for the player · app {versionName} ({versionCode}) · save v{n} · Android {release} (API {n}) · and the crash note, only if ticked<br><br>No IDs, no device model, no save contents | The game shows the email address to write to (F19 AC5) |
 | **Report this line** (F19 AC4) | As above | Reason = "a line that offends"; the body adds `Line: {lineId} "{text}"` | As above |

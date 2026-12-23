@@ -49,7 +49,7 @@ Stall  (hub — morning, trading or evening state)
 ├─ After 3 calendar days away: "Welcome back" (modal, by itself once: Not now · Take it) ─► Stall; until it's taken, "Starter lot: ₹550" on the stall opens it again (*Phase 20a*)
 ├─ A waiting customer ─► Haggle
 │     ├─ Inspect (an item, close up) ─► back to Haggle
-│     ├─ deal ─► Deal result (modal) ─► [Share ─► Android share sheet] ─► Stall
+│     ├─ deal ─► Deal result (modal) ─► [a sale at a profit: Share deal ─► Android share sheet ─► back to the result] ─► Stall
 │     ├─ walk away ─► call-back (back into the Haggle) or Lesson line ─► Stall
 │     └─ back ─► Pause (modal: Resume · Settings)
 ├─ A display slot (*Phase 14; it stays beside the godown screen, one tap from the stall*) ─► "Empty": choose an item (card) · an item: "Take off display" (card)
@@ -61,7 +61,7 @@ Stall  (hub — morning, trading or evening state)
 │     ├─ Voice · Sound · Vibration · Text size
 │     ├─ Privacy policy ─► browser (hand-off)
 │     ├─ Credits & licences (push)
-│     ├─ Share my stats ─► preview (modal) ─► Android share sheet
+│     ├─ Share my stats ─► preview (modal) ─► Android share sheet ─► back to the preview
 │     ├─ Report a problem ─► reason + the whole message (modal) ─► email app
 │     └─ Start over ─► confirm ─► confirm again ─► Voice picker
 └─ back ─► "Leave the game?" (modal: Stay · Leave)
@@ -163,13 +163,13 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | 8 | Day end (kanakku) | none | Automatic, after the last customer | L: no · E: "No deals today", still followed by tomorrow's teaser (F10); nothing sold at a profit: "No sale at a profit today" · Er: the save's error banner at the top of its middle, as on every screen (*Phase 19*) · O: n/a | Deals are stored as copies (TRD §4.5), so they always show | 11 |
 | 9 | Settings | none | Gear, from every screen but the Reveal and an own item (*Sort, the godown and the kanakku from Phase 22: §1.1*). **Phase 7's v1:** the Pause card's Settings button, during a haggle; back returns to the haggle, still paused | L: no · E: Share my stats shows zeros before any play · Er: no browser → the policy's or the terms' address is shown (F16) · O: the privacy and terms pages need the internet in the *browser*; the game itself doesn't | — | 12; a minimal one in Phase 7 (Privacy policy, Terms, the app and save versions) |
 | — | Credits & licences | none | Push: Settings | static | — | 12 |
-| — | Deal result | none | Modal: a deal closes | never empty | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
+| — | Deal result | none | Modal: a deal closes. **Share deal** on a sale at a profit (*Phase 21*): the share sheet opens over it, and it's still there after a share or a cancel | never empty · L: both buttons rest while the card is drawn · Er: "Couldn't share" (modal), whose Close brings the result back | Shows the stored copy of the deal | 6 (verdict), 11 (share card) |
 | — | Tier-up | none | Modal: Upgrade on the kanakku; back on it is Continue. Shown again after a restart until it's dismissed (LC-3; *Phase 19*) | — | — | 10 |
 | — | Low cash | none | Modal: on the stall, by itself once each time the player goes broke; and **"Periyappa can help" on the stall while broke**. Its loan row opens the loan's terms, whose back returns here; its scrap row, the godown (*Phase 20*) | L: no · E: a way out that can't be taken rests and says why · Er: the stall's save banner · O: n/a | — | 10 |
 | — | Pause | none | Modal: back in the haggle or auction | — | — | 12 |
 | — | Leave the game? / Leave the auction? | none | Modal: back | — | — | 12 |
 | — | Hints | none | Inline, the first time each thing appears | — | — | 12 |
-| — | Share my stats preview | none | Modal: Settings | E: zeros · Er: "Couldn't share" | — | 12 |
+| — | Share my stats preview | none | Modal: Settings, two taps from the stall's gear (*Phase 21*) | E: zeros; the first seller is already haggling on a new install, so Haggles and Days played read 1 · Er: "Couldn't share" (modal), whose Close goes to Settings | — | 12 |
 | — | Report a problem / Report this line | none | Modal: Settings; long-press a line | Er: no email app → the address is shown (F19 AC5). The crash-note option appears only when a note exists | — | 15 |
 | — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
 | — | Backup restored · New game started (couldn't read any save) · **Newer save (block)** · **Welcome back** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |

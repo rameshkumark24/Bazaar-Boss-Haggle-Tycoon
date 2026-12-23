@@ -102,7 +102,7 @@ final class DealCardPicture implements Sharing.Painter {
         money.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.GAP);
         money.add(new DfLabel(styles, Strings.text(UiLine.GAME_MONEY), Type.LABEL, Palette.TEXT));
         card.add(money).left().expandY().bottom().padLeft(Space.S24).row();
-        card.add(new DfLabel(styles, Strings.text(UiLine.GAME_NAME), Type.DISPLAY, Palette.TEXT)).left()
+        card.add(new DfLabel(styles, Strings.text(UiLine.GAME_NAME), Type.TITLE, Palette.TEXT)).left()
                 .pad(Space.INSIDE, Space.S24, Space.S24, Space.S24);
         card.setBounds(0, 0, SIDE, SIDE);
         // A wrapped name knows its height only once it has its width: the second time settles it.

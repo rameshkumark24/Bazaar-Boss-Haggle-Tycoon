@@ -608,6 +608,7 @@ DR26's backward jumps are designed (F6) and can be tested with `cmd alarm set-ti
 - **Trigger:** "Restored your backup from <time>", "Your progress from <last played date> is here" and the Share my stats dates are formatted with the phone's locale.
 - **Unhandled:** Tamil or Hindi month names, or non-Latin digits (DV-1): blanks on screen, and stats in mixed formats the owner can't sort.
 - **Should:** on screen, one fixed English format, such as "24 Nov 2026". In Share my stats, ISO dates ("2026-11-24"). Both use `Locale.ROOT`.
+- **Handled:** on screen in Phase 13; in the stats in Phase 21, where every line is the same under `mr-IN`, `bn-IN`, `ur-IN`, `ar-EG` and `tr-TR` (`StatsTextTest`).
 - **Fix in:** `logic`.
 - **Reproduce:** DV-1's unit test, extended to dates.
 
@@ -877,6 +878,7 @@ The waitlist's bots are MS-1.
 - **Should:** the card keeps "Game money. No real money." (F12). It never says "earn", "win" or "cash", and never looks like a payment receipt or a banknote.
 - **Fix in:** `core` (the card), checked in a DESIGN review.
 - **Reproduce:** DESIGN §10's checklist, on the card at the size it's shared.
+- **Handled in Phase 21 (2026-12-23):** the card and its words both say "Game money. No real money.", beside the coin. It has no date, name, link or ID, and its file holds nothing but the picture (`SharingTest`). The awning and the paper price tag make it a game's, not a receipt's (`shots/p21-card-from-device.png`).
 
 #### AB-2 · Testers or friends post reviews — 9 · Owner
 - **Trigger:** well-meaning testers or friends rate the game on Play (CR8, RESEARCH L-9).
@@ -908,7 +910,7 @@ The waitlist's bots are MS-1.
 | OP-4 | 5 | The upload key, or 2-step access to the Google account, is lost → no updates until Google resets the key, which takes days | CR11: the key in a password manager plus an offline copy; 2-step backup codes stored offline | owner | — | Owner |
 | LC-7 | 4 | The game sits in the background for days without being killed → the checks that run at launch (Today's special, welcome back, DR26) are skipped on return | Run them on resume too | `core`. **Done (Phase 20a):** `Launch.backOnScreen`, from the game's `resume()`; `ComeBackFlowTest`, and by hand on the emulator | `cmd alarm set-time` 3 days ahead while it's in the background (§7) | v1 · 11 |
 | DC-3 | 4 | Two phones on one Google account → two separate games; a restore picks one phone's backup | Designed: no sync (TRD §11, decision 2). The restore card names the date | — | — | Designed |
-| HO-4 | 4 | A second share overwrites `deal-card.png` before the first app reads it, or the read grant doesn't reach the target through the chooser → the wrong card, or a blank one | A new file name per share, deleted at launch once over an hour old; the grant on both intents, with `ClipData` (from memory) | `android` | Share twice quickly, to two apps | v1 · 11 |
+| HO-4 | 4 | A second share overwrites `deal-card.png` before the first app reads it, or the read grant doesn't reach the target through the chooser → the wrong card, or a blank one | A new file name per share, deleted at launch once over an hour old; the grant on both intents, with `ClipData`. *Built in Phase 21:* the name is the moment of the share, so it's never used again; Android's Print preview read the picture through the grant, from the debug and the release build. **"Couldn't share" is rare on a real phone:** Android's own sheet opens even with no app to offer, so a full phone is the likelier cause | `android`, `core.share` | Share twice quickly, to two apps. The failure: a file named `share` in the app's `cache/`, or `pm disable-user com.android.intentresolver` on an emulator, then `pm enable` | v1 · 11 |
 | ST-5 | 4 | Play's pre-launch crawler sees one blank view and flags accessibility → noise in the report | Read it; the known limit is in PRD §5 | Play Console | — | v1 · 16 |
 | OP-5 | 4 | The owner renames their GitHub account → the privacy URL in every build, and on Play, breaks (TRD §6.1) | Never rename it; it's as permanent as the app ID | owner | — | Owner |
 | AB-5 | 4 | A break-in on GitHub swaps the waitlist form link for a phishing form | 2-step verification on GitHub (CR11) | owner | — | Owner |
