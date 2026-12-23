@@ -42,7 +42,17 @@ public final class VisitFactory {
      */
     public static Visit walkInSeller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
             OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
-        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, Long.MAX_VALUE);
+        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, Long.MAX_VALUE, 0);
+    }
+
+    /**
+     * Today's special visitor (DR26): a seller with a genuine item, who'd take less than their type usually would, by
+     * {@code visitorOffBp} of what it's worth; never below scrap and its margin (HE-2).
+     */
+    public static Visit specialVisitor(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
+            Tuning tuning, BazaarSteps steps, Rng rng, int reputation) {
+        return seller(id, type, personalityDef, item, ItemFactory.genuine(item, rng), tuning, steps, rng, reputation,
+                Long.MAX_VALUE, tuning.comeBack().visitorOffBp());
     }
 
     /**
@@ -53,18 +63,18 @@ public final class VisitFactory {
     static Visit sellerWithin(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
             Tuning tuning, BazaarSteps steps, Rng rng, int reputation, long cash) {
         OfferedItem brings = ItemFactory.make(item, Personalities.of(personalityDef).sellsFakes(), rng);
-        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, cash);
+        return seller(id, type, personalityDef, item, brings, tuning, steps, rng, reputation, cash, 0);
     }
 
     private static Visit seller(long id, CustomerTypeDef type, PersonalityDef personalityDef, ItemDef item,
-            OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation, long cash) {
+            OfferedItem brings, Tuning tuning, BazaarSteps steps, Rng rng, int reputation, long cash, int offBp) {
         Check.arg(type.sells(), type.id() + " doesn't sell");
         Check.arg(brings.itemDefId().equals(item.id()), "the seller brings a " + item.id() + ", not a "
                 + brings.itemDefId());
         Personality personality = Personalities.of(personalityDef);
         int condition = brings.condition();
         boolean loved = type.loves(item.categoryId());
-        int share = personality.walkAwayBp(Direction.SELLS, loved) + spreadBp(rng, tuning);
+        int share = personality.walkAwayBp(Direction.SELLS, loved) + spreadBp(rng, tuning) - offBp;
         long walkAway = sellerWalkAway(item, condition, share, tuning, steps);
         int gap = sellerGapBp(personality, reputation, tuning);
         long opening = steps.ceil(Money.applyBp(walkAway, Bp.WHOLE + gap));
@@ -112,10 +122,14 @@ public final class VisitFactory {
      * it's bohni, "for luck".
      */
     public static Haggle openHaggle(Visit visit, boolean bohni) {
+        return openHaggle(visit, visit.direction() == Direction.SELLS ? LineId.REASON_OPENING
+                : bohni ? LineId.REASON_BOHNI : LineId.REASON_BUYER_OPENING);
+    }
+
+    /** The same, opening with this line: a regular's is about the last deal with them (F3 AC2). */
+    public static Haggle openHaggle(Visit visit, String reason) {
         Check.state(visit.status == VisitStatus.WAITING, "only a waiting visit opens a haggle, not " + visit.status);
         visit.status = VisitStatus.HAGGLING;
-        String reason = visit.direction() == Direction.SELLS ? LineId.REASON_OPENING
-                : bohni ? LineId.REASON_BOHNI : LineId.REASON_BUYER_OPENING;
         Offer opening = new Offer(Party.CUSTOMER, visit.openingPrice(), visit.mood(), reason);
         return new Haggle(visit.id(), 0, new ArrayList<>(Collections.singletonList(opening)), false);
     }

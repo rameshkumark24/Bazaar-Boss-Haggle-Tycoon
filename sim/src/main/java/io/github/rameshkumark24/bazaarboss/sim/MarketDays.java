@@ -45,6 +45,8 @@ final class MarketDays {
         int loans;
         int addedToLoans;
         int cheapSellerDays;
+        int specials;
+        int starterLots;
         int longestDry;
         int deadEnds;
         int shops;
@@ -73,6 +75,8 @@ final class MarketDays {
                 loans += game.loans;
                 addedToLoans += game.addedToLoans;
                 cheapSellerDays += game.cheapSellerDays;
+                specials += game.specials;
+                starterLots += game.starterLots;
                 longestDry = Math.max(longestDry, game.longestDry);
                 deadEnds += game.deadEnds;
                 cash.add(game.endCash);
@@ -155,12 +159,13 @@ final class MarketDays {
     /** The committed report: whole numbers only, so it's the same on every machine. */
     String csv() {
         StringBuilder csv = new StringBuilder("purse,haggler,games,days,deals,sales,auctions,lots_won,no_sales,times_broke,"
-                + "loans,added_to_loans,cheap_seller_days,longest_dry_days,dead_ends,shops,median_shop_day,"
-                + "median_haggles_to_shop,median_minutes_to_shop,median_end_cash\n");
+                + "loans,added_to_loans,cheap_seller_days,specials,starter_lots,longest_dry_days,dead_ends,shops,"
+                + "median_shop_day,median_haggles_to_shop,median_minutes_to_shop,median_end_cash\n");
         for (Row row : rows) {
             csv.append(row.purse.id()).append(',').append(row.haggler);
             for (long cell : new long[] {row.games, row.days, row.deals, row.sales, row.auctions, row.lotsWon, row.noSales,
-                    row.timesBroke, row.loans, row.addedToLoans, row.cheapSellerDays, row.longestDry, row.deadEnds,
+                    row.timesBroke, row.loans, row.addedToLoans, row.cheapSellerDays, row.specials, row.starterLots,
+                    row.longestDry, row.deadEnds,
                     row.shops, row.shopDay, row.hagglesToShop, row.minutesToShop,
                     row.endCash}) {
                 csv.append(',').append(cell);

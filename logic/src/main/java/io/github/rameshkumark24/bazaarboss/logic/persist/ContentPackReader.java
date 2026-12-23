@@ -6,13 +6,16 @@ import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
 import io.github.rameshkumark24.bazaarboss.logic.content.CategoryDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ClueDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.ComeBackTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Tuning;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
@@ -27,35 +30,38 @@ import java.util.TreeMap;
 /**
  * The one parser for content (LLD §5): the game reads the built pack with it, and the validator checks the
  * sources with it, so they can't disagree. The sources are content/items.json, customers.json, rivals.json
- * (Phase 17), teasers.json (Phase 19), market.json and tuning.json; {@link #assemble} joins their top-level keys into the pack document that tools:buildContent
- * writes to assets/content/pack.json, and {@link #read} reads that. Keys are exact, as in the save.
+ * (Phase 17), teasers.json (Phase 19), specials.json (Phase 20a), market.json and tuning.json; {@link #assemble}
+ * joins their top-level keys into the pack document that tools:buildContent writes to
+ * assets/content/pack.json, and {@link #read} reads that. Keys are exact, as in the save.
  */
 public final class ContentPackReader {
 
     static final String[] PACK_KEYS = {"contentVersion", "bazaarSteps", "tuning", "categories", "clues", "items",
-        "personalities", "customerTypes", "rivals", "teasers"};
+        "personalities", "customerTypes", "rivals", "teasers", "specials", "regulars"};
 
     private ContentPackReader() {
     }
 
-    /** The pack from its six sources, as the validator and the tests read it. */
-    public static ContentPack fromSources(String items, String customers, String rivals, String teasers, String market,
-            String tuning)
+    /** The pack from its seven sources, as the validator and the tests read it. */
+    public static ContentPack fromSources(String items, String customers, String rivals, String teasers,
+            String specials, String market, String tuning)
             throws ContentFormatException {
-        return read(assemble(items, customers, rivals, teasers, market, tuning));
+        return read(assemble(items, customers, rivals, teasers, specials, market, tuning));
     }
 
     /**
-     * The pack document: the six sources' top-level keys in one object, in the order {@link #PACK_KEYS} names
+     * The pack document: the seven sources' top-level keys in one object, in the order {@link #PACK_KEYS} names
      * them. A key in two sources, or in none, is refused.
      */
-    public static String assemble(String items, String customers, String rivals, String teasers, String market,
-            String tuning)
+    public static String assemble(String items, String customers, String rivals, String teasers,
+            String specials, String market, String tuning)
             throws ContentFormatException {
         JsonValue pack = new JsonValue(JsonValue.ValueType.object);
         JsonValue[] sources = {parse(items, "items.json"), parse(customers, "customers.json"),
-            parse(rivals, "rivals.json"), parse(teasers, "teasers.json"), parse(market, "market.json"), parse(tuning, "tuning.json")};
-        String[] names = {"items.json", "customers.json", "rivals.json", "teasers.json", "market.json", "tuning.json"};
+            parse(rivals, "rivals.json"), parse(teasers, "teasers.json"), parse(specials, "specials.json"),
+            parse(market, "market.json"), parse(tuning, "tuning.json")};
+        String[] names = {"items.json", "customers.json", "rivals.json", "teasers.json", "specials.json", "market.json",
+            "tuning.json"};
         for (String key : PACK_KEYS) {
             JsonValue found = null;
             for (int i = 0; i < sources.length; i++) {
@@ -119,8 +125,17 @@ public final class ContentPackReader {
             for (JsonValue teaser = pack.array("teasers").child(); teaser != null; teaser = teaser.next()) {
                 teasers.add(teaser(teaser));
             }
+            List<SpecialDef> specials = new ArrayList<>();
+            for (JsonValue special = pack.array("specials").child(); special != null; special = special.next()) {
+                specials.add(special(special));
+            }
+            List<RegularDef> regulars = new ArrayList<>();
+            for (JsonValue regular = pack.array("regulars").child(); regular != null; regular = regular.next()) {
+                regulars.add(regular(regular));
+            }
             return new ContentPack(pack.intValue("contentVersion"), categories, clues, items, personalities, types,
-                    rivals, teasers, steps(pack.array("bazaarSteps")), tuning(pack.object("tuning")));
+                    rivals, teasers, specials, regulars, steps(pack.array("bazaarSteps")),
+                    tuning(pack.object("tuning")));
         } catch (SaveFormatException e) {
             throw new ContentFormatException(e.getMessage(), e);
         } catch (IllegalArgumentException e) {
@@ -247,6 +262,20 @@ public final class ContentPackReader {
                 teaser.nullableString("wantsCategoryId"), teaser.nullableString("bringsItemId"));
     }
 
+    private static SpecialDef special(JsonValue value) throws SaveFormatException {
+        JsonFields special = JsonFields.of(value, "a special", "id", "lineId", "lotCategoryId", "customerTypeId",
+                "bringsItemId");
+        return withWhere("special " + special.string("id"), () -> new SpecialDef(special.string("id"),
+                special.string("lineId"), special.nullableString("lotCategoryId"),
+                special.nullableString("customerTypeId"), special.nullableString("bringsItemId")));
+    }
+
+    private static RegularDef regular(JsonValue value) throws SaveFormatException {
+        JsonFields regular = JsonFields.of(value, "a regular", "id", "customerTypeId", "nameLineId");
+        return withWhere("regular " + regular.string("id"), () -> new RegularDef(regular.string("id"),
+                regular.string("customerTypeId"), regular.string("nameLineId")));
+    }
+
     private static RivalDef rival(JsonValue value) throws SaveFormatException {
         JsonFields rival = JsonFields.of(value, "a rival", "id", "nameLineId", "gender", "budgetMin", "budgetMax",
                 "riskBp", "favouriteCategoryIds");
@@ -284,7 +313,10 @@ public final class ContentPackReader {
 
     private static Tuning tuning(JsonValue value) throws SaveFormatException {
         JsonFields tuning = JsonFields.of(value, "tuning", "startingCash", "conditionBp", "scrapMarginBp", "bohniBp",
-                "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction", "floor");
+                "walkAwaySpreadBp", "rarityWeights", "godownLimit", "reputation", "goal", "stall", "auction", "floor",
+                "comeBack");
+        JsonFields comeBack = JsonFields.of(tuning.object("comeBack"), "tuning.comeBack", "welcomeGapDays",
+                "starterItems", "starterPriceBp", "visitorOffBp", "regularEveryDays");
         JsonFields floor = JsonFields.of(tuning.object("floor"), "tuning.floor", "brokeBelow", "loan", "repayShareBp");
         JsonFields stall = JsonFields.of(tuning.object("stall"), "tuning.stall", "displaySlots", "shopDisplaySlots",
                 "customersMin", "customersMax", "waitingAtOnce");
@@ -317,7 +349,10 @@ public final class ContentPackReader {
                         auction.intValue("favouriteBp"), auction.intValue("rivalWaitMinMs"),
                         auction.intValue("rivalWaitMaxMs")),
                 new Tuning.Floor(floor.longValue("brokeBelow"), floor.longValue("loan"),
-                        floor.intValue("repayShareBp"))));
+                        floor.intValue("repayShareBp")),
+                new ComeBackTuning(comeBack.intValue("welcomeGapDays"), comeBack.intValue("starterItems"),
+                        comeBack.intValue("starterPriceBp"), comeBack.intValue("visitorOffBp"),
+                        comeBack.intValue("regularEveryDays"))));
     }
 
     /** A tuning list of whole numbers, such as conditionBp. */

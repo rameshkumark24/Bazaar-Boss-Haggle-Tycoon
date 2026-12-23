@@ -194,6 +194,20 @@ public final class Strings {
     public static final String ESTIMATE = "ui_estimate";
     public static final String PRICE_NOW = "ui_price_now";
     public static final String LEAVE_GAME = "ui_leave_game";
+    // Today's special and the welcome-back lot (PRD F6 AC4, AC6; Phase 20a).
+    public static final String SPECIAL = "ui_special";
+    public static final String SPECIAL_LOT = "ui_special_lot";
+    public static final String SPECIAL_VISITOR = "ui_special_visitor";
+    public static final String SPECIAL_MORNING = "ui_special_morning";
+    public static final String SPECIAL_NO_ROOM = "ui_special_no_room";
+    public static final String SPECIAL_TOMORROW = "ui_special_tomorrow";
+    public static final String LEAVE_SPECIAL_TITLE = "ui_leave_special_title";
+    public static final String LEAVE_SPECIAL_BODY = "ui_leave_special_body";
+    public static final String STARTER_LOT = "ui_starter_lot";
+    public static final String STARTER_LOT_BODY = "ui_starter_lot_body";
+    public static final String STARTER_LOT_PRICE = "ui_starter_lot_price";
+    public static final String STARTER_LOT_TAKE = "ui_starter_lot_take";
+    public static final String NOT_NOW = "ui_not_now";
     // Low cash and Periyappa's loan (PRD F11; Phase 20).
     public static final String PERIYAPPA_CAN_HELP = "ui_periyappa_can_help";
     public static final String LOW_CASH = "ui_low_cash";

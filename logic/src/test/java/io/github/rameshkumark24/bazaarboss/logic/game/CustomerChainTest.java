@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,11 +17,14 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import io.github.rameshkumark24.bazaarboss.logic.testing.FakeClock;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -170,9 +174,9 @@ class CustomerChainTest {
     }
 
     /**
-     * Each customer's face is drawn from their own visit, never from their personality (F3 AC4): the view's look
-     * seed is the visit's id, so two customers of one type look different, and the face is a woman's exactly
-     * when the type is.
+     * Each customer's face is drawn from their own visit, never from their personality (F3 AC4): two customers of one
+     * type look different, and the face is a woman's exactly when the type is. A regular the player has met keeps
+     * theirs, and another game, begun at another moment, deals other faces (K20; Phase 20a).
      */
     @Test
     void eachCustomersLook_comesFromTheirVisit_andTheirTypesGender() {
@@ -180,11 +184,23 @@ class CustomerChainTest {
         RecordingSink sink = new RecordingSink();
         Game game = Saves.newGame(5, sink);
         Set<Long> seeds = new HashSet<>();
+        Map<String, Long> regulars = new HashMap<>();
+        FakeClock later = FakeClock.sliceDay();
+        later.advance(1_000);
+        RecordingSink otherSink = new RecordingSink();
+        Game.newGame(pack, later, otherSink, 5, Saves.VERSION_CODE);
+        assertEquals(Play.haggling(sink).id(), Play.haggling(otherSink).id(), "the same visit, in another game");
+        assertNotEquals(game.haggle().current().haggle().lookSeed(),
+                Saves.resume(otherSink.last(), new RecordingSink()).haggle().current().haggle().lookSeed());
         for (int i = 0; i < 20; i++) {
             Visit visit = Play.haggling(sink);
             HaggleView view = game.haggle().current().haggle();
-            assertEquals(visit.id(), view.lookSeed());
-            assertTrue(seeds.add(view.lookSeed()), "a new face for each visit");
+            Long before = visit.regularId() == null ? null : regulars.put(visit.regularId(), view.lookSeed());
+            if (before == null) {
+                assertTrue(seeds.add(view.lookSeed()), "a new face for each visit");
+            } else {
+                assertEquals(before.longValue(), view.lookSeed(), visit.regularId() + " keeps their face");
+            }
             assertEquals(pack.customerType(visit.customerTypeId()).gender() == Gender.FEMALE,
                     view.customerIsWoman(), visit.customerTypeId());
             Play.leave(game);

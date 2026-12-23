@@ -48,7 +48,7 @@ public final class AuctionCommands {
             return Outcome.rejected(Rejected.STALE_TURN);
         }
         GameState state = game.state();
-        if (!game.atStall() || state.day().phase() != DayPhase.MORNING || state.day().auction() != null) {
+        if (!game.atStall() || state.day().phase() != DayPhase.MORNING || state.day().auctionDone()) {
             return Outcome.rejected(Rejected.NOT_AVAILABLE);
         }
         long lotSeq = state.takeId();

@@ -209,5 +209,10 @@
       "verdictBuyLineId": "verdict_buy",
       "verdictSellLineId": null
     }
+  ],
+  "regulars": [
+    {"id": "regular_trader", "customerTypeId": "shrewd_trader", "nameLineId": "customer_regular_trader"},
+    {"id": "regular_shopper", "customerTypeId": "busy_shopper", "nameLineId": "customer_regular_shopper"},
+    {"id": "regular_collector", "customerTypeId": "antique_collector", "nameLineId": "customer_regular_collector"}
   ]
 }

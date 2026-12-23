@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.day.StarterLot;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
@@ -15,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
+import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
@@ -71,7 +73,8 @@ class SaveCodecTest {
      * The v1 fixture, value by value: a real save from this build, written with a deal's result still showing and
      * the next customer, a buyer, already waiting and holding the item they want. Its deals carry their market
      * prices, none of a found-out fake; Periyappa's head start is given, the goal holds the gift and the one sale at
-     * a profit, the four hints are seen, and the lamp is the one kind found. Written back, it's the same bytes.
+     * a profit, the four hints are seen, and the lamp is the one kind found. A starter lot waits, put off once, and two
+     * regulars remember their last deals (Phase 20a). Written back, it's the same bytes.
      */
     @Test
     void theV1FixtureStillReads_valueByValue() throws Exception {
@@ -151,6 +154,23 @@ class SaveCodecTest {
         assertEquals(21, state.stats().deals());
         assertTrue(state.day().bohniDone());
         assertEquals(Arrays.asList("walk_in_seller", "busy_shopper"), state.day().toCome());
+        assertFalse(state.day().auctionDone());
+        StarterLot lot = state.day().starterLot();
+        assertEquals(2, lot.items().size());
+        assertEquals("steel_tiffin", lot.items().get(0).itemDefId());
+        assertEquals(4, lot.items().get(1).condition());
+        assertEquals(330, lot.price());
+        assertTrue(lot.seen());
+        assertEquals(2, state.records().regulars().size());
+        RegularMemory bought = state.records().regular("regular_shopper");
+        assertEquals("brass_lamp", bought.itemDefId());
+        assertEquals(505, bought.price());
+        assertTrue(bought.theyBought());
+        assertFalse(bought.soldFake());
+        assertEquals(1, bought.day());
+        assertFalse(state.records().regular("regular_trader").theyBought());
+        assertEquals(-1, state.records().lastSpecialEpochDay());
+        assertEquals(20_783, state.records().maxEpochDaySeen());
         assertArrayEquals(fixture, codec.encode(state));
     }
 
@@ -177,12 +197,14 @@ class SaveCodecTest {
     }
 
     @Test
-    void aFeatureThisBuildDoesntHave_isRefused_notDropped() {
+    void aFeatureHalfWritten_isRefused_notDropped() {
         String json = Saves.json(richSave());
-        assertTrue(refused(json.replace("\"regulars\":{}", "\"regulars\":{\"meena\":{}}")).getMessage()
-                .contains("can't read yet"));
-        // Phase 17 reads the auction, Phase 18 the Reveal and Phase 20 the loan, so the regulars are the feature still
-        // to come; an empty auction, reveal or loan is refused as malformed, never dropped.
+        // Every feature the format names is read since Phase 20a, so none is still to come: one written without its
+        // values is refused as malformed, never dropped.
+        assertTrue(refused(json.replaceFirst("\"regulars\":\\{", "\"regulars\":{\"meena\":{},")
+                .replace("{},}", "{}}")).getMessage().contains("a regular's last deal"));
+        assertTrue(refused(json.replace("\"starterLot\":null", "\"starterLot\":{}")).getMessage()
+                .contains("day.starterLot"));
         assertTrue(refused(json.replace("\"loan\":null", "\"loan\":{\"principal\":100}")).getMessage()
                 .contains("player.loan"));
         assertTrue(refused(json.replace("\"reveal\":null", "\"reveal\":{}")).getMessage().contains("day.reveal"));

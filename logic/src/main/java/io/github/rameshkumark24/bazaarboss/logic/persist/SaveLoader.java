@@ -7,11 +7,13 @@ import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles.Slot;
+import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The launch's load (TRD §4.10): the save, then {@code bak1}, then {@code bak2}. The loading marker names each
@@ -135,6 +137,9 @@ public final class SaveLoader {
             if (visit.brings() != null && !pack.hasItem(visit.brings().itemDefId())) {
                 return "unknown item " + visit.brings().itemDefId();
             }
+            if (visit.regularId() != null && pack.regular(visit.regularId()) == null) {
+                return "unknown regular " + visit.regularId();
+            }
         }
         Auction auction = state.day().auction();
         if (auction != null) {
@@ -175,9 +180,33 @@ public final class SaveLoader {
         if (best != null && !pack.hasItem(best.itemDefId())) {
             return "unknown item " + best.itemDefId() + ", in the best deal ever";
         }
+        String comeBack = unknownComeBack(state, pack);
+        if (comeBack != null) {
+            return comeBack;
+        }
         String teaserId = state.records().pendingTeaserId();
         if (teaserId != null && pack.teaser(teaserId) == null) {
             return "unknown teaser " + teaserId;
+        }
+        return null;
+    }
+
+    /** The same, for what waits for a player's return: the starter lot, and the regulars' last deals (Phase 20a). */
+    private static String unknownComeBack(GameState state, ContentPack pack) {
+        if (state.day().starterLot() != null) {
+            for (OfferedItem item : state.day().starterLot().items()) {
+                if (!pack.hasItem(item.itemDefId())) {
+                    return "unknown item " + item.itemDefId() + ", in the starter lot";
+                }
+            }
+        }
+        for (Map.Entry<String, RegularMemory> regular : state.records().regulars().entrySet()) {
+            if (pack.regular(regular.getKey()) == null) {
+                return "unknown regular " + regular.getKey();
+            }
+            if (!pack.hasItem(regular.getValue().itemDefId())) {
+                return "unknown item " + regular.getValue().itemDefId() + ", in a regular's last deal";
+            }
         }
         return null;
     }

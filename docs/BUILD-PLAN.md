@@ -2708,6 +2708,14 @@ Started 2026-12-23 on `phase-20a-reasons-to-come-back`, cut from `phase-20-pace-
 4. **Regulars** (F3 AC2): three, each every second day, whose first line is about your last deal; a face that lasts, with a per-game salt (K20).
 5. **The screens, the simulator, the docs and the proof.**
 
+- **Items 1–4 done (2026-12-23),** with their screens and the simulator; item 5's docs and proof are left. `./gradlew check` passes: 960 tests, 0 failures; 479 content lines, 0 errors.
+  - **Two changes to the plan's names:** `game.ComeBackCommands` holds the specials' commands and the starter lot's, in one class, not `SpecialCommands`. A regular's face lasts because its seed is their ID's; everyone else's mixes in the game's own number (K20).
+  - **An existing test changed on purpose:** `CustomerChainTest` said a customer's look is their visit's ID, so every game dealt the same faces (K20). It now says a new face each visit, the same after a restart, another in another game, and a regular's kept.
+  - **`SaveCodecTest`'s "a feature this build doesn't have"** used the regulars as its example, the last feature that had none. It now checks that a regular or a starter lot written without its values is refused, not dropped.
+  - **The simulated player** claims each calendar day's special and takes the starter lot after a break, a new date every 8 market days [A]. No dead end in 12,800 days.
+  - **K31's number was from a lucky sample.** 10 games a player said 36 minutes to the shop; 300 say 41, with or without this phase's specials. Still inside F7's 30–45.
+  - **The visitor's line changed after seeing it on the emulator:** "cheap today" stood over a first price of ₹1,740 for a ₹1,120 item. It's "Genuine, and they’ll go lower than usual."
+
 ## Phase 21 — Sharing: the deal card and Share my stats
 
 STATUS: NOT STARTED

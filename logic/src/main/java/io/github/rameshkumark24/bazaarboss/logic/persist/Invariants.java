@@ -127,9 +127,10 @@ final class Invariants {
     }
 
     /**
-     * What the day's phase allows (PRD F6, DR40): customers wait, and a haggle opens, only while trading, and no
-     * more wait than the stall's line holds; the morning and the evening have no visits, no deals and nobody to
-     * come (TRD §4.8), and nothing is owed then. A customer is haggling exactly when their haggle is the one open.
+     * What the day's phase allows (PRD F6, DR40): customers wait only while trading, and no more than the stall's line
+     * holds; the evening has no visits, no deals and nobody to come (TRD §4.8). The morning has nobody waiting or to
+     * come either, but may have met Today's special visitor: their haggle, its result and its deal (DR26), never
+     * beside an auction or a lot unsorted. A customer is haggling exactly when their haggle is the one open.
      */
     private static void phase(GameState state, int waitingAtOnce) throws SaveFormatException {
         DayState day = state.day();
@@ -137,13 +138,21 @@ final class Invariants {
         if (waiting > waitingAtOnce) {
             throw new SaveFormatException(waiting + " customers wait at once: the stall's line holds " + waitingAtOnce);
         }
-        if (day.phase() != DayPhase.TRADING && (!day.visits().isEmpty() || !day.deals().isEmpty()
-                || !day.toCome().isEmpty() || day.haggle() != null)) {
-            throw new SaveFormatException("the " + day.phase().id() + " has customers or deals: only trading does");
+        if (day.phase() != DayPhase.TRADING && (waiting > 0 || !day.toCome().isEmpty())) {
+            throw new SaveFormatException("the " + day.phase().id() + " has customers waiting: only trading does");
+        }
+        if (day.phase() == DayPhase.EVENING && (!day.visits().isEmpty() || !day.deals().isEmpty()
+                || day.haggle() != null)) {
+            throw new SaveFormatException("the evening has customers or deals: the day is over");
+        }
+        if (day.haggle() != null && (day.reveal() != null
+                || (day.auction() != null && day.auction().status().running()))) {
+            throw new SaveFormatException("a haggle is open beside an auction: one at a time");
         }
         for (OwedResult owed : state.owed()) {
-            // The morning owes only its auction's result, trading a haggle's, and the evening the tier-up (Phase 19).
-            if ((owed.kind() == OwedResult.Kind.AUCTION) != (day.phase() == DayPhase.MORNING)
+            // The morning owes its auction's result or its visitor's haggle's; trading, a haggle's; and the evening the
+            // tier-up (Phase 19).
+            if ((owed.kind() == OwedResult.Kind.AUCTION && day.phase() != DayPhase.MORNING)
                     || (owed.kind() == OwedResult.Kind.TIER_UP) != (day.phase() == DayPhase.EVENING)) {
                 throw new SaveFormatException("the " + day.phase().id() + " owes a " + owed.kind().id() + " result");
             }

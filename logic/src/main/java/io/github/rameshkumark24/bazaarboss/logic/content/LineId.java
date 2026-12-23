@@ -40,6 +40,13 @@ public final class LineId {
     /** A buyer's first price before the stall's first sale of the day: a little off, for bohni (PRD F2). */
     public static final String REASON_BOHNI = "reason_bohni";
 
+    // A regular's first line, about the last deal with them (F3 AC2; Phase 20a): {item} is what it was.
+    /** They bought it from the player, and it was genuine. */
+    public static final String REASON_REGULAR_BOUGHT = "reason_regular_bought";
+    /** They bought it from the player, and it was a fake. */
+    public static final String REASON_REGULAR_FOUND_OUT = "reason_regular_found_out";
+    /** They sold it to the player. */
+    public static final String REASON_REGULAR_SOLD = "reason_regular_sold";
     // Why reputation moved, on the deal result or the Lesson (F8 AC1). About the player, so one row each; {n} is
     // the signed change.
     public static final String REPUTATION_FAIR_DEAL = "reputation_fair_deal";
@@ -85,6 +92,8 @@ public final class LineId {
     // The stall (Phase 14).
     /** A waiting buyer whose item has gone, and nothing like it is on display: they left as they were served (HE-7). */
     public static final String STALL_CUSTOMER_LEFT = "ui_stall_customer_left";
+    /** The welcome-back lot was taken: where it went (F6 AC6; Phase 20a). */
+    public static final String STALL_STARTER_LOT_TAKEN = "ui_stall_starter_lot_taken";
 
     private LineId() {
     }

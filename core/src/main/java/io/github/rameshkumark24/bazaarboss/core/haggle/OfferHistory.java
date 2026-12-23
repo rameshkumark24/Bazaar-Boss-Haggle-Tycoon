@@ -83,7 +83,7 @@ final class OfferHistory extends Table {
         for (int i = first; i < lines.size(); i++) {
             HaggleView.Line line = lines.get(i);
             String who = Strings.price(rowId(haggle, line.byPlayer()), line.price());
-            String reason = Strings.price(haggle.aboutCustomer(line.reasonId()), line.price());
+            String reason = HaggleMiddle.said(haggle, line);
             if (!line.byPlayer()) {
                 reason = "“" + reason + "”";
             }

@@ -77,8 +77,7 @@ public final class HaggleView {
 
     private final long visitId;
     private final Side side;
-    private final String customerLineId;
-    private final Gender customerGender;
+    private final Meeting meeting;
     private final String itemDefId;
     private final String itemLineId;
     private final int condition;
@@ -100,13 +99,12 @@ public final class HaggleView {
     private final boolean lookEndsHaggle;
     private final boolean godownFull;
 
-    private HaggleView(Visit visit, Haggle haggle, String customerLineId, Gender customerGender, ItemDef item,
-            InspectView inspect, long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
+    private HaggleView(Visit visit, Haggle haggle, Meeting meeting, ItemDef item, InspectView inspect,
+             long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
             long offerMin, long offerMax, long maxAffordable, boolean godownFull) {
         this.visitId = visit.id();
         this.side = Side.of(visit.direction());
-        this.customerLineId = customerLineId;
-        this.customerGender = customerGender;
+        this.meeting = meeting;
         this.itemDefId = item.id();
         this.itemLineId = item.nameLineId();
         this.condition = inspect.condition();
@@ -145,7 +143,7 @@ public final class HaggleView {
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
             ItemDef item, int condition, long marketPrice, BazaarSteps steps, long cash) {
-        return of(visit, haggle, type, personality, item, InspectView.of(item, condition, null,
+        return of(visit, haggle, Meeting.of(type, visit.id()), personality, item, InspectView.of(item, condition, null,
                 Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice, steps, cash, false);
     }
 
@@ -160,6 +158,13 @@ public final class HaggleView {
      * @param godownFull the godown is at its limit: buying, no price can be offered or taken (HE-8)
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
+            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash, boolean godownFull) {
+        return of(visit, haggle, Meeting.of(type, visit.id()), personality, item, inspect, marketPrice, steps, cash,
+                godownFull);
+    }
+
+    /** The same, with who it's with: a regular's name, face and what they bring up (F3; Phase 20a). */
+    public static HaggleView of(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality,
             ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash, boolean godownFull) {
         boolean noRoom = HaggleRules.refuseBuying(visit, godownFull) != null;
         Side side = Side.of(visit.direction());
@@ -179,7 +184,7 @@ public final class HaggleView {
             offerMax = offerMin - 1;
             quick = resting(quick);
         }
-        return new HaggleView(visit, haggle, type.nameLineId(), type.gender(), item, inspect, marketPrice,
+        return new HaggleView(visit, haggle, meeting, item, inspect, marketPrice,
                 HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
                 offerMax, cash, noRoom);
     }
@@ -198,7 +203,7 @@ public final class HaggleView {
     }
 
     public String customerLineId() {
-        return customerLineId;
+        return meeting.nameLineId();
     }
 
     /**
@@ -207,20 +212,29 @@ public final class HaggleView {
      * so it never handles a gender itself.
      */
     public String aboutCustomer(String lineId) {
-        return customerGender.variant(lineId);
+        return meeting.gender().variant(lineId);
     }
 
     /**
-     * The seed the customer's face is drawn from: their visit's, so they keep their face through the haggle and
-     * a restart. Never the personality's: no look can tie one to a community (F3 AC4; DESIGN §2.7).
+     * The seed the customer's face is drawn from: their visit's in this game, so they keep their face through the
+     * haggle and a restart, or a regular's own, the same each time they come (K20). Never the personality's: no look
+     * can tie one to a community (F3 AC4; DESIGN §2.7).
      */
     public long lookSeed() {
-        return visitId;
+        return meeting.lookSeed();
+    }
+
+    /**
+     * The last deal's item, as a line ID, which a regular's first line names as {item} (F3 AC2); null for anyone the
+     * player hasn't dealt with.
+     */
+    public String rememberedItemLineId() {
+        return meeting.rememberedItemLineId();
     }
 
     /** Whether the face kit draws a woman. Lines about the customer still come through {@link #aboutCustomer}. */
     public boolean customerIsWoman() {
-        return customerGender == Gender.FEMALE;
+        return meeting.gender() == Gender.FEMALE;
     }
 
     /** Whether the player is buying from a seller; otherwise they're selling to a buyer. */

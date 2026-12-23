@@ -21,13 +21,21 @@ public final class LotFactory {
     }
 
     public static Lot make(ContentPack pack, Rng rng) {
-        Tuning tuning = pack.tuning();
+        return make(pack.items(), false, pack.tuning(), rng);
+    }
+
+    /** Today's special lot (DR26): every item of this category, drawn the same way, and every one genuine. */
+    public static Lot themed(ContentPack pack, String categoryId, Rng rng) {
+        return make(pack.itemsOf(categoryId), true, pack.tuning(), rng);
+    }
+
+    private static Lot make(List<ItemDef> from, boolean genuine, Tuning tuning, Rng rng) {
         Tuning.Auction auction = tuning.auction();
         int size = auction.lotMin() + rng.nextInt(auction.lotMax() - auction.lotMin() + 1);
         List<OfferedItem> items = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            ItemDef item = ItemFactory.draw(pack.items(), tuning, rng);
-            items.add(ItemFactory.make(item, false, rng));
+            ItemDef item = ItemFactory.draw(from, tuning, rng);
+            items.add(genuine ? ItemFactory.genuine(item, rng) : ItemFactory.make(item, false, rng));
         }
         // The peek: the first few of a partial shuffle, so each item is as likely to show as any other.
         int[] order = new int[size];

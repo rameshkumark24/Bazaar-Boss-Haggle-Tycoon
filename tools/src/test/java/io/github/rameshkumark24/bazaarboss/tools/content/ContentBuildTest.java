@@ -66,8 +66,8 @@ class ContentBuildTest {
 
         ContentPack built = ContentPackReader.read(new String(Files.readAllBytes(assets.resolve("content/pack.json")),
                 StandardCharsets.UTF_8));
-        ContentPack sourced = ContentPackReader.fromSources(sources.items, sources.customers, sources.rivals, sources.teasers, sources.market,
-                sources.tuning);
+        ContentPack sourced = ContentPackReader.fromSources(sources.items, sources.customers, sources.rivals,
+                sources.teasers, sources.specials, sources.market, sources.tuning);
         assertEquals(sourced.contentVersion(), built.contentVersion());
         assertEquals(sourced.items().size(), built.items().size());
         assertEquals(sourced.item("brass_lamp").baseValue(), built.item("brass_lamp").baseValue());

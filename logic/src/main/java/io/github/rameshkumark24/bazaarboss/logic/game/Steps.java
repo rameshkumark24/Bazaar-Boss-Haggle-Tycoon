@@ -58,19 +58,20 @@ final class Steps {
         if (game.haggleResultOwed()) {
             OwedResult owed = state.owed().get(0);
             NextCustomerView next = nextCustomer(day);
+            boolean lastToday = next == null && day.phase() == DayPhase.TRADING;
             if (owed.kind() == OwedResult.Kind.DEAL) {
                 DealRecord deal = day.deal(owed.dealSeq());
                 Visit customer = day.visit(deal.visitId());
                 HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.DEAL));
                 return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()),
-                        pack.customerType(customer.customerTypeId()), loanLeft()), next);
+                        pack.customerType(customer.customerTypeId()), loanLeft()), next, lastToday);
             }
             // The visit that ended: its customer's gender picks the lesson's variant (CL-1).
             Visit ended = day.visit(owed.visitId());
             Gender gender = pack.customerType(ended.customerTypeId()).gender();
             HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.LESSON));
             return HaggleStep.ofWalkedAway(shared, new WalkedAway(gender.variant(owed.lessonLineId()),
-                    owed.reputationDelta(), owed.reputationReasonId()), next);
+                    owed.reputationDelta(), owed.reputationReasonId()), next, lastToday);
         }
         Haggle open = day.haggle();
         Check.state(open != null, "the haggle screen shows a result or a haggle; at the stall, ask the stall");
@@ -78,9 +79,10 @@ final class Steps {
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         ItemDef item = itemOf(visit);
         InspectView inspect = inspectOf(visit, item);
-        HaggleView view = HaggleView.of(visit, open, type, pack.personality(type.personalityId()), item, inspect,
-                VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()), pack.steps(),
-                cash, pack.tuning().godownFull(state.godown().items().size()));
+        HaggleView view = HaggleView.of(visit, open, Regulars.meeting(state, pack, visit),
+                pack.personality(type.personalityId()), item, inspect,
+                VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()),
+                pack.steps(), cash, pack.tuning().godownFull(state.godown().items().size()));
         HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
                 hint(view.buying() ? Hints.Moment.BUYING : Hints.Moment.SELLING));
         return HaggleStep.ofHaggle(shared, view);
@@ -101,7 +103,7 @@ final class Steps {
     /** The first customer waiting, as a result shows them (F2 AC13), or null: that was the day's last. */
     private NextCustomerView nextCustomer(DayState day) {
         Visit waiting = day.firstWaiting();
-        return waiting == null ? null : NextCustomerView.of(waiting, pack.customerType(waiting.customerTypeId()));
+        return waiting == null ? null : NextCustomerView.of(waiting, Regulars.nameLineId(state, pack, waiting));
     }
 
     /** What the stall shows now (PRD F6), with a line to show once, or null. */
@@ -124,7 +126,7 @@ final class Steps {
             String itemDefId = waitingItemDefId(visit);
             ItemDef wanted = itemDefId == null ? null : pack.item(itemDefId);
             waiting.add(new StallStep.Waiting(visit.id(), NextCustomerView.of(visit,
-                    pack.customerType(visit.customerTypeId())), itemDefId,
+                    Regulars.nameLineId(state, pack, visit)), itemDefId,
                     wanted == null ? null : wanted.nameLineId(), wanted == null ? null : wanted.artKit()));
         }
         PlayerState player = state.player();
@@ -133,8 +135,9 @@ final class Steps {
                 pack.tuning().godownLimit(), state.records().discovered().size(), pack.items().size());
         return new StallStep(game.turn(), player.cash(), player.reputation(), player.dayNumber(), state.day().phase(),
                 goal(), stock, waiting, game.haggling(), !game.atStall(), game.kanakkuOpen(), noticeLineId,
-                morning && state.day().auction() == null,
-                morning && state.day().auction() != null && !game.inAuction(), game.player().lowCash(), loanLeft());
+                new StallStep.Offers(morning && !state.day().auctionDone(),
+                        morning && state.day().auctionDone() && !game.inAuction(), game.comeBack().specialView(),
+                        game.comeBack().starterLotView(), game.player().lowCash(), loanLeft()));
     }
 
     /** What's still to pay back of Periyappa's loan, ₹, or 0: none is open (DR3). */

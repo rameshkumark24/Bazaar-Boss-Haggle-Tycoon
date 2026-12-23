@@ -49,6 +49,15 @@ public final class AuctionRules {
      * big lot isn't priced out of the room (Phase 20, K26). That least is the content's, not this morning's draw.
      */
     public static Auction open(long lotSeq, Lot lot, ContentPack pack, Rng rng) {
+        return open(lotSeq, false, lot, pack, rng);
+    }
+
+    /** The same, for Today's special when it's a lot (DR26): one more auction, by the same rules. */
+    public static Auction openSpecial(long lotSeq, Lot lot, ContentPack pack, Rng rng) {
+        return open(lotSeq, true, lot, pack, rng);
+    }
+
+    private static Auction open(long lotSeq, boolean special, Lot lot, ContentPack pack, Rng rng) {
         Tuning.Auction tuning = pack.tuning().auction();
         long step = tuning.bidStep(0);
         List<RivalState> rivals = new ArrayList<>();
@@ -64,7 +73,7 @@ public final class AuctionRules {
         }
         long share = Money.applyBp(peekWorth(lot, pack, null), tuning.openingBp());
         long opening = Math.max(step, floorTo(Math.min(share, leastBudget), step));
-        return new Auction(lotSeq, lot, rivals, opening, opening, Auction.NOBODY, tuning.peekMs(),
+        return new Auction(lotSeq, special, lot, rivals, opening, opening, Auction.NOBODY, tuning.peekMs(),
                 tuning.countdownMs(), AuctionStatus.PEEK, false);
     }
 

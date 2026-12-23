@@ -23,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.player.Goal;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
+import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Clues;
 import io.github.rameshkumark24.bazaarboss.logic.stock.Display;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
@@ -224,6 +225,10 @@ public final class HaggleCommands {
                 DealRecord record = visit.direction() == Direction.SELLS ? bought(visit, response.price(), change,
                         reason) : sold(visit, response.price(), change, reason);
                 state.day().recordDeal(record);
+                if (visit.regularId() != null) {
+                    state.records().remember(visit.regularId(), new RegularMemory(record.itemDefId(), record.price(),
+                            visit.direction() == Direction.BUYS, fakeSold || record.unknownFake(), record.day()));
+                }
                 state.stats().noteDeal();
                 state.owe(OwedResult.deal(record.seq()));
             } else {

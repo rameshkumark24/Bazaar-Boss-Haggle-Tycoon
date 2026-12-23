@@ -23,7 +23,7 @@ class Dr11aCarelessPlayCanLoseTest {
     @Test
     void dr11a_onlyTakingTheCustomersOwnPriceClosesEveryDeal() throws IOException, ContentFormatException {
         ContentPack pack = ContentPackReader.fromSources(read("content/items.json"), read("content/customers.json"),
-                read("content/rivals.json"), read("content/teasers.json"),
+                read("content/rivals.json"), read("content/teasers.json"), read("content/specials.json"),
                 read("content/market.json"), read("content/tuning.json"));
         TournamentResult full = BotTournament.run(pack, BotTournament.SEEDS);
         assertEquals(Arrays.asList("honest", "last-price-first"), full.alwaysCloses(), "\n" + full.csv());

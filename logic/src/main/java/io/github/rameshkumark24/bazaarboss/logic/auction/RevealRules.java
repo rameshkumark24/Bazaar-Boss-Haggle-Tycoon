@@ -19,7 +19,11 @@ public final class RevealRules {
      */
     public static long[] costs(Auction won, ContentPack pack) {
         Check.arg(won.status() == AuctionStatus.SOLD && won.playerLeads(), "only a lot the player won cost them");
-        List<OfferedItem> items = won.lot().items();
+        return shares(won.lot().items(), won.currentBid(), pack);
+    }
+
+    /** The same sharing, for any lot bought whole at this price: the welcome-back lot's too (DR28). */
+    public static long[] shares(List<OfferedItem> items, long price, ContentPack pack) {
         long[] costs = new long[items.size()];
         long total = 0;
         for (int i = 0; i < costs.length; i++) {
@@ -27,9 +31,9 @@ public final class RevealRules {
                     pack.tuning());
             total = Math.addExact(total, costs[i]);
         }
-        long left = won.currentBid();
+        long left = price;
         for (int i = 0; i < costs.length; i++) {
-            costs[i] = i == costs.length - 1 ? left : Math.multiplyExact(won.currentBid(), costs[i]) / total;
+            costs[i] = i == costs.length - 1 ? left : Math.multiplyExact(price, costs[i]) / total;
             left -= costs[i];
         }
         return costs;

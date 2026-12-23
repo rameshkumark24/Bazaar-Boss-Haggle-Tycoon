@@ -21,6 +21,7 @@ public final class ContentSources {
     final String customers;
     final String rivals;
     final String teasers;
+    final String specials;
     final String market;
     final String tuning;
     final String never;
@@ -31,14 +32,15 @@ public final class ContentSources {
     final Set<Integer> font;
     final List<String> codeLineIds;
 
-    ContentSources(byte[] strings, String items, String customers, String rivals, String teasers, String market,
-            String tuning, String never, String notInMenus, String allowed, String idsEverShipped, Set<Integer> font,
-            List<String> codeLineIds) {
+    ContentSources(byte[] strings, String items, String customers, String rivals, String teasers, String specials,
+            String market, String tuning, String never, String notInMenus, String allowed, String idsEverShipped,
+            Set<Integer> font, List<String> codeLineIds) {
         this.strings = strings;
         this.items = items;
         this.customers = customers;
         this.rivals = rivals;
         this.teasers = teasers;
+        this.specials = specials;
         this.market = market;
         this.tuning = tuning;
         this.never = never;
@@ -55,57 +57,62 @@ public final class ContentSources {
         Path shipped = content.resolve("ids-ever-shipped.txt");
         return new ContentSources(Files.readAllBytes(content.resolve(StringTable.FILE)), text(content.resolve("items.json")),
                 text(content.resolve("customers.json")), text(content.resolve("rivals.json")),
-                text(content.resolve("teasers.json")),
-                text(content.resolve("market.json")),
-                text(content.resolve("tuning.json")), text(banned.resolve(BannedWords.NEVER)),
-                text(banned.resolve(BannedWords.NOT_IN_MENUS)), text(banned.resolve(BannedWords.ALLOWED)),
+                text(content.resolve("teasers.json")), text(content.resolve("specials.json")),
+                text(content.resolve("market.json")), text(content.resolve("tuning.json")),
+                text(banned.resolve(BannedWords.NEVER)), text(banned.resolve(BannedWords.NOT_IN_MENUS)),
+                text(banned.resolve(BannedWords.ALLOWED)),
                 Files.exists(shipped) ? text(shipped) : null, ContentValidator.bakedFont(),
                 ContentValidator.codeLineIds());
     }
 
     ContentSources withStrings(byte[] csv) {
-        return new ContentSources(csv, items, customers, rivals, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(csv, items, customers, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withItems(String json) {
-        return new ContentSources(strings, json, customers, rivals, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(strings, json, customers, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withTuning(String json) {
-        return new ContentSources(strings, items, customers, rivals, teasers, market, json, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(strings, items, customers, rivals, teasers, specials, market, json, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withCustomers(String json) {
-        return new ContentSources(strings, items, json, rivals, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(strings, items, json, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withTeasers(String json) {
-        return new ContentSources(strings, items, customers, rivals, json, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(strings, items, customers, rivals, json, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
+    }
+
+    ContentSources withSpecials(String json) {
+        return new ContentSources(strings, items, customers, rivals, teasers, json, market, tuning, never, notInMenus,
+                allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withRivals(String json) {
-        return new ContentSources(strings, items, customers, json, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, codeLineIds);
+        return new ContentSources(strings, items, customers, json, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, codeLineIds);
     }
 
     ContentSources withShipped(String list) {
-        return new ContentSources(strings, items, customers, rivals, teasers, market, tuning, never, notInMenus, allowed, list,
-                font, codeLineIds);
+        return new ContentSources(strings, items, customers, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, list, font, codeLineIds);
     }
 
     ContentSources withFont(Set<Integer> characters) {
-        return new ContentSources(strings, items, customers, rivals, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, characters, codeLineIds);
+        return new ContentSources(strings, items, customers, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, characters, codeLineIds);
     }
 
     ContentSources withCodeLineIds(List<String> ids) {
-        return new ContentSources(strings, items, customers, rivals, teasers, market, tuning, never, notInMenus, allowed,
-                idsEverShipped, font, ids);
+        return new ContentSources(strings, items, customers, rivals, teasers, specials, market, tuning, never,
+                notInMenus, allowed, idsEverShipped, font, ids);
     }
 
     /** A UTF-8 file, strictly: a malformed byte is an error, not a "?" (IN-2). */

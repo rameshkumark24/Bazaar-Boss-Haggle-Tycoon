@@ -149,7 +149,8 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         }
         leaveUp = asking;
         if (asking) {
-            showCard(AuctionCards.leave(styles, () -> flow.leave(cardButton()), flow::stay));
+            showCard(AuctionCards.leave(styles, step.auction().special(),
+                    () -> flow.leave(cardButton()), flow::stay));
         } else {
             hideCard();
         }

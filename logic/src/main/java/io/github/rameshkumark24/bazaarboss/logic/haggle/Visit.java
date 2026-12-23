@@ -24,7 +24,7 @@ public final class Visit {
     boolean calledBack;
 
     /**
-     * @param regularId the regular this is, or null (regulars arrive with F3)
+     * @param regularId the regular this is, or null: a customer the player meets once (F3)
      * @param wantsItemId when they buy: the item on display they want; otherwise null
      * @param brings when they sell: what they bring; otherwise null
      */
@@ -51,6 +51,12 @@ public final class Visit {
         this.mood = mood;
         this.status = status;
         this.calledBack = calledBack;
+    }
+
+    /** The same visit, by the regular of this type (F3): they haggle as any of their type does. */
+    public Visit asRegular(String regular) {
+        return new Visit(id, customerTypeId, regular, direction, wantsItemId, brings, walkAway, openingPrice, patience,
+                patienceMax, mood, status, calledBack);
     }
 
     public long id() {

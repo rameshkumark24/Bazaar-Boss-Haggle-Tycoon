@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
@@ -30,12 +31,14 @@ final class Cards {
 
     /**
      * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss, and what of it paid back
-     * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its reason (F8 AC1); the verdict, the price they'd have gone
-     * to (DR7); who comes next (F2 AC13); and last, any first-time hint, which Continue dismisses (F1).
+     * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its
+     * reason (F8 AC1); the verdict, the price they'd have gone to (DR7); who comes next (F2 AC13); and last, any
+     * first-time hint, which Continue dismisses (F1).
      *
-     * @param hintId the hint to show on the card, or null
+     * @param step the result owed, a deal's: its hint may be null
      */
-    static ModalCard deal(Styles styles, DealResult deal, NextCustomerView next, String hintId, Runnable onContinue) {
+    static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue) {
+        DealResult deal = step.deal();
         ModalCard card = new ModalCard(styles, Strings.text(Strings.DEAL_DONE))
                 .line(Strings.fill(Strings.price(deal.bought() ? Strings.YOU_PAID : Strings.YOU_SOLD, deal.price()),
                         "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
@@ -54,9 +57,9 @@ final class Cards {
             card.line(reputation, Type.BODY, Palette.TEXT);
         }
         card.line(Strings.price(deal.verdictLineId(), deal.verdictPrice()), Type.BODY, Palette.TEXT_MUTED)
-                .line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED)
-                .line(nextLine(next), Type.CAPTION, Palette.TEXT_MUTED);
-        hint(styles, card, hintId);
+                .line(Strings.text(Strings.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+        next(card, step);
+        hint(styles, card, step.hintId());
         return finish(styles, card, Strings.CONTINUE, onContinue);
     }
 
@@ -100,6 +103,13 @@ final class Cards {
         return Strings.price(id, Math.abs(gain));
     }
 
+    /** Who comes next, or that the day is over; nothing after the morning's visitor: the day hasn't begun (DR26). */
+    private static void next(ModalCard card, HaggleStep step) {
+        if (step.next() != null || step.lastToday()) {
+            card.line(nextLine(step.next()), Type.CAPTION, Palette.TEXT_MUTED);
+        }
+    }
+
     /**
      * "Next: Busy shopper, buying": who waits first, and which way their deal goes (F2 AC13); after the day's last
      * customer, that it was the last (DR40).
@@ -116,16 +126,16 @@ final class Cards {
      * No deal: the Lesson says what went wrong, never the walk-away price (F2 AC8; DR7), and any reputation
      * change, with its reason: bad faith shows here too (F8 AC1). The result hands over the customer's own row.
      */
-    static ModalCard lesson(Styles styles, String lessonLineId, int reputationDelta, String reputationReasonId,
-            NextCustomerView next, String hintId, Runnable onContinue) {
+    static ModalCard lesson(Styles styles, HaggleStep step, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, Strings.text(Strings.NO_DEAL))
-                .line(Strings.text(lessonLineId), Type.BODY, Palette.TEXT);
-        String reputation = reputationLine(reputationDelta, reputationReasonId);
+                .line(Strings.text(step.walkedAway().lessonLineId()), Type.BODY, Palette.TEXT);
+        String reputation = reputationLine(step.walkedAway().reputationDelta(),
+                step.walkedAway().reputationReasonId());
         if (reputation != null) {
             card.line(reputation, Type.BODY, Palette.TEXT);
         }
-        card.line(nextLine(next), Type.CAPTION, Palette.TEXT_MUTED);
-        hint(styles, card, hintId);
+        next(card, step);
+        hint(styles, card, step.hintId());
         return finish(styles, card, Strings.CONTINUE, onContinue);
     }
 

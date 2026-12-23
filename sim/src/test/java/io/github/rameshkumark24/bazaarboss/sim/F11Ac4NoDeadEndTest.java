@@ -28,7 +28,7 @@ class F11Ac4NoDeadEndTest {
     @BeforeAll
     static void playTheDays() throws IOException, ContentFormatException {
         ContentPack pack = ContentPackReader.fromSources(read("content/items.json"), read("content/customers.json"),
-                read("content/rivals.json"), read("content/teasers.json"),
+                read("content/rivals.json"), read("content/teasers.json"), read("content/specials.json"),
                 read("content/market.json"), read("content/tuning.json"));
         market = MarketDays.run(pack, MarketDays.GAMES, MarketDays.DAYS);
         lots = LotPrices.run(pack, LotPrices.LOTS);

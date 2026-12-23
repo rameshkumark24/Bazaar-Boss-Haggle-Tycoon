@@ -1,6 +1,5 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
-import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 
 /**
  * Who comes next, as a result shows it (PRD F2, Phase 12a): the customer already waiting, and whether they're
@@ -16,9 +15,9 @@ public final class NextCustomerView {
         this.selling = selling;
     }
 
-    /** The waiting visit, as the result says it. */
-    public static NextCustomerView of(Visit waiting, CustomerTypeDef type) {
-        return new NextCustomerView(type.nameLineId(), waiting.direction() == Direction.SELLS);
+    /** The waiting visit, as the result says it, by this name: their type's, or a regular's own (F3). */
+    public static NextCustomerView of(Visit waiting, String nameLineId) {
+        return new NextCustomerView(nameLineId, waiting.direction() == Direction.SELLS);
     }
 
     public String customerLineId() {

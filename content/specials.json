@@ -1,0 +1,14 @@
+{
+  "specials": [
+    {"id": "toy_lot", "lineId": "special_toy_lot", "lotCategoryId": "toys", "customerTypeId": null, "bringsItemId": null},
+    {"id": "wall_clock", "lineId": "special_wall_clock", "lotCategoryId": null, "customerTypeId": "shrewd_trader", "bringsItemId": "wall_clock"},
+    {"id": "brass_lot", "lineId": "special_brass_lot", "lotCategoryId": "brass", "customerTypeId": null, "bringsItemId": null},
+    {"id": "door_knocker", "lineId": "special_door_knocker", "lotCategoryId": null, "customerTypeId": "antique_collector", "bringsItemId": "door_knocker"},
+    {"id": "kitchen_lot", "lineId": "special_kitchen_lot", "lotCategoryId": "kitchen", "customerTypeId": null, "bringsItemId": null},
+    {"id": "table_radio", "lineId": "special_table_radio", "lotCategoryId": null, "customerTypeId": "walk_in_seller", "bringsItemId": "table_radio"},
+    {"id": "cloth_lot", "lineId": "special_cloth_lot", "lotCategoryId": "cloth", "customerTypeId": null, "bringsItemId": null},
+    {"id": "fountain_pen", "lineId": "special_fountain_pen", "lotCategoryId": null, "customerTypeId": "walk_in_seller", "bringsItemId": "fountain_pen"},
+    {"id": "home_lot", "lineId": "special_home_lot", "lotCategoryId": "home", "customerTypeId": null, "bringsItemId": null},
+    {"id": "jewellery_box", "lineId": "special_jewellery_box", "lotCategoryId": null, "customerTypeId": "shrewd_trader", "bringsItemId": "jewellery_box"}
+  ]
+}

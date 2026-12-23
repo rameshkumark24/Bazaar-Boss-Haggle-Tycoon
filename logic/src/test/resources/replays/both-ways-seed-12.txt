@@ -18,19 +18,19 @@ got-it
 inspect
 last-price
 accept
-hash 53b74a0d
+hash 8be522b5
 continue
 serve 2
 # customer 2: busy_shopper buys brass_lamp
 got-it
 quick 10
-hash acccf8cb
+hash d30b4ca5
 continue
 serve 3
 # customer 3: shrewd_trader sells carrom_board
 walk
 accept
-hash 2d39496c
+hash 1bcf28e2
 continue
 serve 1
 # customer 4: shrewd_trader sells painted_dolls
@@ -38,7 +38,7 @@ inspect
 inspect
 offer 335
 accept
-hash 949aae2a
+hash ce9e1750
 continue
 serve 2
 # customer 5: smooth_talker sells carrom_board
@@ -48,12 +48,12 @@ inspect
 offer 930
 walk
 accept
-hash 960fd6d1
+hash 5f890090
 continue
 serve 2
 # customer 6: antique_collector sells gramophone
 walk
-hash 30180089
+hash 9489cf0c
 continue
 serve 1
 # customer 7: smooth_talker sells painted_dolls
@@ -61,46 +61,46 @@ inspect
 inspect
 # found out: a fake
 walk
-hash bf3c1c2a
+hash b3b98465
 continue
-hash 9e97b9a7
+hash 66fd7216
 next-day
 # day 2
-hash b67db4bb
+hash ac710977
 take-off 0
-hash 6a15d011
+hash 9ca1ae6d
 put-on 0 1
-hash b67db4bb
+hash ac710977
 open
 serve 2
 # customer 8: smooth_talker sells coffee_filter
 inspect
 walk
 walk
-hash 858bae3c
+hash 880512e9
 continue
 serve 3
 # customer 9: busy_shopper buys carrom_board
 quick 10
-hash 8435bce9
+hash 37100c92
 continue
 serve 3
 # customer 10: walk_in_seller sells pocket_watch
 last-price
 walk
-hash 8c084655
+hash fe6d8136
 continue
 serve 3
 # customer 11: smooth_talker sells steel_tiffin
 walk
 walk
-hash b761ccba
+hash bb8cc486
 continue
 serve 3
 # customer 12: smooth_talker sells copper_pot
 walk
 walk
-hash a4d8de09
+hash 6776558b
 continue
 serve 2
 # customer 13: shrewd_trader sells copper_pot
@@ -108,42 +108,42 @@ inspect
 inspect
 walk
 walk
-hash dcd9ebcb
+hash 2dcce71e
 continue
 close
-hash a9c19439
+hash 7da85f90
 next-day
 # day 3
-hash 2c0e64aa
+hash 0a598c95
 open
 serve 1
 # customer 14: antique_collector buys brass_lamp
 offer 575
 accept
-hash 70e0df84
+hash 7cf89b6b
 continue
 serve 2
 # customer 15: shrewd_trader buys carrom_board
 last-price
 accept
-hash b9b68c12
+hash eb8600ca
 continue
 serve 3
 # customer 16: smooth_talker sells table_radio
 walk
 walk
-hash 8d37bbd1
+hash ac69b825
 continue
 serve 1
 # customer 17: busy_shopper buys painted_dolls
 walk
-hash 13658074
+hash 33af28e4
 continue
 serve 1
 # customer 18: walk_in_seller sells spinning_top
 inspect
 offer 270
 accept
-hash e575234e
+hash d738fcf5
 continue
-hash e4b90e9e
+hash e6419ee5

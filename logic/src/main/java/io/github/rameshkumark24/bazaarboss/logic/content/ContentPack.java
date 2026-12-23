@@ -29,6 +29,8 @@ public final class ContentPack {
     private final List<CustomerTypeDef> customerTypes;
     private final List<RivalDef> rivals;
     private final List<TeaserDef> teasers;
+    private final List<SpecialDef> specials;
+    private final List<RegularDef> regulars;
     private final BazaarSteps steps;
     private final Tuning tuning;
     private final Map<String, CategoryDef> categoriesById = new HashMap<>();
@@ -37,10 +39,12 @@ public final class ContentPack {
     private final Map<String, CustomerTypeDef> customerTypesById = new HashMap<>();
     private final Map<String, RivalDef> rivalsById = new HashMap<>();
     private final Map<String, TeaserDef> teasersById = new HashMap<>();
+    private final Map<String, RegularDef> regularsById = new HashMap<>();
 
     public ContentPack(int contentVersion, List<CategoryDef> categories, List<ClueDef> clues, List<ItemDef> items,
             List<PersonalityDef> personalities, List<CustomerTypeDef> customerTypes, List<RivalDef> rivals,
-            List<TeaserDef> teasers, BazaarSteps steps, Tuning tuning) {
+            List<TeaserDef> teasers, List<SpecialDef> specials, List<RegularDef> regulars, BazaarSteps steps,
+            Tuning tuning) {
         Check.arg(contentVersion >= 1, "the content version starts at 1");
         Check.arg(!categories.isEmpty() && !items.isEmpty() && !personalities.isEmpty() && !customerTypes.isEmpty(),
                 "a pack's lists are never empty");
@@ -54,6 +58,8 @@ public final class ContentPack {
         this.customerTypes = Collections.unmodifiableList(new ArrayList<>(customerTypes));
         this.rivals = Collections.unmodifiableList(new ArrayList<>(rivals));
         this.teasers = Collections.unmodifiableList(new ArrayList<>(teasers));
+        this.specials = Collections.unmodifiableList(new ArrayList<>(specials));
+        this.regulars = Collections.unmodifiableList(new ArrayList<>(regulars));
         this.steps = steps;
         this.tuning = tuning;
         for (CategoryDef category : categories) {
@@ -95,6 +101,8 @@ public final class ContentPack {
         Check.arg(!sellers().isEmpty(), "no customer type sells, and a game opens with a walk-in seller (PRD F1):"
                 + " give one \"sells\": true");
         checkTeasers();
+        checkSpecials();
+        checkRegulars();
     }
 
     /**
@@ -119,6 +127,38 @@ public final class ContentPack {
             }
         }
         Check.arg(brings, "no teaser brings an item, and the first evening may have nothing to sell (DR27)");
+    }
+
+    /** Each special can happen whatever the player has (DR26): its lot has items to hold, or its visitor sells. */
+    private void checkSpecials() {
+        Check.arg(!specials.isEmpty(), "each calendar day has a special (F6 AC4), and the pack has none");
+        Set<String> ids = new HashSet<>();
+        for (SpecialDef special : specials) {
+            Check.arg(ids.add(special.id()), "two specials share the id " + special.id());
+            if (special.lot()) {
+                Check.arg(!itemsOf(special.lotCategoryId()).isEmpty(), "special " + special.id()
+                        + " is a lot of a category with no items, " + special.lotCategoryId());
+            } else {
+                CustomerTypeDef type = customerTypesById.get(special.customerTypeId());
+                Check.arg(type != null, "special " + special.id() + " names no known customer type, "
+                        + special.customerTypeId());
+                Check.arg(type.sells(), "special " + special.id() + " has " + type.id()
+                        + " selling, and they only buy");
+                Check.arg(itemsById.containsKey(special.bringsItemId()), "special " + special.id()
+                        + " brings no known item, " + special.bringsItemId());
+            }
+        }
+    }
+
+    /** At most one regular of a customer type: the first of that type who comes is them (F3). */
+    private void checkRegulars() {
+        Set<String> types = new HashSet<>();
+        for (RegularDef regular : regulars) {
+            Check.arg(regularsById.put(regular.id(), regular) == null, "two regulars share the id " + regular.id());
+            Check.arg(customerTypesById.containsKey(regular.customerTypeId()), "regular " + regular.id()
+                    + " names no known customer type, " + regular.customerTypeId());
+            Check.arg(types.add(regular.customerTypeId()), "two regulars are of the type " + regular.customerTypeId());
+        }
     }
 
     /** A permanent content id: lowercase, 2–40 characters (TRD §4.2). */
@@ -174,6 +214,32 @@ public final class ContentPack {
     /** The teaser with this id, or null: none is pending, or this pack no longer has it. */
     public TeaserDef teaser(String id) {
         return id == null ? null : teasersById.get(id);
+    }
+
+    /** What a calendar day can bring, in the order the days bring them (DR26). */
+    public List<SpecialDef> specials() {
+        return specials;
+    }
+
+    /** The customers who come back and remember (F3), in content order. */
+    public List<RegularDef> regulars() {
+        return regulars;
+    }
+
+    /** The regular with this id, or null: it's nobody's, or this pack doesn't have them. */
+    public RegularDef regular(String id) {
+        return id == null ? null : regularsById.get(id);
+    }
+
+    /** The items of this category, in content order: what a themed lot is drawn from. */
+    public List<ItemDef> itemsOf(String categoryId) {
+        List<ItemDef> of = new ArrayList<>();
+        for (ItemDef item : items) {
+            if (item.categoryId().equals(categoryId)) {
+                of.add(item);
+            }
+        }
+        return of;
     }
 
     public BazaarSteps steps() {

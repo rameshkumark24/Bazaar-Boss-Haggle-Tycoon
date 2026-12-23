@@ -4,6 +4,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.game.Habit;
 import io.github.rameshkumark24.bazaarboss.logic.game.HabitMatch;
 import io.github.rameshkumark24.bazaarboss.logic.game.Habits;
@@ -78,6 +79,15 @@ interface Haggler {
                             most = made;
                             best.put(key(type.nameLineId(), direction == Direction.SELLS), habit);
                         }
+                    }
+                }
+            }
+            // A regular the player has dealt with goes by their own name, and haggles as their type does (Phase 20a).
+            for (RegularDef regular : pack.regulars()) {
+                String type = pack.customerType(regular.customerTypeId()).nameLineId();
+                for (boolean buying : new boolean[] {true, false}) {
+                    if (best.containsKey(key(type, buying))) {
+                        best.put(key(regular.nameLineId(), buying), best.get(key(type, buying)));
                     }
                 }
             }

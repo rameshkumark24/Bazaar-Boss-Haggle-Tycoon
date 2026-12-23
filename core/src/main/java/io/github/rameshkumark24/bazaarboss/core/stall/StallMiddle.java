@@ -17,6 +17,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.day.SpecialView;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import java.util.Collections;
@@ -46,6 +47,12 @@ final class StallMiddle extends Table {
 
         /** "Periyappa can help": the ways out when broke (F11 AC5; Phase 20). */
         void help();
+
+        /** Today's special, while it can be claimed (F6 AC4; Phase 20a). */
+        void special();
+
+        /** The welcome-back lot, while it waits (F6 AC6). */
+        void starterLot();
     }
 
     /** Slots across the counter. */
@@ -68,11 +75,20 @@ final class StallMiddle extends Table {
     /** "Periyappa can help", while the player is broke; no height otherwise (F11 AC5). */
     private final GameButton help;
     private final Cell<Actor> helpRow;
+    /** "Today's special: back tomorrow.", once it's claimed (DR26; Phase 20a). */
+    private final DfLabel specialTomorrow;
+    private final Cell<Actor> specialTomorrowRow;
+    /** "Starter lot: ₹330", while the welcome-back lot waits. */
+    private final GameButton starterLot;
+    private final Cell<Actor> starterLotRow;
     private final Table slots = new Table();
     private final DfLabel nothingToDisplay;
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
     private final Cell<Actor> nothingRow;
     private final Table waiting = new Table();
+    /** Today's special right under the counter while it can be claimed; one that can't comes after the customers. */
+    private final Cell<Actor> specialRow;
+    private final Cell<Actor> specialLaterRow;
     /** The customers' row: no height between customers, or outside trading. */
     private final Cell<Table> waitingRow;
     /** The way into the godown, on the display's own line: always in view, however many wait (F9; Phase 18). */
@@ -91,6 +107,10 @@ final class StallMiddle extends Table {
         loan.setWrap(true, Align.left);
         help = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(Strings.PERIYAPPA_CAN_HELP))
                 .onTap(taps::help);
+        specialTomorrow = new DfLabel(styles, Strings.text(Strings.SPECIAL_TOMORROW), Type.CAPTION,
+                Palette.TEXT_MUTED);
+        specialTomorrow.setWrap(true, Align.left);
+        starterLot = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::starterLot);
         nothingToDisplay = new DfLabel(styles, Strings.text(Strings.NOTHING_TO_DISPLAY), Type.BODY,
                 Palette.TEXT_MUTED);
         nothingToDisplay.setWrap(true, Align.left);
@@ -105,7 +125,11 @@ final class StallMiddle extends Table {
         add(reputation).growX().left().padTop(Space.S4).row();
         foundRow = add((Actor) null).growX().left();
         row();
+        specialTomorrowRow = add((Actor) null).growX().left();
+        row();
         loanRow = add((Actor) null).growX().left();
+        row();
+        starterLotRow = add((Actor) null).left();
         row();
         helpRow = add((Actor) null).left();
         row();
@@ -113,7 +137,11 @@ final class StallMiddle extends Table {
         add(counter).growX().padTop(Space.S8).row();
         nothingRow = add((Actor) null).growX().left();
         row();
+        specialRow = add((Actor) null).growX().left();
+        row();
         waitingRow = add(waiting).growX();
+        row();
+        specialLaterRow = add((Actor) null).growX().left();
         row();
         add().padBottom(Space.S16);
     }
@@ -126,6 +154,11 @@ final class StallMiddle extends Table {
     /** It rests with the others. */
     GameButton helpButton() {
         return help;
+    }
+
+    /** And so does this one. */
+    GameButton starterLotButton() {
+        return starterLot;
     }
 
     /** The error banner and the notice, in that order; either may be null. */
@@ -148,6 +181,11 @@ final class StallMiddle extends Table {
         loan.setText(Strings.price(Strings.LOAN_LEFT, step.loanLeft()));
         showRow(loanRow, step.loanLeft() > 0 ? loan : null, Space.S4);
         showRow(helpRow, step.lowCash() != null ? help : null, Space.S12);
+        if (step.starterLot() != null) {
+            starterLot.setText(Strings.price(Strings.STARTER_LOT, step.starterLot().price()));
+        }
+        showRow(starterLotRow, step.starterLot() != null ? starterLot : null, Space.S12);
+        showSpecial(step.special());
         showSlots(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
@@ -160,6 +198,16 @@ final class StallMiddle extends Table {
         waitingRow.padTop(line.isEmpty() ? 0 : Space.BETWEEN);
         godown.setText(Strings.godown(step.held(), step.godownLimit()));
         invalidateHierarchy();
+    }
+
+    /** Today's special: a row to tap, one that says when it comes, or, once claimed, a line by the day (DR26). */
+    private void showSpecial(SpecialView special) {
+        boolean gone = special.when() == SpecialView.When.BACK_TOMORROW;
+        showRow(specialTomorrowRow, gone ? specialTomorrow : null, Space.S4);
+        showRow(specialRow, special.canClaim() ? new SpecialRow(styles, platform, special, taps::special) : null,
+                Space.BETWEEN);
+        showRow(specialLaterRow, gone || special.canClaim() ? null
+                : new SpecialRow(styles, platform, special, null), Space.BETWEEN);
     }
 
     /** This in the row, so far below the one above; or nothing, and no height. */

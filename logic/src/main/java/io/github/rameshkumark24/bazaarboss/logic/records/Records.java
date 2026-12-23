@@ -4,37 +4,49 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 /**
  * What the game remembers across days (TRD §4.5). records only listens: to the day's deals for the best deal
- * ever, and to each haggle that opens for the found counter (PRD F4 AC4; Phase 15). The regulars' memories
- * arrive with their feature, and the save writes the regulars as an empty map until then.
+ * ever, to each haggle that opens for the found counter (PRD F4 AC4; Phase 15), and to each deal with a regular for
+ * what they'll bring up next time (F3 AC2; Phase 20a). It keeps the calendar days Today's special and Welcome back
+ * go by (DR26, DR28).
  */
 public final class Records {
 
     private DealRecord bestDealEver;
     private final List<String> discovered;
-    private final long lastSpecialEpochDay;
-    private final long maxEpochDaySeen;
-    private final long lastWelcomeBackEpochDay;
+    private final SortedMap<String, RegularMemory> regulars;
+    private long lastSpecialEpochDay;
+    private long maxEpochDaySeen;
     private String pendingTeaserId;
 
-    /** @param bestDealEver null until the first sale */
-    public Records(DealRecord bestDealEver, List<String> discovered, long lastSpecialEpochDay, long maxEpochDaySeen,
-            long lastWelcomeBackEpochDay, String pendingTeaserId) {
+    /**
+     * @param bestDealEver null until the first sale
+     * @param regulars each regular the player has dealt with, by their content id
+     * @param lastSpecialEpochDay the calendar day of the last special claimed, −1 for never
+     */
+    public Records(DealRecord bestDealEver, List<String> discovered, Map<String, RegularMemory> regulars,
+            long lastSpecialEpochDay, long maxEpochDaySeen, String pendingTeaserId) {
         List<String> sorted = new ArrayList<>(discovered);
         Collections.sort(sorted);
         this.bestDealEver = bestDealEver;
         this.discovered = sorted;
+        this.regulars = new TreeMap<>(regulars);
         this.lastSpecialEpochDay = lastSpecialEpochDay;
         this.maxEpochDaySeen = maxEpochDaySeen;
-        this.lastWelcomeBackEpochDay = lastWelcomeBackEpochDay;
         this.pendingTeaserId = pendingTeaserId;
     }
 
-    /** A new game's records, on the phone's calendar day {@code today}. −1 means never. */
+    /**
+     * A new game's records, on the phone's calendar day {@code today}: it's the latest day seen, so nobody is welcomed
+     * back to a game they've just started (TC-2). −1 means never.
+     */
     public static Records fresh(long today) {
-        return new Records(null, Collections.<String>emptyList(), -1, today, -1, null);
+        return new Records(null, Collections.<String>emptyList(), Collections.<String, RegularMemory>emptyMap(), -1,
+                today, null);
     }
 
     public DealRecord bestDealEver() {
@@ -78,17 +90,48 @@ public final class Records {
         return true;
     }
 
+    /** The last deal with each regular, by their content id, sorted: what they bring up when they're back (F3 AC2). */
+    public SortedMap<String, RegularMemory> regulars() {
+        return Collections.unmodifiableSortedMap(regulars);
+    }
+
+    /** The last deal with this regular, or null: none yet, or it isn't a regular ({@code regularId} null). */
+    public RegularMemory regular(String regularId) {
+        return regularId == null ? null : regulars.get(regularId);
+    }
+
+    /** A deal with a regular: it's what they remember now. */
+    public void remember(String regularId, RegularMemory deal) {
+        regulars.put(regularId, deal);
+    }
+
+    /** The calendar day of the last special claimed, or −1: never. */
     public long lastSpecialEpochDay() {
         return lastSpecialEpochDay;
     }
 
-    /** The latest calendar day seen: the guard against the clock moving back (DR26). */
+    /** Today's special was claimed: the next comes with the next calendar day (F6 AC4). */
+    public void noteSpecial(long today) {
+        lastSpecialEpochDay = today;
+    }
+
+    /**
+     * The latest calendar day seen: the guard against the clock moving back (DR26), and the day a gap is counted from
+     * (DR28).
+     */
     public long maxEpochDaySeen() {
         return maxEpochDaySeen;
     }
 
-    public long lastWelcomeBackEpochDay() {
-        return lastWelcomeBackEpochDay;
+    /** The game is open on this calendar day: a later one than any before is the latest seen. */
+    public void see(long today) {
+        maxEpochDaySeen = Math.max(maxEpochDaySeen, today);
+    }
+
+    /** The phone's date was put right (DR26): days go on from today, and today has its special. */
+    public void restartDatesAt(long today) {
+        maxEpochDaySeen = today;
+        lastSpecialEpochDay = Math.min(lastSpecialEpochDay, today - 1);
     }
 
     /** What tomorrow holds, as the last kanakku promised it (DR27), or null: the stall has opened since. */
