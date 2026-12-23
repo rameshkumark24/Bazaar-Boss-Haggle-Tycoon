@@ -77,6 +77,9 @@ final class SimulatedPlayer {
         int shopDay;
         int haggles;
         int hagglesToShop;
+        /** How long a person would have taken ({@link PlayTime}), and by the time the stall became a shop. */
+        long playMs;
+        long playMsToShop;
         long endCash;
     }
 
@@ -154,6 +157,7 @@ final class SimulatedPlayer {
         HaggleStep step = game.haggle().current();
         if (step.haggle() == null) {
             ledger.haggles++;
+            ledger.playMs += PlayTime.RESULT_MS;
             if (step.deal() != null) {
                 ledger.deals++;
                 dealsToday++;
@@ -162,6 +166,7 @@ final class SimulatedPlayer {
             ok(game.haggle().continueToNext(game.turn()));
             return;
         }
+        ledger.playMs += PlayTime.MOVE_MS;
         Habit.Move move = Habits.nextIn(game, haggler.against(step.haggle()));
         if (!purse.wastes() && step.haggle().buying() && (tooDear(step.haggle(), move) || overstocked)) {
             ok(game.haggle().walkAway(game.turn()));
@@ -205,6 +210,7 @@ final class SimulatedPlayer {
             ledger.lotsWon += step.result().playerWon() ? 1 : 0;
             ledger.noSales += step.result().winner() == AuctionView.Leader.NOBODY ? 1 : 0;
             bidLimit = -1;
+            ledger.playMs += PlayTime.RESULT_MS;
             ok(game.auction().continueToStall(game.turn()));
             return;
         }
@@ -216,9 +222,10 @@ final class SimulatedPlayer {
         if (least.refusal() == null && least.amount() <= bidLimit) {
             ok(game.auction().bid(game.turn(), least.amount()));
         }
-        while (game.auction().advance(game.turn(), AuctionCommands.MAX_TICK_MS) == AuctionCommands.Ticked.CLOCK) {
-            // Nothing for the player to do until the price, or who leads, changes.
-        }
+        // Nothing for the player to do until the price, or who leads, changes.
+        do {
+            ledger.playMs += AuctionCommands.MAX_TICK_MS;
+        } while (game.auction().advance(game.turn(), AuctionCommands.MAX_TICK_MS) == AuctionCommands.Ticked.CLOCK);
     }
 
     /** The most this player bids, from what the peek shows of the lot. */
@@ -240,6 +247,7 @@ final class SimulatedPlayer {
             ok(game.reveal().all(game.turn()));
             return;
         }
+        ledger.playMs += step.items().size() * PlayTime.REVEAL_ITEM_MS + PlayTime.SORT_MS;
         List<Long> scrap = new ArrayList<>();
         if (purse.wastes()) {
             for (OwnedItemView item : step.items()) {
@@ -251,11 +259,13 @@ final class SimulatedPlayer {
 
     private void kanakku() {
         DayStep step = game.day().current();
+        ledger.playMs += PlayTime.KANAKKU_MS;
         if (step.tierUp() != null) {
             ok(game.day().dismissTierUp(game.turn()));
         } else if (step.canUpgrade()) {
             ledger.shopDay = step.dayNumber();
             ledger.hagglesToShop = ledger.haggles;
+            ledger.playMsToShop = ledger.playMs;
             ok(game.day().upgrade(game.turn()));
         } else {
             ok(game.day().close(game.turn()));
@@ -264,6 +274,7 @@ final class SimulatedPlayer {
 
     private void stall() {
         StallStep stall = game.stall().current();
+        ledger.playMs += PlayTime.STALL_TAP_MS;
         LowCashView low = stall.lowCash();
         ledger.timesBroke += low != null && !broke ? 1 : 0;
         broke = low != null;
@@ -285,6 +296,7 @@ final class SimulatedPlayer {
                 ok(game.auction().open(game.turn()));
             }
         } else if (!fillTheDisplay(stall)) {
+            ledger.playMs += PlayTime.HAGGLE_OPENS_MS;
             ok(game.stall().serve(game.turn(), stall.waiting().get(0).visitId()));
         }
     }

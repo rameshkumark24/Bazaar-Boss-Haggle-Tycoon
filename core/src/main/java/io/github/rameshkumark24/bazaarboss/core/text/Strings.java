@@ -102,7 +102,7 @@ public final class Strings {
     public static final String NEXT_SELLING = "ui_next_selling";
     public static final String NEXT_BUYING = "ui_next_buying";
     public static final String NEXT_DAY_OVER = "ui_next_day_over";
-    /** The goal bar's words: "Shop: ₹5,000 of ₹25,000" (F7; Phase 12a). */
+    /** The goal bar's words: "Shop: ₹1,600 of ₹8,000" (F7; Phase 12a). */
     public static final String GOAL = "ui_goal";
     /** The goal's other words (F7; Q7; Phase 19): the gift named, and what comes after the shop. */
     public static final String GOAL_GIFT = "ui_goal_gift";

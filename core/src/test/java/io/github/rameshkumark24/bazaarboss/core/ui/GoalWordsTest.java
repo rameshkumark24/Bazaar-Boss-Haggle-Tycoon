@@ -28,14 +28,14 @@ class GoalWordsTest {
     @Test
     void aNewGamesBar_isLabelledAsPeriyappasGift() {
         Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, (seq, document) -> { }, 42L, 1);
-        assertEquals("Shop: ₹5,000 of ₹25,000, Periyappa’s gift", GoalBar.words(game.stall().current().goal()));
+        assertEquals("Shop: ₹1,600 of ₹8,000, Periyappa’s gift", GoalBar.words(game.stall().current().goal()));
     }
 
     /** F7 AC4, Q7: after the shop, the items to find; a full bar before it is just the bar. */
     @Test
     void afterTheShop_itCountsTheItemsFound() {
         Game game = Evenings.withTheBarFull(dir, (seq, document) -> { });
-        assertEquals("Shop: ₹25,000 of ₹25,000", GoalBar.words(game.day().current().goal()));
+        assertEquals("Shop: ₹8,000 of ₹8,000", GoalBar.words(game.day().current().goal()));
         game.day().upgrade(game.turn());
         int found = game.stall().current().found();
         assertEquals("Find all 40 items: " + found + " found", GoalBar.words(game.day().current().goal()));

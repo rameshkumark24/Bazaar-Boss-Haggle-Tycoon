@@ -46,7 +46,7 @@ How the code is split, which way dependencies point, where each rule lives, how 
 | `android` | Yes | `AndroidLauncher`, the port implementations, FileProvider, the crash handler, the manifest and backup rules | `core`, AndroidX Core |
 | `lwjgl3` | No | The desktop window, with stub ports that log | `core`, `devtools` |
 | `devtools` → TRD | No | The dev menu, the haggle lab, the face sheet, the golden replays, the text test, the fixture loader (not built yet). **New:** a module, so release builds can't contain them (PRD §6) | `core` |
-| `sim` | No | The simulator: the bot tournament (DR11), playing `logic.game`'s habits since Phase 11; the buy-to-scrap bot (Phase 18); whole market days through `Game`'s commands, for F11 AC4, and the lots' prices (`MarketDays`, `LotPrices`; Phase 20); later Check 3 | `logic` |
+| `sim` | No | The simulator: the bot tournament (DR11), playing `logic.game`'s habits since Phase 11; the buy-to-scrap bot (Phase 18); whole market days through `Game`'s commands, for F11 AC4, and the lots' prices (`MarketDays`, `LotPrices`; Phase 20); the minutes of play to the shop, for F7 AC5 (`PlayTime`; K31), which Check 3 compares with the testers' | `logic` |
 | `tools` | No | The content validator and builder, the font baker, and the repo-wide guard tests (§7) | `logic` (to parse content exactly as the game will), gdx-freetype |
 
 ### 1.1 The features

@@ -335,7 +335,7 @@ Each feature lists four things:
 
 ### F7 · Growth: the next goal, stall → shop, and the tier-up
 **Does:**
-- One next goal is always visible, with a bar ("Shop: ₹18,400 / ₹25,000").
+- One next goal is always visible, with a bar ("Shop: ₹5,900 / ₹8,000").
 - **The bar counts profit earned since the last tier,** so it only ever rises. Buying stock never moves it backwards, and only haggled sales count: scrapping never fills it. *(Q6, decided 2026-11-24; scrap, 2026-11-25.)*
 - The first bar starts at 20%: Periyappa's gift is a head start on the bar, on top of the starting cash.
 - The v1 arc is stall → shop in 30–45 minutes of play [A], with the showroom shown as the next goal.
@@ -356,7 +356,7 @@ Each feature lists four things:
 
 **After the shop** (*Q7, decided by the owner 2026-12-22*): v1 has no showroom to reach, so the showroom shows as "Coming in an update", never as a bar that fills to nothing. The next goal is "Find all 40 items", the found counter. Once all 40 are found, it's "Beat your best deal (₹X)", with a line saying more of the bazaar arrives in updates. AC4's "the next goal shows the showroom" means that line.
 
-*Phase 19, as built:* the shop shows 6 items to buyers at once, the stall 4 [A, Q9]. Until the first sale at a profit, the bar's words are "Shop: ₹5,000 of ₹25,000, Periyappa's gift" (AC1). An upgrade not taken isn't lost: the bar stays full, and every day end offers it again.
+*Phase 19, as built:* the shop shows 6 items to buyers at once, the stall 4 [A, Q9]. Until the first sale at a profit, the bar's words are "Shop: ₹1,600 of ₹8,000, Periyappa's gift" (AC1). An upgrade not taken isn't lost: the bar stays full, and every day end offers it again.
 
 ### F8 · Reputation
 **Does:**
@@ -1570,3 +1570,4 @@ How each part is measured:
 | 2026-12-22 | Phase 19, as built. **F7:** the shop shows 6 items, the stall 4 [A]. **F10:** the best deal is always a sale at a profit; the teaser stays in view above the buttons; the way out is Continue (§6 row 8). **DR22, Q5:** a buyer finds a fake out by the end of the same day, −1 each. **DR27:** the evening promises only what can come true, and that customer comes first; its one exception is an item scrapped before the stall opens. **The data table:** game progress also keeps the finished day's accounts and tomorrow's teaser. They stay on the phone, like the rest of the save. |
 | 2026-12-22 | Doc check 8 (after Phases 17a, 18 and 19). **§6:** Inspect's "Not checked yet" and Sort's "Scrap all for ₹X", as built. **Accepted by the owner:** a fake whose buyer found out can still be the best deal (F10); the shop's 6 slots, −1 for a found-out fake and the teaser's one exception stay (F7, DR22, DR27); Settings opens from every screen but the Reveal and the player's own item (F16 AC1). Sort, the godown and the kanakku get the gear in Phase 22. **The data table** still lists every field, and there is no new SDK or web view. |
 | 2026-12-22 | Phase 20, as built. **F11:** the low-cash card opens by itself once each time the player goes broke; what counts as broke is judged on what the player can see; a cheap-seller day is the next day to open. **DR3, DR4:** with a loan open, no stock, and less cash than any seller could take, Periyappa adds to the same loan, so there's always a way forward (BUILD-PLAN K10). **DR9:** a seller at an affordable price never asks less than scrap and its margin. **The data table:** game progress also keeps Periyappa's loan, what each sale paid back, and a cheap-seller day. They stay on the phone, like the rest of the save, and are only game money. |
+| 2026-12-23 | **F7, Q9: the shop's target is ₹8,000, not ₹25,000** (BUILD-PLAN K31). The simulator now also counts minutes of play, by guesses for how long a person takes over each step [A]. At ₹25,000 a careful player who closes deals had the shop after 71–95 minutes; at ₹8,000 it's about 36, in the middle of the 30–45 this feature promises. The bar still starts 20% full: Periyappa's gift is ₹1,600 of it. Phase 29 and the closed test (Check 3) still settle it. |
