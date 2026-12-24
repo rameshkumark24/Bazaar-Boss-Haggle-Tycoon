@@ -23,9 +23,9 @@ How the game makes money, what that costs, and what must be true before anyone i
 - The CA says a sale needs GST registration and monthly returns, and you won't file them yourself → don't sell until installs pass about 1,870 a month, where paying someone to file is covered (§3).
 - Installs pass about 3,000 a month → add the rewarded ads too (M4 as the PRD already writes it). At that reach they add about ₹4,650 a month, enough to pay for ADV-1.
 - After 3 months of sales, fewer than 0.2% of installs buy (the verdict's worst) → cosmetics don't sell here. Consider model 3 (§2), which means changing DR36 first.
-- The waitlist test says stop (under 370 sign-ups) → build no monetisation at all.
+- G3 fails (under 1,000 installs in 30 days, or D7 under 10%) → build no monetisation until the hook or the reach is fixed. *It said the waitlist test; the owner skipped that on 2026-12-14 (PRD §12.1; doc check 10).*
 
-**Business or project:** at likely reach, **a project** (about ₹310 a month). At best-case reach, a small business (₹9,100 a month from purchases alone, ₹13,700 with ads added). The waitlist test and G3 say which; don't price it like a business before they do.
+**Business or project:** at likely reach, **a project** (about ₹310 a month). At best-case reach, a small business (₹9,100 a month from purchases alone, ₹13,700 with ads added). G3 says which; don't price it like a business before they do.
 
 ---
 
@@ -205,7 +205,7 @@ The model can't create reach; installs are the deciding number (verdict §5). Th
 - no paid filing service
 - no ads compliance until reach pays for it
 
-Let the waitlist test and G3 promote it to a business.
+Let G3 promote it to a business.
 
 ---
 

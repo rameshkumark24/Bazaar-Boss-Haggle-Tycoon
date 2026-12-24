@@ -779,6 +779,7 @@ MN-6 (a refund while the theme is equipped) is in §4.
 ### 3.14 MS · Measurement
 
 #### MS-1 · Duplicates and bots decide the waitlist test — 15 · Owner, now
+- **Since 2026-12-14** the owner has skipped the test (PRD §12.1), so nothing is decided on this count. It still matters for the launch email: send to unique addresses only (*doc check 10*).
 - **Trigger:** the form collects typed emails, with no sign-in, and accepts any number of responses. That's on purpose (site/README.md), so nobody has to sign in. One person can sign up five times; a script can sign up a thousand.
 - **Unhandled:** the day-7 count decides months of the owner's time (Q1, PRD §12.1). Anywhere between 370 and 1,600, a handful of duplicates or one bored script can tip it.
 - **Should:** decide on unique emails, lower-cased and trimmed, and record both counts. Look at sign-ups by hour: a burst at 3 a.m. isn't people. Sign-ups above about 10% of a post's views are a warning sign [A] (§5, F-9).
@@ -975,7 +976,15 @@ Gaps and conflicts this file found, each with its recommendation. **All applied 
 
 ## 6. Dev-build switches the tests need
 
-Debug builds only, in the dev menu beside the dev screens (PRD §6). Release builds don't contain them.
+Planned for debug builds only, in the dev menu beside the dev screens (PRD §6). Release builds don't contain them.
+
+**None of these five was built** (*doc check 10, 2026-12-24*). Each case is reproduced another way, so none is owed:
+- **slow and failing writes:** `core`'s test disks (`TestDisks.SlowDisk`, `DyingDisk`; `SaveWriterTest`, `SaveWriterKillPointTest`), and a really full phone (§7)
+- **a crash during load:** the marker left behind, in `LoadOrderTest`
+- **a stalled frame:** Phase 16's spike on `LowEnd_A9`, and `He05AStallSlowsTheAuctionTest`
+- **a day offset:** `cmd alarm set-time` (§7), which works on the emulator with no root
+
+Where a case's "Reproduce" names a dev switch, use these. A phase that needs one on a real phone builds it then. The one switch there is forces a lost GL context (LC-5; CLAUDE.md).
 
 | Switch | What it does | Cases |
 |---|---|---|

@@ -5,7 +5,7 @@
 > - To change the product, change this file first and add a line to the [change log](#change-log). Then change the code.
 > - How the game is built (engine, file formats, code) belongs in the TRD, not here.
 >
-> **Where things stand (2026-12-23; *rewritten by doc check 9: it said no game code existed*):**
+> **Where things stand (2026-12-24):**
 > - The game is being built, phase by phase. [BUILD-PLAN.md](BUILD-PLAN.md) → CURRENT STATE says what's done and what's next.
 > - The waitlist test was skipped by the owner; its page and form stay live as the launch waitlist (§12.1).
 > - G1 was played on 2026-12-14 and didn't pass. The owner chose one rework of the haggle, then the rest of v1. G2 and G3 are the next measures (§12.3).
@@ -1001,7 +1001,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 | A save from a newer version | Left untouched, with "Update the game to keep playing." [A] |
 | The phone's date moves back 1–2 days | No new Today's special until the date passes the last one seen |
 | The phone's date moves back more than 2 days | A clock correction: Today's special resets to today (DR26) |
-| The voice changes mid-game | The next line is in the new voice; nothing else changes |
+| The voice changes mid-game | Every line on screen changes at once, the one being read too; nothing else in the game changes (*Phase 22; doc check 10: it said only the next line*) |
 | Start over vs the Drive backup | The phone is wiped at once; Android replaces the Drive copy at its next backup |
 | The game is restored on a new phone | Saves and settings return. Once ads exist, age and consent are asked again |
 | Text size vs line length | Lines wrap; nothing is cut off [A] |
@@ -1265,7 +1265,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 - A new SDK, field or form changes this table first, with a dated line in the [change log](#change-log). The policy and the form follow in the same release.
 
 **SDKs in the app**
-- **v1:** libGDX and AndroidX, which send nothing.
+- **v1:** libGDX and AndroidX, with the small libraries AndroidX brings (Kotlin's among them): 28 in all, none of which sends anything. `content/licences/credits.json` credits every one, and the build fails on one it doesn't (*Phase 22; doc check 10*).
 - **Ads:** adds the Google Mobile Ads SDK.
 - **Purchases:** adds the Google Play Billing Library.
 - **Never:** no analytics, crash, attribution or mediation SDK.
@@ -1582,3 +1582,4 @@ How each part is measured:
 | 2026-12-23 | Phase 21, decided by the owner before the build. **F12:** only a sale at a profit can be shared. **F18:** a date that can't be right reads "unknown"; a restart shows as a later "First played", with no second line for it. |
 | 2026-12-23 | Phase 21, as built. **F12:** Share deal, on the result, beside Continue; the card shows F12's list and nothing more. **F18:** eleven lines, shown first in Settings. On a new install, Haggles and Days played read 1, since the first seller is already haggling (F1). **The data table:** the deal cards shared in the last hour stay in the app's cache. No new data, permission or SDK. |
 | 2026-12-23 | Phase 22, as built. **F1:** the voice picker is the first screen; the second seller, if the first leaves without a deal, comes at once with a different genuine item; the stall, the first auction and Inspect have their hints. **F13, F16:** four text sizes, following the phone's font size until one is chosen; another voice or size changes every open screen at once (§7.7). **F16 AC1:** the gear is on Sort, the godown and the kanakku. **The data table:** the Settings row is now real; it also keeps whether a voice was ever chosen. Nothing leaves the phone, and there's no new permission or SDK. |
+| 2026-12-24 | Doc check 10 (after Phases 20b, 21 and 22). No product change; the text now says what's built. **§7.7:** another voice changes every line on screen at once, not only the next. **§8.5:** the SDK line names the small libraries AndroidX brings, 28 in all, none of which sends anything. **The data table** still lists every field, and there is no new permission or web view. |
