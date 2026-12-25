@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.RevealStep;
@@ -166,7 +167,12 @@ public final class SortFlow extends ScreenFlow<SortDisplay> {
         Outcome<StallStep> outcome = game.reveal().sort(shown.turn(), scrapIds);
         if (outcome.isOk()) {
             StallStep step = outcome.view();
-            hold(step.turn(), () -> toStall(step), tapped);
+            hold(step.turn(), () -> {
+                toStall(step);
+                if (!scrapIds.isEmpty()) {
+                    cue(Cue.SCRAP);
+                }
+            }, tapped);
         } else if (game.reveal().current() == null) {
             // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
             toStall(game.stall().current());

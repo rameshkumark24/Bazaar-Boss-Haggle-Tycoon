@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -226,6 +227,7 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
             display.showCard(cards.up());
         }
         if (ended) {
+            cue(Cue.DAY_END);
             dayEnded.run();
         }
         if (step.haggling()) {

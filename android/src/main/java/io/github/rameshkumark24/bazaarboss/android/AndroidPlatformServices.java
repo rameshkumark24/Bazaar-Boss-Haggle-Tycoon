@@ -130,6 +130,19 @@ final class AndroidPlatformServices implements PlatformServices {
         app.runOnUiThread(() -> target.setSystemGestureExclusionRects(rects));
     }
 
+    /**
+     * The game view's content description. TalkBack says it once, as it comes to the view, the only one there is. At a
+     * cold start it can be there before these words are, so the view is a live region too: it says them as they come
+     * ({@code announceForAccessibility} is deprecated in API 36). Always set, for a reader turned on mid-game.
+     */
+    @Override
+    public void tellScreenReader(String words) {
+        app.runOnUiThread(() -> {
+            view.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            view.setContentDescription(words);
+        });
+    }
+
     @Override
     public void onFocusChange(FocusListener listener) {
         this.focusListener = listener;

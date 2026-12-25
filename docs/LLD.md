@@ -109,14 +109,14 @@ c:\Bazaar Boss Haggle Tycoon\
 │  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: each screen made, the stack's rebuild, back's table) · ScreenLinks (Phase 19a: what each flow opens and closes, by the part of the day) · Flows (Phase 19a: every screen's flow, made once for the game) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22: which screen is first, the voice picker, the newer-save block or the game) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
 │  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a; the bar with the cash and the save banner's row since Phase 22a) · what more than one feature draws (Phase 18): GoodsRow (the item, its worth and the tag) · ClueList · Purse (the coin and the cash) · Scenery (the awning and the counter) · ScrapCard · ListMiddle (a middle with one long list, only its rows in view drawn) · RowsCard (Phase 22: a card of rows to choose from, the godown's and Settings') · SackPicture · DropIn (the reveal's falling item) · TapListener (a row's tap) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
-│  ├─ text/ (Strings: the loading, the voices and the filling of a line · UiLine: the screens' line IDs, only a list, apart since Phase 20b)  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/  persist/ (the SaveWriter, its disk and files; Phase 22: Settings, its SettingsStore port and PreferencesSettings)  platform/
+│  ├─ text/ (Strings: the loading, the voices and the filling of a line · UiLine: the screens' line IDs, only a list, apart since Phase 20b)  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/ (Phase 23: Cue, the moments heard and felt, told by the flows through ScreenFlow · Cues, what the two settings let through · GameSounds, the files through libGDX)  persist/ (the SaveWriter, its disk and files; Phase 22: Settings, its SettingsStore port and PreferencesSettings)  platform/
 │  ├─ share/ (Phase 21)  Sharing (one share at a time, and which thread does what) · DealCardPicture (the card, drawn off screen) · ShareFiles (cache/share/: a new name each time, an hour's worth kept) · ShareCards (the stats' preview and "Couldn't share")
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
 │                        firstrun/ (Phase 22): VoicePickerScreen · VoiceTile
 │                        settings/: SettingsScreen · SettingsRows (its rows as text, tested with no GL) · PlayerSettings (Phase 22: the live settings, kept as they change; another voice or text size makes every open screen again) · SettingsCards (the voices and the text sizes) · Credits and CreditsScreen
 │                        auction/ (Phase 17): AuctionScreen · AuctionMiddle (the rivals, the lot, the price and the time bar) · AuctionCards · AuctionDisplay · AuctionFlow, the frame's clock and each tap, its step shown once saved (TapGuard); the won lot (Phase 18): RevealScreen · RevealDisplay · RevealFlow, the bag's pace · SortScreen · SortDisplay · SortFlow, the marks until they're confirmed · LotTile
 │                        godown/ (Phase 18): GodownScreen (the list) · GodownCards (its filter, order and item cards) · GodownDisplay · GodownFlow, the filter, the order and each command · ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
-│                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle) · PauseCard (Phase 15a) and ResultCard (Phase 21: the deal's or Lesson's card and its two buttons), both out of HaggleScreen
+│                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle) · PauseCard (Phase 15a) and ResultCard (Phase 21: the deal's or Lesson's card and its two buttons), both out of HaggleScreen · OwedResultCard (Phase 23: a result owed at launch, over the stall)
 │                        kanakku/ (Phase 19): KanakkuScreen (the teaser and the buttons in its panel, and the tier-up card) · KanakkuMiddle (the day, in `KanakkuView.PARTS`' order) · KanakkuDisplay · KanakkuFlow, the upgrade, its card and Continue
 │                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · SlotTile · LowCashCards (Phase 20: the ways out and the loan's terms) · SpecialRow and StarterLotCard (Phase 20a) · StallCardFlow (Phase 20b, out of StallFlow: which card is up, and the cards' taps) · StallCards (Phase 20b, out of StallScreen: the card for each) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
 ├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · res/xml/ (share_paths; from Phase 25 data_extraction_rules and backup_rules) · CrashHandler (Phase 25)
@@ -380,12 +380,12 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     File    noBackupDir();                          // Android's no-backup folder, which Auto Backup never copies: the seen-save marker (TRD §4.10 step 5; Phase 13)
     FileSaveDisk.Replace replace();                 // how the temp file replaces the save: a rename on Android, a replacing move on the desktop (SV-4)
     void    post(Runnable task);                    // runs on this game's render thread through its own activity, never Gdx.app, which a duplicate launcher repoints (LC-1)
-    boolean talkBackOn();
+    void    tellScreenReader(String words);         // the game view's content description, and a live region (Phase 23; it was talkBackOn(): Android says the words by itself, so the game never asks)
     float   animatorScale();                        // "Remove animations" (DV-8)
 }   // A hand-off nothing takes runs its Runnable, and the caller shows the address or URL instead (F16, F19 AC5). The planned HandOff result was never built (doc check 10).
-    // Still to come: talkBackOn, animatorScale, Haptics and Sfx (Phase 23); CrashNotes (Phase 25).
-public interface Haptics  { void pulse(int ms); }   // the caller checks the Vibration setting
-public interface Sfx      { void play(SoundId id); void setMuted(boolean muted); }
+    // Still to come: CrashNotes (Phase 25).
+public interface Haptics  { void pulse(int ms); }   // the caller, core.audio.Cues, checks the Vibration setting; libGDX's vibrate behind it (Phase 23)
+public interface Sfx      { void play(SoundId sound); void stopAll(); }   // as built (Phase 23): it was setMuted(boolean), but the Sound setting is PlayerSettings', kept once; core.audio.GameSounds implements it with libGDX's Sound
 public interface SettingsStore { Settings load(); void save(Settings settings); }
 public interface CrashNotes    { List<CrashNote> latest(); }   // three at most, no IDs
 
@@ -423,7 +423,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 | `Rng` | `Rng.seeded(n)` | Exact replays (§7.1) |
 | `SaveFiles`, `SaveSink` | `MemorySaveFiles`, `FaultySaveFiles` | A kill at each write step, a full disk, a failed rename, damaged bytes (SV-1 to SV-9) |
 | `PlatformServices` | `RecordingPlatform` (`core`'s tests; *built in Phase 21*) | Nothing takes the hand-off (`noApp`); the exact text and picture handed to a share, to check they hold no IDs. An email's waits for Phase 25 |
-| `Haptics`, `Sfx` | Recording fakes | Mute and vibration rules (F14) |
+| `Haptics`, `Sfx` | Recording fakes, in `CuesTest` and `WholeApp` (*Phase 23*) | Mute and vibration rules (F14); which moments are heard and felt |
 | `BillingPort` | `FakeBilling` | Approve, decline, pending then approve, refund, the same purchase delivered twice |
 | `AdPort` | `FakeAds` | No fill, earned, closed early, killed mid-ad |
 
@@ -721,7 +721,7 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 | 9 Reveal, Sort, godown | The soft limit; Sort's decisions | A reveal resumed after a kill | Reveal, Sort; the godown's two empty states | F5, F9 |
 | 10 Day loop, stall, goal, floor | DR3, DR4; F7; F11 | No dead end in the simulator | The stall's three states; broke | F6, F7, F11 |
 | 11 Kanakku, hooks, deal card | DR26–DR29; play time | Clock changes with `FakeClock` | Kanakku; the deal card image; H4-16 | F10, F12 |
-| 12 Voice picker, settings, back, resume | The back policy table | A kill on every screen | Journeys 1–3; Settings; XL | F1, F13, F14, F15, F16 |
+| 12 Voice picker, settings, back, resume | The back policy table, against APP-FLOW §1.7's own rows (`BackTableTest`; *Phase 23*) | A kill on every screen (`RelaunchTest`; *Phase 23*) | Journeys 1–3; Settings; XL | F1, F13, F14, F15, F16 |
 | 13 Dialogue in 3 voices | The validator on all content | — | The text test screen, every voice | The Hinglish read (CR18) |
 | 14 Tuning, cheap phone | Pacing in the simulator | — | Frame time and cold start on LowEnd_A9 | Check 3's prediction, committed (MS-5) |
 | 15 Reports, Start over, guards | The stats text; the report body has no IDs | The Start over race; backup rules, both sections; the exports allowlist | Report and Start over cards; H4-12, H4-13 | F17, F18, F19 |

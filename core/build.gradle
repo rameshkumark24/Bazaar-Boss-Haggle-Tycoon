@@ -28,6 +28,9 @@ tasks.named('test') {
     // logic's golden replays, which ReplayThroughTheWriterTest plays through the real writer and files.
     inputs.dir(rootProject.file('logic/src/test/resources/replays')).withPropertyName('replays')
             .withPathSensitivity(PathSensitivity.RELATIVE)
+    // APP-FLOW §1.3 and §1.7, whose rows BackTableTest and RelaunchTest hold the app to: a changed row reruns them.
+    inputs.file(rootProject.file('docs/APP-FLOW.md')).withPropertyName('appFlow')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     testLogging {
         events 'passed', 'skipped', 'failed'
     }

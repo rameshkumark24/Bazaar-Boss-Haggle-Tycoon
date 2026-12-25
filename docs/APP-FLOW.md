@@ -79,7 +79,7 @@ Anywhere: long-press a line of dialogue ─► Report this line (modal) ─► e
 | On launch, the save is… | The player sees | Traces to |
 |---|---|---|
 | Missing (first launch, or after Start over) | **Voice picker**, whatever the settings say: a voice chosen before is marked (SV-9). There's no game, and no save, until a voice is tapped, so a game killed here opens here again (*Phase 22*) | F1 |
-| Fine | **Exactly where they left off:** stall, a haggle in progress (same round), a paused auction, the reveal, the Sort list, or the kanakku. A result not yet dismissed (deal, auction, Lesson, tier-up) shows first | F15 AC1, AC8; DR12 |
+| Fine | **Exactly where they left off:** stall, a haggle in progress (same round), a paused auction, the reveal, the Sort list, or the kanakku. A result not yet dismissed (deal, auction, Lesson, tier-up) shows first; a deal's or a Lesson's shows over the stall, where its Continue leads (*Phase 23*). Which screen was open over that isn't saved: Inspect comes back as its haggle, and the godown, Settings or Credits as the screen under them | F15 AC1, AC8; DR12 |
 | Damaged, but a backup is good | A **"Restored your backup from <time>"** card, then where that backup was. If the save also came through Android's restore, "Welcome back" follows it (*Phase 13*) | F15 AC3 |
 | Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and Report a problem is prefilled with "lost progress" (its button arrives with Report a problem, BUILD-PLAN Phase 25) | TRD §4.10 |
 | From a **newer** version of the game | A **block** card: "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us**. No play is possible, so the save can't be overwritten | F15 AC7 |
@@ -131,7 +131,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | Haggle | Pause — never a walk-away | PRD §7.7 |
 | Inspect | Back to the haggle, Sort or the godown, whichever it came from. While a look is being saved, back waits, as every tap does (*Phase 15*) | — |
 | Auction, during the peek or bidding | "Leave the auction?" Leaving means not winning, and nothing is paid. For Today's special: "Leave? Today's special lot goes to the rivals." (*Phase 20a:* **Leave auction** · Stay, as the other) | DR18, HE-13 |
-| Auction, after the hammer | Stall | — |
+| Auction, after the hammer | Stall; a lot won goes on to its Reveal, as Continue does (*Phase 23: it said only Stall*) | The bag is paid for, and Sort still lies ahead |
 | **Reveal** | **Reveals everything at once.** No decision is made for the player | Back means "hurry", not "throw away" |
 | **Sort** | **Keeps everything** and returns to the stall | Keeping is reversible — scrap later from the godown. Scrapping isn't |
 | Godown | Stall | — |

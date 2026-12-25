@@ -17,6 +17,7 @@ public final class PlayerSettings {
     private final Consumer<Voice> speak;
     private Settings now;
     private Runnable onNewLook = () -> { };
+    private Runnable onMute = () -> { };
 
     /** @param speak loads a voice's lines: at once with the saved one, then on each change */
     public PlayerSettings(SettingsStore store, Consumer<Voice> speak) {
@@ -29,6 +30,11 @@ public final class PlayerSettings {
     /** What a new text size, or another voice from Settings, does: every open screen is made again (DV-7). */
     public void onNewLook(Runnable action) {
         onNewLook = action;
+    }
+
+    /** What muting does at once, wherever it's done: whatever is playing stops (F14 AC2). */
+    public void onMute(Runnable action) {
+        onMute = action;
     }
 
     public Settings now() {
@@ -52,12 +58,15 @@ public final class PlayerSettings {
         onNewLook.run();
     }
 
-    /** Sound on, or muted (F14). Nothing makes a sound until Phase 23. */
+    /** Sound on, or muted (F14). */
     public void setSound(boolean on) {
         change(now.withSound(on));
+        if (!on) {
+            onMute.run();
+        }
     }
 
-    /** Vibration on or off (F14). Nothing vibrates until Phase 23. */
+    /** Vibration on or off (F14). */
     public void setVibration(boolean on) {
         change(now.withVibration(on));
     }

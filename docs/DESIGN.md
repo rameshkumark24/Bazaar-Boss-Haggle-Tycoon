@@ -322,6 +322,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - **Transitions are Android-style**, never iOS's sideways push. The incoming screen fades in and grows from 0.95 to 1.0 in 220 ms (ease-out); the outgoing one fades out in 150 ms.
 - **Feedback on touch-down, not release:** the pressed state appears within 100 ms. **No animation ever blocks the next tap.** Every animation can be interrupted.
 - **Haptics on meaningful moments only:** a deal closes, an auction is won, a tier-up. A 20–30 ms pulse, only with the Vibration setting on. Never on ordinary taps.
+- **Sounds on moments, never on taps** (*Phase 23*; PRD F14): an offer answered, a deal, a customer leaving, each bid, the hammer, an item out of the bag, goods going for scrap, the day's end, the tier-up. Short, dry sounds of a shop: wood, cloth, metal, paper. A shop's till, not a casino's: no coin shower, bell or reel (CR2). Pausing, serving, Inspect, the godown and Settings are silent.
 - **No keyboard anywhere:** nothing is typed (PRD §5).
 - **Optimistic, but honest:** the pressed state shows instantly. A result appears only after its commit (TRD §3.2), hidden under the customer's reaction, which takes 150–300 ms.
 
@@ -373,7 +374,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 - **Colour is never the only signal:** mood is a face plus a word, money comes with "profit" or "loss", patience is marks plus "3 left".
 - **Reduce motion:** with "Remove animations" on, the fades stay and the movement goes (§4).
 - **Screen readers:** libGDX draws its own screens, so TalkBack can't read them — a known limit (PRD §5). Two mitigations:
-  - When TalkBack is on, the game makes **one spoken announcement** that it can't be read by a screen reader yet (EDGE-CASES).
+  - When TalkBack is on, the game makes **one spoken announcement** that it can't be read by a screen reader yet (EDGE-CASES DV-9): "This game can’t be read by a screen reader yet." It's the game view's own description, so a reader turned on mid-game says it too (*Phase 23*).
   - Every icon button still gets a text label in code, ready for future support.
 - **Forms:** none in v1. Later, the age screen uses a number picker, not the keyboard.
 - **Captions:** every video with speech has them (§4).

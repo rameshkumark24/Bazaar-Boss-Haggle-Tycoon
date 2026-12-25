@@ -9,10 +9,10 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * A phone that writes down exactly what the game hands to another app (LLD §3.2), so a test can check it holds no IDs.
@@ -28,7 +28,8 @@ public final class RecordingPlatform implements PlatformServices {
     public boolean noApp;
 
     private final File folder;
-    private final Queue<Runnable> posted = new ArrayDeque<>();
+    /** The save writer and the art worker both post, each from its own thread, as they do on a phone. */
+    private final Queue<Runnable> posted = new ConcurrentLinkedQueue<>();
 
     public RecordingPlatform(File folder) {
         this.folder = folder;
@@ -118,6 +119,11 @@ public final class RecordingPlatform implements PlatformServices {
     @Override
     public void excludeFromBackGesture(Rectangle... areas) {
         // Nor a back gesture.
+    }
+
+    @Override
+    public void tellScreenReader(String words) {
+        // No screen reader on this phone.
     }
 
     @Override

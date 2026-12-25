@@ -4,6 +4,7 @@ import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -33,13 +34,20 @@ public final class FakeGl implements AutoCloseable {
     private final Application appBefore = Gdx.app;
     private final Files filesBefore = Gdx.files;
     private final Graphics graphicsBefore = Gdx.graphics;
+    private final Input inputBefore = Gdx.input;
     private final GL20 glBefore = Gdx.gl;
     private final GL20 gl20Before = Gdx.gl20;
     private int framesAskedFor;
+    private int exits;
 
     public FakeGl() {
         GdxNativesLoader.load();
-        Gdx.app = fake(Application.class, (method, args) -> null);
+        Gdx.app = fake(Application.class, (method, args) -> {
+            if (method.getName().equals("exit")) {
+                exits++;
+            }
+            return null;
+        });
         Gdx.files = fake(Files.class, (method, args) -> new FileHandle((String) args[0]));
         Gdx.graphics = fake(Graphics.class, (method, args) -> {
             if (method.getName().equals("requestRendering")) {
@@ -47,6 +55,7 @@ public final class FakeGl implements AutoCloseable {
             }
             return null;
         });
+        Gdx.input = fake(Input.class, (method, args) -> null);
         Gdx.gl20 = fake(GL20.class, FakeGl::gl);
         Gdx.gl = Gdx.gl20;
     }
@@ -54,6 +63,11 @@ public final class FakeGl implements AutoCloseable {
     /** How often a frame has been asked for (LLD U4: drawn on demand, nothing changes on screen without one). */
     public int framesAskedFor() {
         return framesAskedFor;
+    }
+
+    /** How often the game has asked Android to close it. */
+    public int exits() {
+        return exits;
     }
 
     /** Styles at one pixel per dp, whose every face is one made-up font, written into this folder. */
@@ -133,6 +147,7 @@ public final class FakeGl implements AutoCloseable {
         Gdx.app = appBefore;
         Gdx.files = filesBefore;
         Gdx.graphics = graphicsBefore;
+        Gdx.input = inputBefore;
         Gdx.gl = glBefore;
         Gdx.gl20 = gl20Before;
     }

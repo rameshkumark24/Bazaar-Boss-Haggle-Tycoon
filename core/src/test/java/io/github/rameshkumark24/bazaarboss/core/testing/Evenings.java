@@ -32,12 +32,17 @@ public final class Evenings {
 
     /** The same evening with its goal bar full, through a save on disk: the upgrade is there. */
     public static Game withTheBarFull(File dir, SaveSink sink) {
+        return resumed(dir, barFull(), sink);
+    }
+
+    /** That evening's save. */
+    static byte[] barFull() {
         byte[][] last = new byte[1][];
         first((seq, document) -> last[0] = document);
         String document = new String(last[0], StandardCharsets.UTF_8);
         String json = document.substring(document.indexOf('\n') + 1);
         String full = json.replaceFirst("\"goalProgress\":\\d+", "\"goalProgress\":8000");
-        return resumed(dir, withHeader(full), sink);
+        return withHeader(full);
     }
 
     /**
@@ -74,7 +79,8 @@ public final class Evenings {
         }
     }
 
-    private static byte[] withHeader(String json) {
+    /** This save's JSON as a whole document: the header a loader checks, then the JSON. */
+    static byte[] withHeader(String json) {
         byte[] body = json.getBytes(StandardCharsets.UTF_8);
         CRC32 crc = new CRC32();
         crc.update(body, 0, body.length);

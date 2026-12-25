@@ -6,11 +6,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.firstrun.VoicePickerScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.GodownScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleScreen;
 import io.github.rameshkumark24.bazaarboss.core.haggle.InspectScreen;
+import io.github.rameshkumark24.bazaarboss.core.haggle.OwedResultCard;
 import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuScreen;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
@@ -41,6 +43,7 @@ final class Screens {
     private final Launch launch;
     private final PlayerSettings settings;
     private final Sharing sharing;
+    private final Cues cues;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
     /** Null while there's no game: on the voice picker, and while a newer save blocks it. */
@@ -54,20 +57,23 @@ final class Screens {
     private NewerSaveScreen newerSave;
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
-    Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Runnable devMenu) {
+    Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Cues cues,
+            Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
         this.settings = settings;
         this.sharing = sharing;
+        this.cues = cues;
         this.devMenu = devMenu;
         connect();
     }
 
-    /** The game's flows, once there's a game, each opening what it leads to. */
+    /** The game's flows, once there's a game, each opening what it leads to, and heard. */
     private void connect() {
         flows = launch.flows();
         if (playing()) {
             new ScreenLinks(flows, this).connect();
+            flows.onCue(cues::happened);
         }
     }
 
@@ -114,8 +120,7 @@ final class Screens {
         openStall();
         openWhereTheSaveSays();
         if (router.top() == stallScreen) {
-            // Nothing over it: its own card, as when it comes back on top (broke at a restart, F11).
-            stallScreen.shown();
+            showTop();
         }
         if (stood.contains(ScreenRouter.Kind.SETTINGS)) {
             openSettings();
@@ -123,7 +128,18 @@ final class Screens {
         if (stood.contains(ScreenRouter.Kind.CREDITS)) {
             openCredits();
         }
-        launch.showCards(styles, modals, () -> router.top().shown());
+        launch.showCards(styles, modals, this::showTop);
+    }
+
+    /**
+     * The top screen as it stands, its own card with it. Over the stall, a result the last run still owes comes first
+     * (LC-3; K21): it goes up before the stall is shown, so the stall's controls rest under it.
+     */
+    private void showTop() {
+        if (router.top() == stallScreen && flows.haggle.owedResultOnly()) {
+            new OwedResultCard(styles, flows.haggle, modals, sharing, this::openHaggle).show();
+        }
+        router.top().shown();
     }
 
     /** One tap on the voice picker (F1 AC2): that voice, and the new game, on its first haggle in the same frame. */
@@ -145,12 +161,15 @@ final class Screens {
     }
 
     /**
-     * Over the stall, where the save says (APP-FLOW §1.3): a haggle in progress, or a result owed; the morning's
-     * auction, paused as it comes back (F5 AC8), or its result (Phase 17); or a won lot, still coming out of its bag
-     * or waiting to be sorted (Phase 18); or the day's kanakku, its tier-up card too (Phase 19). A rebuild opens the
-     * godown and Inspect again; a restart doesn't.
+     * Over the stall, where the save says (APP-FLOW §1.3): a haggle in progress; the morning's auction, paused as it
+     * comes back (F5 AC8), or its result (Phase 17); or a won lot, still coming out of its bag or waiting to be sorted
+     * (Phase 18); or the day's kanakku, its tier-up card too (Phase 19). A haggle's result with no haggle left behind it
+     * needs no screen of its own ({@link #showTop}). A rebuild opens the godown and Inspect again; a restart doesn't.
      */
     private void openWhereTheSaveSays() {
+        if (flows.haggle.owedResultOnly()) {
+            return;
+        }
         if (flows.haggle.active()) {
             openHaggle();
             if (flows.haggle.inspecting()) {
@@ -236,9 +255,12 @@ final class Screens {
         Gdx.graphics.requestRendering();
     }
 
-    /** The top screen goes, and the one under it comes back. */
+    /** The top screen goes, and the one under it comes back. The stall never goes: only the card over it does. */
     void close() {
-        router.pop();
+        if (!router.pop()) {
+            modals.clear();
+            router.top().shown();
+        }
         Gdx.graphics.requestRendering();
     }
 

@@ -1,14 +1,17 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.TurnRef;
+import java.util.function.Consumer;
 
 /**
  * What every screen's flow does with a save (LLD §5: the haggle's, the stall's and the auction's each wrote it out,
  * until Phase 17a). A command's step is held until its commit is on disk ({@link TapGuard}); the screen is busy
  * meanwhile; and each answer from the writer lets the tap guard go, then shows the save's health. The flow outlives
- * its screen: a rebuilt one takes {@link #display}'s place (LC-2). What a flow sends, shows and opens is its own.
+ * its screen: a rebuilt one takes {@link #display}'s place (LC-2). What a flow sends, shows and opens is its own, and
+ * so is which moments it makes heard and felt ({@link #cue}; Phase 23).
  *
  * @param <D> what the flow asks of its screen
  */
@@ -25,9 +28,20 @@ public abstract class ScreenFlow<D extends ScreenFlow.Display> implements SaveRe
     /** The screen showing this flow; null until the first one attaches. */
     protected D display;
     private final TapGuard guard = new TapGuard(this::showBusy);
+    private Consumer<Cue> cues = cue -> { };
 
     protected ScreenFlow(Game game) {
         this.game = game;
+    }
+
+    /** Who hears this flow's moments: connected once the flows are made, so what a launch comes back to is silent. */
+    final void onCue(Consumer<Cue> action) {
+        cues = action;
+    }
+
+    /** This happened, and its step shows now. */
+    protected final void cue(Cue cue) {
+        cues.accept(cue);
     }
 
     /** Whether a step is saving: taps wait, and so does back. */

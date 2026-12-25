@@ -1,0 +1,200 @@
+package io.github.rameshkumark24.bazaarboss.core.app;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.rameshkumark24.bazaarboss.core.platform.SoundId;
+import io.github.rameshkumark24.bazaarboss.core.testing.Content;
+import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import java.io.File;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Which moments of a real game are heard and felt, each once, as its step shows (PRD F14; DESIGN §4; Phase 23): the
+ * whole app, with a phone that writes down its sounds and pulses.
+ */
+class CuesInPlayTest {
+
+    private static final List<Integer> ONE_PULSE = Collections.singletonList(25);
+    private static final List<Integer> NO_PULSE = Collections.emptyList();
+
+    @TempDir
+    File folder;
+
+    private WholeApp app;
+
+    @BeforeEach
+    void aPhone() {
+        Content.useVoice(Voice.ENGLISH);
+        app = new WholeApp(folder);
+    }
+
+    @AfterEach
+    void afterwards() {
+        app.close();
+    }
+
+    @Test
+    void anOffer_thenTheDeal_felt() {
+        app.holding(Saves.firstHaggle()).launch();
+        app.flows().haggle.offer(null);
+        assertHeard(NO_PULSE);
+        app.settle();
+        assertHeard(NO_PULSE, SoundId.OFFER);
+        app.flows().haggle.accept(null);
+        app.settle();
+        assertHeard(ONE_PULSE, SoundId.OFFER, SoundId.DEAL);
+    }
+
+    @Test
+    void walkingAway_isHeard_notFelt() {
+        app.holding(Saves.firstHaggle()).launch();
+        for (int i = 0; app.flows().haggle.shown().haggle() != null; i++) {
+            goesOn(i);
+            app.flows().haggle.walkAway(null);
+            app.settle();
+        }
+        assertHeard(NO_PULSE, SoundId.LEFT);
+    }
+
+    /** Serving, Inspect, a hint, the godown, Settings and Pause: nothing happened that a sound should mark. */
+    @Test
+    void ordinaryTaps_areSilent() {
+        app.holding(Saves.stall()).launch();
+        app.flows().stall.serve(app.flows().stall.shown().waiting().get(0).visitId(), null);
+        app.settle();
+        app.flows().haggle.openInspect(null);
+        app.flows().haggle.inspect(null);
+        app.settle();
+        app.back();
+        app.back();
+        app.back();
+        assertHeard(NO_PULSE);
+    }
+
+    /** The first bid, each raise and the hammer; the clock itself makes no sound. */
+    @Test
+    void theAuction_eachBidAndTheHammer() {
+        app.holding(Saves.peek()).launch();
+        app.flows().auction.resume();
+        app.settle();
+        long price = 0;
+        int bids = 0;
+        for (int i = 0; app.flows().auction.shown().result() == null; i++) {
+            goesOn(i);
+            app.flows().auction.frame(0.1f);
+            app.settle();
+            AuctionView now = app.flows().auction.shown().auction();
+            if (now != null && now.leader() != AuctionView.Leader.NOBODY && now.price() > price) {
+                price = now.price();
+                bids++;
+            }
+        }
+        assertTrue(bids > 0, "the rivals bid");
+        SoundId[] expected = new SoundId[bids + 1];
+        Arrays.fill(expected, SoundId.BID);
+        expected[bids] = SoundId.HAMMER;
+        assertHeard(NO_PULSE, expected);
+    }
+
+    @Test
+    void aLotWon_isFelt() {
+        app.holding(Saves.bidding()).launch();
+        app.flows().auction.resume();
+        app.settle();
+        for (int i = 0; app.flows().auction.shown().result() == null; i++) {
+            goesOn(i);
+            app.flows().auction.bid(0, null);
+            app.settle();
+            app.flows().auction.frame(0.1f);
+            app.settle();
+        }
+        boolean won = app.flows().auction.shown().result().playerWon();
+        assertEquals(SoundId.HAMMER, app.heard().get(app.heard().size() - 1));
+        assertEquals(won ? ONE_PULSE : NO_PULSE, app.pulses());
+        assertTrue(won, "bidding every time should win this lot: pick another save if the prices changed");
+    }
+
+    /** One a commit: a tap's item, then all the rest together on back. Then scrap, heard; keeping isn't. */
+    @Test
+    void theBag_thenScrap() {
+        app.holding(Saves.halfRevealed()).launch();
+        app.flows().reveal.hurry();
+        app.settle();
+        assertHeard(NO_PULSE, SoundId.ITEM_OUT);
+        app.back();
+        assertHeard(NO_PULSE, SoundId.ITEM_OUT, SoundId.ITEM_OUT);
+        app.holding(Saves.sort()).launch();
+        app.flows().sort.frame(1);
+        app.flows().sort.toggle(app.flows().sort.shown().items().get(0).id());
+        app.flows().sort.askScrap();
+        app.flows().sort.scrap(null);
+        app.settle();
+        assertHeard(NO_PULSE, SoundId.SCRAP);
+        app.holding(Saves.sort()).launch();
+        app.flows().sort.frame(1);
+        app.back();
+        assertHeard(NO_PULSE);
+    }
+
+    @Test
+    void theGodownsScrap_butNotItsDisplay() {
+        app.holding(Saves.stall()).launch();
+        app.flows().stall.goToGodown();
+        app.flows().godown.choose(app.flows().godown.shown().godown().items().get(0));
+        app.flows().godown.moveDisplay();
+        app.settle();
+        assertHeard(NO_PULSE);
+        app.flows().godown.choose(app.flows().godown.shown().godown().items().get(0));
+        app.flows().godown.askScrap();
+        app.flows().godown.scrap(null);
+        app.settle();
+        assertHeard(NO_PULSE, SoundId.SCRAP);
+    }
+
+    @Test
+    void theDaysEnd_thenTheShop_felt() {
+        app.holding(Saves.stall()).launch();
+        app.flows().stall.closeForTheDay(null);
+        app.settle();
+        assertHeard(NO_PULSE, SoundId.DAY_END);
+        app.holding(Saves.barFull()).launch();
+        app.flows().kanakku.upgrade(null);
+        app.settle();
+        assertHeard(ONE_PULSE, SoundId.TIER_UP);
+        app.back();
+        app.back();
+        assertHeard(ONE_PULSE, SoundId.TIER_UP);
+    }
+
+    /** What a launch or a new text size shows again already happened (LC-2, LC-3). */
+    @Test
+    void comingBack_isSilent() {
+        for (byte[] save : new byte[][] {Saves.firstHaggle(), Saves.dealResult(), Saves.lesson(), Saves.bidding(),
+                Saves.lostLot(), Saves.wonLot(), Saves.halfRevealed(), Saves.sort(), Saves.kanakku(),
+                Saves.tierUp(new File(folder, "played"))}) {
+            app.holding(save).launch();
+            app.rebuild();
+            app.settle();
+            assertHeard(NO_PULSE);
+        }
+    }
+
+    /** A haggle or an auction that never ends is a failure, not a build that hangs. */
+    private static void goesOn(int steps) {
+        assertTrue(steps < 5_000, "it never ended");
+    }
+
+    private void assertHeard(List<Integer> pulses, SoundId... sounds) {
+        assertEquals(Arrays.asList(sounds), app.heard());
+        assertEquals(pulses, app.pulses());
+    }
+}

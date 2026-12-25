@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.kanakku;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.logic.game.DayStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
@@ -110,10 +111,14 @@ public final class KanakkuFlow extends ScreenFlow<KanakkuDisplay> {
     }
 
     private void show(DayStep step) {
+        boolean tierUp = step.tierUp() != null && shown.tierUp() == null;
         shown = step;
         if (display != null) {
             display.render(step);
             display.showTierUp(step.tierUp());
+        }
+        if (tierUp) {
+            cue(Cue.TIER_UP);
         }
     }
 }
