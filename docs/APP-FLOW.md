@@ -131,7 +131,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | Haggle | Pause — never a walk-away | PRD §7.7 |
 | Inspect | Back to the haggle, Sort or the godown, whichever it came from. While a look is being saved, back waits, as every tap does (*Phase 15*) | — |
 | Auction, during the peek or bidding | "Leave the auction?" Leaving means not winning, and nothing is paid. For Today's special: "Leave? Today's special lot goes to the rivals." (*Phase 20a:* **Leave auction** · Stay, as the other) | DR18, HE-13 |
-| Auction, after the hammer | Stall | — |
+| Auction, after the hammer | Stall; a lot won goes on to its Reveal, as Continue does (*Phase 23: it said only Stall*) | The bag is paid for, and Sort still lies ahead |
 | **Reveal** | **Reveals everything at once.** No decision is made for the player | Back means "hurry", not "throw away" |
 | **Sort** | **Keeps everything** and returns to the stall | Keeping is reversible — scrap later from the godown. Scrapping isn't |
 | Godown | Stall | — |

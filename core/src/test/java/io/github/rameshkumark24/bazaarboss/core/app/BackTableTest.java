@@ -149,6 +149,10 @@ class BackTableTest {
         press(Kind.AUCTION);
         assertEquals(Kind.STALL, app.top());
         assertFalse(app.cardUp());
+
+        app.holding(Saves.wonLot()).launch();
+        press(Kind.AUCTION);
+        assertEquals(Kind.REVEAL, app.top(), "the bag is owed");
     }
 
     private void theReveal() {

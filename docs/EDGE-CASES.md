@@ -245,7 +245,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** write a "loading" marker before the load, and clear it after the first frame. If the next launch finds it, load `bak1` instead, show "Couldn't read your save; restored your backup from <time>", and keep the crash note for a report.
 - **Fix in:** `core`, with the crash note from slice 15.
 - **Reproduce:** the dev switch "crash during load" (§6). Launch twice: the second launch must reach the backup.
-- **Found in Phase 23, open (BUILD-PLAN K36):** the marker can't tell a crash from a kill. Swiped away, or killed for memory, between the load and the first frame, a good save counts as failed.
+- **Found in Phase 23, open (BUILD-PLAN K36):** the marker can't tell a crash from a kill. Killed between the load and the first frame, a good save counts as failed. (Home while it loads is harmless: the load finishes in the background.)
 
 #### SV-7 · A newer save is treated as damage — 10 · v1 · 3
 - **Trigger:** an older build opens a save written by a newer one. The format number didn't change, but the content did: an item ID this build doesn't know. It happens to testers moved between tracks, to sideloaded builds, and after OP-1's "rollback".
