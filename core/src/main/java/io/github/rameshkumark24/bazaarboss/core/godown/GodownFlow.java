@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.godown;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.GodownStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.ItemStep;
@@ -143,7 +144,7 @@ public final class GodownFlow extends ScreenFlow<GodownDisplay> {
         boolean off = chosen.onDisplay();
         open(null, null);
         submit(off ? game.stall().takeOffDisplay(shown.turn(), id)
-                : game.stall().putOnDisplay(shown.turn(), id, shown.freeSlot()), null);
+                : game.stall().putOnDisplay(shown.turn(), id, shown.freeSlot()), null, null);
     }
 
     /** From the item's card to the one that asks: nothing goes for scrap without it (DESIGN §7). */
@@ -156,7 +157,7 @@ public final class GodownFlow extends ScreenFlow<GodownDisplay> {
     /** The scrap card's Scrap: the item goes, at once and for good. */
     public void scrap(Object tapped) {
         if (canAct() && card == Card.SCRAP) {
-            submit(game.stock().scrap(shown.turn(), Collections.singletonList(chosen.id())), tapped);
+            submit(game.stock().scrap(shown.turn(), Collections.singletonList(chosen.id())), tapped, Cue.SCRAP);
         }
     }
 
@@ -172,9 +173,15 @@ public final class GodownFlow extends ScreenFlow<GodownDisplay> {
         return shown != null && !isBusy();
     }
 
-    private void submit(Outcome<StallStep> outcome, Object tapped) {
+    /** @param done what's heard once it's saved, or null */
+    private void submit(Outcome<StallStep> outcome, Object tapped, Cue done) {
         if (outcome.isOk()) {
-            hold(outcome.view().turn(), () -> again(false), tapped);
+            hold(outcome.view().turn(), () -> {
+                again(false);
+                if (done != null) {
+                    cue(done);
+                }
+            }, tapped);
         } else {
             // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
             again(false);

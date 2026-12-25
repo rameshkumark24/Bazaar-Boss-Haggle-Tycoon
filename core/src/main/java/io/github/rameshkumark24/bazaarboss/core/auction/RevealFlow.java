@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.RevealStep;
@@ -109,7 +110,10 @@ public final class RevealFlow extends ScreenFlow<RevealDisplay> {
     private void submit(Outcome<RevealStep> outcome) {
         if (outcome.isOk()) {
             RevealStep step = outcome.view();
-            hold(step.turn(), () -> show(step), null);
+            hold(step.turn(), () -> {
+                cue(Cue.ITEM_OUT);
+                show(step);
+            }, null);
         } else {
             // The screen showed something no longer true: show what is (IN-1). Nothing was committed.
             RevealStep now = game.reveal().current();

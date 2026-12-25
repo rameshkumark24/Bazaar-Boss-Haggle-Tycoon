@@ -41,6 +41,12 @@ public interface PlatformServices {
     /** Keeps the back gesture off these areas, in screen pixels: the offer slider (IN-4). Android 10+. */
     void excludeFromBackGesture(Rectangle... areas);
 
+    /**
+     * What a screen reader says when it comes to the game (DV-9): to one, the whole game is a single view with nothing
+     * in it, so without this it would say nothing at all.
+     */
+    void tellScreenReader(String words);
+
     /** Tells the game when the window loses or regains focus: a call, or the notification shade (LC-6). */
     void onFocusChange(FocusListener listener);
 

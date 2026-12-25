@@ -9,10 +9,13 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestWriters;
+import io.github.rameshkumark24.bazaarboss.core.platform.Sfx;
+import io.github.rameshkumark24.bazaarboss.core.platform.SoundId;
 import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
 import io.github.rameshkumark24.bazaarboss.core.share.PlainSharing;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
@@ -29,6 +32,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The app as a launch makes it, on the JVM: the real launch, flows, screens, router and cards, over real save files,
@@ -47,6 +52,9 @@ final class WholeApp implements AutoCloseable {
     private Launch launch;
     private Screens screens;
     private Group layers;
+    /** What this phone's player has heard and felt since the launch, in order. */
+    private final List<SoundId> heard = new ArrayList<>();
+    private final List<Integer> pulses = new ArrayList<>();
 
     /** @param folder this phone's files */
     WholeApp(File folder) {
@@ -85,7 +93,10 @@ final class WholeApp implements AutoCloseable {
         launch = new Launch(phone, writer, Clocks.SLICE_DAY);
         launch.load();
         launch.firstFrameDrawn();
-        screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0), null);
+        heard.clear();
+        pulses.clear();
+        screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0),
+                new Cues(settings, new Ears(), pulses::add), null);
         rebuild();
         return this;
     }
@@ -123,6 +134,14 @@ final class WholeApp implements AutoCloseable {
 
     PlayerSettings settings() {
         return settings;
+    }
+
+    List<SoundId> heard() {
+        return heard;
+    }
+
+    List<Integer> pulses() {
+        return pulses;
     }
 
     int exits() {
@@ -193,6 +212,19 @@ final class WholeApp implements AutoCloseable {
             }
         }
         return null;
+    }
+
+    /** Writes down every sound; no test here mutes one halfway. */
+    private final class Ears implements Sfx {
+        @Override
+        public void play(SoundId sound) {
+            heard.add(sound);
+        }
+
+        @Override
+        public void stopAll() {
+            // Nothing here plays on: CuesTest checks that muting asks for this.
+        }
     }
 
     @Override

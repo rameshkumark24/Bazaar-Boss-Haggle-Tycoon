@@ -58,6 +58,11 @@ final class DesktopPlatformServices implements PlatformServices {
     }
 
     @Override
+    public void tellScreenReader(String words) {
+        // The development window has none.
+    }
+
+    @Override
     public void onFocusChange(FocusListener listener) {
         // The desktop window never pauses the game on focus loss: it's a development tool.
     }

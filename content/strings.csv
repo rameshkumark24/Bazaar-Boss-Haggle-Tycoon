@@ -516,3 +516,4 @@ ui_vibration_on,On. Tap to turn off.,,,24,"The caption of Settings’ Vibration 
 ui_turned_off,Off. Tap to turn on.,,,24,"The caption of Settings’ Sound or Vibration row while it’s off (F14, Phase 22)"
 ui_credits,Credits & licences,,,24,"Settings’ row, and the page’s title (F16 AC3, Phase 22)"
 ui_credits_about,"The fonts, icons and code we use",,,40,"The caption under Credits & licences (Phase 22)"
+ui_screen_reader,This game can’t be read by a screen reader yet.,,,60,"What Android’s screen reader says for the game’s one view; heard, never drawn (DESIGN §6, Phase 23)"

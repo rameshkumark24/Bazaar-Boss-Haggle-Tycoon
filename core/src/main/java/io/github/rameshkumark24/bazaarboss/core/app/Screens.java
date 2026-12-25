@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.firstrun.VoicePickerScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.GodownScreen;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemScreen;
@@ -42,6 +43,7 @@ final class Screens {
     private final Launch launch;
     private final PlayerSettings settings;
     private final Sharing sharing;
+    private final Cues cues;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
     /** Null while there's no game: on the voice picker, and while a newer save blocks it. */
@@ -55,20 +57,23 @@ final class Screens {
     private NewerSaveScreen newerSave;
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
-    Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Runnable devMenu) {
+    Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Cues cues,
+            Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
         this.settings = settings;
         this.sharing = sharing;
+        this.cues = cues;
         this.devMenu = devMenu;
         connect();
     }
 
-    /** The game's flows, once there's a game, each opening what it leads to. */
+    /** The game's flows, once there's a game, each opening what it leads to, and heard. */
     private void connect() {
         flows = launch.flows();
         if (playing()) {
             new ScreenLinks(flows, this).connect();
+            flows.onCue(cues::happened);
         }
     }
 

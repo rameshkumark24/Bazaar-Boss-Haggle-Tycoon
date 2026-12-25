@@ -325,6 +325,8 @@ public final class UiLine {
     public static final String TURNED_OFF = "ui_turned_off";
     public static final String CREDITS = "ui_credits";
     public static final String CREDITS_ABOUT = "ui_credits_about";
+    /** All a screen reader can say of the game's one view (DESIGN §6; Phase 23). Heard, never drawn. */
+    public static final String SCREEN_READER = "ui_screen_reader";
 
     private UiLine() {
     }

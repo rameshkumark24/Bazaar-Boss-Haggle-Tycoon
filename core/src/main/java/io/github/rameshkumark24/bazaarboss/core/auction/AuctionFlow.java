@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenFlow;
+import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionCommands;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
@@ -251,6 +252,7 @@ public final class AuctionFlow extends ScreenFlow<AuctionDisplay> {
     }
 
     private void show(AuctionStep step) {
+        Cue cue = cueOf(shown, step);
         shown = step;
         // A result outranks Pause, as in the haggle: the hammer's commit landed while paused (K27), and it shows.
         if (pauseOpen && step.result() != null) {
@@ -262,6 +264,22 @@ public final class AuctionFlow extends ScreenFlow<AuctionDisplay> {
         if (display != null) {
             display.render(step);
         }
+        if (cue != null) {
+            cue(cue);
+        }
+    }
+
+    /** What's heard as this step takes the last one's place: the hammer, a bid, or nothing. */
+    private static Cue cueOf(AuctionStep before, AuctionStep now) {
+        if (before == null || before.auction() == null) {
+            return null;
+        }
+        if (now.result() != null) {
+            return now.result().playerWon() ? Cue.LOT_WON : Cue.LOT_GONE;
+        }
+        boolean first = before.auction().leader() == AuctionView.Leader.NOBODY
+                && now.auction().leader() != AuctionView.Leader.NOBODY;
+        return first || now.auction().price() > before.auction().price() ? Cue.BID : null;
     }
 
     private void toStall(StallStep step) {

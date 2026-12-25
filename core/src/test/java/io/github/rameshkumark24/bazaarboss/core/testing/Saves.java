@@ -103,6 +103,11 @@ public final class Saves {
         return saves.last;
     }
 
+    /** A day's end with the goal reached, Upgrade not tapped yet. */
+    public static byte[] barFull() {
+        return Evenings.barFull();
+    }
+
     /** The stall just became a shop, its card still to dismiss. */
     public static byte[] tierUp(File dir) {
         Saves saves = new Saves();

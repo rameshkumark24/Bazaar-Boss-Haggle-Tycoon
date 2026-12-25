@@ -121,6 +121,11 @@ public final class RecordingPlatform implements PlatformServices {
     }
 
     @Override
+    public void tellScreenReader(String words) {
+        // No screen reader on this phone.
+    }
+
+    @Override
     public void onFocusChange(FocusListener listener) {
         // It never loses focus.
     }
