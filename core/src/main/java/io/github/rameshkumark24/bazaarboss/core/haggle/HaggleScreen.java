@@ -86,10 +86,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         result = new ResultCard(styles, flow, modals, sharing);
 
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(UiLine.PAUSE)).onTap(flow::pause);
-        purse = new Purse(styles);
-        top.add(pause).left();
-        top.add().expandX();
-        top.add(purse).right();
+        purse = cashBar(pause);
 
         content = new HaggleMiddle(styles, flow, platform);
         middle(content);

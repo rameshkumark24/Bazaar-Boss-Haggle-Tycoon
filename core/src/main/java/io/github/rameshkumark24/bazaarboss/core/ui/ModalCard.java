@@ -19,6 +19,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
  */
 public final class ModalCard extends Panel {
 
+    /** The name of the button a card is there for: it shows busy while its step saves. */
+    public static final String ACTION = "action";
     /** DESIGN's widest card. */
     public static final float MAX_WIDTH = 400;
     /** The card's edge to its actions: radius 24 less the buttons' 8, so their corners nest. */
@@ -76,6 +78,19 @@ public final class ModalCard extends Panel {
     /** Back's safe choice, or nothing if the card has none. */
     public Runnable backAction() {
         return onBack;
+    }
+
+    /** The button this card is there for ({@link #ACTION}), or null: it has none, or no card is up. */
+    public static GameButton actionOf(ModalCard card) {
+        return card == null ? null : (GameButton) card.findActor(ACTION);
+    }
+
+    /** That button busy with its screen's others, spinning if it's the one tapped; nothing while no card is up. */
+    public static void setBusy(ModalCard card, boolean busy, Object tapped) {
+        GameButton action = actionOf(card);
+        if (action != null) {
+            action.setBusy(busy, action == tapped);
+        }
     }
 
     /** Puts the body under the title and the actions under it; called once the card is complete. */

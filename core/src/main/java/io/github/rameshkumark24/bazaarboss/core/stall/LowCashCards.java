@@ -18,9 +18,6 @@ import io.github.rameshkumark24.bazaarboss.logic.player.LowCashView;
  */
 final class LowCashCards {
 
-    /** The name of the terms' marigold button, so the screen can show it busy while the loan saves. */
-    static final String ACTION = "action";
-
     private LowCashCards() {
     }
 
@@ -55,7 +52,7 @@ final class LowCashCards {
                 .line(low.owed() > 0 ? Strings.price(UiLine.LOAN_JOINS, low.owed()) : Strings.text(UiLine.LOAN_ONCE),
                         Type.CAPTION, Palette.TEXT_MUTED);
         GameButton take = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.TAKE_LOAN));
-        take.setName(ACTION);
+        take.setName(ModalCard.ACTION);
         return card
                 .action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CANCEL))
                         .onTap(cards::close))

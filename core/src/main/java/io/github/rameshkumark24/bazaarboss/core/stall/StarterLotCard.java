@@ -32,7 +32,7 @@ final class StarterLotCard {
         ScrollPane list = new ScrollPane(rows);
         list.setScrollingDisabled(true, false);
         GameButton take = GameButton.labelled(styles, GameButton.Kind.PRIMARY, takeLabel(lot));
-        take.setName(LowCashCards.ACTION);
+        take.setName(ModalCard.ACTION);
         take.setDisabled(!canTake(lot));
         return new ModalCard(styles, Strings.text(UiLine.WELCOME_BACK_TITLE))
                 .line(Strings.text(UiLine.STARTER_LOT_BODY), Type.BODY, Palette.TEXT)

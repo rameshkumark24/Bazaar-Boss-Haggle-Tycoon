@@ -25,7 +25,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.RevealStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +40,6 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
     private final PlatformServices platform;
     private final ModalQueue modals;
     private final Purse purse;
-    private final Cell<Actor> errorRow;
     private final SackPicture sack;
     private final DfLabel left;
     private final DfLabel hurry;
@@ -77,9 +75,7 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(places).growX();
         Table middle = new Table();
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(bag).growX().row();
         middle.add(counter).growX().padTop(Space.S8).padBottom(Space.S16).row();
         middle(middle);
@@ -185,12 +181,5 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
     /** Nothing here is a button: the taps while an item saves are the flow's to remember. */
     @Override
     public void busy(boolean busy, Object tapped) {
-    }
-
-    @Override
-    public void saveHealth(SaveHealth health) {
-        if (saveHealthChanged(health)) {
-            showSaveBanner(errorRow);
-        }
     }
 }

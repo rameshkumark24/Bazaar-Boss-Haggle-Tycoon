@@ -16,9 +16,6 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
  */
 final class AuctionCards {
 
-    /** The name of each card's primary button, so the screen can show it busy while its step saves. */
-    static final String ACTION = "action";
-
     private AuctionCards() {
     }
 
@@ -43,7 +40,7 @@ final class AuctionCards {
         card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.STAY)).onTap(onStay));
         GameButton leave = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.LEAVE_AUCTION))
                 .onTap(onLeave);
-        leave.setName(ACTION);
+        leave.setName(ModalCard.ACTION);
         return card.action(leave).onBack(onStay).done();
     }
 
@@ -93,7 +90,7 @@ final class AuctionCards {
 
     private static ModalCard finish(Styles styles, ModalCard card, String actionId, Runnable action) {
         GameButton button = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(actionId)).onTap(action);
-        button.setName(ACTION);
+        button.setName(ModalCard.ACTION);
         return card.action(button).onBack(action).done();
     }
 }

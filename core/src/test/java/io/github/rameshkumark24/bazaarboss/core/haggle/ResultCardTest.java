@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
 import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
@@ -116,7 +117,7 @@ class ResultCardTest {
     }
 
     private GameButton next() {
-        return (GameButton) layer.findActor(Cards.ACTION);
+        return (GameButton) layer.findActor(ModalCard.ACTION);
     }
 
     private static void tap(GameButton button) {

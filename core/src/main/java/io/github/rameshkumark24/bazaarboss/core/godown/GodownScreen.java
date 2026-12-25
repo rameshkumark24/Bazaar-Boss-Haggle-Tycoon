@@ -3,7 +3,6 @@ package io.github.rameshkumark24.bazaarboss.core.godown;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
@@ -29,7 +28,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.GodownStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.stock.GodownView;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
 import java.util.Collections;
@@ -48,7 +46,6 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
     private final GameButton up;
     private final GameButton gear;
     private final Purse purse;
-    private final Cell<Actor> errorRow;
     private final Table counts = new Table();
     private final Table list = new Table();
     private final GameButton filter;
@@ -75,9 +72,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         top.add(purse).right();
 
         Table middle = new ListMiddle(list);
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(new Scenery.Awning(styles)).growX().row();
         middle.add(line(Strings.text(UiLine.GODOWN), Type.TITLE, Palette.TEXT)).growX().padTop(Space.S16).row();
         middle.add(counts).growX().padTop(Space.S4).row();
@@ -165,17 +160,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         gear.setBusy(busy, false);
         filter.setBusy(busy, false);
         order.setBusy(busy, false);
-        GameButton action = cardButton();
-        if (action != null) {
-            action.setBusy(busy, action == tapped);
-        }
-    }
-
-    @Override
-    public void saveHealth(SaveHealth health) {
-        if (saveHealthChanged(health)) {
-            showSaveBanner(errorRow);
-        }
+        ModalCard.setBusy(card, busy, tapped);
     }
 
     /** "12 of 60 items", "Found 9 of 40 items", and, with no room left, what that stops (HE-8). */
@@ -226,7 +211,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
                 return GodownCards.order(styles, step.godown(), flow);
             case SCRAP:
                 return ScrapCard.of(styles, Collections.singletonList(item), item.scrapValue(),
-                        () -> flow.scrap(cardButton()), flow::closeCard);
+                        () -> flow.scrap(ModalCard.actionOf(card)), flow::closeCard);
             case ITEM:
             default:
                 return GodownCards.item(styles, item, step.freeSlot() >= 0, flow);
@@ -243,10 +228,6 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
         if (way != null) {
             way.setDisabled(resting);
         }
-    }
-
-    private GameButton cardButton() {
-        return card == null ? null : (GameButton) card.findActor(ScrapCard.ACTION);
     }
 
     private DfLabel line(String text, Type type, Color color) {

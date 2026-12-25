@@ -8,8 +8,8 @@ import java.util.List;
 
 /**
  * A kind of customer, built on a personality (TRD §4.4; F3): which ways they trade, their gender (which picks
- * each line's variant, CL-1), the categories they love, and their name and verdict lines. The face kit and the
- * full line sets arrive with faces (Phase 11) and the dialogue (Phase 26).
+ * each line's variant, CL-1), the categories they love, and their name and verdict lines. Their
+ * face isn't here: it comes from the visit (core.art.FaceKit). The full line sets arrive with the dialogue (Phase 26).
  */
 public final class CustomerTypeDef {
 

@@ -22,7 +22,8 @@ import org.xml.sax.SAXException;
  * tasks run it on each variant's merged manifest, so a library that merges in a permission or an exported
  * component fails the build (IDEA H4-1). Phase 6 built the allowlists ({@link #problems}); Phase 8a the settings
  * that already exist ({@link #settingProblems}): the launcher's {@code singleTask}, the back callback, the game
- * category, and a release build that isn't debuggable. Phase 25 adds the backup attributes and the FileProvider.
+ * category, and a release build that isn't debuggable. The FileProvider's paths have a test of their own since
+ * Phase 21 (FileProviderGuardTest); Phase 25 adds the backup attributes.
  */
 public final class ManifestGuard {
 

@@ -23,7 +23,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.ItemStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.stock.InspectView;
 
 /**
@@ -36,7 +35,6 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
 
     private final ItemFlow flow;
     private final GameButton up;
-    private final Cell<Actor> errorRow;
     private final ItemPicture picture;
     private final DfLabel name;
     private final DfLabel condition;
@@ -71,9 +69,7 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
         item = new GoodsRow(picture, named, new PriceTag(styles), null, name, condition, paid, fake);
         clues = new ClueList(styles);
         Table middle = new Table();
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(item).growX().row();
         middle.add(clues).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
         middle(middle);
@@ -136,13 +132,6 @@ public final class ItemScreen extends ScreenFrame implements ItemDisplay, Screen
     public void busy(boolean busy, Object tapped) {
         look.setBusy(busy, look == tapped);
         up.setBusy(busy, false);
-    }
-
-    @Override
-    public void saveHealth(SaveHealth health) {
-        if (saveHealthChanged(health)) {
-            showSaveBanner(errorRow);
-        }
     }
 
     private DfLabel wrapped(Type type, Color color) {

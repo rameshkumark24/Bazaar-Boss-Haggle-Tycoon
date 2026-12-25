@@ -37,7 +37,7 @@ final class ResultCard {
         ModalCard card = step.deal() != null
                 ? Cards.deal(styles, step, () -> flow.next(next), () -> share(step))
                 : Cards.lesson(styles, step, () -> flow.next(next));
-        next = (GameButton) card.findActor(Cards.ACTION);
+        next = ModalCard.actionOf(card);
         share = (GameButton) card.findActor(Cards.SHARE);
         modals.show(card);
     }

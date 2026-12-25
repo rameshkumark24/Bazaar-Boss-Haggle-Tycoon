@@ -41,6 +41,8 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The save's problem the banner shows, or null while saving works. */
     private SaveProblem saveShown;
     private Banner saveBanner;
+    /** The banner's row in a {@link #column}, or null: the screen puts the banner in its middle itself. */
+    private Cell<Actor> bannerRow;
 
     protected ScreenFrame(Styles styles) {
         this.styles = styles;
@@ -58,6 +60,22 @@ public abstract class ScreenFrame extends WidgetGroup {
     /** The gear: Settings over this screen (F16 AC1). It rests with the screen's other controls. */
     protected final GameButton gear(Runnable onSettings) {
         return GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
+    }
+
+    /** The top bar most screens have: the button on the left (Pause, or the gear), the coin and the cash on the right. */
+    protected final Purse cashBar(GameButton left) {
+        Purse purse = new Purse(styles);
+        top.add(left).left();
+        top.add().expandX();
+        top.add(purse).right();
+        return purse;
+    }
+
+    /** A middle that runs down from its top, its first row kept for the save's error banner. Called before it's filled. */
+    protected final void column(Table middle) {
+        middle.top().left();
+        bannerRow = middle.add((Actor) null).growX();
+        middle.row();
     }
 
     /** What scrolls between the top bar (or the bar under it) and the panel. */
@@ -104,14 +122,24 @@ public abstract class ScreenFrame extends WidgetGroup {
         return saveBanner;
     }
 
-    /** The save's error banner in this row at the top of the middle, or, while saving works, no row at all. */
-    protected final void showSaveBanner(Cell<Actor> row) {
+    /**
+     * The save's health, after the writer's answer: its banner comes to a {@link #column}'s first row, or leaves it. A
+     * screen that lays its middle out another way, or has more to change, says so itself.
+     */
+    public void saveHealth(SaveHealth health) {
+        if (saveHealthChanged(health)) {
+            showSaveBanner();
+        }
+    }
+
+    /** The save's error banner in the {@link #column}'s first row, or, while saving works, no row at all. */
+    protected final void showSaveBanner() {
         if (saveBanner == null) {
-            row.clearActor();
-            row.padBottom(0);
+            bannerRow.clearActor();
+            bannerRow.padBottom(0);
         } else {
-            row.setActor(saveBanner);
-            row.padBottom(Space.BETWEEN);
+            bannerRow.setActor(saveBanner);
+            bannerRow.padBottom(Space.BETWEEN);
         }
         invalidateHierarchy();
     }

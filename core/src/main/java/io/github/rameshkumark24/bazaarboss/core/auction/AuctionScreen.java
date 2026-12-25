@@ -59,10 +59,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         this.modals = modals;
         this.onSettings = onSettings;
         pause = GameButton.icon(styles, Icons.PAUSE, Strings.text(UiLine.PAUSE)).onTap(flow::pause);
-        purse = new Purse(styles);
-        top.add(pause).left();
-        top.add().expandX();
-        top.add(purse).right();
+        purse = cashBar(pause);
         content = new AuctionMiddle(styles, platform);
         middle(content);
         panelLine = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
@@ -111,7 +108,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         purse.show(now.cash());
         if (now.result() != null) {
             if (card == null) {
-                showCard(AuctionCards.result(styles, now.result(), () -> flow.next(cardButton())));
+                showCard(AuctionCards.result(styles, now.result(), () -> flow.next(ModalCard.actionOf(card))));
             }
             applyControls();
             return;
@@ -151,7 +148,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         leaveUp = asking;
         if (asking) {
             showCard(AuctionCards.leave(styles, step.auction().special(),
-                    () -> flow.leave(cardButton()), flow::stay));
+                    () -> flow.leave(ModalCard.actionOf(card)), flow::stay));
         } else {
             hideCard();
         }
@@ -165,10 +162,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         }
         leave.setBusy(busy, leave == tapped);
         pause.setBusy(busy, pause == tapped);
-        GameButton action = cardButton();
-        if (action != null) {
-            action.setBusy(busy, action == tapped);
-        }
+        ModalCard.setBusy(card, busy, tapped);
     }
 
     @Override
@@ -255,9 +249,5 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     /** Whether the router shows this screen: it takes the ones under the top off the stage. */
     private boolean onTop() {
         return getParent() != null;
-    }
-
-    private GameButton cardButton() {
-        return card == null ? null : (GameButton) card.findActor(AuctionCards.ACTION);
     }
 }

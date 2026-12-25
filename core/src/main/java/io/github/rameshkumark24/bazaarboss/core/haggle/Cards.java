@@ -24,8 +24,6 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
  */
 final class Cards {
 
-    /** The name of each card's action button, so the screen can show it busy while its commit runs. */
-    static final String ACTION = "action";
     /** The name of the deal's Share button, which only a sale at a profit has (F12). */
     static final String SHARE = "share";
 
@@ -185,7 +183,7 @@ final class Cards {
     private static ModalCard finish(Styles styles, ModalCard card, String actionId, Runnable action) {
         GameButton button = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(actionId))
                 .onTap(action);
-        button.setName(ACTION);
+        button.setName(ModalCard.ACTION);
         return card.action(button).onBack(action).done();
     }
 }
