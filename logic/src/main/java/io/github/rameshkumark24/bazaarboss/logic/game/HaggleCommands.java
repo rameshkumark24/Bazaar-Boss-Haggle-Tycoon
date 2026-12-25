@@ -47,22 +47,18 @@ public final class HaggleCommands {
 
     /** The player offers the slider's price (F2). */
     public Outcome<HaggleStep> offer(TurnRef turn, long rupees) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
-        }
-        Haggle haggle = game.state().day().haggle();
-        return haggle == null ? Outcome.<HaggleStep>rejected(Rejected.NOT_AVAILABLE) : offerNow(haggle, rupees);
+        Rejected notNow = refuseInHaggle(turn);
+        return notNow != null ? Outcome.<HaggleStep>rejected(notNow)
+                : offerNow(game.state().day().haggle(), rupees);
     }
 
     /** A quick chip: its offer at once, with no second tap (F2 AC10), at the price it shows. */
     public Outcome<HaggleStep> quick(TurnRef turn, HaggleView.Quick chip) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected notNow = refuseInHaggle(turn);
+        if (notNow != null) {
+            return Outcome.rejected(notNow);
         }
         Haggle haggle = game.state().day().haggle();
-        if (haggle == null) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
-        }
         Side side = Side.of(game.state().day().visit(haggle.visitId()).direction());
         Check.arg(QuickButtons.isChip(side, chip.percent()), "there's no " + chip.percent() + "% chip");
         return offerNow(haggle, QuickButtons.priceFor(side, chip.percent(), haggle.tablePrice(), game.pack().steps()));
@@ -70,13 +66,11 @@ public final class HaggleCommands {
 
     /** The player takes the price on the table. */
     public Outcome<HaggleStep> accept(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected notNow = refuseInHaggle(turn);
+        if (notNow != null) {
+            return Outcome.rejected(notNow);
         }
         Haggle haggle = game.state().day().haggle();
-        if (haggle == null) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
-        }
         Visit visit = game.state().day().visit(haggle.visitId());
         Rejected refused = refuseBuying(visit);
         if (refused == null) {
@@ -90,13 +84,11 @@ public final class HaggleCommands {
 
     /** "Last price?": the customer names a firm price, once per haggle (DR13; F2 AC6). */
     public Outcome<HaggleStep> askLastPrice(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected notNow = refuseInHaggle(turn);
+        if (notNow != null) {
+            return Outcome.rejected(notNow);
         }
         Haggle haggle = game.state().day().haggle();
-        if (haggle == null) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
-        }
         Rejected refused = HaggleRules.refuseLastPrice(haggle);
         if (refused != null) {
             return Outcome.rejected(refused);
@@ -110,13 +102,11 @@ public final class HaggleCommands {
      * otherwise it ends, with a Lesson.
      */
     public Outcome<HaggleStep> walkAway(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected notNow = refuseInHaggle(turn);
+        if (notNow != null) {
+            return Outcome.rejected(notNow);
         }
         Haggle haggle = game.state().day().haggle();
-        if (haggle == null) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
-        }
         Visit visit = game.state().day().visit(haggle.visitId());
         return settle(visit, HaggleRules.playerWalksAway(visit, haggle, personalityOf(visit), game.pack().steps(),
                 game.state().rng()));
@@ -128,13 +118,11 @@ public final class HaggleCommands {
      * (HE-12). With every clue found, there's nothing more to look at: {@link Rejected#NOT_AVAILABLE}.
      */
     public Outcome<HaggleStep> inspect(TurnRef turn) {
-        if (!game.isCurrent(turn)) {
-            return Outcome.rejected(Rejected.STALE_TURN);
+        Rejected notNow = refuseInHaggle(turn);
+        if (notNow != null) {
+            return Outcome.rejected(notNow);
         }
         Haggle haggle = game.state().day().haggle();
-        if (haggle == null) {
-            return Outcome.rejected(Rejected.NOT_AVAILABLE);
-        }
         Visit visit = game.state().day().visit(haggle.visitId());
         ItemDef item = game.steps().itemOf(visit);
         Long wanted = visit.wantsItemId();
@@ -187,6 +175,15 @@ public final class HaggleCommands {
         CustomerTypeDef type = pack.customerType(visit.customerTypeId());
         boolean loved = type.loves(game.steps().itemOf(visit).categoryId());
         return settle(visit, HaggleRules.respond(visit, haggle, personalityOf(visit), loved, pack.steps(), rupees));
+    }
+
+    /**
+     * Why a command given in a haggle can't run, or null when it can: the screen showed an older turn (IN-1), or no
+     * haggle is open. The stall's twin is {@link Game#refuseAtStall}.
+     */
+    private Rejected refuseInHaggle(TurnRef turn) {
+        return !game.isCurrent(turn) ? Rejected.STALE_TURN
+                : game.state().day().haggle() == null ? Rejected.NOT_AVAILABLE : null;
     }
 
     /** Buying needs room in the godown (HE-8): every price offered might be taken. */

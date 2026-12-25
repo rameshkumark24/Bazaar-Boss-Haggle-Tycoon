@@ -1,7 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.math.Vector2;
@@ -62,6 +65,23 @@ class ModalCardTest {
         ScrollPane lines = scrollOf(card);
         assertNotNull(lines);
         assertTrue(lines.getMaxY() > 0, "the rest is a scroll away");
+    }
+
+    /** The screen's other buttons rest while a step saves; the card's own says "Saving…" when it's the one tapped. */
+    @Test
+    void theCardsOwnButton_isBusyWithTheScreen_andNoCardIsNoTrouble() {
+        next.setName(ModalCard.ACTION);
+        ModalCard card = new ModalCard(styles, "x").action(next).done();
+
+        assertSame(next, ModalCard.actionOf(card));
+        ModalCard.setBusy(card, true, next);
+        assertTrue(next.isBusy());
+        ModalCard.setBusy(card, false, null);
+        assertFalse(next.isBusy());
+
+        assertNull(ModalCard.actionOf(null));
+        assertNull(ModalCard.actionOf(new ModalCard(styles, "x").done()));
+        ModalCard.setBusy(null, true, null);
     }
 
     @Test

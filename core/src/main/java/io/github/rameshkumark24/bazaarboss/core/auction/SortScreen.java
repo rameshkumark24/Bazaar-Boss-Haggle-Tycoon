@@ -2,7 +2,6 @@ package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
@@ -23,7 +22,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.RevealStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -42,7 +40,6 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
     private final ModalQueue modals;
     private final GameButton gear;
     private final Purse purse;
-    private final Cell<Actor> errorRow;
     private final Table places = new Table();
     private final Map<Long, LotTile> tiles = new LinkedHashMap<>();
     private final Table actions = new Table();
@@ -62,10 +59,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         this.platform = platform;
         this.modals = modals;
         gear = gear(onSettings);
-        purse = new Purse(styles);
-        top.add(gear).left();
-        top.add().expandX();
-        top.add(purse).right();
+        purse = cashBar(gear);
 
         DfLabel title = new DfLabel(styles, Strings.text(UiLine.SORT_TITLE), Type.TITLE, Palette.TEXT);
         title.setWrap(true, Align.left);
@@ -74,9 +68,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(places).growX();
         Table middle = new Table();
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(title).growX().left().row();
         middle.add(body).growX().left().padTop(Space.S4).row();
         middle.add(counter).growX().padTop(Space.S16).padBottom(Space.S16).row();
@@ -161,7 +153,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         }
         if (asking) {
             card = ScrapCard.of(styles, flow.markedItems(), step.scrapValueOf(flow.markedIds()),
-                    () -> flow.scrap(cardButton()), flow::cancelScrap);
+                    () -> flow.scrap(ModalCard.actionOf(card)), flow::cancelScrap);
             modals.show(card);
         } else {
             card = null;
@@ -177,17 +169,7 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         keepAll.setBusy(busy, keepAll == tapped);
         keepAllText.setBusy(busy, keepAllText == tapped);
         scrap.setBusy(busy, false);
-        GameButton action = cardButton();
-        if (action != null) {
-            action.setBusy(busy, action == tapped);
-        }
-    }
-
-    @Override
-    public void saveHealth(SaveHealth health) {
-        if (saveHealthChanged(health)) {
-            showSaveBanner(errorRow);
-        }
+        ModalCard.setBusy(card, busy, tapped);
     }
 
     /** The controls rest while the card is up, so one marigold button shows at a time (DESIGN §10, 3). */
@@ -200,9 +182,5 @@ public final class SortScreen extends ScreenFrame implements SortDisplay, Screen
         for (LotTile tile : tiles.values()) {
             tile.rest(resting);
         }
-    }
-
-    private GameButton cardButton() {
-        return card == null ? null : (GameButton) card.findActor(ScrapCard.ACTION);
     }
 }

@@ -64,10 +64,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.modals = modals;
 
         gear = gear(onSettings);
-        purse = new Purse(styles);
-        top.add(gear).left();
-        top.add().expandX();
-        top.add(purse).right();
+        purse = cashBar(gear);
         goal = new GoalBar(styles);
         underTop(goal);
 
@@ -145,10 +142,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         content.godownButton().setBusy(busy, false);
         content.helpButton().setBusy(busy, false);
         content.starterLotButton().setBusy(busy, false);
-        GameButton action = card == null ? null : (GameButton) card.findActor(LowCashCards.ACTION);
-        if (action != null) {
-            action.setBusy(busy, action == tapped);
-        }
+        ModalCard.setBusy(card, busy, tapped);
     }
 
     @Override

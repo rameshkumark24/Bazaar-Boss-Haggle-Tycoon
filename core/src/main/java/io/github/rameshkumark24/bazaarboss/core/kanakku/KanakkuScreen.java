@@ -2,7 +2,6 @@ package io.github.rameshkumark24.bazaarboss.core.kanakku;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
@@ -22,7 +21,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.DayStep;
-import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import io.github.rameshkumark24.bazaarboss.logic.player.TierUpView;
 
@@ -33,14 +31,10 @@ import io.github.rameshkumark24.bazaarboss.logic.player.TierUpView;
  * {@link KanakkuFlow} hands it and decides nothing.
  */
 public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, ScreenRouter.Screen {
-    /** The name of the card's button, so it can show busy while its step saves. */
-    private static final String ACTION = "action";
-
     private final KanakkuFlow flow;
     private final ModalQueue modals;
     private final GameButton gear;
     private final Purse purse;
-    private final Cell<Actor> errorRow;
     private final KanakkuMiddle day;
     private final DfLabel teaser;
     private final Table actions = new Table();
@@ -57,14 +51,9 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
         this.flow = flow;
         this.modals = modals;
         gear = gear(onSettings);
-        purse = new Purse(styles);
-        top.add(gear).left();
-        top.add().expandX();
-        top.add(purse).right();
+        purse = cashBar(gear);
         Table middle = new Table();
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(new Scenery.Awning(styles)).growX().row();
         day = new KanakkuMiddle(styles, platform);
         middle.add(day).growX().row();
@@ -139,17 +128,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
         next.setBusy(busy, next == tapped);
         later.setBusy(busy, later == tapped);
         upgrade.setBusy(busy, upgrade == tapped);
-        GameButton action = cardButton();
-        if (action != null) {
-            action.setBusy(busy, action == tapped);
-        }
-    }
-
-    @Override
-    public void saveHealth(SaveHealth health) {
-        if (saveHealthChanged(health)) {
-            showSaveBanner(errorRow);
-        }
+        ModalCard.setBusy(card, busy, tapped);
     }
 
     /**
@@ -166,7 +145,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
                     Type.BODY, Palette.TEXT);
         }
         GameButton action = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE));
-        action.setName(ACTION);
+        action.setName(ModalCard.ACTION);
         action.onTap(() -> flow.dismissTierUp(action));
         return made.action(action).onBack(() -> flow.dismissTierUp(action)).done();
     }
@@ -178,9 +157,5 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
         next.setDisabled(resting);
         later.setDisabled(resting);
         upgrade.setDisabled(resting);
-    }
-
-    private GameButton cardButton() {
-        return card == null ? null : (GameButton) card.findActor(ACTION);
     }
 }

@@ -20,9 +20,6 @@ import java.util.List;
  */
 public final class ScrapCard {
 
-    /** The name of its Scrap button, so the screen can show it busy while the scrap saves. */
-    public static final String ACTION = "action";
-
     private ScrapCard() {
     }
 
@@ -49,7 +46,7 @@ public final class ScrapCard {
         card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CANCEL)).onTap(onCancel));
         GameButton scrap = GameButton.labelled(styles, GameButton.Kind.PRIMARY,
                 Strings.text(count == 1 ? UiLine.SCRAP_ITEM : UiLine.SCRAP_ITEMS)).onTap(onScrap);
-        scrap.setName(ACTION);
+        scrap.setName(ModalCard.ACTION);
         return card.action(scrap).onBack(onCancel).done();
     }
 }

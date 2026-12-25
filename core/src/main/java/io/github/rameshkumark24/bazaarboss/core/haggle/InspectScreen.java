@@ -46,7 +46,6 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
     private final GameButton up;
     private final Table middle = new Table();
-    private final Cell<Actor> errorRow;
     private final ItemPicture picture;
     private final DfLabel name;
     private final DfLabel condition;
@@ -87,9 +86,7 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
         // The price on the table shows here too, as on the haggle: what the look is for (DESIGN §0, §10 Q15).
         item = new GoodsRow(picture, named, new PriceTag(styles), null, name, condition, fake);
 
-        middle.top().left();
-        errorRow = middle.add((Actor) null).growX();
-        middle.row();
+        column(middle);
         middle.add(item).growX().row();
         clues = new ClueList(styles);
         middle.add(clues).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
@@ -188,11 +185,10 @@ public final class InspectScreen extends ScreenFrame implements HaggleDisplay, S
 
     @Override
     public void saveHealth(SaveHealth health) {
-        if (!saveHealthChanged(health)) {
-            return;
+        if (saveHealthChanged(health)) {
+            showSaveBanner();
+            pauseCard.saveChanged(view, saved());
         }
-        showSaveBanner(errorRow);
-        pauseCard.saveChanged(view, saved());
     }
 
     /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */
