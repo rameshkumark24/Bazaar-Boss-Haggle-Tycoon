@@ -57,7 +57,8 @@ class CuesInPlayTest {
     @Test
     void walkingAway_isHeard_notFelt() {
         app.holding(Saves.firstHaggle()).launch();
-        while (app.flows().haggle.shown().haggle() != null) {
+        for (int i = 0; app.flows().haggle.shown().haggle() != null; i++) {
+            goesOn(i);
             app.flows().haggle.walkAway(null);
             app.settle();
         }
@@ -87,7 +88,8 @@ class CuesInPlayTest {
         app.settle();
         long price = 0;
         int bids = 0;
-        while (app.flows().auction.shown().result() == null) {
+        for (int i = 0; app.flows().auction.shown().result() == null; i++) {
+            goesOn(i);
             app.flows().auction.frame(0.1f);
             app.settle();
             AuctionView now = app.flows().auction.shown().auction();
@@ -108,7 +110,8 @@ class CuesInPlayTest {
         app.holding(Saves.bidding()).launch();
         app.flows().auction.resume();
         app.settle();
-        while (app.flows().auction.shown().result() == null) {
+        for (int i = 0; app.flows().auction.shown().result() == null; i++) {
+            goesOn(i);
             app.flows().auction.bid(0, null);
             app.settle();
             app.flows().auction.frame(0.1f);
@@ -183,6 +186,11 @@ class CuesInPlayTest {
             app.settle();
             assertHeard(NO_PULSE);
         }
+    }
+
+    /** A haggle or an auction that never ends is a failure, not a build that hangs. */
+    private static void goesOn(int steps) {
+        assertTrue(steps < 5_000, "it never ended");
     }
 
     private void assertHeard(List<Integer> pulses, SoundId... sounds) {

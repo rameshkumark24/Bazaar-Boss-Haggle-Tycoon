@@ -3064,6 +3064,8 @@ Started 2026-12-25 on `phase-23-sound-back-resume`, cut from `main` at `1c99070`
 - **DONE WHEN 5, in part:** F15 AC1, a haggle with an offer made, force-stopped, in both modes: the same customer, item, offers, mood and patience, and the save byte for byte (`shots/p23-ac1-*`). F15 AC6: the stall's Leave card in the back shots. F14 AC1: the voice picker's Mute sounds. F14 AC3: item 4. **Left: F14 AC2 and AC4, which need the sounds.**
 - **Seen on the way, as designed:** just after a cold launch the faces come a moment later than the screen, because they're drawn off the frame (Phase 11). On this emulator it's 1–2 s.
 
+**A test that hung a push, fixed (2026-12-25):** the test phone (`RecordingPlatform`) kept what's posted in a queue that two threads mustn't share, and the save writer and the art worker both post. Now and then an answer from the writer was lost, and `CuesInPlayTest` waited for it for ever. Two threads posting at once lost one in 15 of 20,000 rounds before the fix, and in none after it. The game was never affected: it posts through libGDX, which locks. The test's loops now give up and fail.
+
 **Found, not fixed (K36):** a kill while the game is still loading counts as a crash in the save.
 
 ## Phase 23a — Small screens, XL text, animations off
