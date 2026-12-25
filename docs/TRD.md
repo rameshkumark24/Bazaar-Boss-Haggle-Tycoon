@@ -6,7 +6,7 @@
 > - Every choice traces to the PRD — features **F#**, rules **DR#**, compliance **CR#**, open questions **Q#** — or to IDEA.md → Hardening (**H#-#**).
 > - **[T#]** marks a source opened on 2026-11-24 (§Sources). "From memory" marks a number nobody checked today. **[A]** marks an assumption or estimate — a guess, said out loud.
 >
-> **Status (2026-12-23; *rewritten by doc check 9: it said no game feature was built*):**
+> **Status (2026-12-24):**
 > - **The game is being built,** phase by phase; [BUILD-PLAN.md](BUILD-PLAN.md) → CURRENT STATE says what's done. The commands are in `CLAUDE.md`.
 > - A row that isn't built yet says so, or names the phase that builds it.
 > - Nothing in this file costs money.
@@ -68,7 +68,7 @@ Every later choice cites these. The user numbers come from the Business verdict 
 **App download** [A — measured with Play Console's size report at M0]
 - The libGDX native library is ≈ 70–85 KB per CPU type, compressed [T29], and Play delivers one CPU type per phone.
 - Fonts and icons baked to images ≈ 0.53 MB: four distance-field atlases, the three faces and the icons, measured in Phase 6 (TD-36). Sound effects ≈ 0.4 MB. Content and strings ≈ 0.5 MB. Code and AndroidX ≈ 2–4 MB.
-- **Estimate: 5–10 MB**, against PRD F20's budget of about 50 MB.
+- **Estimate: 5–10 MB**, against PRD F20's budget of about 50 MB. **As built (Phase 22): the signed release APK, with all four CPU types, is 1.8 MB** (1,815,477 bytes), since R8 strips the code nothing uses. The sounds (Phase 23) are still to come (*doc check 10*).
 
 ### 0.4 Speed
 
@@ -149,7 +149,7 @@ Every row costs **₹0 at 1,000 players**: nothing here charges per player.
 | SDK levels | **compileSdk 36 · targetSdk 36 · minSdk 24** | target: Play's requirement [T10], CR9. min: PRD F20 (Android 7.0); also exactly what the ads SDK needs from 25.5.0 [T17]; liftoff's default is 21 [T3] | — |
 | UI | scene2d.ui (part of libGDX), with **styles built in code** — no Skin JSON | Skin JSON is loaded by reflection, which release-build code shrinking can break. Building in code also matches D2 | — |
 | Art | Shapes drawn in code on the CPU (`core.art`), every edge a one-pixel ramp, at the screen's density, then kept as textures (TD-40). Faces and items come from "kits"; each customer is drawn once, when they arrive | IDEA D2; F20 (smooth on 2–3 GB phones) | — |
-| Fonts and icons | **Roboto** 400/500 (Android's own face) for the UI, and **Rozha One** for what characters say. Both are SIL OFL, from Google Fonts. They're baked at build time into distance-field atlases, one per face, which draw every size of DESIGN.md's type scale at every text-size step (S, M, L, XL) and density (TD-36). **The files are pinned** (Phase 3): Roboto 400 and 500 as the static files the Google Fonts API serves (v51), and Rozha One from `github.com/google/fonts`. They live in `content/fonts/` with their licences, `content/fonts/SHA256SUMS` pins them, and the baker refuses a font that doesn't match its pin (Phase 6).<br>**The character set:** Latin, ₹, curly quotes, …, the en dash and the minus sign.<br>**Material Symbols** (Apache-2.0): only the glyphs we use (pause, add, remove, the coin, info, error), through the same distance-field baker (LLD U20).<br>**Replaces Noto Sans** (TD-26) | DESIGN.md §2.2, §2.5; L-11 (no FreeType at runtime); F13 AC3; CR6 | — |
+| Fonts and icons | **Roboto** 400/500 (Android's own face) for the UI, and **Rozha One** for what characters say. Both are SIL OFL, from Google Fonts. They're baked at build time into distance-field atlases, one per face, which draw every size of DESIGN.md's type scale at every text-size step (S, M, L, XL) and density (TD-36). **The files are pinned** (Phase 3): Roboto 400 and 500 as the static files the Google Fonts API serves (v51), and Rozha One from `github.com/google/fonts`. They live in `content/fonts/` with their licences, `content/fonts/SHA256SUMS` pins them, and the baker refuses a font that doesn't match its pin (Phase 6).<br>**The character set:** Latin, ₹, curly quotes, …, the en dash and the minus sign.<br>**Material Symbols** (Apache-2.0): only the glyphs we use (pause, add, remove, the coin, info, error, the back arrow and the gear; DESIGN §2.5 has the list), through the same distance-field baker (LLD U20).<br>**Replaces Noto Sans** (TD-26) | DESIGN.md §2.2, §2.5; L-11 (no FreeType at runtime); F13 AC3; CR6 | — |
 | Sound | Sound effects made with jsfxr (the owner's own) or CC0, as OGG, played by libGDX `Sound` | F14, CR6 | — |
 | Content | CSV and JSON in git → a build-time validator → JSON assets (§4.4) | IDEA D3; F13 AC1; DR24 | — |
 | Android library | **AndroidX Core 1.17.0** — libGDX's Android backend already brings it in (verified 2026-11-24). The game uses its FileProvider (*Phase 21*), so `android/build.gradle` names it at the version libGDX brings; nothing new ships. It adds one app-private permission (TD-24) | F12, F18 — sharing without any storage permission | Apache-2.0 |
@@ -405,7 +405,7 @@ sequenceDiagram
 |---|---|---|
 | Writing the save file | The SaveWriter thread: a single thread, so commits stay in order | File writes and fsync must never block a frame (F20) |
 | Rotating the backups (at each day end, and after a load that found something new) | The SaveWriter thread | Day-level checkpoints are what PRD F15 AC3 restores from |
-| Cleaning the share cache | At launch, on the SaveWriter thread | Temporary files never pile up |
+| Cleaning the share cache | At launch, on the art worker (*Phase 21, `core.share.Sharing`; doc check 10: it said the SaveWriter thread*) | Temporary files never pile up |
 | Drawing a customer's five faces as they arrive (*Phase 11*), and an item the first time a screen shows it (*Phase 15*) | The art worker, one daemon thread (`core.ui.style.ArtWorker`, for `FaceTextures` and `ItemTextures`); the textures are made on the render thread | A face costs 8–33 ms on `LowEnd_A9`: drawn mid-haggle, it would drop frames (§4.10). An item at 72 dp is about half a face's pixels |
 | Sharing a deal (*Phase 21*) | The art worker draws the item and writes the PNG; the render thread draws the card once, off screen | On this PC the PNG takes 84–131 ms and the card 31–45 ms (240 ms the first time). From the tap to the share sheet: 0.4 s on `Medium_Phone_API_36.1` |
 | The Auto Backup to Drive | **Android itself:** every 24+ hours, when the phone is idle, on Wi-Fi (unless the player opted otherwise) [T12] | It's Android's job; we only supply the rules (§4.11) |
@@ -649,12 +649,12 @@ A rule is enforced by the types here: `HaggleView` has no walk-away field, so a 
 
 | Command | Request | Result (the view) |
 |---|---|---|
-| `NewGame` | `voice` | `StallView` |
-| `StartDay` | — | `MorningView` {auctionAvailable bool, specialId?, welcomeBackLot bool, teaserLineId?} |
-| `OpenAuction` / `SkipAuction` | — | `PeekView` {visible: [{itemDefId, condition}], rivals: [{rivalDefId}], peekRemainingMs} / `MorningView` |
+| `NewGame` | — | The `Game`, with its first haggle open. *As built (Phase 22; doc check 10):* it takes no voice, which is a setting (§4.6), and it's made only once a voice is tapped |
+| `StartDay` | — | `StallStep`, in its morning (*built as `startNextDay`, below; no `MorningView` was*) |
+| `OpenAuction` / `SkipAuction` | — | `PeekView` {visible: [{itemDefId, condition}], rivals: [{rivalDefId}], peekRemainingMs} / none: opening the stall skips it |
 | `PlaceBid` | `rupees` long | `AuctionView` {currentBid, leader, countdownMs, minNextBid, maxAffordable} or `Rejected` {reason: over_cash / too_low / leading / godown_full} |
 | `AuctionTick` | `elapsedMs` long (monotonic; at most 100 per tick, so a stalled frame slows the auction instead of skipping it) | `AuctionView` or `AuctionResult` {winner, price, rivalEstimates: [{rivalDefId, estimate}]} |
-| `LeaveAuction` | — | `MorningView` (nothing paid — DR18) |
+| `LeaveAuction` | — | `StallStep` (nothing paid — DR18) |
 | `RevealNext` / `RevealAll` / `DecideSort` | — / — / `scrapIds`: the lot's items marked to scrap, none to keep them all | `RevealStep` {turn, cash, lotSize, items: [`OwnedItemView`]} for the first two; the `StallStep` for the last (*as built in Phase 18*: `OwnedItemView` {id, itemDefId, artKit, categoryId, condition, knownFake, paid, scrapValue, onDisplay, reserved}) |
 | `Inspect` | Mid-haggle (Phase 15): the item on the table, the seller's when buying and the player's own when selling. From the godown or the Sort list: `itemId`, free (Phase 18), giving an `ItemStep` {item, inspect, marketPrice} | One clue more, for a point of patience mid-haggle (Q4): the `HaggleView` again, its `inspect` {itemDefId, artKit, condition, rows: [{kind, lineId (only once found), givesAway}], knownFake, patienceCost}, and `lookEndsHaggle`, whether the next look takes the last point (*Phase 15a*). Or `WalkedAway` {lessonLineId} when the look took the last point (HE-12). `Rejected` {not_available} when every clue is found |
 | `ServeVisit` | `visitId` | `HaggleView` {visitId, customerTypeId, direction, itemDefId, condition, priceOnTable, faceMood int, moodWordId, patience, patienceMax, offers: [{by, price, reasonId}], lastPriceAvailable bool, maxAffordable long, artKit, knownFake bool, inspectAvailable bool} (a found-out fake shows its scrap value as its market price; Phase 15) |
@@ -666,7 +666,7 @@ A rule is enforced by the types here: `HaggleView` has no walk-away field, so a 
 | `Scrap` | `itemIds` list, all of them or none: one a buyer has asked for refuses the tap | `StallStep` (*Phase 18*) |
 | `TakeLoan` / `CheapSellerDay` | — | `StallStep`, with `loanLeft()`, and `lowCash()` while the player is still broke (*Phase 20*) |
 | `EndDay` | — | `KanakkuView` {bestToday?, profitToday long, reputation, deals: [{itemDefId, price, profit?}], bestEver?, teaserLineId, upgradeAvailable bool}. *Not a command of its own, as built (Phase 19):* the day ends inside the stall's Continue or "Close for the day" |
-| `Upgrade` | — | `TierUpView` {fromTierId, toTierId} |
+| `Upgrade` | — | `DayStep`, with the owed `TierUpView` {slotsBefore, slotsNow} (*Phase 19*) |
 | `ClaimSpecial` | — | *As built (Phase 20a)*, in `game.ComeBackCommands`: `meetVisitor` → `StallStep`, with the haggle open; `openLot` → `AuctionStep` |
 | `TakeStarterLot` / `PutOffStarterLot` | — | `StallStep` (*Phase 20a*; DR28). `Rejected` {over_cash / godown_full} for the first |
 | — (`noteDay`) | the `Clock` | Nothing, and no commit: at launch, on coming back on screen (LC-7) and as an in-game day starts (*Phase 20a*). The next commit writes it |

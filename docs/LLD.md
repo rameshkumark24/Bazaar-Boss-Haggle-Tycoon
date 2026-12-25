@@ -99,8 +99,8 @@ c:\Bazaar Boss Haggle Tycoon\
 │  │                     the stock (Phase 15, 18): StockCommands · GodownStep · ItemStep · the day's end (Phase 19): DayCommands · DayStep · low cash (Phase 20): PlayerCommands (*these four named by doc check 9*)
 │  │                     coming back (Phase 20a): ComeBackCommands (the phone's day, Today's special, the welcome-back lot) · Regulars (who comes back, their first line, every customer's face)
 │  │                     the habits and the lab (Phase 11): Habit · Habits · HabitTable · HabitMatch · HaggleLab · Replay
-│  ├─ persist/           SaveFormat · SaveCodec · SaveLoader · SaveFiles · LoadOutcome · Invariants · Repairs · ContentPackReader
-│  │  └─ migrate/        V1ToV2 … one class per step; released steps are never edited
+│  ├─ persist/           SaveFormat · SaveCodec, over StateWriter and StateReader (the save's keys, written and read) · SaveLoader · SaveFiles · LoadOutcome · Invariants · Repairs · ContentPackReader · JsonFields
+│  │  └─ migrate/        V1ToV2 … one class per step; released steps are never edited (*none yet: format 1 until Phase 30*)
 │  ├─ shop/              (purchases) Catalogue · Entitlements · BillingPort
 │  └─ ads/               (M4) AdGate · AdCap · RewardNonce · Consent · AdPort
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
@@ -119,7 +119,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │                        haggle/: HaggleScreen · HaggleMiddle · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle) · PauseCard (Phase 15a) and ResultCard (Phase 21: the deal's or Lesson's card and its two buttons), both out of HaggleScreen
 │                        kanakku/ (Phase 19): KanakkuScreen (the teaser and the buttons in its panel, and the tier-up card) · KanakkuMiddle (the day, in `KanakkuView.PARTS`' order) · KanakkuDisplay · KanakkuFlow, the upgrade, its card and Continue
 │                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · SlotTile · LowCashCards (Phase 20: the ways out and the loan's terms) · SpecialRow and StarterLotCard (Phase 20a) · StallCardFlow (Phase 20b, out of StallFlow: which card is up, and the cards' taps) · StallCards (Phase 20b, out of StallScreen: the card for each) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
-├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · CrashHandler · res/xml/ (share_paths · data_extraction_rules · backup_rules)
+├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · res/xml/ (share_paths; from Phase 25 data_extraction_rules and backup_rules) · CrashHandler (Phase 25)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
 ├─ site/                 the waitlist page (not the app)
@@ -368,8 +368,7 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    shareText(String text, Runnable failed);
     File    cacheDir();                             // the app's cache: the deal cards in share/, the one folder the FileProvider exposes (Phase 21)
     void    composeEmail(String to, String subject, String body, Runnable noApp);   // HO-1; as built (Phase 13): ACTION_SENDTO, and noApp runs on the render thread when no email app takes it, so the game shows the address
-    HandOff openUrl(String https);
-    HandOff openStoreListing();
+    void    openUrl(String url, Runnable noBrowser);   // the policy, the terms and the Play listing (market://, then https); noBrowser runs on the render thread when nothing takes it
     AppVersions versions();
     Insets  safeInsets();                           // the system bars and the cutout, from the view's WindowInsets; never libGDX's (DV-3, U2)
     void    catchBack(boolean on, Runnable onBack); // Android 13+: android's own OnBackInvokedCallback, posted with postRunnable; below 13, setCatchKey (U1, TD-35)
@@ -383,7 +382,8 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    post(Runnable task);                    // runs on this game's render thread through its own activity, never Gdx.app, which a duplicate launcher repoints (LC-1)
     boolean talkBackOn();
     float   animatorScale();                        // "Remove animations" (DV-8)
-}   // HandOff: OPENED or NO_APP. On NO_APP the caller shows the address or URL instead (F16, F19 AC5).
+}   // A hand-off nothing takes runs its Runnable, and the caller shows the address or URL instead (F16, F19 AC5). The planned HandOff result was never built (doc check 10).
+    // Still to come: talkBackOn, animatorScale, Haptics and Sfx (Phase 23); CrashNotes (Phase 25).
 public interface Haptics  { void pulse(int ms); }   // the caller checks the Vibration setting
 public interface Sfx      { void play(SoundId id); void setMuted(boolean muted); }
 public interface SettingsStore { Settings load(); void save(Settings settings); }
@@ -484,7 +484,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | The save is from a newer build | `LoadOutcome` NEWER_SAVE | `SaveLoader` | The block card: Update on Play, or Write to us (SV-7) | Launch |
 | The last launch died while loading | The loading marker (SV-6) | `SaveLoader`, reading it through `SaveFiles.interruptedLoad` (`core.persist.FileSaveFiles` writes and clears it) | The restored-backup card | Launch |
 | The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.persist.SeenSaveMarker`, routed by `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
-| No app takes a hand-off | `HandOff.NO_APP` | `PlatformServices` | "Couldn't share", or the address or URL to use instead | The card that asked |
+| No app takes a hand-off | The hand-off's own `Runnable` (`noBrowser`, `noApp`, `failed`) | `PlatformServices` | "Couldn't share", or the address or URL to use instead | The card that asked |
 | A line is missing in a voice (debug builds; release builds can't) | The English line | `core.text.Strings` | The English line | In place |
 | *Purchases:* Play unreachable, cancelled, pending, refunded | `BillingStatus` | `BillingPort` | "Can't reach Google Play" · nothing · "Payment pending" · re-locked at launch | Shop |
 | *Ads:* no ad | `AdLoadResult` NO_FILL | `AdPort` | "No ad right now" | The offer |
@@ -543,6 +543,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 
 **The rule: look in shared code first, and extract on the third copy, not the first.**
 - The first two copies stay where they are, each with a comment naming the other. The third copy gets extracted.
+- **What doesn't count as a copy** (*doc check 10*): the views' and steps' fields and getters (`itemDefId`, `artKit`, `cash`…). Java 8 has no records, and each view says for itself what its screen may show.
 - **The exception:** the components and the styles exist from slice 1, because DESIGN defines them before any screen does (13 then; the 14th, the item drawing, came with the item kit in Phase 15).
 - **No `utils` or `helpers` package.** A shared thing is named for what it holds.
 
