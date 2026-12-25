@@ -1,0 +1,204 @@
+package io.github.rameshkumark24.bazaarboss.core.app;
+
+import com.badlogic.gdx.Files;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.EventListener;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
+import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
+import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
+import io.github.rameshkumark24.bazaarboss.core.persist.TestWriters;
+import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
+import io.github.rameshkumark24.bazaarboss.core.share.PlainSharing;
+import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
+import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
+import io.github.rameshkumark24.bazaarboss.core.testing.MapPreferences;
+import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
+import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
+import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Proxy;
+
+/**
+ * The app as a launch makes it, on the JVM: the real launch, flows, screens, router and cards, over real save files,
+ * with nothing drawn. So a test can press back on a screen, or kill the game there, and see where the player lands
+ * (APP-FLOW §1.3, §1.7). What a screen looks like still takes the emulator (LLD §7.6).
+ */
+final class WholeApp implements AutoCloseable {
+
+    private final FakeGl gl = new FakeGl();
+    private final Files filesBefore = Gdx.files;
+    private final RecordingPlatform phone;
+    private final SaveWriter writer;
+    private final Styles styles;
+    private MapPreferences preferences = new MapPreferences();
+    private PlayerSettings settings;
+    private Launch launch;
+    private Screens screens;
+    private Group layers;
+
+    /** @param folder this phone's files */
+    WholeApp(File folder) {
+        try {
+            styles = FakeGl.styles(folder);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        File assets = new File(System.getProperty("repo.root"), "assets");
+        Gdx.files = (Files) Proxy.newProxyInstance(Files.class.getClassLoader(), new Class<?>[] {Files.class},
+                (proxy, method, args) -> new FileHandle(new File(assets, (String) args[0])));
+        phone = new RecordingPlatform(folder);
+        writer = TestWriters.on(phone);
+    }
+
+    /** This save on the phone before it launches, in place of the one there. */
+    WholeApp holding(byte[] save) {
+        settle();
+        File file = new File(phone.filesDir(), "save/game.json");
+        try {
+            java.nio.file.Files.createDirectories(file.toPath().getParent());
+            java.nio.file.Files.write(file.toPath(), save);
+            // This install's own save: without the marker, the launch would take it for a restored one.
+            new SeenSaveMarker(phone.noBackupDir()).write();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return this;
+    }
+
+    /** A launch, from what the phone's files hold: the game before it, if any, was killed where it stood. */
+    WholeApp launch() {
+        settle();
+        preferences = preferences.afterARestart();
+        settings = new PlayerSettings(new PreferencesSettings(preferences), Strings::load);
+        launch = new Launch(phone, writer, Clocks.SLICE_DAY);
+        launch.load();
+        launch.firstFrameDrawn();
+        screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0), null);
+        rebuild();
+        return this;
+    }
+
+    /** Every screen made again, as after a new text size (DV-7). */
+    void rebuild() {
+        layers = new Group();
+        new Stage(new ScreenViewport(), FakeGl.batch(() -> { })).addActor(layers);
+        screens.build(styles, layers);
+    }
+
+    /** Back, once: as the key or the gesture brings it. */
+    void back() {
+        screens.back();
+        settle();
+    }
+
+    /** What's queued reaches the disk, and the flows hear of it, until nothing more comes of it. */
+    void settle() {
+        for (int i = 0; i < 3; i++) {
+            if (!writer.awaitIdle(BazaarBossGame.DRAIN_MS)) {
+                throw new AssertionError("the writer never finished");
+            }
+            phone.frame();
+        }
+    }
+
+    Flows flows() {
+        return launch.flows();
+    }
+
+    RecordingPlatform phone() {
+        return phone;
+    }
+
+    PlayerSettings settings() {
+        return settings;
+    }
+
+    int exits() {
+        return gl.exits();
+    }
+
+    /** The screen the player sees, under any card. */
+    ScreenRouter.Kind top() {
+        return ((ScreenRouter.Screen) ((Group) layers.getChild(0)).getChild(0)).kind();
+    }
+
+    boolean cardUp() {
+        return cards().isShowing();
+    }
+
+    /** Fails unless this line is on the card that's up. */
+    void says(String lineId) {
+        if (!cardUp() || saying(cards(), Strings.text(lineId)) == null) {
+            throw new AssertionError("no card says “" + Strings.text(lineId) + "” over " + top());
+        }
+    }
+
+    /**
+     * A tap on what says this, on the screen or on the card over it: a button, by its label or an icon's name, or a row
+     * or a tile, by any of its words.
+     */
+    void tap(String says) {
+        Actor found = saying(cardUp() ? cards() : layers, says);
+        while (found != null && !taps(found)) {
+            found = found.getParent();
+        }
+        if (found == null) {
+            throw new AssertionError("nothing to tap says “" + says + "” on " + top());
+        }
+        for (InputEvent.Type type : new InputEvent.Type[] {InputEvent.Type.touchDown, InputEvent.Type.touchUp}) {
+            InputEvent event = new InputEvent();
+            event.setType(type);
+            event.setTouchFocus(false);
+            found.fire(event);
+        }
+        settle();
+    }
+
+    private ModalLayer cards() {
+        return (ModalLayer) layers.getChild(1);
+    }
+
+    private static boolean taps(Actor actor) {
+        for (EventListener listener : actor.getListeners()) {
+            if (listener instanceof TapListener) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Actor saying(Actor in, String says) {
+        if (in instanceof GameButton ? ((GameButton) in).accessibleName().equals(says)
+                : in instanceof DfLabel && ((DfLabel) in).getText().toString().equals(says)) {
+            return in;
+        }
+        if (in instanceof Group) {
+            for (Actor child : ((Group) in).getChildren()) {
+                Actor found = saying(child, says);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void close() {
+        settle();
+        Gdx.files = filesBefore;
+        gl.close();
+    }
+}

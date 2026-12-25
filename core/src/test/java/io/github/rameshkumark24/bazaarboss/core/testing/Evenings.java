@@ -74,7 +74,8 @@ public final class Evenings {
         }
     }
 
-    private static byte[] withHeader(String json) {
+    /** This save's JSON as a whole document: the header a loader checks, then the JSON. */
+    static byte[] withHeader(String json) {
         byte[] body = json.getBytes(StandardCharsets.UTF_8);
         CRC32 crc = new CRC32();
         crc.update(body, 0, body.length);

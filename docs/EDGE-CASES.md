@@ -305,6 +305,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Phase 17:** the auction's result is owed too (`OwedResult.AUCTION`), in the morning only, and shows first after a restart, with every rival's estimate (DR19; `AuctionCommandsTest`).
 - **Phase 19, done:** the tier-up is owed (`OwedResult.TIER_UP`), in the evening only, at an open kanakku. Killed with the card up, it shows again after a relaunch; dismissed and killed again, it doesn't (`DayCommandsTest.theTierUpCard_isOwedAcrossARestart_once`, `KanakkuFlowTest`; by hand, `shots/p19-kill-1.png` to `-5.png`). The kanakku itself comes back too, until Continue.
 - **Phase 14:** the day ends only at Continue, once the day's last result is dismissed, so a result owed never crosses the day's end; the save refuses a result outside trading.
+- **Phase 23, done on every screen:** `RelaunchTest` kills the game at each place APP-FLOW §1.3 names, and an owed deal or Lesson shows over the stall (BUILD-PLAN K21).
 
 #### LC-4 · Start over races a queued save — 8 · v1 · 15
 - **Trigger:** Start over while the writer still holds a commit: the last action was a moment ago, or the phone is slow.

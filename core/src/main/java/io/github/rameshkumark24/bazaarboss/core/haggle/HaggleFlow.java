@@ -69,6 +69,11 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
         return shown != null;
     }
 
+    /** Whether a result is owed with no haggle to show behind it: the game was killed at it (LC-3; K21). */
+    public boolean owedResultOnly() {
+        return shown != null && shown.haggle() == null && lastHaggle == null;
+    }
+
     /** The stall served a customer: their haggle shows from its first round, with nothing left of the last. */
     public void begin() {
         paused = false;

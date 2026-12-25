@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
 import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
@@ -48,15 +49,21 @@ final class Launch {
     /** The restored backup's last write, and the last day played, as the cards say them (CL-3). */
     private String restoredTime = "";
     private String welcomeDate = "";
-    private final SystemClock clock = new SystemClock();
+    private final Clock clock;
     /** Null on the voice picker, and while a newer save blocks it. */
     private Game game;
     /** Whether the first frame has cleared the loading marker. */
     private boolean loadEnded;
 
     Launch(PlatformServices platform, SaveWriter writer) {
+        this(platform, writer, new SystemClock());
+    }
+
+    /** The same on this clock: a test's, which never moves. */
+    Launch(PlatformServices platform, SaveWriter writer, Clock clock) {
         this.platform = platform;
         this.writer = writer;
+        this.clock = clock;
     }
 
     /** The launch's load (TRD §4.10), after the writer has finished what an earlier game queued (LC-1, LC-2). */

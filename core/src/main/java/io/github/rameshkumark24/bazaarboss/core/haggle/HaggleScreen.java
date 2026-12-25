@@ -65,8 +65,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private final PauseCard pauseCard;
     private final ResultCard result;
     private HaggleView view;
-    /** Whether a haggle has been drawn: a result shown first, after a restart, has none behind it. */
-    private boolean haggleDrawn;
     /** The visit whose haggle is drawn: a new customer's starts at the top of the middle, with their face. */
     private long visitDrawn = Long.MIN_VALUE;
     private final Rectangle excluded = new Rectangle();
@@ -144,9 +142,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         } else {
             openResult(step);
         }
-        // Behind a result card is the haggle it ended; after a restart there is none, so nothing is drawn.
-        scroll.setVisible(haggleDrawn);
-        panel.setVisible(haggleDrawn);
         applyControls();
         invalidate();
     }
@@ -205,7 +200,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     }
 
     private void showHaggle(HaggleView haggle, long chosenOffer) {
-        haggleDrawn = true;
         if (haggle.visitId() != visitDrawn) {
             visitDrawn = haggle.visitId();
             scrollToTop();
