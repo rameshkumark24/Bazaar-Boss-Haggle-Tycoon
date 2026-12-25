@@ -3867,7 +3867,7 @@ PROGRESS:
 - **On the phone, for Phase 22a:** nothing new to see. Play a day as usual; anything that looks or behaves differently is a bug.
 - **To merge, in this order:** `doc-check-10`, then `phase-22a-refactor`, which was cut from it.
 - **Now:** Phase 23: sound, haptics, back and resume everywhere. **Two questions for the owner first:**
-  - Where the sounds come from: made with jsfxr, or CC0 packs. **Recommended: jsfxr**, whose sounds are ours, with no licence to credit; a CC0 pack only for one that sounds wrong, named with its source and size before it's downloaded.
+  - Where the sounds come from: CC0 packs, or made with jsfxr. **Recommended: Kenney's CC0 packs** (RESEARCH S44: no credit needed), since with jsfxr the owner makes each sound by hand. Kenney's site refuses automated reads (tried 2026-12-25), so the owner downloads the pack, and its size is still to be read there; the agent then picks the files and names each one.
   - Whether to split it: 23 for sound, vibration, back, resume and TalkBack; 23a for small screens, XL text and animations off. **Recommended: yes**, since its list has grown by about ten items.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
