@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles.LoadingMarker;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveFiles.Slot;
 import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
@@ -18,29 +19,32 @@ import java.util.Map;
 
 /**
  * The launch's load (TRD §4.10): the save, then {@code bak1}, then {@code bak2}. The loading marker names each
- * file before it's tried, and a launch that finds it starts after the file it names, which counts as failed
- * (SV-6). What can be fixed is repaired before the invariants are checked (SV-3). A newer file at any step
- * blocks, with nothing moved (SV-7). Files that failed go to {@code broken/} only once a later one loads, or
- * all have failed: kept for a report, never loaded again. An unreadable file becomes an outcome, never a crash. A
- * bug in the reader isn't caught here: it would otherwise pass for a damaged save, and a player's game would be
- * thrown away for it (LLD §4.2); the marker is what saves the next launch from it.
+ * file before it's tried. A launch that finds it follows one that died loading: it tries the save once more, and gives
+ * up on it the second time, or on a backup the first ({@link LoadingMarker}; SV-6, K36).
+ *
+ * <p>What can be fixed is repaired before the invariants are checked (SV-3). A newer file at any step blocks, with
+ * nothing moved (SV-7). Files that failed go to {@code broken/} only once a later one loads, or all have failed:
+ * kept for a report, never loaded again. An unreadable file becomes an outcome, never a crash. A bug in the reader
+ * isn't caught here: it would otherwise pass for a damaged save, and a player's game would be thrown away for it
+ * (LLD §4.2); the marker is what saves the launches after it.
  */
 public final class SaveLoader {
 
     private final SaveCodec codec = new SaveCodec();
 
     public LoadOutcome load(SaveFiles files, ContentPack pack, int thisVersionCode) {
-        Slot interrupted = files.interruptedLoad();
-        if (interrupted == null && !anyExists(files)) {
+        LoadingMarker died = files.interruptedLoad();
+        if (died == null && !anyExists(files)) {
             return LoadOutcome.firstLaunch();
         }
         List<Slot> failed = new ArrayList<>();
         Problems problems = new Problems();
         for (Slot slot : Slot.values()) {
-            if (interrupted != null && slot.ordinal() <= interrupted.ordinal()) {
+            boolean again = died != null && slot == died.slot() && died.deservesAnotherTry();
+            if (died != null && slot.ordinal() <= died.slot().ordinal() && !again) {
                 if (files.exists(slot)) {
                     failed.add(slot);
-                    problems.add(slot, slot == interrupted ? "the last launch died while loading it"
+                    problems.add(slot, slot == died.slot() ? "the last launch died while loading it"
                             : "failed before the last launch died");
                 }
                 continue;
@@ -49,7 +53,7 @@ public final class SaveLoader {
                 problems.add(slot, "missing");
                 continue;
             }
-            LoadOutcome attempt = attempt(files, slot, pack, thisVersionCode, problems);
+            LoadOutcome attempt = attempt(files, slot, again, pack, thisVersionCode, problems);
             if (attempt.kind() == LoadOutcome.Kind.NEWER_SAVE) {
                 return attempt;
             }
@@ -69,10 +73,10 @@ public final class SaveLoader {
     }
 
     /** One file: LOADED, REPAIRED, NEWER_SAVE or UNREADABLE, each with what it found. */
-    private LoadOutcome attempt(SaveFiles files, Slot slot, ContentPack pack, int thisVersionCode,
+    private LoadOutcome attempt(SaveFiles files, Slot slot, boolean again, ContentPack pack, int thisVersionCode,
             Problems problems) {
         try {
-            files.beginLoad(slot);
+            files.beginLoad(again ? LoadingMarker.secondTry() : LoadingMarker.first(slot));
         } catch (IOException e) {
             // A full disk mustn't stop the load: only SV-6's guard against a crash while loading is lost.
             problems.addNote("couldn't write the loading marker: " + e.getMessage());

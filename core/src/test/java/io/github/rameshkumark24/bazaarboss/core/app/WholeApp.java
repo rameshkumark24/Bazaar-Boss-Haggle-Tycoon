@@ -55,6 +55,8 @@ final class WholeApp implements AutoCloseable {
     /** What this phone's player has heard and felt since the launch, in order. */
     private final List<SoundId> heard = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
+    /** How many times whatever was playing was stopped. */
+    private int hushed;
 
     /** @param folder this phone's files */
     WholeApp(File folder) {
@@ -95,6 +97,7 @@ final class WholeApp implements AutoCloseable {
         launch.firstFrameDrawn();
         heard.clear();
         pulses.clear();
+        hushed = 0;
         screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0),
                 new Cues(settings, new Ears(), pulses::add), null);
         rebuild();
@@ -142,6 +145,10 @@ final class WholeApp implements AutoCloseable {
 
     List<Integer> pulses() {
         return pulses;
+    }
+
+    int hushed() {
+        return hushed;
     }
 
     int exits() {
@@ -214,7 +221,7 @@ final class WholeApp implements AutoCloseable {
         return null;
     }
 
-    /** Writes down every sound; no test here mutes one halfway. */
+    /** Writes down every sound, and each time they're all stopped. */
     private final class Ears implements Sfx {
         @Override
         public void play(SoundId sound) {
@@ -223,7 +230,7 @@ final class WholeApp implements AutoCloseable {
 
         @Override
         public void stopAll() {
-            // Nothing here plays on: CuesTest checks that muting asks for this.
+            hushed++;
         }
     }
 

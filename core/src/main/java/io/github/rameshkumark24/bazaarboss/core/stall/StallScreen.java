@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
+import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
@@ -13,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
+import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
@@ -25,7 +27,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import java.util.Objects;
 
 /**
- * The stall, home (APP-FLOW row 2; PRD F6; DESIGN, "The stall"): the top bar with the gear and the cash; the goal
+ * The stall, home (APP-FLOW row 2; PRD F6; DESIGN, "The stall"): the top bar with the gear, mute and the cash; the goal
  * bar; the middle ({@link StallMiddle}): any banner, the awning, the day and reputation, the counter with its
  * display slots, and while trading the customers waiting; then the bottom panel, by the day's phase: "Open the
  * stall", "Close for the day", or "Day N done" with "Start Day N+1"; the frame is {@link ScreenFrame}'s. It renders
@@ -35,10 +37,13 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     private final PlatformServices platform;
     private final StallFlow flow;
+    private final PlayerSettings settings;
     private final ModalQueue modals;
 
     private final Purse purse;
     private final GameButton gear;
+    /** Sound on or off (F14; Phase 23). It works even while a step saves: a mute is wanted now. */
+    private final GameButton mute;
     private final GoalBar goal;
     private final StallMiddle content;
     /** The morning's and the evening's one marigold button: "Open the stall", "Start Day N+1". */
@@ -57,14 +62,17 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     /** @param onSettings the gear: the app pushes Settings over the stall */
     public StallScreen(Styles styles, StallFlow flow, PlatformServices platform, ModalQueue modals,
-            Runnable onSettings) {
+            PlayerSettings settings, Runnable onSettings) {
         super(styles);
         this.platform = platform;
         this.flow = flow;
         this.modals = modals;
+        this.settings = settings;
 
         gear = gear(onSettings);
-        purse = cashBar(gear);
+        mute = GameButton.icon(styles, Icons.SOUND_ON, Strings.text(UiLine.MUTE)).onTap(this::toggleSound);
+        showSound();
+        purse = cashBar(gear, mute);
         goal = new GoalBar(styles);
         underTop(goal);
 
@@ -104,11 +112,22 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         return ScreenRouter.Kind.STALL;
     }
 
-    /** Back on top, the haggle or Settings gone: the stall as it stands. */
+    /** Back on top, the haggle or Settings gone: the stall as it stands, and the sound as Settings left it. */
     @Override
     public void shown() {
         card = null;
+        showSound();
         flow.attach(this);
+    }
+
+    private void toggleSound() {
+        settings.setSound(!settings.now().soundOn());
+        showSound();
+    }
+
+    private void showSound() {
+        boolean on = settings.now().soundOn();
+        mute.setIcon(on ? Icons.SOUND_ON : Icons.MUTED, Strings.text(on ? UiLine.MUTE : UiLine.UNMUTE));
     }
 
     @Override

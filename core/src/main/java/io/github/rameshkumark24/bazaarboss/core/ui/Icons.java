@@ -20,6 +20,10 @@ public final class Icons {
     public static final char BACK = '\uE5C4';
     /** {@code settings}: the stall's gear, to Settings (the owner's yes, 2026-12-14). */
     public static final char SETTINGS = '\uE8B8';
+    /** {@code volume_up}: the stall's mute button while there's sound (the owner's yes, 2026-12-25). */
+    public static final char SOUND_ON = '\uE050';
+    /** {@code volume_off}, filled: the same button once muted (DESIGN §2.5). */
+    public static final char MUTED = '\uE04F';
 
     private Icons() {
     }

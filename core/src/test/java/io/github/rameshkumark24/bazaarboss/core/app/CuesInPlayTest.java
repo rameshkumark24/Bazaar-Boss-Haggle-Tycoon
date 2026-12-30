@@ -175,6 +175,32 @@ class CuesInPlayTest {
         assertHeard(ONE_PULSE, SoundId.TIER_UP);
     }
 
+    /** The stall's own button (F6 AC1, F14 AC2): silent at once, still silent after a kill, and it says which it is. */
+    @Test
+    void theStallsMute_stays() {
+        app.holding(Saves.stall()).launch();
+        app.tap("Mute sounds");
+        assertEquals(1, app.hushed());
+        app.launch();
+        app.flows().stall.closeForTheDay(null);
+        app.settle();
+        assertHeard(NO_PULSE);
+        app.back();
+        app.tap("Turn sounds on");
+        assertTrue(app.settings().now().soundOn());
+        assertEquals(0, app.hushed());
+    }
+
+    @Test
+    void theStallsMute_showsWhatSettingsDid() {
+        app.holding(Saves.stall()).launch();
+        app.tap("Settings");
+        app.tap("Sound");
+        app.back();
+        app.tap("Turn sounds on");
+        assertTrue(app.settings().now().soundOn());
+    }
+
     /** What a launch or a new text size shows again already happened (LC-2, LC-3). */
     @Test
     void comingBack_isSilent() {

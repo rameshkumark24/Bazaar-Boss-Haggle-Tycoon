@@ -192,7 +192,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 - **Size:** 24 dp, centred in a 48 dp target.
 - **Colour:** `text` or `text-muted`. Never accent.
 - **Baked:** only the glyphs we use go into an atlas at build time (TRD TD-26), through the fonts' distance-field baker if LLD U20 confirms it (TD-36). No other icon set.
-- **The subset holds:** `pause`, `add`, `remove`, `currency_rupee_circle` (the coin), `info`, `error`, and from Phase 7 `arrow_back`, Settings' way back, top left (*the owner's yes, 2026-12-07*), and from Phase 14 `settings`, the stall's gear (*the owner's yes, 2026-12-14*; mute's `volume_up` and `volume_off` wait for the sound, Phase 23).
+- **The subset holds:** `pause`, `add`, `remove`, `currency_rupee_circle` (the coin), `info`, `error`, and from Phase 7 `arrow_back`, Settings' way back, top left (*the owner's yes, 2026-12-07*), and from Phase 14 `settings`, the stall's gear (*the owner's yes, 2026-12-14*; from Phase 23 `volume_up` and `volume_off`, the stall's mute, *the owner's yes, 2026-12-25*). `volume_off` is the one filled glyph, so it has its own file.
 
 ### 2.6 Large screens and landscape
 
@@ -239,7 +239,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 **Share my stats** (*Phase 21*; PRD F18): a row in Settings after the versions, "Your game numbers, as text". It opens a card with every line that would be sent, in `body`, scrolling at XL text; **Close** (text; back's choice) and **Share** (marigold). When nothing takes it: "Couldn’t share", "Nothing was sent. Your phone may have no app to share with."
 
 **The stall** (*Phase 14, 2026-12-15*; PRD F6; APP-FLOW row 2). Built from the components above and the scene; one new piece, the slot tile, is a secondary button's fill with two lines:
-- **Top bar:** the gear (an icon button, Settings) at the start, the coin and the cash at the end, as the haggle has Pause and the cash. **The goal bar** under it.
+- **Top bar:** the gear (an icon button, Settings) at the start, then **mute** 8 dp after it (*Phase 23*; PRD F14: `volume_up` with the sound on, a filled `volume_off` while muted, §2.5), the coin and the cash at the end, as the haggle has Pause and the cash. **The goal bar** under it.
 - **The middle scrolls**, so nothing clips at XL text: the banners first (the save's error banner, then HE-7's info notice, "The customer left: what they wanted has gone.", which leaves after 4 s); then **the awning**, stripes of `scene-awning` and `scene-paper` at least 16 dp wide, a 24 dp band with a scalloped end under each stripe (a radius-8 fill); then "Day 4" in `title` and "Reputation 52 of 100" in `caption`; then "On display" in `label`, with the godown's button at the end of its line (*Phase 18*), over **the counter**: `scene-counter` under an 8 dp `scene-counter-edge` lip, radius 24, holding the 4 display slots in two columns 16 dp inside its body, so their radius-8 corners are concentric (24 = 8 + 16, §2.4; *it was radius 4, found by §10 Q10 in Phase 14's proof*).
 - **A slot tile:** `surface-tonal`, radius 8, 12 padding, at least 48 dp high; a `label` (the item's name, or "Empty") over a `caption` in `text-muted` that says what a tap does: "Tap to put an item here", "Tap to take it off display", or "A customer waiting wants it" (no taps then). Pressed: `surface-tonal-pressed` (`text-muted` on it is 4.53:1, added to `palette.py`'s pairs). An item comes off display at once, with no question: it can be put back (§7).
 - **The empty state** (§5): when every slot is empty and nothing is off display, a `body` line under the counter, "Nothing to put out. What you buy from sellers goes on display by itself."
@@ -323,6 +323,8 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - **Feedback on touch-down, not release:** the pressed state appears within 100 ms. **No animation ever blocks the next tap.** Every animation can be interrupted.
 - **Haptics on meaningful moments only:** a deal closes, an auction is won, a tier-up. A 20–30 ms pulse, only with the Vibration setting on. Never on ordinary taps.
 - **Sounds on moments, never on taps** (*Phase 23*; PRD F14): an offer answered, a deal, a customer leaving, each bid, the hammer, an item out of the bag, goods going for scrap, the day's end, the tier-up. Short, dry sounds of a shop: wood, cloth, metal, paper. A shop's till, not a casino's: no coin shower, bell or reel (CR2). Pausing, serving, Inspect, the godown and Settings are silent.
+  - **The nine files** are Kenney's "RPG Audio" (CC0), renamed for their moment and pinned in `content/sounds/`: an offer answered (`bookPlace1`), a deal (`metalLatch`), a customer leaving (`footstep01`), a bid (`bookPlace3`), the hammer (`chop`), an item out of the bag (`clothBelt`), scrap (`metalPot3`), the day's end (`bookClose`), the tier-up (`doorOpen_1`). To swap one, replace the file and its pin.
+  - **Their loudness** is evened out in `SoundId`: the files differ by about 20 dB, so each sound has its own volume.
 - **No keyboard anywhere:** nothing is typed (PRD §5).
 - **Optimistic, but honest:** the pressed state shows instantly. A result appears only after its commit (TRD §3.2), hidden under the customer's reaction, which takes 150–300 ms.
 
@@ -433,7 +435,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
 | Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11; the rivals' faces too, Phase 17) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`), and the gunny bag, full, half and empty (Phase 18: `core.art.SackArt`, in `scene-wood`, `scene-counter` and `scene-paper`) | Owner's own | — |
 | The deal card's picture (*Phase 21*) | Drawn by the game when the player shares, from the item kit, the awning, the price tag and the icons above (`core.share.DealCardPicture`) | Owner's own; the fonts and icons as above | — |
-| Sound effects | Made with jsfxr (owner's own), or CC0 packs (e.g. Kenney) | Owner's own / CC0 | Optional for CC0; listed anyway |
+| Sound effects | Nine files from Kenney's "RPG Audio", from [OpenGameArt](https://opengameart.org/content/50-rpg-sound-effects), pinned in `content/sounds/` with the pack's own licence (Phase 23; *the owner, 2026-12-25*) | CC0 | Not needed for CC0; listed in Credits & licences anyway |
 | Music | None in v1. If added: CC0 only (RESEARCH L-11) | CC0 | Listed |
 | Voices | None | — | — |
 | Store screenshots and video | The **release build**, captured with `adb` | Owner's own | — |

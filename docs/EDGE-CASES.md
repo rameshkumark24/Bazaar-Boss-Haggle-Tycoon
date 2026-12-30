@@ -242,10 +242,10 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 #### SV-6 · A crash while loading becomes a crash at every launch — 10 · v1 · 3, 15
 - **Trigger:** a save that the loader or a migration crashes on: an update's bug, a rare state.
 - **Unhandled:** the game dies at every launch. Settings and Report a problem can't be reached. Android vitals counts the crash but can't say which save.
-- **Should:** write a "loading" marker before the load, and clear it after the first frame. If the next launch finds it, load `bak1` instead, show "Couldn't read your save; restored your backup from <time>", and keep the crash note for a report.
+- **Should:** write a "loading" marker before the load, and clear it after the first frame. If the next launch finds it, try the save once more; if that launch dies too, load `bak1` instead (*Phase 23*), show "Couldn't read your save; restored your backup from <time>", and keep the crash note for a report.
 - **Fix in:** `core`, with the crash note from slice 15.
-- **Reproduce:** the dev switch "crash during load" (§6). Launch twice: the second launch must reach the backup.
-- **Found in Phase 23, open (BUILD-PLAN K36):** the marker can't tell a crash from a kill. Killed between the load and the first frame, a good save counts as failed. (Home while it loads is harmless: the load finishes in the background.)
+- **Reproduce:** the dev switch "crash during load" (§6). Launch three times: the third launch must reach the backup. By hand: `am force-stop` as soon as `files/save/loading` appears, once (the same game, no card), then twice in a row ("Backup restored").
+- **Found and fixed in Phase 23 (BUILD-PLAN K36):** the marker can't tell a crash from a kill, so one kill between the load and the first frame made a good save count as failed. Now only two in a row do (`SaveFiles.LoadingMarker`; `LoadOrderTest`). The worst case, a save and a `bak1` that both crash, reaches `bak2` on the fourth launch. (Home while it loads is harmless: the load finishes in the background.)
 
 #### SV-7 · A newer save is treated as damage — 10 · v1 · 3
 - **Trigger:** an older build opens a save written by a newer one. The format number didn't change, but the content did: an item ID this build doesn't know. It happens to testers moved between tracks, to sideloaded builds, and after OP-1's "rollback".
@@ -992,7 +992,7 @@ Where a case's "Reproduce" names a dev switch, use these. A phase that needs one
 |---|---|---|
 | Slow commit (500 ms, 2 s, 3 s) | The save writer waits before each write | IN-1, LC-4, HO-2, HO-3, DV-8 |
 | Fail the next commit | The next write fails as if storage were full | SV-4, SV-5 |
-| Crash during load | The next launch throws inside the loader | SV-6 |
+| Crash during load | The next two launches throw inside the loader | SV-6 |
 | Stall one frame for 2 s | One frame blocks for 2 seconds | HE-5 |
 | Day offset | Adds N days to the injected `Clock` | TC-1, TC-2, LC-7, MN-3, on phones where `cmd alarm` can't be used |
 

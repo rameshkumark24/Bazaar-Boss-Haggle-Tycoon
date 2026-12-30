@@ -31,7 +31,7 @@ public final class GameSounds implements Sfx, Disposable {
     public void play(SoundId sound) {
         Sound loaded = sounds.get(sound);
         if (loaded != null) {
-            loaded.play();
+            loaded.play(sound.volume());
         }
     }
 

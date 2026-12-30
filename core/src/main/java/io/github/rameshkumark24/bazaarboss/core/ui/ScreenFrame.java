@@ -62,10 +62,12 @@ public abstract class ScreenFrame extends WidgetGroup {
         return GameButton.icon(styles, Icons.SETTINGS, Strings.text(UiLine.SETTINGS)).onTap(onSettings);
     }
 
-    /** The top bar most screens have: the button on the left (Pause, or the gear), the coin and the cash on the right. */
-    protected final Purse cashBar(GameButton left) {
+    /** The top bar most screens have: the buttons on the left (Pause, or the gear), the coin and the cash right. */
+    protected final Purse cashBar(GameButton... left) {
         Purse purse = new Purse(styles);
-        top.add(left).left();
+        for (GameButton button : left) {
+            top.add(button).left().spaceRight(Space.GAP);
+        }
         top.add().expandX();
         top.add(purse).right();
         return purse;

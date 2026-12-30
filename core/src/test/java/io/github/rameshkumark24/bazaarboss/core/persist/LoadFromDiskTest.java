@@ -89,18 +89,33 @@ class LoadFromDiskTest {
         assertEquals(before, hashes());
     }
 
-    /** SV-6: the last launch died loading the save, so this one loads bak1, and the save is kept aside. */
+    /** SV-6, K36: one death may be only a kill, so the save is tried again, and its marker says so. */
     @Test
-    void theMarker_startsFromBak1() throws IOException {
+    void theMarker_firstGivesTheSaveAnotherTry() throws IOException {
         put(Slot.GAME, afterADeal);
         put(Slot.BAK1, newGame);
         Files.write(folder.loadingMarker().toPath(), "game".getBytes(StandardCharsets.UTF_8));
         LoadOutcome outcome = load(new FileSaveFiles(folder), 1);
+        assertEquals(LoadOutcome.Kind.LOADED, outcome.kind(), outcome.toString());
+        assertEquals("game-again", marker());
+        assertFalse(folder.broken().exists());
+    }
+
+    /** SV-6: the save ended the last two launches, so this one loads bak1, and the save is kept aside. */
+    @Test
+    void theMarker_thenStartsFromBak1() throws IOException {
+        put(Slot.GAME, afterADeal);
+        put(Slot.BAK1, newGame);
+        Files.write(folder.loadingMarker().toPath(), "game-again".getBytes(StandardCharsets.UTF_8));
+        LoadOutcome outcome = load(new FileSaveFiles(folder), 1);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
         assertEquals(Slot.BAK1, outcome.restoredFrom());
         assertTrue(new File(folder.broken(), "game.json").isFile());
-        assertEquals("bak1", new String(Files.readAllBytes(folder.loadingMarker().toPath()), StandardCharsets.UTF_8),
-                "the marker now names the file this launch is loading");
+        assertEquals("bak1", marker(), "the marker now names the file this launch is loading");
+    }
+
+    private String marker() throws IOException {
+        return new String(Files.readAllBytes(folder.loadingMarker().toPath()), StandardCharsets.UTF_8);
     }
 
     /** A full disk refuses the marker; the load goes on, and only SV-6's guard is lost for this launch. */

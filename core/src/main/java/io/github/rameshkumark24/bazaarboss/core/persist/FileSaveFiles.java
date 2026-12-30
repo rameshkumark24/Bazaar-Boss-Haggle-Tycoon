@@ -7,7 +7,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 /**
  * The save's files, read as bytes for logic's loader (LLD §3.1), and the loading marker it writes before each
@@ -53,32 +52,25 @@ public final class FileSaveFiles implements SaveFiles {
     }
 
     @Override
-    public Slot interruptedLoad() {
+    public LoadingMarker interruptedLoad() {
         File marker = folder.loadingMarker();
         if (!marker.isFile()) {
             return null;
         }
-        String named;
         try {
-            named = new String(readAll(marker, 16), StandardCharsets.US_ASCII);
+            return LoadingMarker.read(new String(readAll(marker, 16), StandardCharsets.US_ASCII));
         } catch (IOException e) {
-            // A marker there but unreadable still says a launch died while loading: the save goes first.
-            return Slot.GAME;
+            // A marker there but unreadable still says a launch died while loading.
+            return LoadingMarker.read(null);
         }
-        for (Slot slot : Slot.values()) {
-            if (named.equals(markerName(slot))) {
-                return slot;
-            }
-        }
-        return Slot.GAME;
     }
 
     /** Writes the marker without an fsync: it guards against a crash of the process, not of the phone. */
     @Override
-    public void beginLoad(Slot slot) throws IOException {
+    public void beginLoad(LoadingMarker marker) throws IOException {
         folder.make();
         try (FileOutputStream out = new FileOutputStream(folder.loadingMarker())) {
-            out.write(markerName(slot).getBytes(StandardCharsets.US_ASCII));
+            out.write(marker.text().getBytes(StandardCharsets.US_ASCII));
         }
     }
 
@@ -88,10 +80,6 @@ public final class FileSaveFiles implements SaveFiles {
         if (marker.exists() && !marker.delete()) {
             throw new IOException("couldn't clear the loading marker");
         }
-    }
-
-    private static String markerName(Slot slot) {
-        return slot.toString().toLowerCase(Locale.ROOT);
     }
 
     @Override
