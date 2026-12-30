@@ -3210,7 +3210,7 @@ PROGRESS:
 
 ## Phase 25 — Safety basics: reports, crash notes, Start over, backups, guards
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (since 2026-12-30)
 
 GOAL: The player can report a problem or a line by email, after reading every word of it. Crashes leave notes with no IDs. Start over wipes everything. Backups carry only what they should.
 
@@ -3260,6 +3260,18 @@ DEPENDS ON: Phases 24, 22 and 13.
 PLAN MODE: Yes: reports, crash notes, Start over and backups all touch the player's data.
 
 PROGRESS:
+- **Branch** `phase-25-safety-basics`, cut from `main` after PR #55, 2026-12-30.
+- **The plan** (PLAN MODE: Yes; approved by the owner, 2026-12-30, with Phase 24's two additions):
+  0. **Docs first:** the PRD's data table had no row for crash notes; TRD §5.3 gets the report's new order.
+  1. **The backup rules** in both files and both sections, from Phase 24's drafts, with their test; the manifest guard gains the three backup attributes. It already checks the rest of its list (Phase 8a), and the FileProvider has its own test (Phase 21).
+  2. **Crash notes:** `core.report.CrashNotes` (the text and the files) and `android.CrashHandler`, installed before the game starts; "Crash the game" in the dev menu.
+  3. **Report a problem:** the reasons, then every word of the message with our address beside it, then the email app. The card stays open, because the game can't tell that Gmail lost the report. From Settings, and from the "Couldn't read your save or its backups" card.
+  4. **Report this line:** a long press on any line that has all three voices, through one listener over every screen.
+  5. **Start over:** two cards; the wipe runs on the save writer's own thread behind a generation number, `game.json` last, and the voice picker comes straight after, with no restart. The empty `seen-save` marker stays: it says nothing about the player. A debug-only launch option slows each save, for check 2: EDGE-CASES §6's switch was never built.
+  6. **Finish:** `Screens` is split before it grows; the docs; the checks.
+- **Check 5's second emulator** (the owner agreed with the plan): two fresh copies of `LowEnd_A9`, one after the other, the backup copied from the first to the second. Android 16's emulator has no root, so there it's an uninstall and an install, as in Phase 24.
+- **Left out, for known issues:** a "copy address" button; the address beside the newer-save block's "Write to us", which has the same gap with Gmail.
+- **Done:** item 0. **Left:** items 1–6.
 
 ## Phase 26 — Dialogue, part 1: the haggle in three voices
 
@@ -3409,7 +3421,7 @@ BUILD:
 - **The store listing:**
   - the title (≤ 30 characters), the short and full descriptions (CR7: no "no ads", "earn", "win cash", "approved", "registered" or "#1")
   - screenshots from the release build, taken with `adb`; the feature graphic
-- **The release checklist** (IDEA H4-17): the merged manifest's permissions, Data safety and PRD §8.5 agree; the privacy policy is current.
+- **The release checklist** (IDEA H4-17): the merged manifest's permissions, Data safety and PRD §8.5 agree; the privacy policy is current. *Added by Phase 25's plan (the owner, 2026-12-30):* publish a policy version that names crash notes, which v1 doesn't, **before the next upload to Play**.
 - The closed-track release is submitted.
 
 OUT OF SCOPE: Paid promotion; extra countries (CR10); a review prompt (later).
