@@ -55,6 +55,11 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     /** The visit whose haggle is drawn: a new customer's starts at the top of the middle, with their face. */
     private long visitDrawn = Long.MIN_VALUE;
     private final Rectangle excluded = new Rectangle();
+    /** How many offers are drawn, and whether the last is still to be brought into sight, once it has laid out. */
+    private int offersDrawn;
+    private boolean justSaid;
+    /** Where the last thing they said started the middle: {@link HaggleMiddle#startFor}. */
+    private float startedAt;
 
     /**
      * @param sharing what the deal result's Share deal goes through (F12)
@@ -155,6 +160,17 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         if (!needsLayout() && content.history().canCollapse() && content.getPrefHeight() > scroll.getHeight()) {
             content.history().collapse();
         }
+        if (!needsLayout() && justSaid) {
+            justSaid = false;
+            // Their first line leaves the middle at its top: who they are is still to be read.
+            float start = offersDrawn > 1 ? content.startFor(scroll.getHeight()) : 0;
+            // A middle the player has scrolled down, to the goods or the history, stays where they put it.
+            if (scroll.getScrollY() <= Math.max(start, startedAt)) {
+                scroll.setScrollY(start);
+                scroll.updateVisualScroll();
+                startedAt = start;
+            }
+        }
         excludeSliderFromBackGesture();
     }
 
@@ -174,14 +190,20 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             hint.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(tapped));
         }
         content.showHint(hint);
+        // The hint kept the middle at its top: with it gone, what they said may be under the panel.
+        justSaid |= hint == null;
         invalidate();
     }
 
     private void showHaggle(HaggleView haggle, long chosenOffer) {
         if (haggle.visitId() != visitDrawn) {
             visitDrawn = haggle.visitId();
+            offersDrawn = 0;
+            startedAt = 0;
             scrollToTop();
         }
+        justSaid |= haggle.offers().size() != offersDrawn;
+        offersDrawn = haggle.offers().size();
         content.show(haggle);
         controls.show(haggle, chosenOffer);
     }

@@ -68,6 +68,13 @@ final class IdRules {
                 wanted.put(clue.genuineLineId(), "items.json, clue " + clue.id());
                 wanted.put(clue.fakeLineId(), "items.json, clue " + clue.id());
             }
+            for (PersonalityDef personality : pack.personalities()) {
+                for (List<String> set : personality.lineSets().values()) {
+                    for (String lineId : set) {
+                        wanted.put(lineId, "customers.json, personality " + personality.id());
+                    }
+                }
+            }
             for (CustomerTypeDef type : pack.customerTypes()) {
                 wanted.put(type.nameLineId(), "customers.json, customer type " + type.id());
                 if (type.verdictBuyLineId() != null) {

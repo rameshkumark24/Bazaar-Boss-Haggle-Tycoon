@@ -116,7 +116,8 @@ class HaggleRulesTest {
             SortedMap<String, Integer> without = new TreeMap<>(shipped.params());
             without.remove(name);
             assertEquals(Collections.singletonList("has no " + name + ", which its rules read"),
-                    HaggleRules.contentProblems(new PersonalityDef(shipped.id(), shipped.patienceStart(), without)));
+                    HaggleRules.contentProblems(new PersonalityDef(shipped.id(), shipped.patienceStart(), without,
+                            shipped.lineSets())));
         }
     }
 

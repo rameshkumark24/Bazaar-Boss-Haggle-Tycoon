@@ -167,6 +167,16 @@ final class HaggleMiddle extends Table {
         invalidateHierarchy();
     }
 
+    /**
+     * Where the middle starts so that all they say is in sight, in dp down from its top: past who they are, read as
+     * they arrived, when a round's reason pushes the end of it under the panel (XL text on a 316 dp phone; Phase 26).
+     * 0 when it fits, and when a banner is above them: that's read first.
+     */
+    float startFor(float room) {
+        boolean fits = getHeight() - speech.getY() <= room;
+        return fits || !speechFirst || error != null || hint != null ? 0 : who.getHeight();
+    }
+
     /** The offers so far: DV-2 folds the older rounds when the middle can't hold them. */
     OfferHistory history() {
         return history;
@@ -222,12 +232,12 @@ final class HaggleMiddle extends Table {
         if (offered == null) {
             reasonRow.clearActor();
         } else {
-            String reasonId = haggle.aboutCustomer(offered.reasonId());
+            String reasonId = offered.lineId();
             reason.voiced(reasonId).setText(Strings.price(reasonId, offered.price()));
             reasonRow.setActor(reason);
         }
         patience.show(haggle.patience(), haggle.patienceMax());
-        speech.say(said == null ? null : haggle.aboutCustomer(said.reasonId()), said == null ? "" : said(haggle, said));
+        speech.say(said == null ? null : said.lineId(), said == null ? "" : said(haggle, said));
         picture.show(haggle.artKit());
         item.setText(Strings.text(haggle.itemLineId()));
         // Nothing differs from a genuine one until a found clue gives it away (F4: never without an inspection).
@@ -244,7 +254,7 @@ final class HaggleMiddle extends Table {
 
     /** What the customer says with this price: a regular's first line names the item of the last deal (F3 AC2). */
     static String said(HaggleView haggle, HaggleView.Line line) {
-        String words = Strings.price(haggle.aboutCustomer(line.reasonId()), line.price());
+        String words = Strings.price(line.lineId(), line.price());
         String remembered = haggle.rememberedItemLineId();
         return remembered == null ? words : Strings.fill(words, "item", Strings.text(remembered));
     }

@@ -89,7 +89,7 @@ final class OfferHistory extends Table {
                 reason = "“" + reason + "”";
             }
             DfLabel why = new DfLabel(styles, reason, Type.BODY, Palette.TEXT_MUTED)
-                    .voiced(haggle.aboutCustomer(line.reasonId()));
+                    .voiced(line.lineId());
             why.setWrap(true, Align.left);
             add(new DfLabel(styles, who, Type.LABEL, Palette.TEXT)).left().padTop(i == first ? 0 : Space.ROW).row();
             add(why).growX().left().row();

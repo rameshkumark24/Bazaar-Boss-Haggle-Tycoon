@@ -189,7 +189,7 @@ final class LabScreen extends DevScreen {
         for (int i = lines.size() - 1; i >= 0; i--) {
             HaggleView.Line line = lines.get(i);
             if (!line.byPlayer()) {
-                return "“" + Strings.price(view.aboutCustomer(line.reasonId()), line.price()) + "”";
+                return "“" + Strings.price(line.lineId(), line.price()) + "”";
             }
         }
         return "";

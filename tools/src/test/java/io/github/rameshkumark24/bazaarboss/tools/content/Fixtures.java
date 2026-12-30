@@ -28,7 +28,15 @@ final class Fixtures {
             + " \"fairMoveMood\": 10, \"firstOfferMood\": 0, \"concedeBp\": 4000, \"concedePerMoodBp\": 20,"
             + " \"concedeMinBp\": 1000, \"concedeMaxBp\": 9000, \"walkAtMood\": -60, \"lastPriceBp\": 5000, \"callBackChanceBp\": 6000,"
             + " \"callBackConcedeBp\": 5000, \"pleasedFromMood\": 40,"
-            + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}}], \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
+            + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}, \"lineSets\": {"
+            + "\"reason_opening\": [\"reason_words\"], \"reason_holds\": [\"reason_words\"],"
+            + " \"reason_counter_warm\": [\"reason_words\"], \"reason_counter_firm\": [\"reason_words\"],"
+            + " \"reason_counter_sore\": [\"reason_words\"], \"reason_last_price\": [\"reason_words\"],"
+            + " \"reason_call_back\": [\"reason_words\"], \"lesson_insulted\": [\"lesson_words\"],"
+            + " \"lesson_out_of_patience\": [\"lesson_words\"], \"verdict_buy\": [\"verdict_buy\"],"
+            + " \"farewell_deal\": [\"farewell_words\"], \"farewell_left\": [\"farewell_words\"],"
+            + " \"farewell_let_go\": [\"farewell_words\"]}}],"
+            + " \"customerTypes\": [{\"id\": \"seller\", \"personalityId\": \"emotional_seller\","
             + " \"nameLineId\": \"customer_seller\", \"buys\": false, \"sells\": true, \"gender\": \"f\","
             + " \"favouriteCategoryIds\": [], \"verdictBuyLineId\": \"verdict_buy\", \"verdictSellLineId\": null}],"
             + " \"regulars\": [{\"id\": \"regular_seller\", \"customerTypeId\": \"seller\","
@@ -67,6 +75,12 @@ final class Fixtures {
         "customer_seller,Seller,,,24,Customer type name",
         "verdict_buy.m,He’d have taken {price}.,{price}-ku kuduthiruppaaru.,Woh {price} mein de deta.,40,Verdict",
         "verdict_buy.f,She’d have taken {price}.,{price}-ku kuduthiruppaanga.,Woh {price} mein de deti.,40,Verdict",
+        "reason_words.m,Hm. {price}.,Hm. {price}.,Hm. {price}.,60,Spoken: every line the personality says",
+        "reason_words.f,Hm. {price}.,Hm. {price}.,Hm. {price}.,60,Spoken: every line the personality says",
+        "lesson_words.m,Lesson: start nearer.,Lesson: pakkathula start pannunga.,Lesson: paas se shuru karo.,120,Lesson",
+        "lesson_words.f,Lesson: start nearer.,Lesson: pakkathula start pannunga.,Lesson: paas se shuru karo.,120,Lesson",
+        "farewell_words.m,Bye!,Varen!,Bye!,60,Spoken: every goodbye",
+        "farewell_words.f,Bye!,Varen!,Bye!,60,Spoken: every goodbye",
         "category_brass,Brass,,,24,Category name",
         "clue_heft_real,Heavy for its size.,,,64,Inspect: a genuine weight",
         "clue_heft_fake,Light for its size.,,,64,Inspect: a fake weight",

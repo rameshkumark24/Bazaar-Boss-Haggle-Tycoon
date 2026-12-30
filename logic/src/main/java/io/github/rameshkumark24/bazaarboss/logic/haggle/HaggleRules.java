@@ -197,11 +197,12 @@ public final class HaggleRules {
 
     /**
      * Why the game can't play a personality, or nothing, for the content validator (TRD §4.11): no rules for its
-     * id, or a number its rules read that's missing or out of their range. Content that passes never trips a
-     * rule's own check the first time a customer is served.
+     * id, or a number its rules read that's missing or out of their range; then its lines: a moment it can reach
+     * with none (Phase 26). Content that passes never trips a rule's own check the first time a customer is served.
      */
     public static List<String> contentProblems(PersonalityDef def) {
-        return Personalities.problems(def);
+        List<String> problems = Personalities.problems(def);
+        return problems.isEmpty() ? Dialogue.problems(def, Personalities.of(def)) : problems;
     }
 
     /**

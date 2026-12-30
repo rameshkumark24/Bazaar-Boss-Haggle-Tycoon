@@ -73,6 +73,20 @@ class ReportThisLineTest {
         assertEquals(result, app.cardWords());
     }
 
+    /** The customer's last words lead the card, in quotes, and can be reported as any line they say (F3; Phase 26). */
+    @Test
+    void theirLastWords_leadTheResult_andCanBeReported() {
+        for (byte[] save : new byte[][] {Saves.dealResult(), Saves.lesson()}) {
+            on(save);
+            String words = line("farewell_").getValue();
+            assertTrue(words.startsWith("“") && words.endsWith("”"), words);
+            assertEquals(words, app.cardWords().get(1), "first under the title: " + app.cardWords());
+            assertTrue(app.longPress(words));
+            app.says(UiLine.REPORT_LINE);
+            app.back();
+        }
+    }
+
     /** The picker's tile is one big tap: holding it reports its sample, and starts no game. */
     @Test
     void aVoicesSample_reportsIt_andPicksNoVoice() {
@@ -116,8 +130,8 @@ class ReportThisLineTest {
                 check(voiced, families);
             }
         }
-        assertTrue(families.containsAll(Arrays.asList("hint", "lesson", "mood", "reason", "reputation", "special",
-                "teaser", "verdict")), "what this walk has seen: " + families);
+        assertTrue(families.containsAll(Arrays.asList("farewell", "hint", "lesson", "mood", "reason", "reputation",
+                "special", "teaser", "verdict")), "what this walk has seen: " + families);
     }
 
     private void check(List<Pattern> voiced, TreeSet<String> families) {

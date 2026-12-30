@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
 import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -181,6 +182,8 @@ class SharingTest {
     private static DealResult sold(String itemId, long cost, long price) {
         DealRecord deal = new DealRecord(1, 1, itemId, Direction.BUYS, price, cost, price - cost, 0, null, price, 700,
                 false, false, 0, 1);
-        return DealResult.of(deal, Content.pack().item(itemId), Content.pack().customerTypes().get(0), 0);
+        CustomerTypeDef type = Content.pack().customerType("shrewd_trader");
+        return DealResult.of(deal, Content.pack().item(itemId), type,
+                Content.pack().personality(type.personalityId()), 0);
     }
 }

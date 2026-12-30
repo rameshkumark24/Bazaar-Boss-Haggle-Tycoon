@@ -97,7 +97,8 @@ class PersonalitiesTest {
         assertEquals(0, Personalities.of(PACK.personality("rushed_buyer")).callBackChanceBp());
         SortedMap<String, Integer> params = new TreeMap<>(PACK.personality("rushed_buyer").params());
         params.put("callBackChanceBp", 1_000);
-        PersonalityDef calling = new PersonalityDef("rushed_buyer", 2, params);
+        PersonalityDef calling = new PersonalityDef("rushed_buyer", 2, params,
+                PACK.personality("rushed_buyer").lineSets());
         assertTrue(HaggleRules.contentProblems(calling).get(0).contains("callBackChanceBp is 1000"),
                 HaggleRules.contentProblems(calling).toString());
     }

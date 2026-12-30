@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,8 @@ class DealResultTest {
     private static DealResult result(Direction direction, long cost, long price, Long profit) {
         DealRecord deal = new DealRecord(1, 1, Packs.BRASS_LAMP, direction, price, cost, profit, 0, null, price, 700,
                 false, false, 0, 1);
-        return DealResult.of(deal, PACK.item(Packs.BRASS_LAMP), PACK.customerTypes().get(0), 0);
+        // They trade both ways, as this helper does.
+        CustomerTypeDef type = PACK.customerType("shrewd_trader");
+        return DealResult.of(deal, PACK.item(Packs.BRASS_LAMP), type, PACK.personality(type.personalityId()), 0);
     }
 }

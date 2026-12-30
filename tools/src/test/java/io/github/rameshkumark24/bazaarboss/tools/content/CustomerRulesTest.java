@@ -34,6 +34,19 @@ class CustomerRulesTest {
                 "customers.json, personality emotional_seller", "moodStart is 150");
     }
 
+    /** Phase 26: a personality with nothing to say at a moment it reaches would show another's line, or an ID. */
+    @Test
+    void aPersonalityWithNoLinesForAMomentFails() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace(" \"reason_call_back\": [\"reason_words\"],",
+                ""))), "customers.json, personality emotional_seller", "has no lines for reason_call_back");
+    }
+
+    @Test
+    void aPersonalitysLineWithNoRowFails() {
+        fails(release(sources().withCustomers(Fixtures.CUSTOMERS.replace("[\"farewell_words\"]}", "[\"farewell_gone\"]}"))),
+                "customers.json, personality emotional_seller", "asks for the line farewell_gone");
+    }
+
     /** The mood words' steps fall: a step not below the one before leaves a word that could never show. */
     @Test
     void moodWordStepsThatDontFallFail() {

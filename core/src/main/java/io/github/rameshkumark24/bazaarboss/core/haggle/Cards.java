@@ -31,7 +31,8 @@ final class Cards {
     }
 
     /**
-     * The deal (F2 AC5): what it cost, or what it sold for with its profit or loss, and what of it paid back
+     * The deal (F2 AC5): what the customer says as it closes (F3); what it cost, or what it sold for with its
+     * profit or loss, and what of it paid back
      * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its
      * reason (F8 AC1); the verdict, the price they'd have gone to (DR7); who comes next (F2 AC13); and last, any
      * first-time hint, which Continue dismisses (F1). A sale at a profit can be shared (F12), beside Continue, which
@@ -41,9 +42,10 @@ final class Cards {
      */
     static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue, Runnable onShare) {
         DealResult deal = step.deal();
-        ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE))
-                .line(Strings.fill(Strings.price(deal.bought() ? UiLine.YOU_PAID : UiLine.YOU_SOLD, deal.price()),
-                        "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE));
+        farewell(card, deal.farewellLineId());
+        card.line(Strings.fill(Strings.price(deal.bought() ? UiLine.YOU_PAID : UiLine.YOU_SOLD, deal.price()),
+                "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
         if (!deal.bought()) {
             long profit = deal.profit();
             card.line(profitLine(profit), Type.BODY, profit < 0 ? Palette.LOSS : Palette.PROFIT);
@@ -128,17 +130,26 @@ final class Cards {
     }
 
     /**
-     * No deal: the Lesson says what went wrong, never the walk-away price (F2 AC8; DR7), and any reputation
-     * change, with its reason: bad faith shows here too (F8 AC1). The result hands over the customer's own row.
+     * No deal: what the customer says as they go (F3), then the Lesson, which says what went wrong, never the
+     * walk-away price (F2 AC8; DR7), and any reputation change, with its reason: bad faith shows here too (F8 AC1).
+     * The result hands over the customer's own rows.
      */
     static ModalCard lesson(Styles styles, HaggleStep step, Runnable onContinue) {
         String lessonId = step.walkedAway().lessonLineId();
-        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_DEAL))
-                .voiced(lessonId, Strings.text(lessonId), Palette.TEXT);
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_DEAL));
+        farewell(card, step.walkedAway().farewellLineId());
+        card.voiced(lessonId, Strings.text(lessonId), Palette.TEXT);
         reputation(card, step.walkedAway().reputationDelta(), step.walkedAway().reputationReasonId());
         next(card, step);
         hint(styles, card, step.hintId());
         return finish(styles, card, UiLine.CONTINUE, onContinue);
+    }
+
+    /** The customer's last words, in quotes, first on the card: a character says them, not the game (DESIGN §2.7). */
+    private static void farewell(ModalCard card, String lineId) {
+        if (lineId != null) {
+            card.voiced(lineId, "“" + Strings.text(lineId) + "”", Palette.TEXT);
+        }
     }
 
     /** "+₹80 profit" or "−₹365 loss": the word always comes with the colour (DESIGN §2.3, rule 2). */

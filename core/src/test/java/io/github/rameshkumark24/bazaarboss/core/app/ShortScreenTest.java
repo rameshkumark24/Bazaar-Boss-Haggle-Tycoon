@@ -7,6 +7,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.io.File;
 import java.util.List;
@@ -20,6 +21,9 @@ import org.junit.jupiter.api.io.TempDir;
  * says, with what the player decides on first. How it looks still takes the emulator.
  */
 class ShortScreenTest {
+
+    private static final int NARROW = 260;
+    private static final int SHORT = 360;
 
     @TempDir
     File folder;
@@ -40,6 +44,75 @@ class ShortScreenTest {
     @Test
     void theHaggle_saysAllOfIt_onAShortScreen() {
         saysTheSameOnAShortScreen(Saves.haggle());
+    }
+
+    /**
+     * Where the text is large for the screen, a round's reason pushes the end of their reply under the panel: the
+     * middle then starts past who they are, so the reply is whole (Phase 26). Their first line starts at the top.
+     */
+    @Test
+    void aReplyThePanelWouldCover_comesIntoSight_butANewCustomerStartsAtTheTop() {
+        stackedHaggle();
+        gotIt();
+        float atTheTop = whoAtTheTop();
+        assertEquals(atTheTop, app.heightOf(who()), 0.5f, "who they are is read first");
+
+        offer();
+        assertTrue(app.heightOf(who()) > atTheTop, "who they are goes up, out of the way of the reply");
+    }
+
+    /** A first-time hint is read first: the reply comes into sight at its "Got it". */
+    @Test
+    void aReplyUnderAHint_waitsForGotIt() {
+        stackedHaggle();
+        gotIt();
+        float atTheTop = whoAtTheTop();
+
+        stackedHaggle();
+        float underTheHint = app.heightOf(who());
+        offer();
+        assertEquals(underTheHint, app.heightOf(who()), 0.5f);
+
+        gotIt();
+        assertTrue(app.heightOf(who()) > atTheTop);
+    }
+
+    /** A customer just served, in the stacked layout XL text gives on a 316 dp phone, too short for all they say. */
+    private void stackedHaggle() {
+        app.holding(Saves.haggle()).launch();
+        app.size(NARROW, SHORT);
+    }
+
+    private void offer() {
+        app.flows().haggle.offer(null);
+        app.settle();
+        app.size(NARROW, SHORT);
+    }
+
+    /** Dismisses every first-time hint showing. */
+    private void gotIt() {
+        while (app.words().contains(Strings.text(UiLine.GOT_IT))) {
+            app.tap(Strings.text(UiLine.GOT_IT));
+        }
+        app.size(NARROW, SHORT);
+    }
+
+    /** How high who they are sits with nothing scrolled: as on a taller screen, where their first line fits. */
+    private float whoAtTheTop() {
+        app.size(NARROW, 700);
+        float below = 700 - app.heightOf(who());
+        app.size(NARROW, SHORT);
+        return SHORT - below;
+    }
+
+    /** "Shrewd trader, selling to you", as the haggle says it. */
+    private String who() {
+        for (String words : app.words()) {
+            if (words.contains("selling to you") || words.contains("buying from you")) {
+                return words;
+            }
+        }
+        throw new AssertionError("nobody's here: " + app.words());
     }
 
     @Test
