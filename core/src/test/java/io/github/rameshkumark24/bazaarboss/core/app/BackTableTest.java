@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.io.File;
 import java.util.ArrayList;
@@ -63,6 +64,7 @@ class BackTableTest {
         checks.put("Day end (kanakku)", this::theKanakku);
         checks.put("Settings, and its sub-pages", this::settings);
         checks.put("Any modal", this::anyCard);
+        checks.put("Start over's cards (Phase 25)", this::startingOver);
         checks.put("Newer-save block", this::theNewerSave);
         checks.put("Pause", this::pause);
         checks.put("Window too small (split screen; Phase 23a)", this::theSmallWindow);
@@ -233,6 +235,30 @@ class BackTableTest {
         assertFalse(app.cardUp(), "Close");
         assertEquals(Kind.SETTINGS, app.top());
         assertTrue(app.phone().texts.isEmpty(), "nothing sent");
+    }
+
+    /** Cancel on both cards. Once the files are going, back does nothing: the card stays until the voice picker. */
+    private void startingOver() {
+        app.holding(Saves.stall()).launch();
+        app.tap(Strings.text(UiLine.SETTINGS));
+        for (String[] taps : new String[][] {{UiLine.START_OVER}, {UiLine.START_OVER, UiLine.START_OVER}}) {
+            for (String lineId : taps) {
+                app.tap(Strings.text(lineId));
+            }
+            assertTrue(app.cardUp());
+            app.back();
+            assertFalse(app.cardUp(), "Cancel");
+            assertEquals(Kind.SETTINGS, app.top());
+        }
+        app.tap(Strings.text(UiLine.START_OVER));
+        app.tap(Strings.text(UiLine.START_OVER));
+        app.time(Motion.DELETE_RESTS);
+        app.tapAlone(Strings.text(UiLine.DELETE_MY_GAME));
+        app.backAlone();
+        app.says(UiLine.FOR_GOOD_TITLE);
+        assertEquals(Kind.SETTINGS, app.top());
+        app.settle();
+        assertEquals(Kind.VOICE_PICKER, app.top());
     }
 
     private void theNewerSave() {

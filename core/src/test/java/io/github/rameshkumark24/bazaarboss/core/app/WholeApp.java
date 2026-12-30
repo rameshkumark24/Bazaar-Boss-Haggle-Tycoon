@@ -197,8 +197,13 @@ final class WholeApp implements AutoCloseable {
 
     /** Back, once: as the key or the gesture brings it. */
     void back() {
-        screens.back();
+        backAlone();
         settle();
+    }
+
+    /** Back, with nothing more reaching the disk. */
+    void backAlone() {
+        screens.back();
     }
 
     /** What's queued reaches the disk, and the flows hear of it, until nothing more comes of it. */
@@ -270,6 +275,12 @@ final class WholeApp implements AutoCloseable {
      * or a tile, by any of its words.
      */
     void tap(String says) {
+        tapAlone(says);
+        settle();
+    }
+
+    /** The tap, with what it asked of the disk still to come. */
+    void tapAlone(String says) {
         Actor found = saying(cardUp() ? card() : screen(), says);
         while (found != null && !taps(found)) {
             found = found.getParent();
@@ -283,7 +294,6 @@ final class WholeApp implements AutoCloseable {
             event.setTouchFocus(false);
             found.fire(event);
         }
-        settle();
     }
 
     /** Each voiced line the player can see on the screen or its card: its words, by the ID a report would name. */

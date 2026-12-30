@@ -829,11 +829,12 @@ The next launch is a first launch.
 | Backup restored | "Couldn't read your save; restored your backup from <time>." |
 | Storage full | "Couldn't save. Phone storage is full." |
 | Newer save (blocks play) | "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us** [A] |
-| New game started | "Couldn't read your save or its backups, so a new game has started." Report a problem opens prefilled with "lost progress" (the card's button arrives with Report a problem, BUILD-PLAN Phase 25) |
+| New game started | "Couldn't read your save or its backups, so a new game has started." The card's Report a problem button opens the message with "lost progress" and what the loader found (*Phase 25*) |
 | Welcome back | "Welcome back. Your progress from <last played date> is here." Shown once, the first time a save arrives through Android's backup [A] |
 | Welcome back, the starter lot | "Welcome back. Here's a cheap starter lot.", its items and its price, with **Take it for ₹X** and **Not now**. Opens by itself once a return; after that, from "Starter lot: ₹X" on the stall (F6 AC6, DR28; *Phase 20a; added by doc check 9*) |
 | Window too small | "Make the window bigger to play" and "The game is paused.", over anything, in a split screen too small to play in. No button: it goes once the window is bigger (*Phase 23a; added by doc check 11*) |
 | Leave the game? / Leave the auction? | Back-button confirmations |
+| Start over | "Start over?", then "This can’t be undone". If the phone keeps a file: "Couldn’t delete everything", over the game as it was (*Phase 25*) |
 
 Development builds also carry five dev screens (a text-and-content test, the haggle lab, the face sheet, the item sheet and the golden replays; *the item sheet since Phase 15, counted by doc check 9*). Release builds don't.
 
