@@ -83,7 +83,7 @@ public final class RecordingPlatform implements PlatformServices {
 
     @Override
     public AppVersions versions() {
-        return new AppVersions(1, "0.0.1");
+        return new AppVersions(1, "0.0.1", "Android 16 (API 36)");
     }
 
     @Override

@@ -3271,7 +3271,13 @@ PROGRESS:
   6. **Finish:** `Screens` is split before it grows; the docs; the checks.
 - **Check 5's second emulator** (the owner agreed with the plan): two fresh copies of `LowEnd_A9`, one after the other, the backup copied from the first to the second. Android 16's emulator has no root, so there it's an uninstall and an install, as in Phase 24.
 - **Left out, for known issues:** a "copy address" button; the address beside the newer-save block's "Write to us", which has the same gap with Gmail.
-- **Done:** item 0. **Left:** items 1–6.
+- **Done:** item 0.
+- **Item 1 done (2026-12-30), the backup rules:** `res/xml/data_extraction_rules.xml` and `backup_rules.xml` name the save, its two backups and the settings, and nothing else. `BackupRulesTest` (3) fails if a file is added or missing in any section; `ManifestGuard` now checks `allowBackup` and both rule files too, in the debug and the release manifest.
+  - **On `Medium_Phone_API_36.1`,** with every kind of file planted (a crash note, a broken save, a deal card, the markers): the cloud backup and the phone-to-phone transfer each brought back only those four, and the save's and the settings' checksums were unchanged. The commands are Phase 24's (EDGE-CASES §7).
+- **Item 2 done (2026-12-30), crash notes:** `core.report.CrashNotes` and `CrashHandler`, installed by `AndroidLauncher` before the game is made; `AppVersions` also says the Android version. `CrashNotesTest` (9).
+  - **Changed from the plan:** the handler is in `core.report`, not `android`, so the JVM tests can check that a crash is passed on even when its note can't be written.
+  - **On `Medium_Phone_API_36.1`:** "Crash the game" in the dev menu left `crash-1.txt`, and Android recorded the crash itself (`data_app_crash`). With K40's bad settings file, a crash at start-up left its note too.
+- **Left:** items 3–6.
 
 ## Phase 26 — Dialogue, part 1: the haggle in three voices
 

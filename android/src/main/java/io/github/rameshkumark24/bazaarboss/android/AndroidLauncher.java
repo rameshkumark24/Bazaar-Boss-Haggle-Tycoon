@@ -10,6 +10,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import io.github.rameshkumark24.bazaarboss.core.app.BazaarBossGame;
+import io.github.rameshkumark24.bazaarboss.core.report.CrashHandler;
 import java.lang.ref.WeakReference;
 
 /** The Android entry point: hands the screen to the libGDX game. One game per process (LC-1). */
@@ -47,6 +48,8 @@ public class AndroidLauncher extends AndroidApplication {
         }
         live = new WeakReference<>(this);
         platform = new AndroidPlatformServices(this);
+        // Before the game starts, so a crash while it loads leaves its note too (F19; SV-6).
+        CrashHandler.install(platform.filesDir(), platform.versions());
         BazaarBossGame game = new BazaarBossGame(platform);
         // Before initialize(), so the first screen already has the dev menu in a debug build.
         DevToolsHook.install(game);

@@ -90,7 +90,8 @@ class SettingsRowsTest {
     }
 
     private static List<SettingsRows.Row> rows(Settings now, TextSize size) {
-        return SettingsRows.of(now, size, new AppVersions(1, "0.0.1"), Game.saveFormat());
+        return SettingsRows.of(now, size, new AppVersions(1, "0.0.1", "Android 16 (API 36)"),
+                Game.saveFormat());
     }
 
     private static SettingsRows.Row row(String title, Settings now, TextSize size) {
