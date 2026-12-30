@@ -18,6 +18,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -182,7 +183,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
                 card = null;
                 hideCard();
             }
-        } else if (getParent() != null && !step.kanakkuOpen()) {
+        } else if (ScreenLayer.onTop(this) && !step.kanakkuOpen()) {
             card = StallCards.of(which, styles, platform, step, flow.cards());
             showCard(card);
         }

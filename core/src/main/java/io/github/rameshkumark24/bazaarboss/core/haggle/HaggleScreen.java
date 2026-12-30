@@ -19,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
@@ -240,7 +241,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
      */
     private void openResult(HaggleStep step) {
         pauseCard.gone();
-        if (getParent() != null) {
+        if (ScreenLayer.onTop(this)) {
             result.show(step);
         }
     }

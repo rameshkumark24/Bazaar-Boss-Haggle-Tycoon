@@ -319,7 +319,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 
 **Feel:**
 - **Scrolling** (godown, kanakku, settings): use scene2d's ScrollPane with fling on, an overscroll of at most 32 dp that settles back in 200 ms, and no bounce glow — close to Android's own feel.
-- **Transitions are Android-style**, never iOS's sideways push. The incoming screen fades in and grows from 0.95 to 1.0 in 220 ms (ease-out); the outgoing one fades out in 150 ms.
+- **Transitions are Android-style**, never iOS's sideways push. The incoming screen fades in and grows from 0.95 to 1.0 in 220 ms (ease-out); the outgoing one fades out in 150 ms. *Built in Phase 23a* (`core.ui.ScreenLayer`): the new screen takes taps from its first frame, the old one takes none, and a launch's first screen is simply there.
 - **Feedback on touch-down, not release:** the pressed state appears within 100 ms. **No animation ever blocks the next tap.** Every animation can be interrupted.
 - **Haptics on meaningful moments only:** a deal closes, an auction is won, a tier-up. A 20–30 ms pulse, only with the Vibration setting on. Never on ordinary taps.
 - **Sounds on moments, never on taps** (*Phase 23*; PRD F14): an offer answered, a deal, a customer leaving, each bid, the hammer, an item out of the bag, goods going for scrap, the day's end, the tier-up. Short, dry sounds of a shop: wood, cloth, metal, paper. A shop's till, not a casino's: no coin shower, bell or reel (CR2). Pausing, serving, Inspect, the godown and Settings are silent.
@@ -347,7 +347,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - Animate only position, scale and opacity.
 - Springs never bounce.
 - **Animation runs in libGDX's render loop.** The game never waits on a file or a network call to draw a frame (TRD §4.10).
-- **When Android's "Remove animations" is on** (animator duration scale 0): fades stay, but shortened to 100 ms; all movement and scaling go. The reveal's items simply appear, each in its place with the 100 ms fade, at the same pace (*Phase 18*).
+- **When Android's "Remove animations" is on** (animator duration scale 0): fades stay, but shortened to 100 ms; all movement and scaling go, the pressed button's 0.97 too (its colour still changes). *Since Phase 23a* `Motion` says so for everything that moves: cards, banners, buttons, faces, items and screens. The reveal's items simply appear, each in its place with the 100 ms fade, at the same pace (*Phase 18*).
 - **3D:** none. The subject is a flat stall.
 - **Video** (the store, reels, later): only **screen recordings of the release build** (`adb shell screenrecord`) with realistic data. Titles and captions are made in code. Captions for any speech come from Whisper, run on this PC. Nothing plays sound until tapped.
 

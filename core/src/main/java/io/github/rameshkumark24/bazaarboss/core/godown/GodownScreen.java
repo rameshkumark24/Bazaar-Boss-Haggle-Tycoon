@@ -22,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.SackPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScrapCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -145,7 +146,7 @@ public final class GodownScreen extends ScreenFrame implements GodownDisplay, Sc
                 card = null;
                 modals.hide();
             }
-        } else if (getParent() != null) {
+        } else if (ScreenLayer.onTop(this)) {
             // While another screen covers this one the card waits, and shown() brings it back.
             card = card(which, item);
             modals.show(card);

@@ -207,7 +207,7 @@ final class AuctionMiddle extends Table {
         private final DfLabel word;
 
         RivalTile(Styles styles, PlatformServices platform, int index) {
-            face = new MoodFace(platform, styles.rivalFaces.get(index));
+            face = new MoodFace(styles, platform, styles.rivalFaces.get(index));
             name = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
             word = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
             add(face).size(MoodFace.SIZE).left().row();

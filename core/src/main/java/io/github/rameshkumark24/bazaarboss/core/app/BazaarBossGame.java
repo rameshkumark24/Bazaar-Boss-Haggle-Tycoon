@@ -21,6 +21,7 @@ import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
@@ -98,7 +99,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         if (styles != null) {
             styles.dispose();
         }
-        styles = new Styles(fonts, platform.density(), settings.textSize(platform.fontScale()));
+        styles = new Styles(fonts, platform.density(), settings.textSize(platform.fontScale()),
+                new Motion(platform::animatorScale));
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         app = new WidgetGroup();

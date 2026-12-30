@@ -2,7 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
@@ -24,6 +24,7 @@ import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -89,8 +90,7 @@ final class Screens {
     void build(Styles now, Group app) {
         List<ScreenRouter.Kind> stood = router == null ? Collections.<ScreenRouter.Kind>emptyList() : router.kinds();
         styles = now;
-        WidgetGroup layer = new WidgetGroup();
-        layer.setFillParent(true);
+        ScreenLayer layer = new ScreenLayer(styles.motion);
         modals = new ModalQueue(new ModalLayer(styles));
         app.addActor(layer);
         app.addActor(modals.layer());

@@ -160,7 +160,7 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
     private DropIn place(RevealStep step) {
         newest = new LotTile(styles, platform, step.items().get(out));
         waited = 0;
-        DropIn drop = new DropIn(newest, platform.animatorScale());
+        DropIn drop = new DropIn(newest, styles.motion);
         cells.get(out).setActor(drop);
         out++;
         return drop;
@@ -175,6 +175,9 @@ public final class RevealScreen extends ScreenFrame implements RevealDisplay, Sc
         if (saved() && falling != null && falling.getStage() != null) {
             float y = falling.localToAscendantCoordinates(scroll.getActor(), new Vector2()).y;
             scroll.scrollTo(0, y, 1, falling.getHeight());
+            if (!styles.motion.moves()) {
+                scroll.updateVisualScroll();
+            }
         }
     }
 

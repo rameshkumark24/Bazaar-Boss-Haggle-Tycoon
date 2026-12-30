@@ -13,8 +13,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Surfaces;
 
 /**
  * Shows one {@link ModalCard} over the scrim (surface at 60%, no blur), centred in the safe area. It enters
- * in 250 ms, from 0.95 scale and transparent, and leaves in 150 ms (DESIGN §4). While it's up, a tap behind
- * it goes nowhere. Nothing waits on the motion: the card's buttons work as soon as it starts to appear.
+ * in 250 ms, from 0.95 scale and transparent, and leaves in 150 ms (DESIGN §4); with "Remove animations" on it only
+ * fades, in 100 ms each way (DV-8). While it's up, a tap behind it goes nowhere. Nothing waits on the motion: the
+ * card's buttons work as soon as it starts to appear.
  */
 public final class ModalLayer extends WidgetGroup {
 
@@ -54,9 +55,10 @@ public final class ModalLayer extends WidgetGroup {
         setVisible(true);
         setTouchable(Touchable.enabled);
         getColor().a = 0;
-        addAction(Actions.fadeIn(Motion.CARD_IN, Motion.IN));
-        card.setScale(Motion.ENTER_SCALE);
-        card.addAction(Actions.scaleTo(1, 1, Motion.CARD_IN, Motion.IN));
+        float seconds = styles.motion.fade(Motion.CARD_IN);
+        addAction(Actions.fadeIn(seconds, Motion.IN));
+        card.setScale(styles.motion.enterScale());
+        card.addAction(Actions.scaleTo(1, 1, seconds, Motion.IN));
         invalidate();
     }
 
@@ -72,8 +74,10 @@ public final class ModalLayer extends WidgetGroup {
         card = null;
         setTouchable(Touchable.disabled);
         clearActions();
-        leaving.addAction(Actions.scaleTo(Motion.ENTER_SCALE, Motion.ENTER_SCALE, Motion.CARD_OUT, Motion.OUT));
-        addAction(Actions.sequence(Actions.fadeOut(Motion.CARD_OUT, Motion.OUT), Actions.run(() -> {
+        float seconds = styles.motion.fade(Motion.CARD_OUT);
+        float small = styles.motion.enterScale();
+        leaving.addAction(Actions.scaleTo(small, small, seconds, Motion.OUT));
+        addAction(Actions.sequence(Actions.fadeOut(seconds, Motion.OUT), Actions.run(() -> {
             leaving.remove();
             if (card == null) {
                 setVisible(false);

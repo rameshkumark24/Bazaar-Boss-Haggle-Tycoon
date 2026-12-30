@@ -3086,7 +3086,7 @@ Started 2026-12-25 on `phase-23-sound-back-resume`, cut from `main` at `1c99070`
 
 ## Phase 23a — Small screens, XL text, animations off
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Every screen can be used at XL text on a 316 dp phone, in a split screen and with animations off (*split from Phase 23 by the owner, 2026-12-25*).
 
@@ -3109,7 +3109,7 @@ DONE WHEN:
 3. USER — K14, K22, K25, K30, K32, K33 and K35: each fixed, or kept with the owner's yes → a screenshot of each at XL text on 316 dp, or at the size its row names.
 4. USER — with animations off, each card and screen change only fades → screenshots mid-fade.
 
-*Checks 1, 3 and 4 are proposed with the split, since Phase 23's checks named only the card: the owner's to confirm before the phase starts.*
+*Checks 1, 3 and 4 were proposed with the split, since Phase 23's checks named only the card. The owner confirmed them as written (2026-12-30).*
 
 ASK FIRST IF: A fix takes something off a screen, or changes a size in DESIGN's scales.
 
@@ -3118,6 +3118,22 @@ DEPENDS ON: Phase 23.
 PLAN MODE: No.
 
 PROGRESS:
+
+**Started 2026-12-30.** Branch: `phase-23a-small-screens`, cut from `main` after PR #50.
+
+**Found before starting:** DESIGN §4 has always described a fade between screens ("fades in and grows from 0.95 to 1.0 in 220 ms; the outgoing one fades out in 150 ms"), and the traceability table counted it as built in Phases 6 and 14. It never was: screens swapped at once, and no doc said it was dropped. DONE WHEN 4 looks at each screen change mid-fade, so it's built here, as DESIGN has it.
+
+**The plan** (each item: its tests, its docs, a commit):
+1. **Animations off, and the fade between screens** (DV-8): one place that says how long a fade takes and whether things move; the cards, banners, buttons, faces, the Reveal and the screens ask it.
+2. **The minimum size** (DV-6): the card, with the haggle and the auction paused under it; below 300 dp wide, everything scales down evenly.
+3. **The launch card's date** (K22): it never breaks inside itself.
+4. **The haggle's panel and middle** (K14, K35).
+5. **The auction's middle** (K25), and **the cards** (K30, K33).
+6. **The stall** (K32).
+7. **The proof:** every screen at XL text on 316 dp, in a split screen, and mid-fade with animations off; DESIGN §10; the docs.
+
+**Progress:**
+- **Item 1 done (2026-12-30): the motion.** `Motion` is one object in `Styles` that reads Android's setting as it is then: with "Remove animations" on every fade takes 100 ms and nothing moves or grows, a pressed button's 0.97 and the Reveal's scroll included. `core.ui.ScreenLayer` fades one screen into the next as DESIGN §4 says. The screen on its way out takes no taps and its clocks stop; a screen passed through within a frame, as the stall is between the bag and Sort, is never seen; a launch's first screen doesn't move. Tests: `MotionTest`, `ScreenLayerTest`; `core`'s 327 pass.
 
 ## Phase 24 — Spike: hand-offs and backups
 
@@ -4125,7 +4141,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | Components 11–12 (list row, empty state) | 18 |
 | Component 13, the skeleton | 37 |
 | Scales and palette | 6, with the palette guard |
-| Motion: transitions | 6, 14 |
+| Motion: transitions | 6, 23a |
 | Motion: the Reveal | 18 |
 | Motion: reduced | 11, 18, 23a |
 | The five states | Every phase's USER check |

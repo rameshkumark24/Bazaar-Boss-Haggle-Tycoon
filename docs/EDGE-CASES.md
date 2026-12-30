@@ -566,7 +566,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the reply shows at the later of two moments: the animation's end, and "committed".
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell settings put global animator_duration_scale 0` (verified; reset with `1`), with the dev switch "slow commit 500 ms".
-- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
+- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.fade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. *Phase 23a:* every fade is 100 ms and nothing scales or moves: the cards, the banners, the buttons and the screens ask one `Motion` for what's left (`MotionTest`, `ScreenLayerTest`).
 
 DV-9 (TalkBack) is in §4.
 

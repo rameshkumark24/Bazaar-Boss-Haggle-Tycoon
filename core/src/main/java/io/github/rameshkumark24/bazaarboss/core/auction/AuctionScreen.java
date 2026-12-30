@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -248,6 +249,6 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
 
     /** Whether the router shows this screen: it takes the ones under the top off the stage. */
     private boolean onTop() {
-        return getParent() != null;
+        return ScreenLayer.onTop(this);
     }
 }

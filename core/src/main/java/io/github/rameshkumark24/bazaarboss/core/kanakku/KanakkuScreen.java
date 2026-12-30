@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -113,7 +114,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
                 card = null;
                 modals.hide();
             }
-        } else if (card == null && getParent() != null) {
+        } else if (card == null && ScreenLayer.onTop(this)) {
             // Until the screen is up the card waits, and shown() brings it.
             card = tierUpCard(tierUp);
             modals.show(card);

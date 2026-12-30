@@ -39,6 +39,7 @@ public final class GameButton extends Button {
     }
 
     private final Kind kind;
+    private final Motion motion;
     private final DfLabel label;
     private String accessibleName;
     /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
@@ -54,6 +55,7 @@ public final class GameButton extends Button {
     private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
         super(style(styles, kind));
         this.kind = kind;
+        this.motion = styles.motion;
         this.text = text;
         this.accessibleName = accessibleName;
         label = new DfLabel(styles, text, type, Palette.TEXT);
@@ -167,7 +169,7 @@ public final class GameButton extends Button {
     public void draw(Batch batch, float parentAlpha) {
         boolean pressed = isPressed() && !isDisabled();
         setOrigin(getWidth() / 2, getHeight() / 2);
-        setScale(pressed ? Motion.PRESSED_SCALE : 1);
+        setScale(pressed ? motion.pressedScale() : 1);
         label.setTextColor(labelColor());
         super.draw(batch, parentAlpha);
     }

@@ -24,6 +24,7 @@ public final class MoodFace extends WidgetGroup {
     /** The face's size, as on the waitlist sketch. */
     public static final float SIZE = 96;
 
+    private final Styles styles;
     private final PlatformServices platform;
     /** Whose faces: the styles' one customer, or a rival's own at the auction (Phase 17). */
     private final FaceTextures faces;
@@ -33,11 +34,12 @@ public final class MoodFace extends WidgetGroup {
     private Image shown;
 
     public MoodFace(Styles styles, PlatformServices platform) {
-        this(platform, styles.faces);
+        this(styles, platform, styles.faces);
     }
 
     /** A face drawn from these textures: a rival's at the auction, beside the other rival's (Phase 17). */
-    public MoodFace(PlatformServices platform, FaceTextures faces) {
+    public MoodFace(Styles styles, PlatformServices platform, FaceTextures faces) {
+        this.styles = styles;
         this.platform = platform;
         this.faces = faces;
         setTouchable(Touchable.disabled);
@@ -70,7 +72,7 @@ public final class MoodFace extends WidgetGroup {
         if (face == showing) {
             return;
         }
-        float seconds = Motion.faceCrossfade(platform.animatorScale());
+        float seconds = styles.motion.fade(Motion.FACE_CROSSFADE);
         if (shown != null) {
             shown.addAction(Actions.sequence(Actions.fadeOut(seconds), Actions.removeActor()));
             shown = null;

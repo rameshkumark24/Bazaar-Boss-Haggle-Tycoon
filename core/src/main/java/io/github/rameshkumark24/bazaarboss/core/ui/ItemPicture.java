@@ -80,7 +80,7 @@ public final class ItemPicture extends WidgetGroup {
         image.setSize(size, size);
         if (fade) {
             image.getColor().a = 0;
-            image.addAction(Actions.fadeIn(Motion.faceCrossfade(platform.animatorScale())));
+            image.addAction(Actions.fadeIn(styles.motion.fade(Motion.FACE_CROSSFADE)));
         }
         addActor(image);
         shown = image;

@@ -157,7 +157,12 @@ final class WholeApp implements AutoCloseable {
 
     /** The screen the player sees, under any card. */
     ScreenRouter.Kind top() {
-        return ((ScreenRouter.Screen) ((Group) layers.getChild(0)).getChild(0)).kind();
+        return ((ScreenRouter.Screen) screen()).kind();
+    }
+
+    /** The one on top is its layer's last; one still fading out lies under it. */
+    private Actor screen() {
+        return ((Group) layers.getChild(0)).getChildren().peek();
     }
 
     boolean cardUp() {
@@ -176,7 +181,7 @@ final class WholeApp implements AutoCloseable {
      * or a tile, by any of its words.
      */
     void tap(String says) {
-        Actor found = saying(cardUp() ? cards() : layers, says);
+        Actor found = saying(cardUp() ? cards() : screen(), says);
         while (found != null && !taps(found)) {
             found = found.getParent();
         }

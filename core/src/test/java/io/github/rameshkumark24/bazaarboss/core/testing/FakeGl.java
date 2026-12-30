@@ -13,6 +13,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Face;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import java.awt.image.BufferedImage;
@@ -72,6 +73,11 @@ public final class FakeGl implements AutoCloseable {
 
     /** Styles at one pixel per dp, whose every face is one made-up font, written into this folder. */
     public static Styles styles(File folder) throws IOException {
+        return styles(folder, new Motion(() -> 1));
+    }
+
+    /** The same, moving as this says: with "Remove animations" on, or not. */
+    public static Styles styles(File folder, Motion motion) throws IOException {
         ImageIO.write(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB), "png", new File(folder, "font.png"));
         String font = "info face=\"test\" size=32 bold=0 italic=0 charset=\"\" unicode=1 stretchH=100 smooth=1 aa=1"
                 + " padding=4,4,4,4 spacing=0,0 outline=0\n"
@@ -82,7 +88,7 @@ public final class FakeGl implements AutoCloseable {
             java.nio.file.Files.write(new File(folder, face.atlas + ".fnt").toPath(),
                     font.getBytes(StandardCharsets.UTF_8));
         }
-        return new Styles(new Fonts(new FileHandle(folder)), 1, TextSize.forFontScale(1));
+        return new Styles(new Fonts(new FileHandle(folder)), 1, TextSize.forFontScale(1), motion);
     }
 
     private static String glyph(char c) {
