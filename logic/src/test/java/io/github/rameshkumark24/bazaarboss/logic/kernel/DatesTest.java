@@ -19,7 +19,7 @@ class DatesTest {
         "-25508, 1 Mar 1900",
     })
     void aDayReadsInOneFixedEnglishFormat(long epochDay, String expected) {
-        assertEquals(expected, Dates.format(epochDay));
+        assertEquals(expected.replace(' ', '\u00A0'), Dates.format(epochDay), "one word to a line break (K22)");
     }
 
     /** Share my stats' dates, which sort as text (CL-3; Phase 21). */
@@ -46,7 +46,8 @@ class DatesTest {
         "3540000, 0, '1 Jan 1970, 12:59 am'",
     })
     void aMomentReadsInOneFixedEnglishFormat(long utcMs, int zoneOffsetMs, String expected) {
-        assertEquals(expected, Dates.formatTime(utcMs, zoneOffsetMs));
+        // It may break after the comma only.
+        assertEquals(expected.replace(' ', '\u00A0').replace(",\u00A0", ", "), Dates.formatTime(utcMs, zoneOffsetMs));
     }
 
     @Test

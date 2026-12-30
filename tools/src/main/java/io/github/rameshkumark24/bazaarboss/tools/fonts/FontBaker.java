@@ -27,8 +27,12 @@ import java.util.Map;
  */
 public final class FontBaker {
 
-    /** Printable ASCII, and the typography DESIGN §6 asks for: ₹, −, ‘ ’ “ ”, the en dash and the ellipsis. */
-    public static final String TEXT = ascii() + "₹−‘’“”–…";
+    /**
+     * Printable ASCII, and the typography DESIGN §6 asks for: ₹, −, ‘ ’ “ ”, the en dash and the ellipsis; and the space
+     * that no line breaks at, which keeps a date whole (Phase 23a). Only code writes that one: in content/ it's an
+     * invisible character, and refused (IN-2).
+     */
+    public static final String TEXT = ascii() + "₹−‘’“”–…\u00A0";
     /**
      * The slice's icons (decision D), at their Material Symbols codepoints: pause, add, remove, the rupee coin,
      * the banners' info and error (the owner's yes, 2026-12-01), Settings' back arrow (2026-12-07), the stall's
