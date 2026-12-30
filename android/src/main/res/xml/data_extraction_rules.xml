@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  What Android 12 and later may copy off the phone (TRD §4.7, flag 2; PRD CR16): the save, its two backups and the
+  settings, and nothing else. Both sections list the same: without device-transfer, a phone-to-phone copy takes
+  everything, crash notes and broken saves too (EDGE-CASES BR-2). Android 11 and older read backup_rules.xml.
+  tools' BackupRulesTest fails the build on anything else here.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="save/game.json" />
+        <include domain="file" path="save/bak1.json" />
+        <include domain="file" path="save/bak2.json" />
+        <include domain="sharedpref" path="bb-settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="save/game.json" />
+        <include domain="file" path="save/bak1.json" />
+        <include domain="file" path="save/bak2.json" />
+        <include domain="sharedpref" path="bb-settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

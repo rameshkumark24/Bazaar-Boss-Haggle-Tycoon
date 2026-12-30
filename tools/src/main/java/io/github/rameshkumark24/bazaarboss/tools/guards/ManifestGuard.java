@@ -22,8 +22,8 @@ import org.xml.sax.SAXException;
  * tasks run it on each variant's merged manifest, so a library that merges in a permission or an exported
  * component fails the build (IDEA H4-1). Phase 6 built the allowlists ({@link #problems}); Phase 8a the settings
  * that already exist ({@link #settingProblems}): the launcher's {@code singleTask}, the back callback, the game
- * category, and a release build that isn't debuggable. The FileProvider's paths have a test of their own since
- * Phase 21 (FileProviderGuardTest); Phase 25 adds the backup attributes.
+ * category, and a release build that isn't debuggable; Phase 25 the backups, which follow the rules in both files.
+ * The files those point at have tests of their own: FileProviderGuardTest (Phase 21) and BackupRulesTest (Phase 25).
  */
 public final class ManifestGuard {
 
@@ -57,7 +57,7 @@ public final class ManifestGuard {
         problems.addAll(settingProblems(manifest, args[2]));
         if (problems.isEmpty()) {
             System.out.println("ManifestGuard: the " + args[0] + " manifest passes: its permissions and exports"
-                    + " are on the allowlists, and the launcher, back and category settings hold (TRD §4.11)");
+                    + " are on the allowlists, and the launcher, back, category and backup settings hold (TRD §4.11)");
             return;
         }
         for (String problem : problems) {
@@ -117,7 +117,8 @@ public final class ManifestGuard {
     /**
      * The settings TRD §4.11 holds that the manifest has today: one game per task (LC-1), back through the
      * launcher's own callback on Android 13+ (TD-35), the portrait lock kept on large screens, which Android 16
-     * does only for games (TRD §11), and no debuggable release (a release's build type is "release").
+     * does only for games (TRD §11), backups on, by the rules in both files (TRD §4.7, flag 2), and no debuggable
+     * release (a release's build type is "release").
      */
     public static List<String> settingProblems(Document manifest, String buildType) {
         List<String> problems = new ArrayList<>();
@@ -133,6 +134,18 @@ public final class ManifestGuard {
         if (!"game".equals(android(application, "appCategory"))) {
             problems.add("lacks appCategory=\"game\" on <application>, so Android 16 would drop the portrait lock"
                     + " on large screens (TRD §11, §4.11)");
+        }
+        if (!"true".equals(android(application, "allowBackup"))) {
+            problems.add("lacks allowBackup=\"true\" on <application>, so a player's game wouldn't come back on a new"
+                    + " phone (PRD F15 AC5; TRD §4.11)");
+        }
+        if (!"@xml/data_extraction_rules".equals(android(application, "dataExtractionRules"))) {
+            problems.add("lacks dataExtractionRules=\"@xml/data_extraction_rules\" on <application>, so Android 12+"
+                    + " would back up everything, crash notes too (BR-2; TRD §4.7, §4.11)");
+        }
+        if (!"@xml/backup_rules".equals(android(application, "fullBackupContent"))) {
+            problems.add("lacks fullBackupContent=\"@xml/backup_rules\" on <application>, so Android 11 and older"
+                    + " would back up everything, crash notes too (TRD §4.7, §4.11)");
         }
         if ("release".equals(buildType) && "true".equals(android(application, "debuggable"))) {
             problems.add("is a release build marked debuggable, so anyone could attach to it and read its files"

@@ -17,17 +17,21 @@ class ManifestSettingsTest {
     private static final String GAME = "android:appCategory=\"game\"";
     private static final String BACK = "android:enableOnBackInvokedCallback=\"true\"";
     private static final String SINGLE_TASK = "android:launchMode=\"singleTask\"";
+    private static final String ALLOW = "android:allowBackup=\"true\"";
+    private static final String NEW_RULES = "android:dataExtractionRules=\"@xml/data_extraction_rules\"";
+    private static final String OLD_RULES = "android:fullBackupContent=\"@xml/backup_rules\"";
+    private static final String BACKUPS = ALLOW + " " + NEW_RULES + " " + OLD_RULES;
 
     @Test
     void todaysDebugAndReleaseShapesPass() throws IOException {
-        assertNone(check("debug", GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK));
-        assertNone(check("release", GAME + " " + BACK, SINGLE_TASK));
+        assertNone(check("debug", BACKUPS + " " + GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK));
+        assertNone(check("release", BACKUPS + " " + GAME + " " + BACK, SINGLE_TASK));
     }
 
     @Test
     void aLauncherThatIsntSingleTaskIsRefused() throws IOException {
-        assertProblem(check("debug", GAME + " " + BACK, ""), "without launchMode=\"singleTask\"");
-        assertProblem(check("release", GAME + " " + BACK, "android:launchMode=\"singleTop\""),
+        assertProblem(check("debug", BACKUPS + " " + GAME + " " + BACK, ""), "without launchMode=\"singleTask\"");
+        assertProblem(check("release", BACKUPS + " " + GAME + " " + BACK, "android:launchMode=\"singleTop\""),
                 "without launchMode=\"singleTask\"");
     }
 
@@ -55,9 +59,27 @@ class ManifestSettingsTest {
 
     @Test
     void aDebuggableReleaseIsRefused_aDebuggableDebugBuildIsnt() throws IOException {
-        assertProblem(check("release", GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK),
+        assertProblem(check("release", BACKUPS + " " + GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK),
                 "is a release build marked debuggable");
-        assertNone(check("debug", GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK));
+        assertNone(check("debug", BACKUPS + " " + GAME + " " + BACK + " android:debuggable=\"true\"", SINGLE_TASK));
+    }
+
+    @Test
+    void anApplicationThatIsntBackedUpIsRefused() throws IOException {
+        String rest = GAME + " " + BACK + " " + NEW_RULES + " " + OLD_RULES;
+        assertProblem(check("debug", rest, SINGLE_TASK), "lacks allowBackup=\"true\"");
+        assertProblem(check("release", rest + " android:allowBackup=\"false\"", SINGLE_TASK),
+                "lacks allowBackup=\"true\"");
+    }
+
+    /** Each file has its own Androids: with either missing, some phones would copy crash notes and broken saves. */
+    @Test
+    void anApplicationWithoutBothBackupRulesIsRefused() throws IOException {
+        String rest = GAME + " " + BACK + " " + ALLOW + " ";
+        assertProblem(check("release", rest + OLD_RULES, SINGLE_TASK), "lacks dataExtractionRules=");
+        assertProblem(check("release", rest + NEW_RULES, SINGLE_TASK), "lacks fullBackupContent=");
+        assertProblem(check("release", rest + NEW_RULES + " android:fullBackupContent=\"true\"", SINGLE_TASK),
+                "lacks fullBackupContent=");
     }
 
     private static List<String> check(String buildType, String applicationAttributes, String launcherAttributes)

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The same four files as data_extraction_rules.xml, for Android 11 and older (TRD §4.7, flag 2; PRD CR16).
+  tools' BackupRulesTest fails the build on anything else here.
+-->
+<full-backup-content>
+    <include domain="file" path="save/game.json" />
+    <include domain="file" path="save/bak1.json" />
+    <include domain="file" path="save/bak2.json" />
+    <include domain="sharedpref" path="bb-settings.xml" />
+</full-backup-content>
