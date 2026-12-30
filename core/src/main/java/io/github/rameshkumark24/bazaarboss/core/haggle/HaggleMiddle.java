@@ -167,6 +167,16 @@ final class HaggleMiddle extends Table {
         invalidateHierarchy();
     }
 
+    /**
+     * Where the middle starts so that all they say is in sight, in dp down from its top: past who they are, read as
+     * they arrived, when a round's reason pushes the end of it under the panel (XL text on a 316 dp phone; Phase 26).
+     * 0 when it fits, and when a banner is above them: that's read first.
+     */
+    float startFor(float room) {
+        boolean fits = getHeight() - speech.getY() <= room;
+        return fits || !speechFirst || error != null || hint != null ? 0 : who.getHeight();
+    }
+
     /** The offers so far: DV-2 folds the older rounds when the middle can't hold them. */
     OfferHistory history() {
         return history;
