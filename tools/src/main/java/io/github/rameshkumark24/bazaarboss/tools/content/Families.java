@@ -20,9 +20,9 @@ final class Families {
     /**
      * Lines about the customer: a {@code .m} and a {@code .f} row each (CL-1), since Hinglish and Tanglish
      * verbs, and English pronouns, agree with the customer's gender. Any other line whose English says he or
-     * she needs the pair too.
+     * she needs the pair too. A farewell is what the customer says as the haggle ends (Phase 26).
      */
-    static final Set<String> ABOUT_CUSTOMER = set("mood", "reason", "lesson", "verdict");
+    static final Set<String> ABOUT_CUSTOMER = set("mood", "reason", "lesson", "verdict", "farewell");
     /**
      * Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). The
      * first-time hints are the game's own guidance, like a Lesson, so they speak in the chosen voice too (Phase 12a).

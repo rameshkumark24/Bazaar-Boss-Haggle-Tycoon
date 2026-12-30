@@ -2,7 +2,6 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
-import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayPhase;
 import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
@@ -63,15 +62,16 @@ final class Steps {
                 DealRecord deal = day.deal(owed.dealSeq());
                 Visit customer = day.visit(deal.visitId());
                 HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.DEAL));
-                return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()),
-                        pack.customerType(customer.customerTypeId()), loanLeft()), next, lastToday);
+                CustomerTypeDef type = pack.customerType(customer.customerTypeId());
+                return HaggleStep.ofDeal(shared, DealResult.of(deal, pack.item(deal.itemDefId()), type,
+                        pack.personality(type.personalityId()), loanLeft()), next, lastToday);
             }
-            // The visit that ended: its customer's gender picks the lesson's variant (CL-1).
-            Visit ended = day.visit(owed.visitId());
-            Gender gender = pack.customerType(ended.customerTypeId()).gender();
+            // The visit that ended: its customer's personality and gender pick the words (F3; CL-1).
+            CustomerTypeDef ended = pack.customerType(day.visit(owed.visitId()).customerTypeId());
             HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal, hint(Hints.Moment.LESSON));
-            return HaggleStep.ofWalkedAway(shared, new WalkedAway(gender.variant(owed.lessonLineId()),
-                    owed.reputationDelta(), owed.reputationReasonId()), next, lastToday);
+            return HaggleStep.ofWalkedAway(shared, WalkedAway.of(pack.personality(ended.personalityId()),
+                    ended.gender(), owed.visitId(), owed.lessonLineId(), owed.reputationDelta(),
+                    owed.reputationReasonId()), next, lastToday);
         }
         Haggle open = day.haggle();
         Check.state(open != null, "the haggle screen shows a result or a haggle; at the stall, ask the stall");

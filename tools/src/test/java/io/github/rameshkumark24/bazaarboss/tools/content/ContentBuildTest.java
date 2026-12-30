@@ -28,7 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class ContentBuildTest {
 
-    private static Path content() {
+    static Path content() {
         return Paths.get(System.getProperty("repo.root"), "content");
     }
 

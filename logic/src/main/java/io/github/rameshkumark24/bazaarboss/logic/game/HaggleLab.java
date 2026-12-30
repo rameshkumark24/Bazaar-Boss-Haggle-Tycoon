@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Response;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -222,8 +223,9 @@ public final class HaggleLab {
             case DEAL:
                 return new Round(move, Answer.DEAL, response.price(), null, after);
             case WALK:
-                // As the game hands it out: the customer's variant (Game.step).
-                return new Round(move, Answer.WALK, -1, type.gender().variant(response.lessonLineId()), after);
+                // As the game hands it out: the personality's words, the customer's variant (Steps.haggle).
+                return new Round(move, Answer.WALK, -1, WalkedAway.of(personality, type.gender(), visit.id(),
+                        response.lessonLineId(), 0, null).lessonLineId(), after);
             default:
                 return new Round(move, Answer.COUNTER, response.price(), null, after);
         }

@@ -220,7 +220,7 @@ public final class ContentPackReader {
     }
 
     private static PersonalityDef personality(JsonValue value) throws SaveFormatException {
-        JsonFields personality = JsonFields.of(value, "a personality", "id", "patienceStart", "params");
+        JsonFields personality = JsonFields.of(value, "a personality", "id", "patienceStart", "params", "lineSets");
         SortedMap<String, Integer> params = new TreeMap<>();
         for (JsonValue param = personality.object("params").child(); param != null; param = param.next()) {
             if (!param.isLong()) {
@@ -230,8 +230,17 @@ public final class ContentPackReader {
             params.put(param.name(), JsonFields.checkedInt(param.asLong(),
                     "personality " + personality.string("id") + "'s " + param.name()));
         }
+        SortedMap<String, List<String>> lineSets = new TreeMap<>();
+        for (JsonValue set = personality.object("lineSets").child(); set != null; set = set.next()) {
+            String where = "personality " + personality.string("id") + "'s " + set.name() + " lines";
+            if (!set.isArray()) {
+                throw new SaveFormatException(where + " aren't a list");
+            }
+            lineSets.put(set.name(), JsonFields.strings(set, where));
+        }
         return withWhere("personality " + personality.string("id"),
-                () -> new PersonalityDef(personality.string("id"), personality.intValue("patienceStart"), params));
+                () -> new PersonalityDef(personality.string("id"), personality.intValue("patienceStart"), params,
+                        lineSets));
     }
 
     private static CustomerTypeDef customerType(JsonValue value) throws SaveFormatException {

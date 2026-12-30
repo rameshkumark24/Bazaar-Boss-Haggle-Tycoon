@@ -18,6 +18,7 @@ import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
@@ -42,12 +43,15 @@ class Dr07HiddenUntilTheDealTest {
 
     /** Its lesson, and any reputation change with its reason (F8 AC1): nothing that could hold a price. */
     @Test
-    void dr07_aWalkAwayCarriesOnlyItsLesson() {
+    void dr07_aWalkAwayCarriesOnlyItsLessonAndTheirGoodbye() {
         Set<String> methods = new TreeSet<>();
         for (Method method : WalkedAway.class.getDeclaredMethods()) {
-            methods.add(method.getName());
+            if (!Modifier.isStatic(method.getModifiers())) {
+                methods.add(method.getName());
+            }
         }
-        assertEquals(new TreeSet<>(Arrays.asList("lessonLineId", "reputationDelta", "reputationReasonId")), methods);
+        assertEquals(new TreeSet<>(Arrays.asList("farewellLineId", "lessonLineId", "reputationDelta",
+                "reputationReasonId")), methods);
     }
 
     @Test
@@ -61,16 +65,17 @@ class Dr07HiddenUntilTheDealTest {
         assertEquals(walkAway, Saves.load(sink.last()).state().day().deals().get(0).walkAway());
     }
 
-    /** F2 AC5, selling: the verdict is the buyer's own row, "She’d have gone to", with their price exactly. */
+    /** F2 AC5, selling: the verdict is the buyer's own row, in their personality's words, with their price exactly. */
     @Test
     void dr07_aSaleShowsTheBuyersVerdict() {
         CustomerTypeDef trader = Haggles.PACK.customerType("shrewd_trader");
         DealRecord sale = new DealRecord(1, 1, Packs.BRASS_LAMP, Direction.BUYS, 900, 500, 400L, 0, null, 1_050,
                 700L, false, false, 0, 1);
-        DealResult result = DealResult.of(sale, Haggles.PACK.item(Packs.BRASS_LAMP), trader, 0);
+        DealResult result = DealResult.of(sale, Haggles.PACK.item(Packs.BRASS_LAMP), trader,
+                Haggles.PACK.personality(trader.personalityId()), 0);
         assertFalse(result.bought());
         assertEquals(1_050, result.verdictPrice());
-        assertEquals("verdict_sell.f", result.verdictLineId());
+        assertEquals("verdict_sell_tough.f", result.verdictLineId());
         assertEquals(Long.valueOf(400), result.profit());
     }
 

@@ -27,6 +27,21 @@
         "hopefulFromMood": 10,
         "firmFromMood": -15,
         "annoyedFromMood": -45
+      },
+      "lineSets": {
+        "reason_opening": ["reason_opening", "reason_opening_emotional_1", "reason_opening_emotional_2"],
+        "reason_counter_warm": ["reason_counter", "reason_counter_warm_emotional_1", "reason_counter_warm_emotional_2"],
+        "reason_counter_firm": ["reason_counter_firm_emotional_1", "reason_counter_firm_emotional_2", "reason_counter_firm_emotional_3"],
+        "reason_counter_sore": ["reason_counter_sore_emotional_1", "reason_counter_sore_emotional_2"],
+        "reason_holds": ["reason_holds", "reason_holds_emotional"],
+        "reason_last_price": ["reason_last_price", "reason_last_price_emotional"],
+        "reason_call_back": ["reason_call_back", "reason_call_back_emotional"],
+        "farewell_deal": ["farewell_deal_emotional_1", "farewell_deal_emotional_2"],
+        "farewell_left": ["farewell_left_emotional_1", "farewell_left_emotional_2"],
+        "farewell_let_go": ["farewell_let_go_emotional"],
+        "lesson_insulted": ["lesson_insulted_emotional"],
+        "lesson_out_of_patience": ["lesson_out_of_patience_emotional"],
+        "verdict_buy": ["verdict_buy", "verdict_buy_emotional"]
       }
     },
     {
@@ -58,6 +73,26 @@
         "hopefulFromMood": 10,
         "firmFromMood": -15,
         "annoyedFromMood": -45
+      },
+      "lineSets": {
+        "reason_opening": ["reason_opening_tough_1", "reason_opening_tough_2", "reason_opening_tough_3"],
+        "reason_buyer_opening": ["reason_buyer_opening_tough_1", "reason_buyer_opening_tough_2", "reason_buyer_opening_tough_3"],
+        "reason_bohni": ["reason_bohni_tough"],
+        "reason_counter_warm": ["reason_counter_warm_tough"],
+        "reason_counter_firm": ["reason_counter_firm_tough_1", "reason_counter_firm_tough_2", "reason_counter_firm_tough_3"],
+        "reason_counter_sore": ["reason_counter_sore_tough_1", "reason_counter_sore_tough_2", "reason_counter_sore_tough_3"],
+        "reason_holds": ["reason_holds", "reason_holds_tough"],
+        "reason_buyer_holds": ["reason_buyer_holds", "reason_holds_tough"],
+        "reason_last_price": ["reason_last_price_tough_1", "reason_last_price_tough_2"],
+        "reason_call_back": ["reason_call_back_tough_1", "reason_call_back_tough_2"],
+        "farewell_deal": ["farewell_deal_tough_1", "farewell_deal_tough_2"],
+        "farewell_left": ["farewell_left_tough_1", "farewell_left_tough_2"],
+        "farewell_let_go": ["farewell_let_go_tough"],
+        "lesson_insulted": ["lesson_insulted_tough"],
+        "lesson_asked_too_much": ["lesson_asked_too_much_tough"],
+        "lesson_out_of_patience": ["lesson_out_of_patience_tough"],
+        "verdict_buy": ["verdict_buy", "verdict_buy_tough"],
+        "verdict_sell": ["verdict_sell", "verdict_sell_tough"]
       }
     },
     {
@@ -88,6 +123,21 @@
         "hopefulFromMood": 10,
         "firmFromMood": -15,
         "annoyedFromMood": -45
+      },
+      "lineSets": {
+        "reason_buyer_opening": ["reason_buyer_opening_rushed_1", "reason_buyer_opening_rushed_2", "reason_buyer_opening_rushed_3"],
+        "reason_bohni": ["reason_bohni_rushed"],
+        "reason_counter_warm": ["reason_counter_warm_rushed_1", "reason_counter_warm_rushed_2"],
+        "reason_counter_firm": ["reason_counter_firm_rushed_1", "reason_counter_firm_rushed_2"],
+        "reason_counter_sore": ["reason_counter_sore_rushed"],
+        "reason_buyer_holds": ["reason_buyer_holds", "reason_buyer_holds_rushed"],
+        "reason_last_price": ["reason_last_price_rushed_1", "reason_last_price_rushed_2"],
+        "farewell_deal": ["farewell_deal_rushed_1", "farewell_deal_rushed_2"],
+        "farewell_left": ["farewell_left_rushed_1", "farewell_left_rushed_2"],
+        "farewell_let_go": ["farewell_let_go_rushed"],
+        "lesson_asked_too_much": ["lesson_asked_too_much_rushed"],
+        "lesson_out_of_patience": ["lesson_out_of_patience_rushed"],
+        "verdict_sell": ["verdict_sell", "verdict_sell_rushed"]
       }
     },
     {
@@ -121,6 +171,26 @@
         "hopefulFromMood": 10,
         "firmFromMood": -15,
         "annoyedFromMood": -45
+      },
+      "lineSets": {
+        "reason_opening": ["reason_opening_collector_1", "reason_opening_collector_2", "reason_opening_collector_3"],
+        "reason_buyer_opening": ["reason_buyer_opening", "reason_buyer_opening_collector_1", "reason_buyer_opening_collector_2"],
+        "reason_bohni": ["reason_bohni", "reason_bohni_collector"],
+        "reason_counter_warm": ["reason_counter_warm_collector_1", "reason_counter_warm_collector_2", "reason_counter_warm_collector_3"],
+        "reason_counter_firm": ["reason_counter_firm_collector_1", "reason_counter_firm_collector_2", "reason_counter_firm_collector_3"],
+        "reason_counter_sore": ["reason_counter_sore_collector_1", "reason_counter_sore_collector_2"],
+        "reason_holds": ["reason_holds", "reason_holds_collector"],
+        "reason_buyer_holds": ["reason_buyer_holds", "reason_buyer_holds_collector"],
+        "reason_last_price": ["reason_last_price", "reason_last_price_collector"],
+        "reason_call_back": ["reason_call_back_collector_1", "reason_call_back_collector_2"],
+        "farewell_deal": ["farewell_deal_collector_1", "farewell_deal_collector_2"],
+        "farewell_left": ["farewell_left_collector_1", "farewell_left_collector_2"],
+        "farewell_let_go": ["farewell_let_go_collector"],
+        "lesson_insulted": ["lesson_insulted_collector"],
+        "lesson_asked_too_much": ["lesson_asked_too_much_collector"],
+        "lesson_out_of_patience": ["lesson_out_of_patience_collector"],
+        "verdict_buy": ["verdict_buy", "verdict_buy_collector"],
+        "verdict_sell": ["verdict_sell", "verdict_sell_collector"]
       }
     },
     {
@@ -150,6 +220,21 @@
         "hopefulFromMood": 10,
         "firmFromMood": -15,
         "annoyedFromMood": -45
+      },
+      "lineSets": {
+        "reason_opening": ["reason_opening_con_1", "reason_opening_con_2", "reason_opening_con_3"],
+        "reason_counter_warm": ["reason_counter_warm_con_1", "reason_counter_warm_con_2", "reason_counter_warm_con_3", "reason_counter_warm_con_4"],
+        "reason_counter_firm": ["reason_counter_firm_con_1", "reason_counter_firm_con_2"],
+        "reason_counter_sore": ["reason_counter_sore_con_1", "reason_counter_sore_con_2"],
+        "reason_holds": ["reason_holds", "reason_holds_con"],
+        "reason_last_price": ["reason_last_price_con_1", "reason_last_price_con_2"],
+        "reason_call_back": ["reason_call_back_con_1", "reason_call_back_con_2"],
+        "farewell_deal": ["farewell_deal_con_1", "farewell_deal_con_2"],
+        "farewell_left": ["farewell_left_con_1", "farewell_left_con_2"],
+        "farewell_let_go": ["farewell_let_go_con"],
+        "lesson_insulted": ["lesson_insulted_con"],
+        "lesson_out_of_patience": ["lesson_out_of_patience_con"],
+        "verdict_buy": ["verdict_buy", "verdict_buy_con"]
       }
     }
   ],

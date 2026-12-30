@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 
 /**
@@ -21,12 +22,13 @@ public final class DealResult {
     private final String reputationReasonId;
     private final long verdictPrice;
     private final String verdictLineId;
+    private final String farewellLineId;
     private final long marketPrice;
     private final boolean knownFake;
     private final long loanRepaid;
     private final long loanLeft;
 
-    private DealResult(DealRecord deal, ItemDef item, String verdictLineId, long loanLeft) {
+    private DealResult(DealRecord deal, ItemDef item, String verdictLineId, String farewellLineId, long loanLeft) {
         this.itemDefId = deal.itemDefId();
         this.itemLineId = item.nameLineId();
         this.artKit = item.artKit();
@@ -38,6 +40,7 @@ public final class DealResult {
         this.reputationReasonId = deal.reputationReasonId();
         this.verdictPrice = deal.walkAway();
         this.verdictLineId = verdictLineId;
+        this.farewellLineId = farewellLineId;
         this.marketPrice = deal.marketPrice();
         this.knownFake = deal.knownFake();
         this.loanRepaid = deal.loanRepaid();
@@ -46,14 +49,19 @@ public final class DealResult {
 
     /**
      * The verdict is the customer's own row of their line pair, as the screen shows it (CL-1): "He'd have taken"
-     * after the player bought, "He'd have gone to" after they sold.
+     * after the player bought, "He'd have gone to" after they sold, in their personality's words, as what they say
+     * is (F3; Phase 26).
      *
      * @param loanLeft what's still to pay back of Periyappa's loan, ₹, or 0: none is open
      */
-    public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef customer, long loanLeft) {
+    public static DealResult of(DealRecord deal, ItemDef item, CustomerTypeDef customer, PersonalityDef personality,
+            long loanLeft) {
         String verdict = deal.direction() == Direction.SELLS ? customer.verdictBuyLineId()
                 : customer.verdictSellLineId();
-        return new DealResult(deal, item, customer.gender().variant(verdict), loanLeft);
+        String farewell = Dialogue.farewell(personality, Dialogue.DEAL, deal.visitId());
+        return new DealResult(deal, item,
+                customer.gender().variant(Dialogue.about(personality, verdict, deal.visitId())),
+                farewell == null ? null : customer.gender().variant(farewell), loanLeft);
     }
 
     public String itemDefId() {
@@ -103,11 +111,16 @@ public final class DealResult {
     }
 
     /**
-     * The customer's row (CL-1): after buying, "He’d have taken {price}." (verdict_buy.m or .f); after selling,
-     * "He’d have gone to {price}." (verdict_sell.m or .f).
+     * The customer's row (CL-1): after buying, "He’d have taken {price}." (verdict_buy.m or .f, or their
+     * personality's version); after selling, "He’d have gone to {price}." (verdict_sell).
      */
     public String verdictLineId() {
         return verdictLineId;
+    }
+
+    /** What the customer says as the deal closes: their row of the pair. Null when they say nothing. */
+    public String farewellLineId() {
+        return farewellLineId;
     }
 
     /**

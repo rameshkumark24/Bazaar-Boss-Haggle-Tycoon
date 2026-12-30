@@ -23,11 +23,13 @@ public final class HaggleView {
         private final boolean byPlayer;
         private final long price;
         private final String reasonId;
+        private final String lineId;
 
-        Line(boolean byPlayer, long price, String reasonId) {
+        Line(boolean byPlayer, long price, String reasonId, String lineId) {
             this.byPlayer = byPlayer;
             this.price = price;
             this.reasonId = reasonId;
+            this.lineId = lineId;
         }
 
         public boolean byPlayer() {
@@ -38,8 +40,17 @@ public final class HaggleView {
             return price;
         }
 
+        /** Why, as the rules gave it: the same for every personality. */
         public String reasonId() {
             return reasonId;
+        }
+
+        /**
+         * The row of strings.csv that says it: in this personality's words when the customer speaks (F3; Phase 26),
+         * and this customer's variant (CL-1).
+         */
+        public String lineId() {
+            return lineId;
         }
     }
 
@@ -99,8 +110,8 @@ public final class HaggleView {
     private final boolean lookEndsHaggle;
     private final boolean godownFull;
 
-    private HaggleView(Visit visit, Haggle haggle, Meeting meeting, ItemDef item, InspectView inspect,
-             long marketPrice, String moodWordId, int patienceMax, List<Quick> quick,
+    private HaggleView(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality, ItemDef item,
+            InspectView inspect, long marketPrice, int patienceMax, List<Quick> quick,
             long offerMin, long offerMax, long maxAffordable, boolean godownFull) {
         this.visitId = visit.id();
         this.side = Side.of(visit.direction());
@@ -112,12 +123,15 @@ public final class HaggleView {
         this.marketPrice = marketPrice;
         this.priceOnTable = haggle.tablePrice();
         this.mood = visit.mood();
-        this.moodWordId = moodWordId;
+        this.moodWordId = HaggleRules.moodWordId(personality, visit.mood());
         this.patience = visit.patience();
         this.patienceMax = patienceMax;
         List<Line> lines = new ArrayList<>();
-        for (Offer offer : haggle.offers()) {
-            lines.add(new Line(offer.by() == Party.PLAYER, offer.price(), offer.reasonId()));
+        List<String> words = Dialogue.lines(haggle, personality);
+        for (int i = 0; i < words.size(); i++) {
+            Offer offer = haggle.offers().get(i);
+            lines.add(new Line(offer.by() == Party.PLAYER, offer.price(), offer.reasonId(),
+                    meeting.gender().variant(words.get(i))));
         }
         this.offers = Collections.unmodifiableList(lines);
         this.quick = Collections.unmodifiableList(quick);
@@ -184,9 +198,8 @@ public final class HaggleView {
             offerMax = offerMin - 1;
             quick = resting(quick);
         }
-        return new HaggleView(visit, haggle, meeting, item, inspect, marketPrice,
-                HaggleRules.moodWordId(personality, visit.mood()), visit.patienceMax(), quick, offerMin,
-                offerMax, cash, noRoom);
+        return new HaggleView(visit, haggle, meeting, personality, item, inspect, marketPrice, visit.patienceMax(),
+                quick, offerMin, offerMax, cash, noRoom);
     }
 
     /** The chips at their prices, none of them tappable. */
@@ -208,8 +221,8 @@ public final class HaggleView {
 
     /**
      * The row of strings.csv that holds this customer's variant of a line about them, {@code <id>.m} or
-     * {@code <id>.f} (CL-1): the mood word, each reason, and the screen's own "He asks". The screen asks this,
-     * so it never handles a gender itself.
+     * {@code <id>.f} (CL-1): the mood word, and the screen's own "He asks". The screen asks this, so it never
+     * handles a gender itself. An offer's line comes resolved ({@link Line#lineId}).
      */
     public String aboutCustomer(String lineId) {
         return meeting.gender().variant(lineId);
