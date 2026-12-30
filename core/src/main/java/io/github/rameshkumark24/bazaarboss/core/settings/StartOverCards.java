@@ -4,6 +4,7 @@ import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
@@ -26,12 +27,12 @@ public final class StartOverCards {
     }
 
     /**
-     * That it can't be undone. Cancel stands where the first card's Start over stood, so a double tap there deletes
-     * nothing.
+     * That it can't be undone. A double tap on the first card's Start over deletes nothing: Cancel is the main button,
+     * and Delete my game rests for its first second, since at XL text it can stand where Start over did.
      */
     public static ModalCard second(Styles styles, Runnable delete, Runnable cancel) {
         GameButton deletes = button(styles, GameButton.Kind.SECONDARY, UiLine.DELETE_MY_GAME, delete)
-                .busySays(UiLine.DELETING);
+                .busySays(UiLine.DELETING).restsFor(Motion.DELETE_RESTS);
         deletes.setName(ModalCard.ACTION);
         GameButton cancels = button(styles, GameButton.Kind.PRIMARY, UiLine.CANCEL, cancel);
         cancels.setName(SAFE);
@@ -42,7 +43,7 @@ public final class StartOverCards {
 
     /** The files are going: until the voice picker comes, the second card takes no taps, and back does nothing. */
     public static void deleting(ModalCard second) {
-        ((GameButton) second.findActor(ModalCard.ACTION)).setBusy(true, true);
+        ((GameButton) second.findActor(ModalCard.ACTION)).restsFor(0).setBusy(true, true);
         ((GameButton) second.findActor(SAFE)).setBusy(true, false);
         second.onBack(null);
     }

@@ -52,6 +52,7 @@ public final class GameButton extends Button {
     private float busyFor;
     /** The width when it went busy: "Saving…" never makes the button, and its row, jump. */
     private float busyWidth;
+    private float restsFor;
 
     private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
         super(style(styles, kind));
@@ -119,6 +120,13 @@ public final class GameButton extends Button {
         }
     }
 
+    /** Disabled for this long on screen, then it takes taps: the last tap on what stood here before isn't for it. */
+    public GameButton restsFor(float seconds) {
+        restsFor = seconds;
+        setDisabled(seconds > 0);
+        return this;
+    }
+
     /** What it says while busy, instead of "Saving…": Start over's "Deleting…" (F17). */
     public GameButton busySays(String lineId) {
         busyWords = lineId;
@@ -167,6 +175,10 @@ public final class GameButton extends Button {
     @Override
     public void act(float delta) {
         super.act(delta);
+        if (restsFor > 0) {
+            restsFor(Math.max(0, restsFor - delta));
+            Gdx.graphics.requestRendering();
+        }
         if (busy && saysSaving && busyFor < Motion.BUSY_LABEL_AFTER) {
             busyFor += delta;
             if (busyFor >= Motion.BUSY_LABEL_AFTER) {

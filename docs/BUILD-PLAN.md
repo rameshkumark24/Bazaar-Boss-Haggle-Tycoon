@@ -3282,9 +3282,10 @@ PROGRESS:
   - **Tests:** `ReportTest` (4, the exact words), `ReportingTest` (6) and `ReportThisLineTest` (5) in the whole app.
   - **On `Medium_Phone_API_36.1`,** at M text and at XL on a 316 dp screen: the reasons, the message, the crash note ticked, a line and a hint held, and no email app (`shots/p25-*.png`). One long press in six did nothing, just after a display-size change on a slow emulator; five after it worked.
 - **Item 5 done (2026-12-30), Start over:** `core.app.StartOver` and `core.settings.StartOverCards`; `SaveWriter.wipe` and its generation number; `SaveDisk.wipe`; `SettingsStore.clear`; `BazaarBossGame.open()`, which makes the settings, the launch and the screens, and runs again after the wipe. 10 new lines in `strings.csv` (543 now).
-  - **On the second card, Cancel is the marigold button,** where the first card's Start over stood, so a double tap deletes nothing (DESIGN §7).
+  - **A double tap deletes nothing** (DESIGN §7): on the second card Cancel is the marigold button, and Delete my game rests, greyed, for its first second (`GameButton.restsFor`). *Found on the emulator:* Cancel's place alone wasn't enough. At XL text on a 316 dp screen the buttons stack, Delete my game stood where Start over had been, and a double tap there began the delete. `StartOverTest` covers it.
+  - **If the phone won't delete a file,** the "Couldn't delete everything" card shows over the game as it was (tried with a read-only folder, at M and at XL).
   - **`--ei slowCommit <ms>`** (debug builds) holds every save just before its rename; it counts only on the launch that starts the process. EDGE-CASES §6.
-  - **Tests:** `StartOverWipeTest` (4), `StartOverTest` (5, in the whole app) and `SettingsRowsTest`. Tried: without the generation check, three of them fail; with `game.json` deleted before its backups, the kill test fails.
+  - **Tests:** `StartOverWipeTest` (4), `StartOverTest` (6, in the whole app) and `SettingsRowsTest`. Tried: without the generation check, three of them fail; with `game.json` deleted before its backups, the kill test fails.
   - **Check 2, on `Medium_Phone_API_36.1`:** an offer with its save held for 25 s, Home and back (Pause), Settings, both cards, Delete my game. The held save never landed; the voice picker came by itself; `ls -R files` shows only `profileInstalled`; the settings file is an empty map; the next launch opens the voice picker again.
 - **Left:** item 6.
 

@@ -399,7 +399,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 - **Empty states** say what goes here, and offer one action.
 - **Confirmations name the action and the thing:**
   - "Scrap 3 items for ₹120?" → **Scrap items** · Cancel
-  - "Start over? This deletes your game, its backups and your settings on this phone." → **Start over** · Cancel; then "This can’t be undone. Your cash, your items and every record go for good." → **Delete my game** · Cancel (*Phase 25: it was one card, but PRD F17 asks twice*). On the second card **Cancel is the marigold button**, in the place of the first card's Start over, so a double tap deletes nothing
+  - "Start over? This deletes your game, its backups and your settings on this phone." → **Start over** · Cancel; then "This can’t be undone. Your cash, your items and every record go for good." → **Delete my game** · Cancel (*Phase 25: it was one card, but PRD F17 asks twice*). On the second card **Cancel is the marigold button**, and **Delete my game rests, greyed, for its first second**, so a double tap on Start over deletes nothing: at XL text on a narrow phone the buttons stack, and Delete my game stands where Start over did
   - "Leave the auction? You won't win the lot, and nothing is paid." → **Leave auction** · Stay
   - **Where an action can be undone, there's no question** (e.g. taking an item off display).
 - **Punctuation:**

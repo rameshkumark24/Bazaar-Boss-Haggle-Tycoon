@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.io.File;
@@ -62,6 +63,26 @@ class StartOverTest {
         assertEquals(new String(before, "UTF-8"), new String(Files.readAllBytes(save().toPath()), "UTF-8"));
     }
 
+    /**
+     * Delete my game rests for its first second. At XL text on a narrow phone it stands where the first card's Start
+     * over did, so a double tap there would have deleted the game.
+     */
+    @Test
+    void aDoubleTap_deletesNothing() {
+        toSettings();
+        tap(UiLine.START_OVER);
+        tap(UiLine.START_OVER);
+        tap(UiLine.DELETE_MY_GAME);
+        app.time(Motion.DELETE_RESTS / 2);
+        tap(UiLine.DELETE_MY_GAME);
+        app.says(UiLine.FOR_GOOD_TITLE);
+        assertEquals(Kind.SETTINGS, app.top());
+        assertTrue(save().isFile());
+        app.time(Motion.DELETE_RESTS);
+        tap(UiLine.DELETE_MY_GAME);
+        assertEquals(Kind.VOICE_PICKER, app.top());
+    }
+
     /** F17 AC2, AC3: nothing is left, the settings neither, and the picker comes at once; the next launch agrees. */
     @Test
     void deleted_theVoicePickerAtOnce_andNothingIsLeft() throws IOException {
@@ -107,6 +128,7 @@ class StartOverTest {
         Flows old = app.flows();
         tap(UiLine.START_OVER);
         tap(UiLine.START_OVER);
+        app.time(Motion.DELETE_RESTS);
         old.stall.serve(old.stall.shown().waiting().get(0).visitId(), null);
         tap(UiLine.DELETE_MY_GAME);
         old.haggle.accept(null);
@@ -143,6 +165,7 @@ class StartOverTest {
     private void startOver() {
         tap(UiLine.START_OVER);
         tap(UiLine.START_OVER);
+        app.time(Motion.DELETE_RESTS);
         tap(UiLine.DELETE_MY_GAME);
     }
 
