@@ -3161,7 +3161,7 @@ PROGRESS:
 
 ## Phase 24 — Spike: hand-offs and backups
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (2026-12-30)
 
 GOAL: Know whether the backup rules work as written, in the cloud and phone-to-phone, and how `restoreAnyVersion` behaves by default. Know which email apps keep the report's subject and body (LLD U13, U14).
 
@@ -3190,6 +3190,15 @@ DEPENDS ON: Phase 12.
 PLAN MODE: No.
 
 PROGRESS:
+- **Branch** `phase-24-handoffs-spike`, for the answers, cut from `main` after PR #54, 2026-12-30. The throwaway code goes on `spike/handoffs`, which stays local, as the other spikes' did.
+- **Found before starting** (Android's Auto Backup page, read 2026-12-30): since Android 16's second quarterly update (API 36.1), `dataExtractionRules` has a third section, `<cross-platform-transfer platform="ios">`. The page says a mode with no rules "is fully enabled for all content", as `<device-transfer>` is. TRD, EDGE-CASES BR-2 and Phase 25 name only two sections. The spike looks at the third too.
+- **The plan** (PLAN MODE No):
+  1. **The draft rules** in both files (`spike/handoffs`): only `save/game.json`, `save/bak1.json`, `save/bak2.json` and `shared_prefs/bb-settings.xml`, in `<cloud-backup>` and `<device-transfer>`, and in `fullBackupContent` for Android 11 and older. Five debug builds: today's (no rules), `<cloud-backup>` only (BR-2's trap), both sections, both as version 2, and both with `restoreAnyVersion`.
+  2. **A full set of files** put in the app before each backup: the save, its backups, a half-written `.tmp`, the loading marker, a broken save, a crash note, the settings, M4's compliance record, a shared card and the `seen-save` marker. After each restore, `run-as ls` says which came back.
+  3. **Restores,** each a real uninstall and install, as a new phone's is: cloud and phone-to-phone on `Medium_Phone_API_36.1` (Android 16), cloud on `LowEnd_A9` (Android 9), through Android's local test transport, which needs no Google account; and phone-to-phone through Google's own transport too, if it runs without one.
+  4. **A newer version's backup** restored into an older build, with and without `restoreAnyVersion`.
+  5. **The report email,** three ways (today's `ACTION_SENDTO`; `ACTION_SEND` with a `mailto:` selector; and that with the subject and versions in the link too), into Gmail and Thunderbird 26.1 (*the owner's yes, 2026-12-30:* 11.8 MB from the project's GitHub releases; checksum and signature checked). Both need a mailbox before they'll compose, so a throwaway mail server on this PC stands in, with no real account.
+  6. **The answers:** LLD §10's U13 and U14, TRD §4.11 and §6.3, EDGE-CASES BR-2 and HO-1, and Phase 25's list where they change it.
 
 ## Phase 25 — Safety basics: reports, crash notes, Start over, backups, guards
 
