@@ -48,6 +48,19 @@ tasks.register('bakeFonts', JavaExec) {
     outputs.dir(rootProject.file('assets/fonts')).withPropertyName('atlases')
 }
 
+// Checks the sounds' pins, format and size, then copies them into assets/sfx, which git ignores (Phase 23).
+// android's preBuild and lwjgl3's resources run it first.
+tasks.register('copySounds', JavaExec) {
+    group = 'build'
+    description = 'Checks content/sounds and copies them into assets/sfx (PRD F14).'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.sounds.SoundFiles'
+    defaultCharacterEncoding = 'UTF-8'
+    args = [rootProject.file('content/sounds').absolutePath, rootProject.file('assets/sfx').absolutePath]
+    inputs.dir(rootProject.file('content/sounds')).withPropertyName('sounds').withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(rootProject.file('assets/sfx')).withPropertyName('sfx')
+}
+
 // Checks content/ with the release rules (TRD §4.4, §4.11): part of check, and run before every release build,
 // where a voice's missing line is an error. It writes nothing but a stamp, so an unchanged content/ isn't
 // checked twice.

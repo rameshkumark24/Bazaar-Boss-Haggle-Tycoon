@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import io.github.rameshkumark24.bazaarboss.tools.Pins;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -97,7 +98,7 @@ class FontBakerTest {
         byte[] font = Files.readAllBytes(tampered.resolve("Roboto-400.ttf"));
         font[font.length - 1] ^= 1;
         Files.write(tampered.resolve("Roboto-400.ttf"), font);
-        IOException refused = assertThrows(IOException.class, () -> Pins.check(tampered));
+        IOException refused = assertThrows(IOException.class, () -> Pins.check(tampered, ".ttf"));
         assertTrue(refused.getMessage().contains("Roboto-400.ttf doesn't match its pin"), refused.getMessage());
     }
 
@@ -107,7 +108,7 @@ class FontBakerTest {
             Files.copy(file.toPath(), unpinned.resolve(file.getName()));
         }
         Files.copy(FONTS.resolve("Roboto-400.ttf"), unpinned.resolve("Stray.ttf"));
-        IOException refused = assertThrows(IOException.class, () -> Pins.check(unpinned));
+        IOException refused = assertThrows(IOException.class, () -> Pins.check(unpinned, ".ttf"));
         assertTrue(refused.getMessage().contains("Stray.ttf has no SHA-256 pin"), refused.getMessage());
     }
 

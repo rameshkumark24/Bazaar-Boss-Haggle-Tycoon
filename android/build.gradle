@@ -206,10 +206,10 @@ tasks.matching { it.name ==~ /merge\w*JniLibFolders/ }.configureEach {
     dependsOn copyGdxNatives
 }
 
-// The fonts and icons are baked, and the content and strings built, into assets/ before anything packs the
+// The fonts and icons are baked, the content and strings built, and the sounds copied, into assets/ before anything packs the
 // assets (TRD TD-36, §4.4). buildContent validates first, with a voice's missing line only a warning.
 tasks.named('preBuild') {
-    dependsOn ':tools:bakeFonts', ':tools:buildContent'
+    dependsOn ':tools:bakeFonts', ':tools:buildContent', ':tools:copySounds'
 }
 
 // Every release build says whether it's signed with the upload key, and stops if the key's file is incomplete.

@@ -153,7 +153,7 @@ final class Screens {
 
     /** The stall, under everything else (F6). */
     private void openStall() {
-        stallScreen = new StallScreen(styles, flows.stall, platform, modals, this::openSettings);
+        stallScreen = new StallScreen(styles, flows.stall, platform, modals, settings, this::openSettings);
         if (devMenu != null) {
             stallScreen.onCashLongPress(devMenu);
         }

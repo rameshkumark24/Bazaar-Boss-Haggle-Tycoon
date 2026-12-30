@@ -40,7 +40,7 @@ public final class GameButton extends Button {
 
     private final Kind kind;
     private final DfLabel label;
-    private final String accessibleName;
+    private String accessibleName;
     /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
     private final TapListener tap;
     private CharSequence text;
@@ -91,6 +91,12 @@ public final class GameButton extends Button {
      */
     public static GameButton icon(Styles styles, char glyph, String accessibleName) {
         return new GameButton(styles, Kind.ICON, String.valueOf(glyph), Type.ICON, accessibleName);
+    }
+
+    /** Another glyph and name on an icon button: one that turns something on and off. */
+    public void setIcon(char glyph, String name) {
+        accessibleName = name;
+        setText(String.valueOf(glyph));
     }
 
     public GameButton onTap(Runnable action) {

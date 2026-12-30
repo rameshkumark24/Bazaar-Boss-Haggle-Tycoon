@@ -1,4 +1,4 @@
-package io.github.rameshkumark24.bazaarboss.tools.fonts;
+package io.github.rameshkumark24.bazaarboss.tools;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,18 +13,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The fonts' SHA-256 pins (Phase 6, decision C): {@code content/fonts/SHA256SUMS}, in sha256sum's format. Every
- * font file must be pinned and match its pin, so a swapped or damaged font can't reach an atlas.
+ * The SHA-256 pins of the files that came from elsewhere, the fonts (Phase 6, decision C) and the sounds (Phase 23):
+ * a {@code SHA256SUMS} beside them, in sha256sum's format. Every one must be pinned and match its pin, so a swapped
+ * or damaged file can't reach the app.
  */
-final class Pins {
+public final class Pins {
 
     private static final Pattern LINE = Pattern.compile("([0-9a-f]{64}) [ *](\\S+)");
 
     private Pins() {
     }
 
-    /** Fails unless every .ttf in the folder is pinned in SHA256SUMS and matches its pin. */
-    static void check(Path folder) throws IOException {
+    /** Fails unless every file with this ending (".ttf") is pinned in the folder's SHA256SUMS and matches its pin. */
+    public static void check(Path folder, String ending) throws IOException {
         Map<String, String> pins = new TreeMap<>();
         for (String line : Files.readAllLines(folder.resolve("SHA256SUMS"), StandardCharsets.US_ASCII)) {
             if (line.trim().isEmpty()) {
@@ -36,14 +37,14 @@ final class Pins {
             }
             pins.put(m.group(2), m.group(1));
         }
-        try (DirectoryStream<Path> fonts = Files.newDirectoryStream(folder, "*.ttf")) {
-            for (Path font : fonts) {
-                String name = font.getFileName().toString();
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*" + ending)) {
+            for (Path file : files) {
+                String name = file.getFileName().toString();
                 String pin = pins.get(name);
                 if (pin == null) {
                     throw new IOException(name + " has no SHA-256 pin in SHA256SUMS");
                 }
-                String actual = sha256(Files.readAllBytes(font));
+                String actual = sha256(Files.readAllBytes(file));
                 if (!actual.equals(pin)) {
                     throw new IOException(name + " doesn't match its pin: SHA-256 " + actual + ", pinned " + pin);
                 }
@@ -51,7 +52,7 @@ final class Pins {
         }
     }
 
-    static String sha256(byte[] bytes) {
+    private static String sha256(byte[] bytes) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
             StringBuilder hex = new StringBuilder(64);

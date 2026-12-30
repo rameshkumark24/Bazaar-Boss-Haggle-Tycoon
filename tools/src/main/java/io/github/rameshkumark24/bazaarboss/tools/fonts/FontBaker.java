@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.tools.fonts;
 
 import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
+import io.github.rameshkumark24.bazaarboss.tools.Pins;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -13,7 +14,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Bakes the game's distance-field atlases at build time (TRD TD-36; LLD U20): one per face, and one for the
@@ -28,34 +31,44 @@ public final class FontBaker {
     public static final String TEXT = ascii() + "₹−‘’“”–…";
     /**
      * The slice's icons (decision D), at their Material Symbols codepoints: pause, add, remove, the rupee coin,
-     * the banners' info and error (the owner's yes, 2026-12-01), Settings' back arrow (2026-12-07), and the
-     * stall's gear, {@code settings} (2026-12-14).
+     * the banners' info and error (the owner's yes, 2026-12-01), Settings' back arrow (2026-12-07), the stall's
+     * gear, {@code settings} (2026-12-14), and its mute button's {@code volume_up} (2026-12-25).
      */
-    static final String ICONS = "\uE034\uE145\uE15B\uF460\uE88E\uF8B6\uE5C4\uE8B8";
+    static final String ICONS = "\uE034\uE145\uE15B\uF460\uE88E\uF8B6\uE5C4\uE8B8\uE050";
+    /** The icons drawn filled, for a state that's on (DESIGN §2.5): {@code volume_off}, while muted (2026-12-25). */
+    static final String FILLED_ICONS = "\uE04F";
 
     /** TD-36's faces and bases. The spread is an eighth of the base. */
     static final List<Face> FACES = Collections.unmodifiableList(Arrays.asList(
             new Face("Roboto-500.ttf", "roboto-500", "Roboto 500", 128, TEXT),
             new Face("RozhaOne-Regular.ttf", "rozha-one", "Rozha One", 96, TEXT),
             new Face("Roboto-400.ttf", "roboto-400", "Roboto 400", 64, TEXT),
-            new Face("MaterialSymbolsOutlined-subset.ttf", "icons", "Material Symbols Outlined", 96, ICONS)));
+            new Face("MaterialSymbolsOutlined-subset.ttf", "icons", "Material Symbols Outlined", 96, ICONS)
+                    .and("MaterialSymbolsFilled-subset.ttf", FILLED_ICONS)));
 
-    /** One atlas to bake. */
+    /** One atlas to bake: from one font file, or the icons from two, the first giving the lines their metrics. */
     static final class Face {
-        final String file;
+        /** The characters each file gives. */
+        final Map<String, String> files = new LinkedHashMap<>();
         final String name;
         final String title;
         final int base;
         final int spread;
-        final String characters;
+        String characters;
 
         Face(String file, String name, String title, int base, String characters) {
-            this.file = file;
             this.name = name;
             this.title = title;
             this.base = base;
             this.spread = base / 8;
-            this.characters = characters;
+            this.characters = "";
+            and(file, characters);
+        }
+
+        private Face and(String file, String more) {
+            files.put(file, more);
+            characters += more;
+            return this;
         }
     }
 
@@ -71,13 +84,13 @@ public final class FontBaker {
 
     /** Checks the pins, then bakes every face into the output folder. */
     static void bake(Path fonts, Path out) throws IOException {
-        Pins.check(fonts);
+        Pins.check(fonts, ".ttf");
         Files.createDirectories(out);
         FreeType.Library library = FreeType.initFreeType();
         try {
             for (Face face : FACES) {
                 long start = System.nanoTime();
-                String size = bakeFace(library, fonts.resolve(face.file), face, out);
+                String size = bakeFace(library, fonts, face, out);
                 System.out.println("FontBaker: " + face.name + ", base " + face.base + " px, spread " + face.spread
                         + ", " + face.characters.length() + " glyphs, a " + size + " px atlas, in "
                         + (System.nanoTime() - start) / 1_000_000 + " ms");
@@ -87,35 +100,45 @@ public final class FontBaker {
         }
     }
 
-    private static String bakeFace(FreeType.Library library, Path file, Face spec, Path out) throws IOException {
+    private static String bakeFace(FreeType.Library library, Path fonts, Face spec, Path out) throws IOException {
+        List<BakedGlyph> glyphs = new ArrayList<>();
+        int ascent = 0;
+        int lineHeight = 0;
+        for (Map.Entry<String, String> file : spec.files.entrySet()) {
+            FreeType.Face face = open(library, fonts.resolve(file.getKey()));
+            try {
+                if (!face.setPixelSizes(0, spec.base * GlyphBaker.UPSCALE)) {
+                    throw new IOException("FreeType couldn't set " + file.getKey() + " to its size");
+                }
+                if (glyphs.isEmpty()) {
+                    FreeType.SizeMetrics metrics = face.getSize().getMetrics();
+                    ascent = (int) Math.round(metrics.getAscender() / 64.0 / GlyphBaker.UPSCALE);
+                    lineHeight = (int) Math.round(metrics.getHeight() / 64.0 / GlyphBaker.UPSCALE);
+                }
+                GlyphBaker baker = new GlyphBaker(face, spec.base, spec.spread);
+                for (int i = 0; i < file.getValue().length(); i++) {
+                    glyphs.add(baker.bake(file.getValue().charAt(i)));
+                }
+            } finally {
+                face.dispose();
+            }
+        }
+        Atlas atlas = Atlas.pack(glyphs);
+        String png = spec.name + ".png";
+        atlas.write(glyphs, out.resolve(png).toFile());
+        File fnt = out.resolve(spec.name + ".fnt").toFile();
+        try (Writer writer = new OutputStreamWriter(Files.newOutputStream(fnt.toPath()), StandardCharsets.UTF_8)) {
+            FntWriter.write(writer, spec.title, spec.base, spec.spread, lineHeight, ascent, png, atlas, glyphs);
+        }
+        return atlas.width + " × " + atlas.height;
+    }
+
+    private static FreeType.Face open(FreeType.Library library, Path file) throws IOException {
         byte[] bytes = Files.readAllBytes(file);
         ByteBuffer data = ByteBuffer.allocateDirect(bytes.length);
         data.put(bytes);
         data.flip();
-        FreeType.Face face = library.newMemoryFace(data, 0);
-        try {
-            if (!face.setPixelSizes(0, spec.base * GlyphBaker.UPSCALE)) {
-                throw new IOException("FreeType couldn't set " + spec.file + " to its size");
-            }
-            GlyphBaker baker = new GlyphBaker(face, spec.base, spec.spread);
-            List<BakedGlyph> glyphs = new ArrayList<>();
-            for (int i = 0; i < spec.characters.length(); i++) {
-                glyphs.add(baker.bake(spec.characters.charAt(i)));
-            }
-            Atlas atlas = Atlas.pack(glyphs);
-            String png = spec.name + ".png";
-            atlas.write(glyphs, out.resolve(png).toFile());
-            FreeType.SizeMetrics metrics = face.getSize().getMetrics();
-            int ascent = (int) Math.round(metrics.getAscender() / 64.0 / GlyphBaker.UPSCALE);
-            int lineHeight = (int) Math.round(metrics.getHeight() / 64.0 / GlyphBaker.UPSCALE);
-            File fnt = out.resolve(spec.name + ".fnt").toFile();
-            try (Writer writer = new OutputStreamWriter(Files.newOutputStream(fnt.toPath()), StandardCharsets.UTF_8)) {
-                FntWriter.write(writer, spec.title, spec.base, spec.spread, lineHeight, ascent, png, atlas, glyphs);
-            }
-            return atlas.width + " × " + atlas.height;
-        } finally {
-            face.dispose();
-        }
+        return library.newMemoryFace(data, 0);
     }
 
     private static String ascii() {
