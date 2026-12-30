@@ -16,6 +16,8 @@ public final class Space {
 
     /** The screen's side margin. */
     public static final float SIDE = S16;
+    /** The widest a screen's text and controls go (DESIGN §2.6); on a wider screen they stay in the middle. */
+    public static final float COLUMN = 480;
     /** Inside a group: a label and its value, stacked buttons. */
     public static final float INSIDE = S8;
     /** Between groups. */
@@ -30,5 +32,10 @@ public final class Space {
     public static final float GAP = S8;
 
     private Space() {
+    }
+
+    /** What's added to each side margin on a screen this wide, so what's inside them is a {@link #COLUMN} at most. */
+    public static float beside(float width) {
+        return Math.max(0, (width - 2 * SIDE - COLUMN) / 2);
     }
 }

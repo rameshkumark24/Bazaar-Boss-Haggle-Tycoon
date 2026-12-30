@@ -199,6 +199,8 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 - **The game stays portrait** (PRD F20; `appCategory="game"` keeps the lock on tablets, TRD [T11]).
 - On screens wider than 480 dp, **the scene stretches the full width** — the awning, wall and counter — while **panels and text stay in a 480 dp column**. Text lines stay under 70 characters.
 - Text inside the column stays left-aligned.
+- **As built** (*Phase 23a*): the panel's fill runs the full width; everything else, the awning and the counter too, is in the column, in the middle. Stretching the scene waits until a tablet matters.
+- **Under 300 dp wide,** everything scales down evenly; under 240 dp wide or 480 dp high, one card asks for a bigger window (EDGE-CASES DV-6).
 
 ### 2.7 The component set
 

@@ -183,11 +183,13 @@ public abstract class ScreenFrame extends WidgetGroup {
     @Override
     public final void layout() {
         float d = styles.density;
-        float left = insets.left / d;
-        float right = insets.right / d;
+        float width = getWidth();
+        // On a tablet or an unfolded phone, everything but the panel's fill stays in one column (DESIGN §2.6).
+        float beside = Space.beside(width - (insets.left + insets.right) / d);
+        float left = insets.left / d + beside;
+        float right = insets.right / d + beside;
         float topInset = insets.top / d;
         float bottom = insets.bottom / d;
-        float width = getWidth();
         float inner = width - left - right - 2 * Space.SIDE;
         panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
         // A screen with nothing to put in its panel hides it, and the middle runs down to the bar's inset.

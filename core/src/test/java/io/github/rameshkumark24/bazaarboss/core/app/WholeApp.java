@@ -52,6 +52,7 @@ final class WholeApp implements AutoCloseable {
     private Launch launch;
     private Screens screens;
     private Group layers;
+    private Stage stage;
     /** What this phone's player has heard and felt since the launch, in order. */
     private final List<SoundId> heard = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
@@ -107,8 +108,27 @@ final class WholeApp implements AutoCloseable {
     /** Every screen made again, as after a new text size (DV-7). */
     void rebuild() {
         layers = new Group();
-        new Stage(new ScreenViewport(), FakeGl.batch(() -> { })).addActor(layers);
+        stage = new Stage(new ScreenViewport(), FakeGl.batch(() -> { }));
+        stage.addActor(layers);
         screens.build(styles, layers);
+    }
+
+    /** The window is too small to play in, as half of a split screen is, or big enough again (DV-6). */
+    void window(boolean tooSmall) {
+        screens.window(tooSmall);
+        settle();
+    }
+
+    boolean smallWindowUp() {
+        return ((SmallWindow) layers.getChild(0)).isUp();
+    }
+
+    /** This long goes by on the stage, a frame at a time, and each step it takes is saved. */
+    void time(float seconds) {
+        for (float gone = 0; gone < seconds; gone += 0.05f) {
+            stage.act(0.05f);
+            settle();
+        }
     }
 
     /** Back, once: as the key or the gesture brings it. */
@@ -162,7 +182,12 @@ final class WholeApp implements AutoCloseable {
 
     /** The one on top is its layer's last; one still fading out lies under it. */
     private Actor screen() {
-        return ((Group) layers.getChild(0)).getChildren().peek();
+        return ((Group) layer(0)).getChildren().peek();
+    }
+
+    /** The screens, 0, or the cards over them, 1, under the small window's card. */
+    private Actor layer(int index) {
+        return ((Group) layers.getChild(0)).getChild(index);
     }
 
     boolean cardUp() {
@@ -198,7 +223,7 @@ final class WholeApp implements AutoCloseable {
     }
 
     private ModalLayer cards() {
-        return (ModalLayer) layers.getChild(1);
+        return (ModalLayer) layer(1);
     }
 
     private static boolean taps(Actor actor) {

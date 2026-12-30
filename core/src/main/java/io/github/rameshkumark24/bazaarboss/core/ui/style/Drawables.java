@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.scenes.scene2d.utils.TransformDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.art.Canvas;
@@ -95,15 +96,20 @@ public final class Drawables implements Disposable {
      * shadow-raised, for a radius-24 shape, or the bottom panel's when {@code panel}. Draw it over the shape's
      * bounds grown by {@link #shadowExtent()} on every side and moved down by {@link Surfaces#SHADOW_Y}.
      */
-    public Drawable shadow(boolean panel) {
+    public TransformDrawable shadow(boolean panel) {
         Color shadow = new Color(Palette.SHADOW);
         shadow.a = Surfaces.SHADOW_ALPHA;
-        return tint(panel ? "shadowPanel" : "shadow", panel ? shadowTop24 : shadow24, shadow);
+        return (TransformDrawable) tint(panel ? "shadowPanel" : "shadow", panel ? shadowTop24 : shadow24, shadow);
     }
 
     /** How far the shadow reaches past its shape, in dp. */
     public float shadowExtent() {
         return shadowExtent;
+    }
+
+    /** The height of the shadow's top and bottom corners together, in dp: drawn lower than this, they overlap. */
+    public float shadowCorners() {
+        return shadow24.getTotalHeight();
     }
 
     /** A plain rectangle: the scrim, a track, a divider. */

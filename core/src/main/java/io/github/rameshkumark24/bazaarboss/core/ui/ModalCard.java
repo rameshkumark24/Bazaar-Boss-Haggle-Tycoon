@@ -102,7 +102,12 @@ public final class ModalCard extends Panel {
             lines.setScrollingDisabled(true, false);
             add(lines).grow().row();
         }
-        add(actions).growX().padTop(Space.BETWEEN);
+        if (actions.hasChildren()) {
+            add(actions).growX().padTop(Space.BETWEEN);
+        } else {
+            // Nothing to nest a corner with: its text sits 24 dp from the bottom, as from the sides.
+            padBottom(Space.MODAL);
+        }
         return this;
     }
 }

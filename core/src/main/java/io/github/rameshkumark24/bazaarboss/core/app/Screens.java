@@ -53,6 +53,7 @@ final class Screens {
     private ScreenRouter router;
     private ModalQueue modals;
     private BackDispatcher dispatcher;
+    private SmallWindow smallWindow;
     private StallScreen stallScreen;
     /** The newer-save block, while it stands; null otherwise. */
     private NewerSaveScreen newerSave;
@@ -92,8 +93,8 @@ final class Screens {
         styles = now;
         ScreenLayer layer = new ScreenLayer(styles.motion);
         modals = new ModalQueue(new ModalLayer(styles));
-        app.addActor(layer);
-        app.addActor(modals.layer());
+        smallWindow = new SmallWindow(styles, layer, modals.layer());
+        app.addActor(smallWindow);
         router = new ScreenRouter(layer);
         router.onChange(modals::clear);
         if (playing()) {
@@ -264,15 +265,30 @@ final class Screens {
         Gdx.graphics.requestRendering();
     }
 
-    /** Back: the card that's up, or the top screen's row of the one table (APP-FLOW §1.7). */
+    /**
+     * Back: the card that's up, or the top screen's row of the one table (APP-FLOW §1.7). In a window too small to play
+     * in it does nothing: whatever it did, the player couldn't see it.
+     */
     void back() {
-        dispatcher.back();
+        if (!smallWindow.isUp()) {
+            dispatcher.back();
+        }
+    }
+
+    /** The window's new size, or a rebuilt game's: too small to play in, it pauses behind a card (DV-6). */
+    void window(boolean tooSmall) {
+        if (tooSmall) {
+            focusLost();
+        }
+        smallWindow.show(tooSmall);
     }
 
     /** The bars and cutout, in screen pixels, at this density: the top screen and the cards stay inside them. */
     void setInsets(Insets insets, float density) {
         router.setInsets(insets);
         modals.setSafeArea(insets.left / density, insets.bottom / density, insets.right / density,
+                insets.top / density);
+        smallWindow.setSafeArea(insets.left / density, insets.bottom / density, insets.right / density,
                 insets.top / density);
     }
 

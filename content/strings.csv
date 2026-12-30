@@ -517,3 +517,5 @@ ui_turned_off,Off. Tap to turn on.,,,24,"The caption of Settings’ Sound or Vib
 ui_credits,Credits & licences,,,24,"Settings’ row, and the page’s title (F16 AC3, Phase 22)"
 ui_credits_about,"The fonts, icons, sounds and code we use",,,40,"The caption under Credits & licences (Phase 22)"
 ui_screen_reader,This game can’t be read by a screen reader yet.,,,60,"What Android’s screen reader says for the game’s one view; heard, never drawn (DESIGN §6, Phase 23)"
+ui_small_window_title,Make the window bigger to play,,,32,"Card title in a window too small to play in, such as half of a split screen (DV-6, Phase 23a)"
+ui_small_window,The game is paused.,,,40,"Card body in a window too small to play in (DV-6, Phase 23a)"

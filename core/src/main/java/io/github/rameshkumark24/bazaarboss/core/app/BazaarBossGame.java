@@ -99,7 +99,8 @@ public class BazaarBossGame extends ApplicationAdapter {
         if (styles != null) {
             styles.dispose();
         }
-        styles = new Styles(fonts, platform.density(), settings.textSize(platform.fontScale()),
+        WindowSize window = window();
+        styles = new Styles(fonts, window.density, settings.textSize(platform.fontScale()),
                 new Motion(platform::animatorScale));
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
@@ -107,7 +108,12 @@ public class BazaarBossGame extends ApplicationAdapter {
         app.setFillParent(true);
         stage.addActor(app);
         screens.build(styles, app);
+        screens.window(window.tooSmall);
         Gdx.graphics.requestRendering();
+    }
+
+    private WindowSize window() {
+        return WindowSize.of(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), platform.density());
     }
 
     private void back() {
@@ -118,9 +124,16 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
     }
 
+    /** Split screen, or a foldable's other screen (DV-6): one under 300 dp wide needs its own styles, scaled down. */
     @Override
     public void resize(int width, int height) {
-        stage.getViewport().update(width, height, true);
+        WindowSize window = window();
+        if (window.density != styles.density) {
+            rebuild();
+        } else {
+            stage.getViewport().update(width, height, true);
+            screens.window(window.tooSmall);
+        }
     }
 
     @Override

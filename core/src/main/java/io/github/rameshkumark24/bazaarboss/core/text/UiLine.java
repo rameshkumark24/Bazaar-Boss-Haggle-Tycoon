@@ -327,6 +327,9 @@ public final class UiLine {
     public static final String CREDITS_ABOUT = "ui_credits_about";
     /** All a screen reader can say of the game's one view (DESIGN §6; Phase 23). Heard, never drawn. */
     public static final String SCREEN_READER = "ui_screen_reader";
+    /** The card in a window too small to play in, such as half of a split screen (DV-6; Phase 23a). */
+    public static final String SMALL_WINDOW_TITLE = "ui_small_window_title";
+    public static final String SMALL_WINDOW = "ui_small_window";
 
     private UiLine() {
     }
