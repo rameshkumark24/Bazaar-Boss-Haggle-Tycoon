@@ -140,6 +140,9 @@ final class WholeApp implements AutoCloseable {
     }
 
     private static void read(Actor actor, List<String> words) {
+        if (!actor.isVisible()) {
+            return;
+        }
         if (actor instanceof GameButton) {
             words.add(((GameButton) actor).accessibleName());
         } else if (actor instanceof DfLabel) {
@@ -237,7 +240,7 @@ final class WholeApp implements AutoCloseable {
 
     /** Fails unless this line is on the card that's up. */
     void says(String lineId) {
-        if (!cardUp() || saying(cards(), Strings.text(lineId)) == null) {
+        if (!cardUp() || saying(card(), Strings.text(lineId)) == null) {
             throw new AssertionError("no card says “" + Strings.text(lineId) + "” over " + top());
         }
     }
@@ -247,7 +250,7 @@ final class WholeApp implements AutoCloseable {
      * or a tile, by any of its words.
      */
     void tap(String says) {
-        Actor found = saying(cardUp() ? cards() : screen(), says);
+        Actor found = saying(cardUp() ? card() : screen(), says);
         while (found != null && !taps(found)) {
             found = found.getParent();
         }
@@ -261,6 +264,11 @@ final class WholeApp implements AutoCloseable {
             found.fire(event);
         }
         settle();
+    }
+
+    /** The card that's up: one fading out is still under it. */
+    private Actor card() {
+        return cards().getChildren().peek();
     }
 
     private ModalLayer cards() {

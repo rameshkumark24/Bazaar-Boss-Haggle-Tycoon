@@ -49,6 +49,8 @@ final class HaggleMiddle extends Table {
     private final GameButton inspect;
     private final OfferHistory history;
     private final Table customer = new Table();
+    /** Beside the face, under who they are: the mood word, the reason it moved and their patience. */
+    private final Table about = new Table();
     private boolean tight;
     private boolean speechFirst;
     /**
@@ -70,14 +72,10 @@ final class HaggleMiddle extends Table {
         reason = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
         reason.setWrap(true, Align.left);
         patience = new PatienceMeter(styles);
-        Table about = new Table();
-        about.add(who).growX().left().row();
         about.add(mood).left().row();
         reasonRow = about.add(reason).growX().left();
         about.row();
         patienceRow = about.add(patience).growX().left();
-        customer.add(face).top().padRight(Space.S12);
-        customer.add(about).growX().top();
 
         speech = new SpeechLine(styles);
         picture = new ItemPicture(styles, platform, ItemPicture.LARGE);
@@ -101,7 +99,7 @@ final class HaggleMiddle extends Table {
     /**
      * How the middle sits on this screen (K14, K35; Phase 23a): on a short one a smaller face and drawing and closer
      * groups, and at XL text on a narrow one, where the goods take three rows, what they say straight after the face
-     * it belongs to.
+     * it belongs to, and who they are on a line of its own over it: a regular's greeting takes four lines (K32).
      */
     void fit(boolean tight, boolean speechFirst) {
         if (tight == this.tight && speechFirst == this.speechFirst) {
@@ -125,10 +123,25 @@ final class HaggleMiddle extends Table {
         row();
         show(errorRow, error);
         show(hintRow, hint);
+        buildCustomer();
         add(customer).growX().row();
-        add(speechFirst ? speech : goods).growX().padTop(between).row();
+        add(speechFirst ? speech : goods).growX().padTop(speechFirst ? Space.S8 : between).row();
         add(speechFirst ? goods : speech).growX().padTop(between).row();
         add(history).growX().padTop(between).padBottom(Space.S16).row();
+    }
+
+    private void buildCustomer() {
+        customer.clearChildren();
+        Table beside = about;
+        if (speechFirst) {
+            customer.add(who).colspan(2).growX().left().row();
+        } else {
+            beside = new Table();
+            beside.add(who).growX().left().row();
+            beside.add(about).growX().left();
+        }
+        customer.add(face).top().padRight(Space.S12);
+        customer.add(beside).growX().top();
     }
 
     /** The error banner at the top of the middle, or none. */

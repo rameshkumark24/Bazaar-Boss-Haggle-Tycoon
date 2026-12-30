@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
@@ -113,11 +114,16 @@ class ResultCardTest {
     }
 
     private GameButton share() {
-        return (GameButton) layer.findActor(Cards.SHARE);
+        return button(Cards.SHARE);
     }
 
     private GameButton next() {
-        return (GameButton) layer.findActor(ModalCard.ACTION);
+        return button(ModalCard.ACTION);
+    }
+
+    /** This button on the card that's up: one fading out is still under it. */
+    private GameButton button(String name) {
+        return (GameButton) ((Group) layer.getChildren().peek()).findActor(name);
     }
 
     private static void tap(GameButton button) {

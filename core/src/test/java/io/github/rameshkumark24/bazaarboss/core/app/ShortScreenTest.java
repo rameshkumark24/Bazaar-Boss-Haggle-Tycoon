@@ -68,6 +68,7 @@ class ShortScreenTest {
 
         app.size(360, 640);
         assertTrue(app.heightOf(customers) > app.heightOf(counter), "the customers are above the counter");
+        assertTrue(app.heightOf(Strings.godown(1, 60)) > app.heightOf(customers), "the way into the godown over both");
 
         app.size(411, 914);
         assertTrue(app.heightOf(counter) > app.heightOf(customers), "and under it where there's room");
