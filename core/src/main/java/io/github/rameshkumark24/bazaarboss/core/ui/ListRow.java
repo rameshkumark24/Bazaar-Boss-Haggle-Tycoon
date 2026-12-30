@@ -67,6 +67,12 @@ public final class ListRow extends Table {
         build();
     }
 
+    /** Its title is this line, one the voices say: a long press on it reports it (F19 AC4). */
+    public ListRow voiced(String lineId) {
+        title.voiced(lineId);
+        return this;
+    }
+
     /** One more line under the caption, in {@code text}: what sets this item apart, "On display". */
     public ListRow note(CharSequence text) {
         notes.add(wrapped(text, Type.CAPTION, true));

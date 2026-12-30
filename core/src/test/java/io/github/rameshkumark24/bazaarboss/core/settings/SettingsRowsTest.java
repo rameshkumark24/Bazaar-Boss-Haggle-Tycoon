@@ -23,7 +23,7 @@ class SettingsRowsTest {
         Content.useVoice(Voice.ENGLISH);
     }
 
-    /** F16's list, in its order. Report a bug and Start over are Phase 25's. */
+    /** F16's list, in its order. */
     @Test
     void everyRowInOrder() {
         List<String> titles = new ArrayList<>();
@@ -31,7 +31,8 @@ class SettingsRowsTest {
             titles.add(row.title);
         }
         assertEquals(Arrays.asList("Voice", "Sound", "Vibration", "Text size", "Privacy policy", "Terms",
-                "Credits & licences", "App version", "Save version", "Share my stats"), titles);
+                "Credits & licences", "App version", "Save version", "Share my stats", "Report a problem",
+                "Start over"), titles);
     }
 
     /** F16 AC2: each setting says what it is now, in English, whatever the voice (PRD §7.7). */
@@ -89,8 +90,18 @@ class SettingsRowsTest {
         assertNull(stats.url, "it opens no page");
     }
 
+    /** F19 AC1: a tap asks why first; nothing is sent from the row itself. */
+    @Test
+    void reportAProblemAsksWhyFirst() {
+        SettingsRows.Row report = row("Report a problem", Settings.FRESH, TextSize.M);
+        assertEquals("Write to us by email", report.caption);
+        assertEquals(SettingsRows.Tap.REPORT, report.tap);
+        assertNull(report.url, "it opens no page");
+    }
+
     private static List<SettingsRows.Row> rows(Settings now, TextSize size) {
-        return SettingsRows.of(now, size, new AppVersions(1, "0.0.1"), Game.saveFormat());
+        return SettingsRows.of(now, size, new AppVersions(1, "0.0.1", "Android 16 (API 36)"),
+                Game.saveFormat());
     }
 
     private static SettingsRows.Row row(String title, Settings now, TextSize size) {

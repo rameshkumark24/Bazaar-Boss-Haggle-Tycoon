@@ -17,7 +17,7 @@ final class CatchRules {
     static final List<String> BROAD_ALLOWED = Arrays.asList(
             "core/src/main/java/io/github/rameshkumark24/bazaarboss/core/persist/SaveWriter.java",
             "logic/src/main/java/io/github/rameshkumark24/bazaarboss/logic/persist/SaveLoader.java",
-            "android/src/main/java/io/github/rameshkumark24/bazaarboss/android/CrashHandler.java",
+            "core/src/main/java/io/github/rameshkumark24/bazaarboss/core/report/CrashHandler.java",
             "android/src/main/java/io/github/rameshkumark24/bazaarboss/android/AndroidPlatformServices.java");
     /** The catches that would swallow bugs too. */
     static final List<String> BROAD = Arrays.asList("Throwable", "Exception", "RuntimeException", "Error");

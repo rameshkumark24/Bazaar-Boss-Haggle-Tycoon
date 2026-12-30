@@ -24,6 +24,8 @@ public final class RecordingPlatform implements PlatformServices {
     public final List<String> texts = new ArrayList<>();
     /** The picture handed over with each, or null for words alone. */
     public final List<File> pictures = new ArrayList<>();
+    /** The emails handed to an email app, in order: the address, the subject, a blank line, the body. */
+    public final List<String> emails = new ArrayList<>();
     /** Nothing on this phone takes a hand-off. */
     public boolean noApp;
 
@@ -83,7 +85,7 @@ public final class RecordingPlatform implements PlatformServices {
 
     @Override
     public AppVersions versions() {
-        return new AppVersions(1, "0.0.1");
+        return new AppVersions(1, "0.0.1", "Android 16 (API 36)");
     }
 
     @Override
@@ -143,7 +145,11 @@ public final class RecordingPlatform implements PlatformServices {
 
     @Override
     public void composeEmail(String to, String subject, String body, Runnable noEmailApp) {
-        throw new UnsupportedOperationException("no test writes an email yet");
+        if (noApp) {
+            post(noEmailApp);
+            return;
+        }
+        emails.add(to + "\n" + subject + "\n\n" + body);
     }
 
     @Override

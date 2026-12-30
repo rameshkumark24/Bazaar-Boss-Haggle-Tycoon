@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -38,6 +39,15 @@ public final class SaveWriter {
         void rotationFailed(SaveProblem problem);
     }
 
+    /** Hears how a wipe went, on the render thread (F17). */
+    public interface WipeListener {
+        /** Nothing of the old game is left. */
+        void wiped();
+
+        /** The phone kept a file: what's left stays, and the settings with it. */
+        void wipeFailed(Exception why);
+    }
+
     /**
      * Hands work to one game's render thread. A game passes {@code PlatformServices.post}, which goes through its
      * own activity (LC-1); the writer's own poster serves only this package's tests.
@@ -53,9 +63,11 @@ public final class SaveWriter {
     private final SaveDisk disk;
     private final Poster poster;
     private final Object lock = new Object();
-    /** What's waiting, in order: commits ({@link Job}) and rotations ({@link Rotation}). */
+    /** What's waiting, in order: commits ({@link Job}), rotations ({@link Rotation}) and a {@link Wipe}. */
     private final Deque<Object> queue = new ArrayDeque<>();
     private boolean writing;
+    /** Each Start over begins the next: a sink from an older one writes nothing more (TD-28; LC-4). */
+    private long generation;
 
     private SaveWriter(SaveDisk disk, Poster poster) {
         this.disk = disk;
@@ -86,11 +98,19 @@ public final class SaveWriter {
     /**
      * The sink one game commits through. Each commit's result goes back to the game that made it, through that
      * game's own poster: never through whatever {@code Gdx.app} is when the write ends, which LC-1's duplicate
-     * launcher repoints until the live activity resumes.
+     * launcher repoints until the live activity resumes. After a {@link #wipe}, this sink's commits are dropped and
+     * nobody hears of them: its game is gone.
      */
     public SaveSink sinkFor(Listener listener, Poster poster) {
+        long born;
+        synchronized (lock) {
+            born = generation;
+        }
         return (seq, document) -> {
             synchronized (lock) {
+                if (born != generation) {
+                    return;
+                }
                 if (queue.peekLast() instanceof Job) {
                     // Not started, and nothing asked for since: the newer commit covers it (LLD §3.3).
                     queue.pollLast();
@@ -108,6 +128,21 @@ public final class SaveWriter {
     public void rotateBackups(boolean onlyIfChanged, RotationListener listener, Poster poster) {
         synchronized (lock) {
             queue.addLast(new Rotation(onlyIfChanged, listener, poster));
+            lock.notifyAll();
+        }
+    }
+
+    /**
+     * Start over (F17; LC-4): deletes these folders and the whole save, after the write under way, if any. What's
+     * queued is dropped, and so is all that the games of now send later: only a sink made after this one writes again.
+     *
+     * @param last runs once every file has gone, on the writer's thread: the settings go with them
+     */
+    public void wipe(List<File> folders, Runnable last, WipeListener listener, Poster poster) {
+        synchronized (lock) {
+            generation++;
+            queue.clear();
+            queue.addLast(new Wipe(folders, last, listener, poster));
             lock.notifyAll();
         }
     }
@@ -158,8 +193,10 @@ public final class SaveWriter {
             try {
                 if (next instanceof Job) {
                     write((Job) next);
-                } else {
+                } else if (next instanceof Rotation) {
                     rotate((Rotation) next);
+                } else {
+                    wipe((Wipe) next);
                 }
             } finally {
                 synchronized (lock) {
@@ -218,11 +255,48 @@ public final class SaveWriter {
         });
     }
 
+    /** Everything the old game kept, then its result posted to the render thread. */
+    private void wipe(Wipe wipe) {
+        Exception problem = null;
+        try {
+            disk.wipe(wipe.folders);
+            wipe.last.run();
+        } catch (IOException e) {
+            problem = e;
+        } catch (RuntimeException e) {
+            // Allowed here alone (LLD §4.4): the writer outlives a surprise, and the player is told not all of it went.
+            problem = e;
+        }
+        Exception why = problem;
+        wipe.poster.post(() -> {
+            if (why == null) {
+                wipe.listener.wiped();
+            } else {
+                wipe.listener.wipeFailed(why);
+            }
+        });
+    }
+
     /** ENOSPC is a full phone (F15 AC4); anything else is IO (LLD §4.3). */
     static SaveProblem problemOf(IOException e) {
         String message = String.valueOf(e.getMessage()).toLowerCase(Locale.ROOT);
         boolean full = message.contains("enospc") || message.contains("no space left") || message.contains("not enough space");
         return full ? SaveProblem.STORAGE_FULL : SaveProblem.IO;
+    }
+
+    /** One Start over waiting for the disk. */
+    private static final class Wipe {
+        final List<File> folders;
+        final Runnable last;
+        final WipeListener listener;
+        final Poster poster;
+
+        Wipe(List<File> folders, Runnable last, WipeListener listener, Poster poster) {
+            this.folders = folders;
+            this.last = last;
+            this.listener = listener;
+            this.poster = poster;
+        }
     }
 
     /** One rotation of the backups waiting for the disk. */

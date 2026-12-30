@@ -7,4 +7,7 @@ public interface SettingsStore {
     Settings load();
 
     void save(Settings settings);
+
+    /** Start over (F17): as on a new install. Safe on the writer's thread, where nothing else is changing them. */
+    void clear();
 }

@@ -39,6 +39,11 @@ public final class Saves {
         return from(Saves::toTheStall);
     }
 
+    /** The second morning, nothing bought: the auction and Today's special wait at the stall. */
+    public static byte[] secondMorning() {
+        return from(Mornings::withNothingBought);
+    }
+
     /** A customer served from the stall, haggling. */
     public static byte[] haggle() {
         return from(game -> {

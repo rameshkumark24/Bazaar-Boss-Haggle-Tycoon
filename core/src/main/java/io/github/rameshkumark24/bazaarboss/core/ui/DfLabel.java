@@ -40,6 +40,8 @@ public final class DfLabel extends Widget {
     private float tracking;
     private float laidOutWidth = -1;
     private TextSize textSize;
+    /** The line it shows, when it's one the voices say: a long press reports it (F19 AC4). */
+    private String lineId;
 
     /** @param density screen pixels per dp */
     public DfLabel(Fonts fonts, float density, CharSequence text, Type type, TextSize textSize, Color color) {
@@ -61,6 +63,20 @@ public final class DfLabel extends Widget {
 
     public Type getType() {
         return type;
+    }
+
+    /**
+     * What it shows is this line, one that has all three voices: a long press on it reports it, words and ID (F19 AC4;
+     * Phase 25). Set with the words, so it's never the ID of a line that has gone.
+     */
+    public DfLabel voiced(String lineId) {
+        this.lineId = lineId;
+        return this;
+    }
+
+    /** The voiced line it shows, or null: the interface's own words, which only English has. */
+    public String lineId() {
+        return lineId;
     }
 
     public void setText(CharSequence text) {

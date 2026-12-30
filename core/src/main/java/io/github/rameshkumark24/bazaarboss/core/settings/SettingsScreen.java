@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.core.share.ShareCards;
 import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.AddressCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
@@ -38,13 +39,28 @@ import java.util.function.Supplier;
  */
 public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Screen {
 
+    /** Where Settings leads, each over it or back from it. */
+    public interface Links {
+        /** Credits & licences (F16 AC3). */
+        void credits();
+
+        /** Report a problem (F19). */
+        void report();
+
+        /** Start over (F17). */
+        void startOver();
+
+        /** The arrow's: one level up, as back does. */
+        void back();
+    }
+
     private final Styles styles;
     private final PlatformServices platform;
     private final ModalQueue modals;
     private final PlayerSettings settings;
     private final Supplier<String> stats;
     private final Sharing sharing;
-    private final Runnable credits;
+    private final Links links;
     private final Table top = new Table();
     private final Table list = new Table();
     private final ScrollPane scroll;
@@ -52,20 +68,19 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
 
     /**
      * @param stats Share my stats' words, as the game stands when it's asked
-     * @param credits opens Credits & licences over this screen
-     * @param back what the arrow does: one level up, as back does
+     * @param links what its rows and its arrow lead to
      */
     public SettingsScreen(Styles styles, PlatformServices platform, ModalQueue modals, PlayerSettings settings,
-            Supplier<String> stats, Sharing sharing, Runnable credits, Runnable back) {
+            Supplier<String> stats, Sharing sharing, Links links) {
         this.styles = styles;
         this.platform = platform;
         this.modals = modals;
         this.settings = settings;
         this.stats = stats;
         this.sharing = sharing;
-        this.credits = credits;
+        this.links = links;
         setFillParent(true);
-        GameButton up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(back);
+        GameButton up = GameButton.icon(styles, Icons.BACK, Strings.text(UiLine.BACK)).onTap(links::back);
         top.add(up).left();
         top.add(new DfLabel(styles, Strings.text(UiLine.SETTINGS), Type.TITLE, Palette.TEXT)).left()
                 .padLeft(Space.S8).expandX();
@@ -111,7 +126,11 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
             case TEXT_SIZE:
                 return () -> modals.show(SettingsCards.textSize(styles, textSize(), this::choose, modals::hide));
             case CREDITS:
-                return credits;
+                return links::credits;
+            case REPORT:
+                return links::report;
+            case START_OVER:
+                return links::startOver;
             case PAGE:
                 return () -> platform.openUrl(row.url, () -> showAddress(row.url));
             case STATS:
@@ -149,13 +168,7 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
 
     /** No browser took the page (F16's failure): its address, to type in on another device. Close is safe. */
     void showAddress(String url) {
-        Runnable close = modals::hide;
-        ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_BROWSER_TITLE))
-                .line(Strings.text(UiLine.NO_BROWSER), Type.BODY, Palette.TEXT)
-                .line(url, Type.LABEL, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CLOSE)).onTap(close))
-                .onBack(close).done();
-        modals.show(card);
+        modals.show(AddressCard.of(styles, UiLine.NO_BROWSER_TITLE, UiLine.NO_BROWSER, url, modals::hide));
     }
 
     @Override

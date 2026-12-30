@@ -51,4 +51,10 @@ public final class PreferencesSettings implements SettingsStore {
         }
         preferences.flush();
     }
+
+    @Override
+    public void clear() {
+        preferences.clear();
+        preferences.flush();
+    }
 }

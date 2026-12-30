@@ -58,6 +58,11 @@ public final class Sharing {
         worker.execute(() -> files.deleteOld(System.currentTimeMillis()));
     }
 
+    /** Where the shared cards are: Start over deletes it (F17). */
+    public static File folder(File cacheDir) {
+        return new File(cacheDir, "share");
+    }
+
     /**
      * Share deal (F12): draws the card, writes it, and opens the share sheet with it.
      *

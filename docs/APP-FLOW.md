@@ -62,8 +62,8 @@ Stall  (hub — morning, trading or evening state)
 │     ├─ Privacy policy ─► browser (hand-off)
 │     ├─ Credits & licences (push)
 │     ├─ Share my stats ─► preview (modal) ─► Android share sheet ─► back to the preview
-│     ├─ Report a problem ─► reason + the whole message (modal) ─► email app
-│     └─ Start over ─► confirm ─► confirm again ─► Voice picker
+│     ├─ Report a problem ─► reason (modal) ─► the whole message (modal) ─► email app ─► back to the message
+│     └─ Start over ─► confirm ─► confirm again ─► Voice picker, with no restart
 └─ back ─► "Leave the game?" (modal: Stay · Leave)
 
 Anywhere: long-press a line of dialogue ─► Report this line (modal) ─► email app
@@ -81,7 +81,7 @@ Anywhere: long-press a line of dialogue ─► Report this line (modal) ─► e
 | Missing (first launch, or after Start over) | **Voice picker**, whatever the settings say: a voice chosen before is marked (SV-9). There's no game, and no save, until a voice is tapped, so a game killed here opens here again (*Phase 22*) | F1 |
 | Fine | **Exactly where they left off:** stall, a haggle in progress (same round), a paused auction, the reveal, the Sort list, or the kanakku. A result not yet dismissed (deal, auction, Lesson, tier-up) shows first; a deal's or a Lesson's shows over the stall, where its Continue leads (*Phase 23*). Which screen was open over that isn't saved: Inspect comes back as its haggle, and the godown, Settings or Credits as the screen under them | F15 AC1, AC8; DR12 |
 | Damaged, but a backup is good | A **"Restored your backup from <time>"** card, then where that backup was. If the save also came through Android's restore, "Welcome back" follows it (*Phase 13*) | F15 AC3 |
-| Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and Report a problem is prefilled with "lost progress" (its button arrives with Report a problem, BUILD-PLAN Phase 25) | TRD §4.10 |
+| Unreadable, with every backup too | A **"Couldn't read your save or its backups, so a new game has started."** card. The broken files are kept for a report, and the card's **Report a problem** button opens the message with "lost progress" and what the loader found (*Phase 25*) | TRD §4.10 |
 | From a **newer** version of the game | A **block** card: "This save is from a newer version. Update the game to keep playing.", with **Update on Play** and **Write to us**. No play is possible, so the save can't be overwritten | F15 AC7 |
 | Restored onto a new phone by Android's backup (told by a marker Android never backs up, TRD §4.10 step 5) | **"Welcome back. Your progress from <last played date> is here."**, once [A], then where it was. *Why:* a backup can be up to a day old; without this card, a missing day looks like a bug | F15 AC5; H5-2 |
 | Fine, but the phone's date went back 1–2 days | Normal; Today's special shows "back tomorrow" | DR26 |
@@ -139,6 +139,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | Settings, and its sub-pages | One level up, then back to the screen Settings was opened from, still paused | — |
 | *Purchases:* Shop | Back to the stall or Settings. Nothing is bought without Play's own sheet and its confirmation | PRD F21 |
 | Any modal | Its safe choice: Continue (results), Cancel (confirmations), Keep (Sort), Close (previews and reports — nothing sent) | — |
+| **Start over's cards** (*Phase 25*) | Cancel, on both. While the files are being deleted, nothing | There's no way back, so back never goes on |
 | Newer-save block | Leaves the app; from a card with an address on it (no email app, no Play), back to the block (*Phase 13*) | Nothing else is possible until an update |
 | Pause | Resume | — |
 | **Window too small** (split screen; *Phase 23a*) | Nothing. The card goes once the window is bigger, and the game is as it was, a haggle or an auction paused | Whatever back did, the player couldn't see it |
@@ -171,8 +172,8 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Leave the game? / Leave the auction? | none | Modal: back | — | — | 12 |
 | — | Hints | none | Inline, one at a time, the first time each thing appears, until "Got it": the haggle's (*Phase 12a*); the stall's, the first morning's auction and Inspect's (*Phase 22*) | — | — | 12 |
 | — | Share my stats preview | none | Modal: Settings, two taps from the stall's gear (*Phase 21*) | E: zeros; the first seller is already haggling on a new install, so Haggles and Days played read 1 · Er: "Couldn't share" (modal), whose Close goes to Settings | — | 12 |
-| — | Report a problem / Report this line | none | Modal: Settings; long-press a line | Er: no email app → the address is shown (F19 AC5). The crash-note option appears only when a note exists | — | 15 |
-| — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
+| — | Report a problem / Report this line | none | Modal: Settings, or the "Couldn't read your save or its backups" card; hold a line for half a second, on any screen or card. A live auction pauses first, and Close brings back whatever card was up (*Phase 25*) | Er: the address always shows beside the message, and with no email app a card says so (F19 AC5). The message stays open after Send report. The crash-note option appears only when a note exists | — | 15 |
+| — | Start over (2 confirmations) | none | Modal: Settings | L: "Deleting…" on the button, while a save under way finishes · Er: "Couldn't delete everything", over the game as it was (*Phase 25*) | — | 15 |
 | — | Backup restored · New game started (couldn't read any save) · **Newer save (block)** · **Welcome back** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
 | — | Welcome back: the starter lot | none | Modal: on the stall, by itself once a return of 3 or more calendar days [A]; then "Starter lot: ₹X" on the stall, until it's taken (*Phase 20a; added by doc check 9*) | E: never opens without a lot · Er: too little cash, or a full godown: the button says so. After a restore onto a new phone it can follow the launch card, which has the same title, "Welcome back"; both are true, so both show · O: n/a | — | 11 |
 | — | Window too small: "Make the window bigger to play" (*Phase 23a; added by doc check 11*) | none | By itself, over anything, while the window is under 480 dp high or 240 dp wide (EDGE-CASES DV-6). No button; back does nothing (§1.7) | It *is* the error state. Under it a haggle or an auction is paused | — | 12 |

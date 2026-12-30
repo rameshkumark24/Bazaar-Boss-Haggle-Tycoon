@@ -16,10 +16,9 @@ import io.github.rameshkumark24.bazaarboss.core.haggle.OwedResultCard;
 import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuScreen;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
-import io.github.rameshkumark24.bazaarboss.core.settings.Credits;
-import io.github.rameshkumark24.bazaarboss.core.settings.CreditsScreen;
+import io.github.rameshkumark24.bazaarboss.core.report.LineReports;
+import io.github.rameshkumark24.bazaarboss.core.report.Report;
 import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
-import io.github.rameshkumark24.bazaarboss.core.settings.SettingsScreen;
 import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -45,6 +44,7 @@ final class Screens {
     private final PlayerSettings settings;
     private final Sharing sharing;
     private final Cues cues;
+    private final StartOver startOver;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
     /** Null while there's no game: on the voice picker, and while a newer save blocks it. */
@@ -54,18 +54,21 @@ final class Screens {
     private ModalQueue modals;
     private BackDispatcher dispatcher;
     private SmallWindow smallWindow;
+    /** Settings and what opens from it, the reports among them. */
+    private SettingsLinks settingsLinks;
     private StallScreen stallScreen;
     /** The newer-save block, while it stands; null otherwise. */
     private NewerSaveScreen newerSave;
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
     Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Cues cues,
-            Runnable devMenu) {
+            StartOver startOver, Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
         this.settings = settings;
         this.sharing = sharing;
         this.cues = cues;
+        this.startOver = startOver;
         this.devMenu = devMenu;
         connect();
     }
@@ -97,12 +100,14 @@ final class Screens {
         app.addActor(smallWindow);
         router = new ScreenRouter(layer);
         router.onChange(modals::clear);
+        settingsLinks = new SettingsLinks(styles, platform, launch, settings, sharing, startOver, modals, this);
+        smallWindow.addListener(new LineReports(this::reportLine));
         if (playing()) {
             openGame(stood);
         } else if (launch.first() == LaunchRouter.First.VOICE_PICKER) {
             router.root(new VoicePickerScreen(styles, settings, Strings::sample, this::startWith));
         } else {
-            newerSave = new NewerSaveScreen(styles, platform, launch.newerSaveFound());
+            newerSave = new NewerSaveScreen(styles, platform, launch.found());
             router.root(newerSave);
         }
         dispatcher = new BackDispatcher(router, modals, () -> stallScreen.askLeave(),
@@ -114,6 +119,15 @@ final class Screens {
                 .row(ScreenRouter.Kind.ITEM, () -> flows.item.close())
                 .row(ScreenRouter.Kind.KANAKKU, () -> flows.kanakku.next(null))
                 .row(ScreenRouter.Kind.VOICE_PICKER, () -> Gdx.app.exit());
+        settingsLinks.sayWhatStayed();
+    }
+
+    /** A long press on a line, anywhere (F19 AC4): nobody bids meanwhile, and closing the report shows it all again. */
+    private void reportLine(String lineId, String words) {
+        if (playing()) {
+            flows.auction.pause();
+        }
+        settingsLinks.reporting().line(lineId, words);
     }
 
     /** The game: the stall, and over it what the save says, then what stood over that before a rebuild. */
@@ -123,20 +137,16 @@ final class Screens {
         if (router.top() == stallScreen) {
             showTop();
         }
-        if (stood.contains(ScreenRouter.Kind.SETTINGS)) {
-            openSettings();
-        }
-        if (stood.contains(ScreenRouter.Kind.CREDITS)) {
-            openCredits();
-        }
-        launch.showCards(styles, modals, this::showTop);
+        settingsLinks.reopen(stood);
+        launch.showCards(styles, modals, this::showTop,
+                () -> settingsLinks.reporting().about(Report.Reason.LOST_PROGRESS));
     }
 
     /**
      * The top screen as it stands, its own card with it. Over the stall, a result the last run still owes comes first
      * (LC-3; K21): it goes up before the stall is shown, so the stall's controls rest under it.
      */
-    private void showTop() {
+    void showTop() {
         if (router.top() == stallScreen && flows.haggle.owedResultOnly()) {
             new OwedResultCard(styles, flows.haggle, modals, sharing, this::openHaggle).show();
         }
@@ -154,7 +164,7 @@ final class Screens {
 
     /** The stall, under everything else (F6). */
     private void openStall() {
-        stallScreen = new StallScreen(styles, flows.stall, platform, modals, settings, this::openSettings);
+        stallScreen = new StallScreen(styles, flows.stall, platform, modals, settings, settingsLinks::open);
         if (devMenu != null) {
             stallScreen.onCashLongPress(devMenu);
         }
@@ -195,7 +205,7 @@ final class Screens {
     /** The served customer's haggle over the stall. */
     void openHaggle() {
         HaggleScreen screen = new HaggleScreen(styles, flows.haggle, platform, launch.pack().steps(), modals,
-                sharing, this::openSettings);
+                sharing, settingsLinks::open);
         if (devMenu != null) {
             screen.onCashLongPress(devMenu);
         }
@@ -204,7 +214,7 @@ final class Screens {
 
     /** The morning's auction over the stall (APP-FLOW row 5). */
     void openAuction() {
-        open(new AuctionScreen(styles, flows.auction, platform, modals, this::openSettings));
+        open(new AuctionScreen(styles, flows.auction, platform, modals, settingsLinks::open));
     }
 
     /** A won lot coming out of its bag (APP-FLOW row 6a). */
@@ -214,17 +224,17 @@ final class Screens {
 
     /** The lot to sort: keep or scrap (APP-FLOW row 6b). */
     void openSort() {
-        open(new SortScreen(styles, flows.sort, platform, modals, this::openSettings));
+        open(new SortScreen(styles, flows.sort, platform, modals, settingsLinks::open));
     }
 
     /** The day's end, over the stall (APP-FLOW row 8; Phase 19). */
     void openKanakku() {
-        open(new KanakkuScreen(styles, flows.kanakku, platform, modals, this::openSettings));
+        open(new KanakkuScreen(styles, flows.kanakku, platform, modals, settingsLinks::open));
     }
 
     /** Everything the player holds, over the stall (APP-FLOW row 7; Phase 18). */
     void openGodown() {
-        open(new GodownScreen(styles, flows.godown, platform, modals, this::openSettings));
+        open(new GodownScreen(styles, flows.godown, platform, modals, settingsLinks::open));
     }
 
     /** Inspect of one of the player's own items (APP-FLOW row 4; Phase 18). */
@@ -234,23 +244,11 @@ final class Screens {
 
     /** Inspect over the haggle, showing the haggle's item (APP-FLOW row 4; Phase 15). */
     void openInspect() {
-        open(new InspectScreen(styles, flows.haggle, platform, modals, this::openSettings));
-    }
-
-    /** Settings over the screen with the gear or the Pause card, a haggle still paused under it (APP-FLOW row 9). */
-    private void openSettings() {
-        open(new SettingsScreen(styles, platform, modals, settings, launch::statsText, sharing, this::openCredits,
-                this::close));
-    }
-
-    /** Credits & licences over Settings (APP-FLOW row 9; F16 AC3). Its file is read each time: it's seldom opened. */
-    private void openCredits() {
-        open(new CreditsScreen(styles, Credits.read(Gdx.files.internal(Credits.FILE).readString("UTF-8")),
-                this::close));
+        open(new InspectScreen(styles, flows.haggle, platform, modals, settingsLinks::open));
     }
 
     /** This screen over the top one, showing its own card, if any, once it's on top. */
-    private void open(ScreenRouter.Screen screen) {
+    void open(ScreenRouter.Screen screen) {
         router.push(screen);
         screen.shown();
         Gdx.graphics.requestRendering();

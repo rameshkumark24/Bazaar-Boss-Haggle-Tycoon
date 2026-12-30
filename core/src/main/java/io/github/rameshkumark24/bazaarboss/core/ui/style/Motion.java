@@ -50,6 +50,8 @@ public final class Motion {
     public static final float REVEAL_ART_WAIT = 2f;
     /** Sort takes no tap for this long after it opens: the Reveal's last fast tap lands on nothing (IN-5). */
     public static final float SORT_DEAF = 0.4f;
+    /** Delete my game rests, greyed, for this long after its card comes: a double tap deletes nothing (F17). */
+    public static final float DELETE_RESTS = 1f;
 
     public static final Interpolation IN = Interpolation.pow2Out;
     public static final Interpolation OUT = Interpolation.smooth;

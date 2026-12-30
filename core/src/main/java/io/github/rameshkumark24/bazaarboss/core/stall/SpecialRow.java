@@ -27,7 +27,7 @@ final class SpecialRow extends Table {
         ItemPicture picture = new ItemPicture(styles, platform, ItemPicture.ROW)
                 .show(special.lot() ? SackArt.FULL : special.artKit());
         ListRow row = new ListRow(styles, picture, Strings.text(special.lineId()), Strings.text(captionId(special)),
-                special.canClaim() ? onTap : null);
+                special.canClaim() ? onTap : null).voiced(special.lineId());
         add(special.canClaim() ? row : row.resting()).growX();
         align(Align.left);
     }

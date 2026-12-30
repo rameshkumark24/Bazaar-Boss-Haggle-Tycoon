@@ -26,6 +26,7 @@ public final class Banner extends Table {
 
     private final Styles styles;
     private final Kind kind;
+    private final DfLabel words;
 
     public Banner(Styles styles, Kind kind, CharSequence message) {
         this.styles = styles;
@@ -34,13 +35,19 @@ public final class Banner extends Table {
         pad(Space.S12);
         char mark = kind == Kind.ERROR ? Icons.ERROR : Icons.INFO;
         add(new DfLabel(styles, String.valueOf(mark), Type.ICON, Palette.TEXT)).top().padRight(Space.GAP);
-        DfLabel words = new DfLabel(styles, message, Type.BODY, Palette.TEXT);
+        words = new DfLabel(styles, message, Type.BODY, Palette.TEXT);
         words.setWrap(true, Align.left);
         add(words).growX().left();
         if (kind == Kind.INFO) {
             addAction(Actions.sequence(Actions.delay(Motion.INFO_BANNER),
                     Actions.fadeOut(styles.motion.fade(Motion.CARD_OUT), Motion.OUT), Actions.removeActor()));
         }
+    }
+
+    /** Its message is this line, one the voices say: a long press on it reports it (F19 AC4). */
+    public Banner voiced(String lineId) {
+        words.voiced(lineId);
+        return this;
     }
 
     /** Its one action, as a text button at the end. */

@@ -207,7 +207,8 @@ final class HaggleMiddle extends Table {
     void show(HaggleView haggle) {
         face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
         who.setText(whoLine(haggle.buying(), haggle.customerLineId()));
-        mood.setText(Strings.text(haggle.aboutCustomer(haggle.moodWordId())));
+        String moodId = haggle.aboutCustomer(haggle.moodWordId());
+        mood.voiced(moodId).setText(Strings.text(moodId));
         HaggleView.Line said = null;
         HaggleView.Line offered = null;
         for (HaggleView.Line line : haggle.offers()) {
@@ -221,11 +222,12 @@ final class HaggleMiddle extends Table {
         if (offered == null) {
             reasonRow.clearActor();
         } else {
-            reason.setText(Strings.price(haggle.aboutCustomer(offered.reasonId()), offered.price()));
+            String reasonId = haggle.aboutCustomer(offered.reasonId());
+            reason.voiced(reasonId).setText(Strings.price(reasonId, offered.price()));
             reasonRow.setActor(reason);
         }
         patience.show(haggle.patience(), haggle.patienceMax());
-        speech.say(said == null ? "" : said(haggle, said));
+        speech.say(said == null ? null : haggle.aboutCustomer(said.reasonId()), said == null ? "" : said(haggle, said));
         picture.show(haggle.artKit());
         item.setText(Strings.text(haggle.itemLineId()));
         // Nothing differs from a genuine one until a found clue gives it away (F4: never without an inspection).

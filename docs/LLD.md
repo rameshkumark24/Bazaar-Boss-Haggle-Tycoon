@@ -106,20 +106,21 @@ c:\Bazaar Boss Haggle Tycoon\
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
 │  └─ resources/         saves/v<N>.json · replays/*.txt (*fixtures/screens/ was planned and isn't built: §7.3; doc check 9*)
 ├─ core/src/main/java/…/core/
-│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: each screen made, the stack's rebuild, back's table) · ScreenLinks (Phase 19a: what each flow opens and closes, by the part of the day) · Flows (Phase 19a: every screen's flow, made once for the game) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes · WindowSize and SmallWindow (Phase 23a: how the game fits its window, and the card when it can't, DV-6)
+│  ├─ app/               BazaarBossGame (the shell: lifecycle, stage, styles, the frame, dev hook) · Screens (Phase 17a: each screen made, the stack's rebuild, back's table) · ScreenLinks (Phase 19a: what each flow opens and closes, by the part of the day) · SettingsLinks (Phase 25, out of Screens: Settings and what opens from it) · StartOver (Phase 25: the wipe, then the game opened again) · Flows (Phase 19a: every screen's flow, made once for the game) · Launch (Phase 13a: the load, the launch cards, the loading marker) · SaveResults (Phase 15a: the writer's answers, to the game once, then each flow) · ScreenFlow (Phase 17a: every flow's base, what it does with a save) · TapGuard · RenderOnDemand · NewerSaveScreen · DevTools and DevContext (the hook) · FrameTimes · WindowSize and SmallWindow (Phase 23a: how the game fits its window, and the card when it can't, DV-6)
 │  │                     from Phase 7, the first routed screen: ScreenRouter (the stack of screens) · ModalQueue (one card at a time) · BackDispatcher (APP-FLOW §1.7's one table); LaunchRouter (Phase 13: the launch cards from the load's outcome; Phase 22: which screen is first, the voice picker, the newer-save block or the game) · LaunchCards (the cards themselves) · Contact (the game's address and Play listing, CR12)
-│  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a; the bar with the cash and the save banner's row since Phase 22a) · ScreenFit (Phase 23a: which screens get the tight layout) · CardList (Phase 23a: what scrolls on a card, with its bar) · what more than one feature draws (Phase 18): GoodsRow (the item, its worth and the tag) · ClueList · Purse (the coin and the cash) · Scenery (the awning and the counter) · ScrapCard · ListMiddle (a middle with one long list, only its rows in view drawn) · RowsCard (Phase 22: a card of rows to choose from, the godown's and Settings') · SackPicture · DropIn (the reveal's falling item) · TapListener (a row's tap) · ScreenLayer (Phase 23a: the top screen's layer, and the fade from one to the next) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
+│  ├─ ui/                the 14 DESIGN components (the 14th, ItemPicture, from Phase 15) · ScreenFrame, every screen's frame (Phase 15a; the bar with the cash and the save banner's row since Phase 22a) · ScreenFit (Phase 23a: which screens get the tight layout) · CardList (Phase 23a: what scrolls on a card, with its bar) · what more than one feature draws (Phase 18): GoodsRow (the item, its worth and the tag) · ClueList · Purse (the coin and the cash) · Scenery (the awning and the counter) · ScrapCard · ListMiddle (a middle with one long list, only its rows in view drawn) · RowsCard (Phase 22: a card of rows to choose from, the godown's and Settings') · SackPicture · DropIn (the reveal's falling item) · TapListener (a row's tap) · AddressCard (Phase 25: a card with an address to write to or open, once written twice) · ScreenLayer (Phase 23a: the top screen's layer, and the fade from one to the next) · style/ (Palette · Space · Type · Radius · Motion · Surfaces · Drawables · ArtWorker · FaceTextures · ItemTextures · Styles)
 │  ├─ text/ (Strings: the loading, the voices and the filling of a line · UiLine: the screens' line IDs, only a list, apart since Phase 20b)  art/ (Canvas · Shapes · CanvasTextureData · FaceKit · ItemKit · ItemShapes · SackArt · TagArt)  audio/ (Phase 23: Cue, the moments heard and felt, told by the flows through ScreenFlow · Cues, what the two settings let through · GameSounds, the files through libGDX)  persist/ (the SaveWriter, its disk and files; Phase 22: Settings, its SettingsStore port and PreferencesSettings)  platform/
 │  ├─ share/ (Phase 21)  Sharing (one share at a time, and which thread does what) · DealCardPicture (the card, drawn off screen) · ShareFiles (cache/share/: a new name each time, an hour's worth kept) · ShareCards (the stats' preview and "Couldn't share")
+│  ├─ report/ (Phase 25)  CrashNotes (the text, and `files/crash/`: 3 notes, 16 KB each) · CrashHandler (writes one, then passes the crash on; here, not in `android`, so the JVM tests it) · Report (a report's words) · ReportCards · Reporting (from the first tap to the email app) · LineReports (one long press over every screen; it finds the label that `DfLabel.voiced` marked)
 │  └─ firstrun/  stall/  haggle/  auction/  godown/  kanakku/  settings/  shop/  ads/
 │                        firstrun/ (Phase 22): VoicePickerScreen · VoiceTile
-│                        settings/: SettingsScreen · SettingsRows (its rows as text, tested with no GL) · PlayerSettings (Phase 22: the live settings, kept as they change; another voice or text size makes every open screen again) · SettingsCards (the voices and the text sizes) · Credits and CreditsScreen
+│                        settings/: SettingsScreen · SettingsRows (its rows as text, tested with no GL) · PlayerSettings (Phase 22: the live settings, kept as they change; another voice or text size makes every open screen again) · SettingsCards (the voices and the text sizes) · StartOverCards (Phase 25) · Credits and CreditsScreen
 │                        auction/ (Phase 17): AuctionScreen · AuctionMiddle (the rivals, the lot, the price and the time bar) · AuctionCards · AuctionDisplay · AuctionFlow, the frame's clock and each tap, its step shown once saved (TapGuard); the won lot (Phase 18): RevealScreen · RevealDisplay · RevealFlow, the bag's pace · SortScreen · SortDisplay · SortFlow, the marks until they're confirmed · LotTile
 │                        godown/ (Phase 18): GodownScreen (the list) · GodownCards (its filter, order and item cards) · GodownDisplay · GodownFlow, the filter, the order and each command · ItemScreen · ItemDisplay · ItemFlow, Inspect for the player's own item, from Sort and the godown
 │                        haggle/: HaggleScreen · HaggleMiddle · HagglePanel (Phase 23a, out of HaggleScreen: the chips, the slider and the buttons) · OfferHistory · Cards · HaggleFlow · HaggleDisplay · InspectScreen (Phase 15: a second HaggleDisplay over the haggle) · PauseCard (Phase 15a) and ResultCard (Phase 21: the deal's or Lesson's card and its two buttons), both out of HaggleScreen · OwedResultCard (Phase 23: a result owed at launch, over the stall; the third HaggleDisplay)
 │                        kanakku/ (Phase 19): KanakkuScreen (the teaser and the buttons in its panel, and the tier-up card) · KanakkuMiddle (the day, in `KanakkuView.PARTS`' order) · KanakkuDisplay · KanakkuFlow, the upgrade, its card and Continue
 │                        stall/ (Phase 14): StallScreen (the hub; under the haggle and the kanakku in the router) · StallDisplay · StallMiddle · DisplaySlots and SoundButton (Phase 23a, out of the middle and the screen) · SlotTile · LowCashCards (Phase 20: the ways out and the loan's terms) · SpecialRow and StarterLotCard (Phase 20a) · StallCardFlow (Phase 20b, out of StallFlow: which card is up, and the cards' taps) · StallCards (Phase 20b, out of StallScreen: the card for each) · StallFlow, the haggle's twin: each tap with its turn, its step shown once saved (TapGuard), serving opens the haggle, the haggle's Continue brings the stall back, a day's end rotates the backups
-├─ android/src/main/     AndroidLauncher · AndroidPlatformServices · res/xml/ (share_paths; from Phase 25 data_extraction_rules and backup_rules) · CrashHandler (Phase 25)
+├─ android/src/main/     AndroidLauncher (installs `core.report`'s CrashHandler before the game is made) · AndroidPlatformServices · res/xml/ (share_paths; data_extraction_rules and backup_rules since Phase 25: `BackupRulesTest`)
 ├─ android/src/debug/    DevToolsHook: plugs devtools into debug builds only
 ├─ lwjgl3/  devtools/  sim/  tools/
 ├─ site/                 the waitlist page (not the app)
@@ -356,6 +357,10 @@ public interface SaveFiles {                        // core.persist.FileSaveFile
 //   SaveDisk.rotateBackups(boolean onlyIfChanged)  bak2 <- bak1 <- game, each through a temp file and a rename;
 //                                                 onlyIfChanged skips it when game equals bak1 (SV-8); never deletes to make room
 //   SaveWriter.rotateBackups(onlyIfChanged, RotationListener, Poster)   RotationListener: rotated(changed), rotationFailed(problem)
+// core.persist: Start over goes through the same queue (Phase 25; LC-4)
+//   SaveDisk.wipe(List<File> folders)             those folders, then everything in save/, game.json last; throws if the phone keeps a file
+//   SaveWriter.wipe(folders, last, WipeListener, Poster)   raises the generation, so a sink made before it drops its commits; `last` clears the
+//                                                 settings once every file has gone. WipeListener: wiped(), wipeFailed(why)
 public final class SaveLoader {
     public LoadOutcome load(SaveFiles files, ContentPack pack, int thisVersionCode);
 }   // LoadOutcome.Kind: FIRST_LAUNCH, LOADED, REPAIRED, RESTORED_FROM_BACKUP, UNREADABLE, NEWER_SAVE
@@ -383,11 +388,11 @@ public interface PlatformServices {                 // android and lwjgl3 implem
     void    tellScreenReader(String words);         // the game view's content description, and a live region (Phase 23; it was talkBackOn(): Android says the words by itself, so the game never asks)
     float   animatorScale();                        // "Remove animations" (DV-8)
 }   // A hand-off nothing takes runs its Runnable, and the caller shows the address or URL instead (F16, F19 AC5). The planned HandOff result was never built (doc check 10).
-    // Still to come: CrashNotes (Phase 25).
+
 public interface Haptics  { void pulse(int ms); }   // the caller, core.audio.Cues, checks the Vibration setting; libGDX's vibrate behind it (Phase 23)
 public interface Sfx      { void play(SoundId sound); void stopAll(); }   // as built (Phase 23): it was setMuted(boolean), but the Sound setting is PlayerSettings', kept once; core.audio.GameSounds implements it with libGDX's Sound
-public interface SettingsStore { Settings load(); void save(Settings settings); }
-public interface CrashNotes    { List<CrashNote> latest(); }   // three at most, no IDs
+public interface SettingsStore { Settings load(); void save(Settings settings); void clear(); }   // clear: Start over, on the writer's thread
+// The planned CrashNotes port was never needed: core.report.CrashNotes is a plain class over filesDir()/crash (Phase 25).
 
 // later ───────────────────────────────────────────────────────────────────────
 public interface BillingPort {                      // purchases, after G3: Play Billing 9 behind it
@@ -422,7 +427,7 @@ public interface AdPort {                           // M4, only if ads ship: Goo
 | `Clock` | `FakeClock` | Wall time forward and back, time zones, monotonic time (TC-1, TC-2, MS-4) |
 | `Rng` | `Rng.seeded(n)` | Exact replays (§7.1) |
 | `SaveFiles`, `SaveSink` | `MemorySaveFiles`, `FaultySaveFiles` | A kill at each write step, a full disk, a failed rename, damaged bytes (SV-1 to SV-9) |
-| `PlatformServices` | `RecordingPlatform` (`core`'s tests; *built in Phase 21*) | Nothing takes the hand-off (`noApp`); the exact text and picture handed to a share, to check they hold no IDs. An email's waits for Phase 25 |
+| `PlatformServices` | `RecordingPlatform` (`core`'s tests; *built in Phase 21*) | Nothing takes the hand-off (`noApp`); the exact text and picture handed to a share, to check they hold no IDs; the exact email a report hands over (*Phase 25*) |
 | `Haptics`, `Sfx` | Recording fakes, in `CuesTest` and `WholeApp` (*Phase 23*) | Mute and vibration rules (F14); which moments are heard and felt |
 | `BillingPort` | `FakeBilling` | Approve, decline, pending then approve, refund, the same purchase delivered twice |
 | `AdPort` | `FakeAds` | No fill, earned, closed early, killed mid-ad |
@@ -480,7 +485,7 @@ The writer keeps at most one pending document. A newer one replaces an older one
 | A write fails | `SaveProblem` STORAGE_FULL or IO, via `Game.commitFailed` | `core.persist.SaveWriter` | A lasting banner: "Couldn't save. Phone storage is full. Free up some space and the game will save again." | Every screen, until a commit succeeds (SV-5) |
 | The save is damaged, a backup is fine | `LoadOutcome` RESTORED_FROM_BACKUP | `persist.SaveLoader` | "Couldn't read your save; restored your backup from <time>." | Launch |
 | The save was repairable | `LoadOutcome` REPAIRED | `SaveLoader` | Nothing; noted for a report (SV-3) | — |
-| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." Report a problem opens with "lost progress" (its button: Phase 25) | Launch |
+| Nothing is readable | `LoadOutcome` UNREADABLE | `SaveLoader` | "Couldn't read your save or its backups, so a new game has started." **Report a problem** on the card opens with "lost progress" and what the loader found | Launch |
 | The save is from a newer build | `LoadOutcome` NEWER_SAVE | `SaveLoader` | The block card: Update on Play, or Write to us (SV-7) | Launch |
 | Two launches in a row died loading the save, or one died loading a backup (*one was enough until Phase 23, BUILD-PLAN K36*) | The loading marker (SV-6) | `SaveLoader`, reading it through `SaveFiles.interruptedLoad` (`core.persist.FileSaveFiles` writes and clears it) | The restored-backup card | Launch |
 | The save came through Android's restore | No `seen-save` marker in the no-backup folder (TRD §4.10 step 5) | `core.persist.SeenSaveMarker`, routed by `core.app.LaunchRouter` | "Welcome back. Your progress from <date> is here.", once | Launch |
@@ -630,7 +635,7 @@ Here an "endpoint" is a command, and the "real test database" is real files. Eac
 | **Coalescing** | Three commits queued; "committed up to n" covers all three |
 | **Backups** | They rotate at day end. Loading twice leaves `bak2` on the older day (SV-8) |
 | **Launch routing** | Every `LoadOutcome`, from fixtures: a damaged `game.json`; all three damaged; a newer `writtenBy`; the loading marker present (SV-6, SV-7) |
-| **Start over against a queued write** | With a slow writer (LC-4) |
+| **Start over against a queued write** | With a slow writer (LC-4), and a kill after each delete: the old game whole, or gone (`StartOverWipeTest`, `StartOverTest`) |
 | **One writer per process** | A second writer on the same folder refuses to start (LC-1) |
 
 **"User A can't read or change user B's data."** There are no users and no server. The boundary that matters is between this game and every other app on the phone, and it's **tested, not assumed:**

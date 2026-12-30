@@ -159,7 +159,8 @@ final class AndroidPlatformServices implements PlatformServices {
         try {
             PackageInfo info = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
             int code = Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode;
-            return new AppVersions(code, info.versionName);
+            return new AppVersions(code, info.versionName,
+                    "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         } catch (PackageManager.NameNotFoundException e) {
             throw new IllegalStateException("the app can't find its own package", e);
         }
@@ -245,7 +246,7 @@ final class AndroidPlatformServices implements PlatformServices {
 
     @Override
     public FileSaveDisk.Replace replace() {
-        return FileSaveDisk.RENAME;
+        return DevToolsHook.replace(app.getIntent(), FileSaveDisk.RENAME);
     }
 
     /** On the UI thread: one callback at most, registered while the game catches back. */

@@ -54,11 +54,8 @@ final class Cards {
         long gain = deal.marketGain();
         card.line(marketLine(deal.bought(), gain, deal.knownFake()), Type.BODY, gain > 0 ? Palette.PROFIT
                 : gain < 0 ? Palette.LOSS : Palette.TEXT);
-        String reputation = reputationLine(deal.reputationDelta(), deal.reputationReasonId());
-        if (reputation != null) {
-            card.line(reputation, Type.BODY, Palette.TEXT);
-        }
-        card.line(Strings.price(deal.verdictLineId(), deal.verdictPrice()), Type.BODY, Palette.TEXT_MUTED)
+        reputation(card, deal.reputationDelta(), deal.reputationReasonId());
+        card.voiced(deal.verdictLineId(), Strings.price(deal.verdictLineId(), deal.verdictPrice()), Palette.TEXT_MUTED)
                 .line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
         next(card, step);
         hint(styles, card, step.hintId());
@@ -81,7 +78,7 @@ final class Cards {
         }
         Table row = new Table();
         row.add(new DfLabel(styles, String.valueOf(Icons.INFO), Type.ICON, Palette.TEXT)).top().padRight(Space.GAP);
-        DfLabel words = new DfLabel(styles, Strings.text(hintId), Type.BODY, Palette.TEXT);
+        DfLabel words = new DfLabel(styles, Strings.text(hintId), Type.BODY, Palette.TEXT).voiced(hintId);
         words.setWrap(true, Align.left);
         row.add(words).growX().left();
         row.padTop(Space.BETWEEN - Space.S8);
@@ -135,13 +132,10 @@ final class Cards {
      * change, with its reason: bad faith shows here too (F8 AC1). The result hands over the customer's own row.
      */
     static ModalCard lesson(Styles styles, HaggleStep step, Runnable onContinue) {
+        String lessonId = step.walkedAway().lessonLineId();
         ModalCard card = new ModalCard(styles, Strings.text(UiLine.NO_DEAL))
-                .line(Strings.text(step.walkedAway().lessonLineId()), Type.BODY, Palette.TEXT);
-        String reputation = reputationLine(step.walkedAway().reputationDelta(),
-                step.walkedAway().reputationReasonId());
-        if (reputation != null) {
-            card.line(reputation, Type.BODY, Palette.TEXT);
-        }
+                .voiced(lessonId, Strings.text(lessonId), Palette.TEXT);
+        reputation(card, step.walkedAway().reputationDelta(), step.walkedAway().reputationReasonId());
         next(card, step);
         hint(styles, card, step.hintId());
         return finish(styles, card, UiLine.CONTINUE, onContinue);
@@ -156,6 +150,14 @@ final class Cards {
     static String loanLine(long repaid, long left) {
         return Strings.price(UiLine.LOAN_REPAID, repaid) + " "
                 + (left > 0 ? Strings.price(UiLine.LOAN_STILL, left) : Strings.text(UiLine.LOAN_CLEARED));
+    }
+
+    /** What the haggle did to the player's reputation, and why; nothing when it didn't move. */
+    private static void reputation(ModalCard card, int delta, String reasonId) {
+        String line = reputationLine(delta, reasonId);
+        if (line != null) {
+            card.voiced(reasonId, line, Palette.TEXT);
+        }
     }
 
     /** "−3 reputation: lowballed a collector.", or null when reputation didn't move (F8 AC1). */

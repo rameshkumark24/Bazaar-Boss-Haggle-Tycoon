@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.core.persist;
 
+import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * The three disk steps of one commit (TRD §4.10), in order, on the writer's thread. Kept apart so the
@@ -23,4 +25,11 @@ public interface SaveDisk {
      * is the same as {@code bak1}. True if it rotated. A backup is never deleted to make room.
      */
     boolean rotateBackups(boolean onlyIfChanged) throws IOException;
+
+    /**
+     * Start over (F17; LC-4): these folders, then everything in the save's, {@code game.json} last. A process that
+     * dies midway leaves the old game whole or gone: with the backups deleted first, none of them brings it back.
+     * Anything the phone won't delete is an error, and what's left stays.
+     */
+    void wipe(List<File> folders) throws IOException;
 }

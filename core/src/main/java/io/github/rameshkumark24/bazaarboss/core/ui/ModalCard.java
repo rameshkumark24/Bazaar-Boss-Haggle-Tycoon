@@ -49,10 +49,34 @@ public final class ModalCard extends Panel {
 
     /** A body line, wrapped to the card: plain, muted or in its own colour. */
     public ModalCard line(CharSequence text, Type type, Color color) {
-        DfLabel label = new DfLabel(styles, text, type, color);
-        label.setWrap(true, Align.left);
-        body.add(label).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
+        wrapped(new DfLabel(styles, text, type, color), Space.S8);
         return this;
+    }
+
+    /** The same, for a line the voices say: a long press on it reports it (F19 AC4). */
+    public ModalCard voiced(String lineId, CharSequence text, Color color) {
+        wrapped(new DfLabel(styles, text, Type.BODY, color).voiced(lineId), Space.S8);
+        return this;
+    }
+
+    /** A longer text as it's written, line under line, each wrapped; an empty line leaves a gap (a report; F19). */
+    public ModalCard lines(String text, Type type, Color color) {
+        float above = Space.S8;
+        for (String one : text.split("\n")) {
+            if (one.isEmpty()) {
+                above = Space.S12;
+                continue;
+            }
+            // A row each, so a crash note's hundreds are drawn only where they show.
+            wrapped(new DfLabel(styles, one, type, color), above);
+            above = 0;
+        }
+        return this;
+    }
+
+    private void wrapped(DfLabel label, float above) {
+        label.setWrap(true, Align.left);
+        body.add(label).growX().left().padTop(above).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
     }
 
     /** Any other content, between the lines and the actions. A list in its own scroll pane is what scrolls. */

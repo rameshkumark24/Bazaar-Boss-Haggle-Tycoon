@@ -55,7 +55,7 @@ final class KanakkuMiddle extends Table {
                     break;
                 case LESSONS:
                     for (String lesson : step.kanakku().lessonLineIds()) {
-                        part(text(Strings.text(lesson), Type.BODY, Palette.TEXT), Space.S16);
+                        part(text(Strings.text(lesson), Type.BODY, Palette.TEXT).voiced(lesson), Space.S16);
                     }
                     break;
                 case BEST_EVER:

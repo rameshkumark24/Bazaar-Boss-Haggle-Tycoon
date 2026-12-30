@@ -18,10 +18,10 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 
 /**
  * The dev menu, opened by a long press on the cash (LLD §1): switch the voice characters speak in, as Settings
- * does (F13); open the text test, the haggle lab, the face sheet or the item sheet
- * (Phase 15); and play the
- * golden replays, printing their hashes. It says the render time on the CPU, and logs it. Debug builds and
- * the desktop window only, so its words are written here rather than in strings.csv, which holds what players see.
+ * does (F13); open the text test, the haggle lab, the face sheet or the item sheet (Phase 15); play the golden
+ * replays, printing their hashes; and crash the game, to see the note it leaves (F19; Phase 25). It says the render
+ * time on the CPU, and logs it. Debug builds and the desktop window only, so its words are written here rather than in
+ * strings.csv, which holds what players see.
  */
 public final class DevMenu implements DevTools {
 
@@ -45,6 +45,9 @@ public final class DevMenu implements DevTools {
         option(options, styles, "Open the face sheet", () -> game.show(new FaceSheetScreen(game), true));
         option(options, styles, "Open the item sheet", () -> game.show(new ItemSheetScreen(game), true));
         option(options, styles, "Play the golden replays", () -> game.show(new ReplayScreen(game), true));
+        option(options, styles, "Crash the game", () -> {
+            throw new IllegalStateException("crashed from the dev menu");
+        });
         ScrollPane scroll = new ScrollPane(options);
         scroll.setScrollingDisabled(true, false);
         scroll.setOverscroll(false, true);

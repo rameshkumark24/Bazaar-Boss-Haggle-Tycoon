@@ -80,7 +80,7 @@ final class DesktopPlatformServices implements PlatformServices {
 
     @Override
     public AppVersions versions() {
-        return new AppVersions(VERSION_CODE, "desktop");
+        return new AppVersions(VERSION_CODE, "desktop", "a desktop window");
     }
 
     /** The desktop's own browser, through libGDX; a window with none shows the address. */
