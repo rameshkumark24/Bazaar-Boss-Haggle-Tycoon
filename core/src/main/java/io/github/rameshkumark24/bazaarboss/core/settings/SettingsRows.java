@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * What v1's Settings lists (PRD F16), in its order: the voice, sound, vibration and the text size, each with its value
  * now (Phase 22); the privacy policy and the terms, each opened in the browser (Phase 7); Credits & licences; the app's
- * version and the save's (F16 AC4); Share my stats (F18; Phase 21); and Report a problem (F19; Phase 25). Text and
+ * version and the save's (F16 AC4); Share my stats (F18; Phase 21); Report a problem (F19) and Start over (F17; Phase 25). Text and
  * addresses only, so it's tested with no GL.
  */
 public final class SettingsRows {
@@ -41,7 +41,9 @@ public final class SettingsRows {
         /** The stats show, to read before they're shared. */
         STATS,
         /** The reasons to report show (F19). */
-        REPORT
+        REPORT,
+        /** The first of two questions shows (F17). */
+        START_OVER
     }
 
     /** One row: its title and caption, what a tap on it does, and the page it opens, or null. */
@@ -83,6 +85,8 @@ public final class SettingsRows {
         rows.add(new Row(Strings.text(UiLine.SAVE_VERSION), String.valueOf(saveFormat), Tap.NONE, null));
         rows.add(new Row(Strings.text(UiLine.SHARE_STATS), Strings.text(UiLine.SHARE_STATS_ABOUT), Tap.STATS, null));
         rows.add(new Row(Strings.text(UiLine.REPORT), Strings.text(UiLine.REPORT_ABOUT), Tap.REPORT, null));
+        rows.add(new Row(Strings.text(UiLine.START_OVER), Strings.text(UiLine.START_OVER_ABOUT), Tap.START_OVER,
+                null));
         return Collections.unmodifiableList(rows);
     }
 

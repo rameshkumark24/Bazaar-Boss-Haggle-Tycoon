@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
@@ -227,6 +228,11 @@ class SaveWriterTest {
             public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
                 return real.rotateBackups(onlyIfChanged);
             }
+
+            @Override
+            public void wipe(List<File> folders) {
+                throw new UnsupportedOperationException("nobody starts over in this test");
+            }
         };
     }
 
@@ -255,6 +261,11 @@ class SaveWriterTest {
             @Override
             public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
                 return real.rotateBackups(onlyIfChanged);
+            }
+
+            @Override
+            public void wipe(List<File> folders) {
+                throw new UnsupportedOperationException("nobody starts over in this test");
             }
         };
     }

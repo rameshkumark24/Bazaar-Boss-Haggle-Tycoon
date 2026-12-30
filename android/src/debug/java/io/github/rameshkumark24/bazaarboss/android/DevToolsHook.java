@@ -2,9 +2,11 @@ package io.github.rameshkumark24.bazaarboss.android;
 
 import android.content.Intent;
 import android.opengl.GLSurfaceView;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import io.github.rameshkumark24.bazaarboss.core.app.BazaarBossGame;
+import io.github.rameshkumark24.bazaarboss.core.persist.FileSaveDisk;
 import io.github.rameshkumark24.bazaarboss.devtools.DevMenu;
 
 /** Debug builds: plugs the dev tools in, before the game starts (LLD §1). The release build's twin does nothing. */
@@ -16,6 +18,23 @@ final class DevToolsHook {
     static void install(BazaarBossGame game) {
         game.setDevTools(new DevMenu());
         Log.i("BazaarBoss", DevMenu.describe());
+    }
+
+    /**
+     * With the launch extra {@code slowCommit}, each save waits this many milliseconds just before its rename, as on a
+     * slow phone, so a tap can land while one is still being written (LC-4): {@code am start -n … --ei slowCommit
+     * 2000}. The save writer is the process's, so it takes the launch that starts the process.
+     */
+    static FileSaveDisk.Replace replace(Intent intent, FileSaveDisk.Replace real) {
+        int ms = intent == null ? 0 : intent.getIntExtra("slowCommit", 0);
+        if (ms <= 0) {
+            return real;
+        }
+        Log.i("BazaarBoss", "dev: every save waits " + ms + " ms before its rename (slowCommit)");
+        return (from, to) -> {
+            SystemClock.sleep(ms);
+            return real.replace(from, to);
+        };
     }
 
     /**

@@ -44,6 +44,7 @@ final class Screens {
     private final PlayerSettings settings;
     private final Sharing sharing;
     private final Cues cues;
+    private final StartOver startOver;
     /** Opens the dev menu, from a long press on the cash; null in a release build. */
     private final Runnable devMenu;
     /** Null while there's no game: on the voice picker, and while a newer save blocks it. */
@@ -61,12 +62,13 @@ final class Screens {
 
     /** @param devMenu what a long press on the cash opens in debug builds and the desktop window; null otherwise */
     Screens(PlatformServices platform, Launch launch, PlayerSettings settings, Sharing sharing, Cues cues,
-            Runnable devMenu) {
+            StartOver startOver, Runnable devMenu) {
         this.platform = platform;
         this.launch = launch;
         this.settings = settings;
         this.sharing = sharing;
         this.cues = cues;
+        this.startOver = startOver;
         this.devMenu = devMenu;
         connect();
     }
@@ -98,7 +100,7 @@ final class Screens {
         app.addActor(smallWindow);
         router = new ScreenRouter(layer);
         router.onChange(modals::clear);
-        settingsLinks = new SettingsLinks(styles, platform, launch, settings, sharing, modals, this);
+        settingsLinks = new SettingsLinks(styles, platform, launch, settings, sharing, startOver, modals, this);
         smallWindow.addListener(new LineReports(this::reportLine));
         if (playing()) {
             openGame(stood);
@@ -117,6 +119,7 @@ final class Screens {
                 .row(ScreenRouter.Kind.ITEM, () -> flows.item.close())
                 .row(ScreenRouter.Kind.KANAKKU, () -> flows.kanakku.next(null))
                 .row(ScreenRouter.Kind.VOICE_PICKER, () -> Gdx.app.exit());
+        settingsLinks.sayWhatStayed();
     }
 
     /** A long press on a line, anywhere (F19 AC4): nobody bids meanwhile, and closing the report shows it all again. */

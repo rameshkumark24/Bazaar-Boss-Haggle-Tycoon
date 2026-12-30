@@ -47,6 +47,7 @@ public final class GameButton extends Button {
     private CharSequence text;
     private Runnable onTap;
     private boolean busy;
+    private String busyWords = UiLine.SAVING;
     private boolean saysSaving;
     private float busyFor;
     /** The width when it went busy: "Saving…" never makes the button, and its row, jump. */
@@ -118,6 +119,12 @@ public final class GameButton extends Button {
         }
     }
 
+    /** What it says while busy, instead of "Saving…": Start over's "Deleting…" (F17). */
+    public GameButton busySays(String lineId) {
+        busyWords = lineId;
+        return this;
+    }
+
     /**
      * Busy while a commit runs: taps are ignored. The button that was tapped ({@code saysSaving}) shows
      * "Saving…" if the commit takes longer than 400 ms (DESIGN §2.7).
@@ -163,7 +170,7 @@ public final class GameButton extends Button {
         if (busy && saysSaving && busyFor < Motion.BUSY_LABEL_AFTER) {
             busyFor += delta;
             if (busyFor >= Motion.BUSY_LABEL_AFTER) {
-                label.setText(Strings.text(UiLine.SAVING));
+                label.setText(Strings.text(busyWords));
             } else {
                 Gdx.graphics.requestRendering();
             }

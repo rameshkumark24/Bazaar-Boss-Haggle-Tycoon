@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 
 /** The commit's disk steps and the backups' rotation on real files (TRD §4.10), on the writer's thread. */
 public final class FileSaveDisk implements SaveDisk {
@@ -20,13 +21,24 @@ public final class FileSaveDisk implements SaveDisk {
      */
     public static final Replace RENAME = File::renameTo;
 
+    /** One file or empty folder deleted, saying whether it went: {@code File::delete}, or a test that dies midway. */
+    interface Delete {
+        boolean delete(File file);
+    }
+
     private final SaveFolder folder;
     private final Replace replace;
+    private final Delete delete;
     private FileOutputStream open;
 
     public FileSaveDisk(SaveFolder folder, Replace replace) {
+        this(folder, replace, File::delete);
+    }
+
+    FileSaveDisk(SaveFolder folder, Replace replace, Delete delete) {
         this.folder = folder;
         this.replace = replace;
+        this.delete = delete;
     }
 
     @Override
@@ -77,6 +89,36 @@ public final class FileSaveDisk implements SaveDisk {
         }
         copyInto(save, bak1);
         return true;
+    }
+
+    @Override
+    public void wipe(List<File> folders) throws IOException {
+        for (File other : folders) {
+            remove(other);
+        }
+        File[] saved = folder.whole().listFiles();
+        if (saved != null) {
+            for (File file : saved) {
+                if (!file.equals(folder.game())) {
+                    remove(file);
+                }
+            }
+        }
+        remove(folder.game());
+        remove(folder.whole());
+    }
+
+    /** This file, or this folder with everything in it; one that isn't there is fine. */
+    private void remove(File file) throws IOException {
+        File[] inside = file.listFiles();
+        if (inside != null) {
+            for (File one : inside) {
+                remove(one);
+            }
+        }
+        if (!delete.delete(file) && file.exists()) {
+            throw new IOException("couldn't delete " + file.getName());
+        }
     }
 
     /** A backup's temp file, beside it: never the commit's own, so a rotation can't take a commit's place. */

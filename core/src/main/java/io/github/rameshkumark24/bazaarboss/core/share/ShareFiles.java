@@ -24,7 +24,7 @@ final class ShareFiles {
     private final File folder;
 
     ShareFiles(File cacheDir) {
-        folder = new File(cacheDir, "share");
+        folder = Sharing.folder(cacheDir);
     }
 
     /**

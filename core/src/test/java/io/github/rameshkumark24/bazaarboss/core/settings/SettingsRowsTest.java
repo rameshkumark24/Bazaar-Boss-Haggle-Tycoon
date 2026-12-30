@@ -31,7 +31,8 @@ class SettingsRowsTest {
             titles.add(row.title);
         }
         assertEquals(Arrays.asList("Voice", "Sound", "Vibration", "Text size", "Privacy policy", "Terms",
-                "Credits & licences", "App version", "Save version", "Share my stats", "Report a problem"), titles);
+                "Credits & licences", "App version", "Save version", "Share my stats", "Report a problem",
+                "Start over"), titles);
     }
 
     /** F16 AC2: each setting says what it is now, in English, whatever the voice (PRD §7.7). */

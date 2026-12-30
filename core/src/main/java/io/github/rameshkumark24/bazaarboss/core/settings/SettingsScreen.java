@@ -47,6 +47,9 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
         /** Report a problem (F19). */
         void report();
 
+        /** Start over (F17). */
+        void startOver();
+
         /** The arrow's: one level up, as back does. */
         void back();
     }
@@ -126,6 +129,8 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
                 return links::credits;
             case REPORT:
                 return links::report;
+            case START_OVER:
+                return links::startOver;
             case PAGE:
                 return () -> platform.openUrl(row.url, () -> showAddress(row.url));
             case STATS:

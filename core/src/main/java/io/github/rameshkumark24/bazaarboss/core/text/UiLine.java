@@ -340,6 +340,18 @@ public final class UiLine {
     public static final String CRASH_NOTE_ON = "ui_crash_note_on";
     public static final String REPORT_MESSAGE = "ui_report_message";
     public static final String SEND_REPORT = "ui_send_report";
+
+    /** Start over: its row, its two cards, and the one for what the phone wouldn't delete (F17; Phase 25). */
+    public static final String START_OVER = "ui_start_over";
+    public static final String START_OVER_ABOUT = "ui_start_over_about";
+    public static final String START_OVER_TITLE = "ui_start_over_title";
+    public static final String START_OVER_BODY = "ui_start_over_body";
+    public static final String FOR_GOOD_TITLE = "ui_for_good_title";
+    public static final String FOR_GOOD = "ui_for_good";
+    public static final String DELETE_MY_GAME = "ui_delete_my_game";
+    public static final String DELETING = "ui_deleting";
+    public static final String NOT_DELETED_TITLE = "ui_not_deleted_title";
+    public static final String NOT_DELETED = "ui_not_deleted";
     /** All a screen reader can say of the game's one view (DESIGN §6; Phase 23). Heard, never drawn. */
     public static final String SCREEN_READER = "ui_screen_reader";
     /** The card in a window too small to play in, such as half of a split screen (DV-6; Phase 23a). */

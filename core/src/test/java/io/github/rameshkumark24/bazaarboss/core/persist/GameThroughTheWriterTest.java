@@ -16,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.logic.persist.LoadOutcome;
 import io.github.rameshkumark24.bazaarboss.logic.persist.SaveLoader;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -104,6 +105,11 @@ class GameThroughTheWriterTest {
             public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
                 return real.rotateBackups(onlyIfChanged);
             }
+
+            @Override
+            public void wipe(List<File> folders) {
+                throw new UnsupportedOperationException("nobody starts over in this test");
+            }
         };
         SaveWriter writer = SaveWriter.open(folder.key(), full, renderThread);
         ToGame listener = new ToGame();
@@ -139,6 +145,11 @@ class GameThroughTheWriterTest {
             @Override
             public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
                 return real.rotateBackups(onlyIfChanged);
+            }
+
+            @Override
+            public void wipe(List<File> folders) {
+                throw new UnsupportedOperationException("nobody starts over in this test");
             }
         };
     }

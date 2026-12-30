@@ -53,6 +53,11 @@ public final class SaveFolder {
         return save.getAbsolutePath();
     }
 
+    /** The folder itself, for Start over: everything in it goes. */
+    File whole() {
+        return save;
+    }
+
     void make() throws IOException {
         if (!save.isDirectory() && !save.mkdirs()) {
             throw new IOException("couldn't make " + save);

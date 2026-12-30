@@ -246,7 +246,7 @@ final class AndroidPlatformServices implements PlatformServices {
 
     @Override
     public FileSaveDisk.Replace replace() {
-        return FileSaveDisk.RENAME;
+        return DevToolsHook.replace(app.getIntent(), FileSaveDisk.RENAME);
     }
 
     /** On the UI thread: one callback at most, registered while the game catches back. */

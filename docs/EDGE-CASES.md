@@ -314,7 +314,8 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Unhandled:** the files are deleted, then the queued write recreates `game.json`. The "new" game opens on the old one, or the next launch skips the voice picker.
 - **Should:** Start over locks input, drains the queue, deletes, and raises a generation number. The writer drops any write from an older generation. It deletes `save/`, `crash/`, `broken/`, `cache/share/` and `bb-settings`, and leaves AndroidX's own `files/profileInstalled` marker alone (**verified**: it's already there in the empty project).
 - **Fix in:** `core`.
-- **Reproduce:** the dev switch "slow commit 2 s" (§6). Make a move, Start over at once, relaunch: the voice picker.
+- **Done in Phase 25:** `SaveWriter.wipe`, on the writer's own thread. It waits for the write under way, drops what's queued and whatever the old game sends later, then deletes the crash notes, the shared cards, `broken/`, the backups and `game.json` last, and then clears `bb-settings`. A phone that dies midway keeps the whole old game or none of it: a leftover backup never brings it back. If a file won't go, a card says so and the game goes on with what's there. The empty `seen-save` marker in the no-backup folder stays: it says nothing about the player.
+- **Reproduce:** `--ei slowCommit 25000` (§6). Tap Offer, press Home and come back (the Pause card), then Settings → Start over → Start over → Delete my game before the save lands: the voice picker, now and at the next launch.
 
 #### LC-5 · Blank faces after the GL context is lost — 6 · v1 · 6
 - **Trigger:** some phones drop the GL context while the game is paused, although the game object survives. Faces drawn into textures or frame buffers when a customer arrives (TRD §4.10) aren't reloaded by libGDX.
@@ -667,7 +668,7 @@ DC-3 (two phones on one account) is in §4.
 #### BR-2 · A phone-to-phone transfer copies everything the rules don't name — 9 · v1 · 15
 - **Trigger:** on Android 12 and later, a transfer to a new phone follows the `<device-transfer>` section of `dataExtractionRules`, separately from `<cloud-backup>`. **Verified** in Android's documentation, and on Android 16 in Phase 24 (LLD U13): without that section, all of the app's data is transferred. The documentation adds that `allowBackup` is ignored for these transfers.
 - **Unhandled:** crash notes and `broken/` saves move to the new phone. At M4, the age and consent record would too, breaking DR35.
-- **Should:** both sections list the same files (the save, its backups and `bb-settings`), and the backup-rules test checks both. *Phase 24's draft did exactly that, and only those four files came back.*
+- **Should:** both sections list the same files (the save, its backups and `bb-settings`), and the backup-rules test checks both. **Done in Phase 25** (`res/xml/`, `BackupRulesTest`): only the save, its two backups and the settings come back, from the cloud and from phone to phone.
 - **Fix in:** `build` (the rules and their test).
 - **Reproduce:** the backup-rules unit test. By hand: §7's "Back up and restore" row.
 
@@ -698,8 +699,8 @@ DC-3 (two phones on one account) is in §4.
 #### HO-1 · Some email apps drop the report's subject and body — 9 · v1 · 15
 - **Trigger:** TRD §5.3 sends Report a problem as `ACTION_SENDTO` to a `mailto:` address, with the subject and body as extras. Some email apps may ignore the extras with this action (from memory); **Gmail and Thunderbird keep them** (Phase 24, LLD U14). Gmail with no account signed in opens its welcome tour instead, and the report is lost.
 - **Unhandled:** the player sends an empty email, without the versions or the crash note that make it useful, or gives up.
-- **Should:** keep `ACTION_SENDTO`, a bare `mailto:` address, and the extras, as `composeEmail` is built. *Corrected in Phase 24:* this said to send `ACTION_SEND` with a `mailto:` selector, and to put a short subject and the versions in the link as well. Android then never offers Thunderbird, and Thunderbird drops the report for the link's text. *Recommended for Phase 25's plan:* always show the address with the message. The game can't tell that Gmail has no account, and PRD F19 AC5 asks for the address then too.
-- **Fix in:** `android` (`PlatformServices`), and Phase 25's report screen.
+- **Should:** keep `ACTION_SENDTO`, a bare `mailto:` address, and the extras, as `composeEmail` is built. *Corrected in Phase 24:* this said to send `ACTION_SEND` with a `mailto:` selector, and to put a short subject and the versions in the link as well. Android then never offers Thunderbird, and Thunderbird drops the report for the link's text. **Done in Phase 25:** the address always shows with the message, and the card stays open after Send report, since the game can't tell that Gmail has no account (PRD F19 AC5).
+- **Fix in:** `android` (`PlatformServices`), and `core.report`.
 - **Reproduce:** by hand: Gmail on the emulator with no account; Outlook or Samsung Email on a phone (neither tried yet).
 
 #### HO-2 · A save confirmation lands after the player has moved on — 6 · v1 · 6
@@ -986,13 +987,15 @@ Gaps and conflicts this file found, each with its recommendation. **All applied 
 
 Planned for debug builds only, in the dev menu beside the dev screens (PRD §6). Release builds don't contain them.
 
-**None of these five was built** (*doc check 10, 2026-12-24*). Each case is reproduced another way, so none is owed:
-- **slow and failing writes:** `core`'s test disks (`TestDisks.SlowDisk`, `DyingDisk`; `SaveWriterTest`, `SaveWriterKillPointTest`), and a really full phone (§7)
+**The slow commit was built in Phase 25,** as a launch option rather than a menu row: `"$ADB" shell am start -n $PKG/io.github.rameshkumark24.bazaarboss.android.AndroidLauncher --ei slowCommit 2000` holds every save that long, just before its rename. It counts only on the launch that starts the process, so force-stop the game first; the log then says `dev: every save waits 2000 ms before its rename (slowCommit)`.
+
+**The other four weren't built** (*doc check 10, 2026-12-24*). Each case is reproduced another way, so none is owed:
+- **failing writes, and slow ones in a test:** `core`'s test disks (`TestDisks.SlowDisk`, `DyingDisk`; `SaveWriterTest`, `SaveWriterKillPointTest`), and a really full phone (§7)
 - **a crash during load:** the marker left behind, in `LoadOrderTest`
 - **a stalled frame:** Phase 16's spike on `LowEnd_A9`, and `He05AStallSlowsTheAuctionTest`
 - **a day offset:** `cmd alarm set-time` (§7), which works on the emulator with no root
 
-Where a case's "Reproduce" names a dev switch, use these. A phase that needs one on a real phone builds it then. The one switch there is forces a lost GL context (LC-5; CLAUDE.md).
+Where a case's "Reproduce" names a dev switch, use these. A phase that needs one on a real phone builds it then. There's one more launch option, which forces a lost GL context (LC-5; CLAUDE.md), and "Crash the game" in the dev menu (SV-6; Phase 25).
 
 | Switch | What it does | Cases |
 |---|---|---|

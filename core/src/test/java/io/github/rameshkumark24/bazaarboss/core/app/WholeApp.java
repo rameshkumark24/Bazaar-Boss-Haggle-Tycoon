@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
+import io.github.rameshkumark24.bazaarboss.core.persist.SettingsStore;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestWriters;
 import io.github.rameshkumark24.bazaarboss.core.platform.Sfx;
 import io.github.rameshkumark24.bazaarboss.core.platform.SoundId;
@@ -53,6 +54,8 @@ final class WholeApp implements AutoCloseable {
     private final SaveWriter writer;
     private final Styles styles;
     private MapPreferences preferences = new MapPreferences();
+    private SettingsStore store;
+    private StartOver startOver;
     private PlayerSettings settings;
     private Launch launch;
     private Screens screens;
@@ -97,7 +100,15 @@ final class WholeApp implements AutoCloseable {
     WholeApp launch() {
         settle();
         preferences = preferences.afterARestart();
-        settings = new PlayerSettings(new PreferencesSettings(preferences), Strings::load);
+        store = new PreferencesSettings(preferences);
+        startOver = new StartOver(phone, writer, store, this::open);
+        open();
+        return this;
+    }
+
+    /** What the game's own open() does: the settings, the launch and the screens, from what the phone holds. */
+    private void open() {
+        settings = new PlayerSettings(store, Strings::load);
         launch = new Launch(phone, writer, Clocks.SLICE_DAY);
         launch.load();
         launch.firstFrameDrawn();
@@ -105,9 +116,8 @@ final class WholeApp implements AutoCloseable {
         pulses.clear();
         hushed = 0;
         screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0),
-                new Cues(settings, new Ears(), pulses::add), null);
+                new Cues(settings, new Ears(), pulses::add), startOver, null);
         rebuild();
-        return this;
     }
 
     /** Every screen made again, as after a new text size (DV-7). */

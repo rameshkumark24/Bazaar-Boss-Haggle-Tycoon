@@ -107,6 +107,11 @@ final class TestDisks {
         public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
             return real.rotateBackups(onlyIfChanged);
         }
+
+        @Override
+        public void wipe(List<File> folders) throws IOException {
+            real.wipe(folders);
+        }
     }
 
     /** A disk where the process dies at a chosen step of a commit: nothing after it runs (LLD §7.2). */
@@ -177,6 +182,11 @@ final class TestDisks {
         @Override
         public boolean rotateBackups(boolean onlyIfChanged) throws IOException {
             return real.rotateBackups(onlyIfChanged);
+        }
+
+        @Override
+        public void wipe(List<File> folders) throws IOException {
+            real.wipe(folders);
         }
 
         private ProcessDeath die() {

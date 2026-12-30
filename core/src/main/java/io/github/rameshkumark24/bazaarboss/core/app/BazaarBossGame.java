@@ -14,6 +14,7 @@ import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.audio.GameSounds;
 import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
 import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
+import io.github.rameshkumark24.bazaarboss.core.persist.SettingsStore;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
@@ -44,7 +45,10 @@ public class BazaarBossGame extends ApplicationAdapter {
     private Stage stage;
     private PlayerSettings settings;
     private GameSounds sounds;
+    private Sharing sharing;
     private SaveWriter writer;
+    private SettingsStore store;
+    private StartOver startOver;
     private Launch launch;
     private Screens screens;
     /** The screens and their cards; hidden while a devtools overlay takes the whole screen. */
@@ -70,18 +74,12 @@ public class BazaarBossGame extends ApplicationAdapter {
         fonts = new Fonts(Gdx.files.internal("fonts"));
         stage = new Stage(new ScreenViewport());
         Gdx.input.setInputProcessor(new InputMultiplexer(new Taps(), new BackKeys(), stage));
-        // The voice and the text size the player chose, before anything is drawn (F16).
-        settings = new PlayerSettings(new PreferencesSettings(Gdx.app.getPreferences(PreferencesSettings.NAME)),
-                Strings::load);
-        settings.onNewLook(this::rebuild);
+        store = new PreferencesSettings(Gdx.app.getPreferences(PreferencesSettings.NAME));
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
-        launch = new Launch(platform, writer);
-        launch.load();
+        startOver = new StartOver(platform, writer, store, this::open);
         sounds = new GameSounds();
-        screens = new Screens(platform, launch, settings, new Sharing(platform, fonts),
-                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms)),
-                devTools == null ? null : () -> devTools.open(new Dev()));
-        rebuild();
+        sharing = new Sharing(platform, fonts);
+        open();
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {
             if (!hasFocus) {
@@ -90,6 +88,22 @@ public class BazaarBossGame extends ApplicationAdapter {
         });
         platform.catchBack(true, this::back);
         platform.tellScreenReader(Strings.text(UiLine.SCREEN_READER));
+    }
+
+    /**
+     * The settings, the launch and the screens, from what's on the phone: as the game starts, and again after Start
+     * over, when nothing is (F17 AC3).
+     */
+    private void open() {
+        // The voice and the text size the player chose, before anything is drawn (F16).
+        settings = new PlayerSettings(store, Strings::load);
+        settings.onNewLook(this::rebuild);
+        launch = new Launch(platform, writer);
+        launch.load();
+        screens = new Screens(platform, launch, settings, sharing,
+                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms)), startOver,
+                devTools == null ? null : () -> devTools.open(new Dev()));
+        rebuild();
     }
 
     /** Styles for the density and text size now, and the screens made again with them, on a clean stage (DV-7). */
