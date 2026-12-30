@@ -175,6 +175,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Start over (2 confirmations) | none | Modal: Settings | — | — | 15 |
 | — | Backup restored · New game started (couldn't read any save) · **Newer save (block)** · **Welcome back** [A] | none | Launch routing (§1.3) | They *are* the error states | — | 3 |
 | — | Welcome back: the starter lot | none | Modal: on the stall, by itself once a return of 3 or more calendar days [A]; then "Starter lot: ₹X" on the stall, until it's taken (*Phase 20a; added by doc check 9*) | E: never opens without a lot · Er: too little cash, or a full godown: the button says so. After a restore onto a new phone it can follow the launch card, which has the same title, "Welcome back"; both are true, so both show · O: n/a | — | 11 |
+| — | Window too small: "Make the window bigger to play" (*Phase 23a; added by doc check 11*) | none | By itself, over anything, while the window is under 480 dp high or 240 dp wide (EDGE-CASES DV-6). No button; back does nothing (§1.7) | It *is* the error state. Under it a haggle or an auction is paused | — | 12 |
 | — | Dev: text and content test · Dev: haggle lab · Dev: face sheet · Dev: golden replays (Phase 11) · Dev: item sheet (Phase 15) | development builds only | Dev menu | — | — | 1–3 · 6 |
 | 11 | Workshop | none | Push: stall; a notification | E: no slots in use · Er: — · O: n/a | Restoration item gone → stall, with a note (§1.6) | after G3 |
 | 12 | Assistants | none | Push: stall | E: none hired | — | after G3 |
