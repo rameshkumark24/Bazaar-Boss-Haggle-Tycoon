@@ -69,23 +69,24 @@ class FileSaveFilesTest {
     @Test
     void theLoadingMarker_namesTheFileBeingLoaded_untilCleared() throws IOException {
         assertNull(files.interruptedLoad(), "no marker: the last launch finished loading");
-        files.beginLoad(SaveFiles.Slot.GAME);
-        files.beginLoad(SaveFiles.Slot.BAK1);
-        assertEquals(SaveFiles.Slot.BAK1, new FileSaveFiles(folder).interruptedLoad(), "the next launch reads it");
+        for (String text : new String[] {"game", "game-again", "bak1", "bak2"}) {
+            files.beginLoad(SaveFiles.LoadingMarker.read(text));
+            assertEquals(text, new FileSaveFiles(folder).interruptedLoad().text(), "the next launch reads it");
+        }
         files.endLoad();
         assertNull(new FileSaveFiles(folder).interruptedLoad());
         assertFalse(folder.loadingMarker().exists());
         files.endLoad();
     }
 
-    /** A marker cut short by the crash it records: the launch died loading something, so the save goes first. */
+    /** A marker cut short by the crash it records: a launch died loading something, so the save is given up. */
     @Test
-    void aMarkerThatCantBeRead_namesTheSave() throws IOException {
+    void aMarkerThatCantBeRead_givesUpOnTheSave() throws IOException {
         assertTrue(folder.game().getParentFile().mkdirs());
         Files.write(folder.loadingMarker().toPath(), "ba".getBytes(StandardCharsets.UTF_8));
-        assertEquals(SaveFiles.Slot.GAME, files.interruptedLoad());
+        assertEquals("game-again", files.interruptedLoad().text());
         Files.write(folder.loadingMarker().toPath(), new byte[0]);
-        assertEquals(SaveFiles.Slot.GAME, files.interruptedLoad());
+        assertEquals("game-again", files.interruptedLoad().text());
     }
 
     @Test

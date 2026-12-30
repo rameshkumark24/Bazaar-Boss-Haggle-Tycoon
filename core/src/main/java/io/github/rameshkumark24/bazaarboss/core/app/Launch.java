@@ -202,7 +202,7 @@ final class Launch {
         try {
             files.endLoad();
         } catch (IOException e) {
-            // The next launch starts from the file after the one loaded: a backup, never a crash.
+            // The next launch takes this one for dead: it tries the save once more, then a backup. Never a crash.
             Gdx.app.error("BazaarBoss", "couldn't clear the loading marker", e);
         }
     }

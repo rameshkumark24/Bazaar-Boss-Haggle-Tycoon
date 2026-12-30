@@ -52,15 +52,15 @@ final class FaultySaveFiles implements SaveFiles {
     }
 
     @Override
-    public Slot interruptedLoad() {
+    public LoadingMarker interruptedLoad() {
         return real.interruptedLoad();
     }
 
     @Override
-    public void beginLoad(Slot slot) throws IOException {
+    public void beginLoad(LoadingMarker marker) throws IOException {
         if (markerFailure != null) {
             throw new IOException(markerFailure);
         }
-        real.beginLoad(slot);
+        real.beginLoad(marker);
     }
 }

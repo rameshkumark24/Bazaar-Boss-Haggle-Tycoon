@@ -17,10 +17,10 @@ public final class MemorySaveFiles implements SaveFiles {
 
     private final Map<Slot, byte[]> files = new EnumMap<>(Slot.class);
     private final Map<Slot, Long> writtenAt = new EnumMap<>(Slot.class);
-    private final List<Slot> began = new ArrayList<>();
+    private final List<String> began = new ArrayList<>();
     private final List<Slot> broken = new ArrayList<>();
     private boolean failReads;
-    private Slot marker;
+    private LoadingMarker marker;
 
     public MemorySaveFiles put(Slot slot, byte[] bytes) {
         files.put(slot, bytes.clone());
@@ -38,9 +38,9 @@ public final class MemorySaveFiles implements SaveFiles {
         return this;
     }
 
-    /** As if the last launch died while loading this file (SV-6). */
-    public MemorySaveFiles diedLoading(Slot slot) {
-        marker = slot;
+    /** As if the last launch died while this marker stood: "game", "game-again", "bak1" or "bak2" (SV-6). */
+    public MemorySaveFiles diedLoading(String text) {
+        marker = LoadingMarker.read(text);
         return this;
     }
 
@@ -75,23 +75,18 @@ public final class MemorySaveFiles implements SaveFiles {
     }
 
     @Override
-    public Slot interruptedLoad() {
+    public LoadingMarker interruptedLoad() {
         return marker;
     }
 
     @Override
-    public void beginLoad(Slot slot) {
-        marker = slot;
-        began.add(slot);
+    public void beginLoad(LoadingMarker marker) {
+        this.marker = marker;
+        began.add(marker.text());
     }
 
-    /** The file the marker names now, or null. */
-    public Slot marker() {
-        return marker;
-    }
-
-    /** Each file the loader began, in order. */
-    public List<Slot> began() {
+    /** What the marker said for each file the loader began, in order. */
+    public List<String> began() {
         return new ArrayList<>(began);
     }
 

@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 /**
  * The load in order (TRD §4.10): the save, then bak1, then bak2. A newer one at any step blocks with nothing
  * moved (SV-7); a file that fails is set aside in broken/ only once a later one loads, or all have failed; a
- * launch that died while loading starts from the next file (SV-6). Two saves told apart by cash: the v1
- * fixture holds ₹70, the rich save ₹2,220.
+ * launch that died while loading tries the save once more, then starts from the next file (SV-6, K36). Two saves told
+ * apart by cash: the v1 fixture holds ₹70, the rich save ₹2,220.
  */
 class LoadOrderTest {
 
@@ -36,7 +36,7 @@ class LoadOrderTest {
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind());
         assertEquals(70, outcome.state().player().cash());
-        assertEquals(Arrays.asList(Slot.GAME), files.began());
+        assertEquals(Arrays.asList("game"), files.began());
         assertEquals(Collections.emptyList(), files.broken());
     }
 
@@ -49,7 +49,7 @@ class LoadOrderTest {
         assertEquals(1_965, outcome.state().player().cash());
         assertEquals(Slot.BAK1, outcome.restoredFrom());
         assertEquals(BAK_TIME, outcome.backupWrittenAtMs());
-        assertEquals(Arrays.asList(Slot.GAME, Slot.BAK1), files.began());
+        assertEquals(Arrays.asList("game", "bak1"), files.began());
         assertEquals(Arrays.asList(Slot.GAME), files.broken(), "kept in broken/ for a report");
         assertTrue(outcome.problem().contains("game"), outcome.problem());
     }
@@ -107,15 +107,26 @@ class LoadOrderTest {
         assertEquals(Collections.emptyList(), files.broken());
     }
 
-    /** SV-6: the last launch died loading the save, so this one starts from bak1, and the save is kept aside. */
+    /** K36: a kill while loading looks like a crash, and a good save must not be lost for one. */
     @Test
-    void aLaunchThatDiedLoadingTheSave_startsFromBak1() throws IOException {
+    void aLaunchThatDiedLoadingTheSave_triesItAgain() throws IOException {
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich()).diedLoading("game");
+        LoadOutcome outcome = load(files);
+        assertEquals(LoadOutcome.Kind.LOADED, outcome.kind(), outcome.toString());
+        assertEquals(70, outcome.state().player().cash());
+        assertEquals(Arrays.asList("game-again"), files.began());
+        assertEquals(Collections.emptyList(), files.broken());
+    }
+
+    /** SV-6: the second launch in a row died loading it, so this one starts from bak1, and the save is kept aside. */
+    @Test
+    void twoLaunchesThatDiedLoadingTheSave_startFromBak1() throws IOException {
         MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich())
-                .diedLoading(Slot.GAME);
+                .diedLoading("game-again");
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
         assertEquals(Slot.BAK1, outcome.restoredFrom());
-        assertEquals(Arrays.asList(Slot.BAK1), files.began(), "the save that crashed the last launch isn't tried");
+        assertEquals(Arrays.asList("bak1"), files.began(), "the save that ended two launches isn't tried");
         assertEquals(Arrays.asList(Slot.GAME), files.broken());
         assertTrue(outcome.problem().contains("died while loading"), outcome.problem());
     }
@@ -123,7 +134,7 @@ class LoadOrderTest {
     @Test
     void aLaunchThatDiedLoadingBak1_startsFromBak2() throws IOException {
         MemorySaveFiles files = new MemorySaveFiles().put(Slot.BAK1, rich()).put(Slot.BAK2, v1())
-                .diedLoading(Slot.BAK1);
+                .diedLoading("bak1");
         LoadOutcome outcome = load(files);
         assertEquals(Slot.BAK2, outcome.restoredFrom());
         assertEquals(Arrays.asList(Slot.BAK1), files.broken());
@@ -132,10 +143,21 @@ class LoadOrderTest {
     @Test
     void aLaunchThatDiedLoadingBak2_hasNothingLeft() throws IOException {
         MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich()).put(Slot.BAK2, v1())
-                .diedLoading(Slot.BAK2);
+                .diedLoading("bak2");
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind());
         assertEquals(Arrays.asList(Slot.GAME, Slot.BAK1, Slot.BAK2), files.broken());
+    }
+
+    /** The worst case, every load a crash and bak1 the same save: bak2 opens on the fourth launch, never later. */
+    @Test
+    void aSaveThatAlwaysCrashes_reachesBak2OnTheFourthLaunch() throws IOException {
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, v1()).put(Slot.BAK2, rich());
+        for (int launch = 1; launch <= 4; launch++) {
+            // Each launch dies after its load: the marker it wrote is what the next one finds.
+            load(files);
+        }
+        assertEquals(Arrays.asList("game", "game-again", "bak1", "bak2"), files.began());
     }
 
     /** A backup that needed a repair is still a restored backup: the card is what the player must see. */
