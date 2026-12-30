@@ -191,6 +191,7 @@ public abstract class ScreenFrame extends WidgetGroup {
         float topInset = insets.top / d;
         float bottom = insets.bottom / d;
         float inner = width - left - right - 2 * Space.SIDE;
+        fit(ScreenFit.tight(getHeight() - topInset - bottom, styles.textSize), ScreenFit.narrow(inner, styles.textSize));
         panel.padLeft(left + Space.PANEL).padRight(right + Space.PANEL).padBottom(bottom + Space.PANEL);
         // A screen with nothing to put in its panel hides it, and the middle runs down to the bar's inset.
         float panelHeight = panel.isVisible() ? heightAt(panel, width) : bottom;
@@ -217,6 +218,16 @@ public abstract class ScreenFrame extends WidgetGroup {
         }
         panel.validate();
         laidOut();
+    }
+
+    /**
+     * Before the frame measures anything: a screen with a tighter layout for a short one switches to it here (Phase
+     * 23a). Called at every layout, so a screen that's as it was already does nothing. Nothing by default.
+     *
+     * @param tight the screen is too short for the ordinary layout at this text size ({@link ScreenFit})
+     * @param narrow it's too narrow for a price tag beside a name
+     */
+    protected void fit(boolean tight, boolean narrow) {
     }
 
     /**

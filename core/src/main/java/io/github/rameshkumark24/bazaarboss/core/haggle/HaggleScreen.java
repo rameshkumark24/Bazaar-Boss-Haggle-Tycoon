@@ -4,29 +4,23 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
 import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
-import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
-import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
-import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
-import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -34,8 +28,8 @@ import java.util.Objects;
  * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash (the goal bar is the stall's since Phase
  * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item's drawing
  * with its name, worth and price tag and Inspect (Phase 15),
- * what they say, and the offers so far; then the bottom panel with the quick chips and "Last price?", the
- * slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
+ * what they say, and the offers so far; then the bottom panel ({@link HagglePanel}): the quick chips and "Last
+ * price?", the slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
  * text on a small phone), and the controls stay inside the safe insets: the frame is {@link ScreenFrame}'s. It
  * renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
  * BackDispatcher's (APP-FLOW §1.7).
@@ -44,7 +38,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     private final HaggleFlow flow;
     private final PlatformServices platform;
-    private final BazaarSteps steps;
 
     private final Purse purse;
     private final GameButton pause;
@@ -53,14 +46,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     private final HaggleMiddle content;
 
-    /** The quick chips and "Last price?": a row that wraps when it doesn't fit (XL text on a small phone). */
-    private final HorizontalGroup chips = new HorizontalGroup();
-    private final List<GameButton> chipButtons = new ArrayList<>();
-    private final GameButton lastPrice;
-    private final OfferSlider slider;
-    private final GameButton walk;
-    private final GameButton accept;
-    private final GameButton offer;
+    private final HagglePanel controls;
 
     private final ModalQueue modals;
     private final PauseCard pauseCard;
@@ -80,7 +66,6 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         this.modals = modals;
         this.flow = flow;
         this.platform = platform;
-        this.steps = steps;
         pauseCard = new PauseCard(styles, flow, modals, onSettings);
         result = new ResultCard(styles, flow, modals, sharing);
 
@@ -90,23 +75,15 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         content = new HaggleMiddle(styles, flow, platform);
         middle(content);
 
-        slider = new OfferSlider(styles).onChange(value -> {
-            flow.choose(value);
-            showOfferLabel();
-        });
-        walk = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.WALK_AWAY));
-        accept = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "");
-        offer = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "");
-        lastPrice = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.LAST_PRICE));
-        lastPrice.onTap(() -> flow.lastPrice(lastPrice));
-        chips.wrap().space(Space.GAP).wrapSpace(Space.GAP).rowLeft().left();
-        walk.onTap(() -> flow.walkAway(walk));
-        accept.onTap(() -> flow.accept(accept));
-        offer.onTap(() -> flow.offer(offer));
-        panel.add(chips).growX().left().row();
-        panel.add(slider).growX().padTop(Space.S16).row();
-        panel.add(new ActionRow(true).button(walk).button(accept).button(offer)).growX().padTop(Space.S16);
+        controls = new HagglePanel(styles, flow, steps, panel);
         flow.attach(this);
+    }
+
+    /** On a short screen the same things take less height, so the face and what they say stay in sight (K14, K35). */
+    @Override
+    protected void fit(boolean tight, boolean narrow) {
+        content.fit(tight, tight && narrow);
+        controls.fit(tight);
     }
 
     /** Debug builds and the desktop window: a long press on the cash opens the dev menu (LLD §1). */
@@ -149,11 +126,11 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
 
     @Override
     public void busy(boolean busy, Object tapped) {
-        for (GameButton button : controls()) {
+        for (GameButton button : buttons()) {
             button.setBusy(busy, button == tapped);
         }
         result.busy(busy, tapped);
-        slider.setBusy(busy);
+        controls.setBusy(busy);
     }
 
     @Override
@@ -206,33 +183,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             scrollToTop();
         }
         content.show(haggle);
-        chips.clearChildren();
-        chipButtons.clear();
-        for (HaggleView.Quick quick : haggle.quick()) {
-            GameButton chip = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.quick(quick.percent()));
-            chip.onTap(() -> flow.quick(quick, chip));
-            chip.setDisabled(!quick.enabled());
-            chips.addActor(chip);
-            chipButtons.add(chip);
-        }
-        // Once used, it rests for the rest of this haggle (F2 AC6; DESIGN §2.7, 2).
-        chips.addActor(lastPrice);
-        slider.setRange(OfferRange.of(haggle.offerMin(), haggle.offerMax(), steps), chosenOffer);
-        if (slider.isEnabled() && slider.value() != chosenOffer) {
-            flow.choose(slider.value());
-        }
-        accept.setText(Strings.price(UiLine.ACCEPT, haggle.priceOnTable()));
-        showOfferLabel();
-    }
-
-    private void showOfferLabel() {
-        offer.setText(view != null && view.godownFull() ? Strings.text(UiLine.GODOWN_FULL)
-                : offerLabel(slider.isEnabled(), slider.value()));
-    }
-
-    /** The Offer button's label: the slider's price, or none when no offer is within reach (F2 AC3). */
-    static String offerLabel(boolean canOffer, long price) {
-        return canOffer ? Strings.price(UiLine.OFFER, price) : Strings.text(UiLine.OFFER_PLAIN);
+        controls.show(haggle, chosenOffer);
     }
 
     /**
@@ -250,25 +201,15 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     private void applyControls() {
         boolean open = view != null && !modals.isShowing();
         pause.setDisabled(!open);
-        walk.setDisabled(!open);
-        accept.setDisabled(!open || !view.acceptAvailable());
-        offer.setDisabled(!open || !view.offerAvailable() || !slider.isEnabled());
-        for (int i = 0; i < chipButtons.size(); i++) {
-            chipButtons.get(i).setDisabled(!open || !view.quick().get(i).enabled());
-        }
-        lastPrice.setDisabled(!open || !view.lastPriceAvailable());
+        controls.rest(open);
         // Opening Inspect is free, so it stays open to the player with every clue found: they can read them again.
         content.inspectButton().setDisabled(!open);
     }
 
-    private List<GameButton> controls() {
-        List<GameButton> all = new ArrayList<>(chipButtons);
-        all.add(lastPrice);
+    private List<GameButton> buttons() {
+        List<GameButton> all = controls.buttons();
         all.add(content.inspectButton());
         all.add(pause);
-        all.add(walk);
-        all.add(accept);
-        all.add(offer);
         return all;
     }
 
@@ -278,7 +219,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         if (stage == null) {
             return;
         }
-        Rectangle area = slider.trackArea(new Rectangle());
+        Rectangle area = controls.trackArea(new Rectangle());
         Vector2 topLeft = stage.stageToScreenCoordinates(new Vector2(area.x, area.y + area.height));
         Vector2 bottomRight = stage.stageToScreenCoordinates(new Vector2(area.x + area.width, area.y));
         Rectangle pixels = new Rectangle(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);

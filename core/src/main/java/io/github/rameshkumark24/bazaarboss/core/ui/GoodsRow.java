@@ -15,7 +15,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
  */
 public final class GoodsRow extends Table {
 
-    private final Actor picture;
+    private final ItemPicture picture;
     private final Table named;
     private final DfLabel name;
     private final DfLabel[] lines;
@@ -23,13 +23,14 @@ public final class GoodsRow extends Table {
     /** Inspect on the haggle; null on Inspect itself. */
     private final Actor under;
     private boolean beside = true;
+    private boolean tight;
 
     /**
      * @param named the name and the lines under it, as one column
      * @param name the item's name in that column, kept on one line beside the tag
      * @param lines the other labels in that column, each kept from breaking a word
      */
-    public GoodsRow(Actor picture, Table named, PriceTag tag, Actor under, DfLabel name, DfLabel... lines) {
+    public GoodsRow(ItemPicture picture, Table named, PriceTag tag, Actor under, DfLabel name, DfLabel... lines) {
         this.picture = picture;
         this.named = named;
         this.name = name;
@@ -45,12 +46,22 @@ public final class GoodsRow extends Table {
         tag.setAmount(amount);
     }
 
+    /** On a short screen: a smaller drawing, and Inspect at the end of the tag's row when the tag moves under (K14). */
+    public void setTight(boolean tight) {
+        if (tight != this.tight) {
+            this.tight = tight;
+            picture.setShownSize(tight ? ItemPicture.SMALL : ItemPicture.LARGE);
+            build();
+            invalidateHierarchy();
+        }
+    }
+
     /**
      * Whether the tag fits beside the name: the name's column, after the drawing, the tag and the gaps between,
      * is still as wide as the column needs.
      */
-    static boolean tagFitsBeside(float width, float tagWidth, float needed) {
-        float column = width - (ItemPicture.LARGE + Space.S12) - (Space.S12 + tagWidth + Space.S8);
+    static boolean tagFitsBeside(float width, float pictureWidth, float tagWidth, float needed) {
+        float column = width - (pictureWidth + Space.S12) - (Space.S12 + tagWidth + Space.S8);
         return column >= needed;
     }
 
@@ -61,7 +72,7 @@ public final class GoodsRow extends Table {
         for (DfLabel line : lines) {
             needed = Math.max(needed, line.widestWord());
         }
-        boolean fits = width <= 0 || tagFitsBeside(width, tag.getPrefWidth(), needed);
+        boolean fits = width <= 0 || tagFitsBeside(width, picture.getPrefWidth(), tag.getPrefWidth(), needed);
         if (fits != beside) {
             beside = fits;
             build();
@@ -80,10 +91,14 @@ public final class GoodsRow extends Table {
             add(tag).top().right().padRight(Space.S8);
             if (under != null) {
                 row();
-                add(under).colspan(3).left().padTop(Space.S12);
+                add(under).colspan(3).left().padTop(tight ? Space.S8 : Space.S12);
             }
         } else {
             add(named).growX().top().left().row();
+            if (tight && under != null) {
+                add(new ActionRow(true).button(tag).button(under)).colspan(2).growX().padTop(Space.S12).padRight(Space.S8);
+                return;
+            }
             add(tag).colspan(2).left().padTop(Space.S12);
             if (under != null) {
                 row();

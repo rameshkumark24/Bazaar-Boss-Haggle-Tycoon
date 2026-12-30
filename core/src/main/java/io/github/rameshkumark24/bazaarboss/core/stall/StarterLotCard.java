@@ -1,10 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.CardList;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
@@ -29,8 +29,7 @@ final class StarterLotCard {
             rows.add(new ListRow(styles, new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit()),
                     Strings.text(item.itemLineId()), Strings.condition(item.condition()), null)).growX().row();
         }
-        ScrollPane list = new ScrollPane(rows);
-        list.setScrollingDisabled(true, false);
+        CardList list = new CardList(styles, rows);
         GameButton take = GameButton.labelled(styles, GameButton.Kind.PRIMARY, takeLabel(lot));
         take.setName(ModalCard.ACTION);
         take.setDisabled(!canTake(lot));

@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -33,6 +34,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -117,6 +119,45 @@ final class WholeApp implements AutoCloseable {
     void window(boolean tooSmall) {
         screens.window(tooSmall);
         settle();
+    }
+
+    /** The phone's screen is this big, in dp, and the game has laid itself out on it. */
+    void size(int width, int height) {
+        stage.getViewport().update(width, height, true);
+        layers.setSize(width, height);
+        // A wrapped line settles once it knows its width: the game draws another frame until all have.
+        for (int frame = 0; frame < 4; frame++) {
+            stage.draw();
+        }
+    }
+
+    /** Every word on the screen the player sees, in no order: its labels, and its buttons by name. */
+    List<String> words() {
+        List<String> words = new ArrayList<>();
+        read(screen(), words);
+        Collections.sort(words);
+        return words;
+    }
+
+    private static void read(Actor actor, List<String> words) {
+        if (actor instanceof GameButton) {
+            words.add(((GameButton) actor).accessibleName());
+        } else if (actor instanceof DfLabel) {
+            words.add(((DfLabel) actor).getText().toString());
+        } else if (actor instanceof Group) {
+            for (Actor child : ((Group) actor).getChildren()) {
+                read(child, words);
+            }
+        }
+    }
+
+    /** How far up the screen what says this is, in dp from the bottom. */
+    float heightOf(String says) {
+        Actor found = saying(screen(), says);
+        if (found == null) {
+            throw new AssertionError("nothing says “" + says + "” on " + top());
+        }
+        return found.localToStageCoordinates(new Vector2()).y;
     }
 
     boolean smallWindowUp() {

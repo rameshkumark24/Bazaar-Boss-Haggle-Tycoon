@@ -1,6 +1,5 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -39,9 +38,7 @@ public final class ScrapCard {
             list.add(new DfLabel(styles, IndianNumberFormat.rupees(item.scrapValue()), Type.BODY, Palette.TEXT)).top()
                     .right().padLeft(Space.S16).row();
         }
-        ScrollPane scroll = new ScrollPane(list);
-        scroll.setScrollingDisabled(true, false);
-        ModalCard card = new ModalCard(styles, title).content(scroll)
+        ModalCard card = new ModalCard(styles, title).content(new CardList(styles, list))
                 .line(Strings.text(UiLine.SCRAP_FOR_GOOD), Type.BODY, Palette.TEXT_MUTED);
         card.action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CANCEL)).onTap(onCancel));
         GameButton scrap = GameButton.labelled(styles, GameButton.Kind.PRIMARY,

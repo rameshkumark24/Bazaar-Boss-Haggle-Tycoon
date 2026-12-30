@@ -57,9 +57,6 @@ final class StallMiddle extends Table {
         void starterLot();
     }
 
-    /** Slots across the counter. */
-    static final int COLUMNS = 2;
-
     private final Styles styles;
     private final PlatformServices platform;
     private final Taps taps;
@@ -83,7 +80,12 @@ final class StallMiddle extends Table {
     /** "Starter lot: ₹330", while the welcome-back lot waits. */
     private final GameButton starterLot;
     private final Cell<Actor> starterLotRow;
-    private final Table slots = new Table();
+    /** The awning, the day and what the player should know, then the counter's display, then who and what has come. */
+    private final Table about = new Table();
+    private final Table display = new Table();
+    private final Table callers = new Table();
+    private boolean tight;
+    private final DisplaySlots slots;
     private final DfLabel nothingToDisplay;
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
     private final Cell<Actor> nothingRow;
@@ -113,35 +115,55 @@ final class StallMiddle extends Table {
         starterLot = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::starterLot);
         nothingToDisplay = wrapped(Strings.text(UiLine.NOTHING_TO_DISPLAY), Type.BODY, Palette.TEXT_MUTED);
         godown = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(taps::godown);
+        slots = new DisplaySlots(styles, taps);
         Scenery.Counter counter = new Scenery.Counter(styles);
         counter.add(slots).growX();
 
+        about.add(new Scenery.Awning(styles)).growX().row();
+        about.add(day).left().padTop(Space.S16).row();
+        about.add(reputation).growX().left().padTop(Space.S4).row();
+        foundRow = row(about);
+        specialTomorrowRow = row(about);
+        loanRow = row(about);
+        starterLotRow = about.add((Actor) null).left();
+        about.row();
+        helpRow = about.add((Actor) null).left();
+        display.add(new ActionRow(true).button(heading(UiLine.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
+        display.add(counter).growX().padTop(Space.S8).row();
+        nothingRow = row(display);
+        specialRow = row(callers);
+        waitingRow = callers.add(waiting).growX();
+        callers.row();
+        specialLaterRow = row(callers);
         top().left();
+        build();
+    }
+
+    /**
+     * On a short screen today's special and the customers come before the counter, which is taller than what's left
+     * under it: they're what the player taps (K32, K35; Phase 23a).
+     */
+    void fit(boolean tight) {
+        if (tight != this.tight) {
+            this.tight = tight;
+            build();
+        }
+    }
+
+    private void build() {
+        clearChildren();
         add(banners).growX().row();
-        add(new Scenery.Awning(styles)).growX().row();
-        add(day).left().padTop(Space.S16).row();
-        add(reputation).growX().left().padTop(Space.S4).row();
-        foundRow = add((Actor) null).growX().left();
-        row();
-        specialTomorrowRow = add((Actor) null).growX().left();
-        row();
-        loanRow = add((Actor) null).growX().left();
-        row();
-        starterLotRow = add((Actor) null).left();
-        row();
-        helpRow = add((Actor) null).left();
-        row();
-        add(new ActionRow(true).button(heading(UiLine.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
-        add(counter).growX().padTop(Space.S8).row();
-        nothingRow = add((Actor) null).growX().left();
-        row();
-        specialRow = add((Actor) null).growX().left();
-        row();
-        waitingRow = add(waiting).growX();
-        row();
-        specialLaterRow = add((Actor) null).growX().left();
-        row();
+        add(about).growX().row();
+        add(tight ? callers : display).growX().row();
+        add(tight ? display : callers).growX().row();
         add().padBottom(Space.S16);
+    }
+
+    /** A row for what isn't always there: no height without it. */
+    private static Cell<Actor> row(Table column) {
+        Cell<Actor> row = column.add((Actor) null).growX().left();
+        column.row();
+        return row;
     }
 
     /** A line that wraps in the middle's width. */
@@ -190,7 +212,7 @@ final class StallMiddle extends Table {
         }
         showRow(starterLotRow, step.starterLot() != null ? starterLot : null, Space.S12);
         showSpecial(step.special(), step.dayNumber() > 1);
-        showSlots(step);
+        slots.show(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
             empty &= slot.item() == null;
@@ -222,33 +244,6 @@ final class StallMiddle extends Table {
             row.padTop(0);
         } else {
             row.setActor(actor).padTop(padTop);
-        }
-    }
-
-    private void showSlots(StallStep step) {
-        slots.clearChildren();
-        boolean somethingToPut = !step.canPutOn().isEmpty();
-        int column = 0;
-        for (StallStep.Slot slot : step.slots()) {
-            StallStep.Item item = slot.item();
-            SlotTile tile;
-            if (item == null) {
-                int at = slot.slot();
-                tile = new SlotTile(styles, Strings.text(UiLine.EMPTY_SLOT),
-                        somethingToPut ? Strings.text(UiLine.SLOT_PUT_ON) : "",
-                        somethingToPut ? () -> taps.emptySlot(at) : null);
-            } else if (item.spokenFor()) {
-                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(UiLine.SLOT_SPOKEN_FOR),
-                        null);
-            } else {
-                tile = new SlotTile(styles, Strings.text(item.itemLineId()), Strings.text(UiLine.SLOT_TAKE_OFF),
-                        () -> taps.displayed(item));
-            }
-            // Columns of equal width: a long name wraps inside its tile, never widening the counter.
-            slots.add(tile).uniformX().growX().fillY().pad(Space.S4);
-            if (++column % COLUMNS == 0) {
-                slots.row();
-            }
         }
     }
 

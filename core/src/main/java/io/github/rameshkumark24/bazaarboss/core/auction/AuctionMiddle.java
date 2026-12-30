@@ -10,7 +10,6 @@ import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
-import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
@@ -39,7 +38,12 @@ final class AuctionMiddle extends Table {
 
     private final Styles styles;
     private final PlatformServices platform;
-    private final Cell<Actor> errorRow;
+    private final DfLabel title;
+    private final Table faces = new Table();
+    private final Table priceRow = new Table();
+    private Cell<Actor> errorRow;
+    private Actor error;
+    private boolean tight;
     private final List<RivalTile> rivals = new ArrayList<>();
     private final DfLabel lotLine;
     private final Table lotItems = new Table();
@@ -60,39 +64,66 @@ final class AuctionMiddle extends Table {
     AuctionMiddle(Styles styles, PlatformServices platform) {
         this.styles = styles;
         this.platform = platform;
-        top().left();
-        errorRow = add((Actor) null).growX();
-        row();
-        add(label(Strings.text(UiLine.AUCTION_TITLE), Type.TITLE, Palette.TEXT)).growX().left().row();
-        Table faces = new Table();
+        title = label(Strings.text(UiLine.AUCTION_TITLE), Type.TITLE, Palette.TEXT);
         for (int i = 0; i < styles.rivalFaces.size(); i++) {
             RivalTile tile = new RivalTile(styles, platform, i);
             rivals.add(tile);
             faces.add(tile).top().left().padRight(i == 0 ? Space.S24 : 0);
         }
-        add(faces).left().padTop(Space.S16).row();
         lotLine = label("", Type.LABEL, Palette.TEXT);
-        add(lotLine).growX().left().padTop(Space.BETWEEN).row();
         lotItems.top().left();
-        add(lotItems).growX().left().row();
         // The price on the bazaar's price tag (component 4; DESIGN §10, 15), and the countdown on its row, so at XL
         // text on a small phone the clock is in view with the price, not below the fold (§10, 12; Phase 17's proof).
         priceTag = new PriceTag(styles);
         priceTag.setCaption(Strings.text(UiLine.PRICE_NOW));
         clockLabel = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
-        Table priceRow = new Table();
         priceRow.add(priceTag).left().bottom();
         priceRow.add().expandX();
         priceRow.add(clockLabel).right().bottom().padLeft(Space.S16);
-        add(priceRow).growX().padTop(Space.BETWEEN).row();
         leaderLine = label("", Type.BODY, Palette.TEXT_MUTED);
-        add(leaderLine).growX().left().padTop(Space.S4).row();
         bar = new Bar(styles);
+        top().left();
+        build();
+    }
+
+    /**
+     * On a short screen (K25; Phase 23a) the lot leads, then its price, who leads and the time: what a bid is decided
+     * on. The rivals come last, their faces smaller.
+     */
+    void fit(boolean tight) {
+        if (tight == this.tight) {
+            return;
+        }
+        this.tight = tight;
+        for (RivalTile tile : rivals) {
+            tile.fit(tight);
+        }
+        build();
+    }
+
+    private void build() {
+        clearChildren();
+        errorRow = add((Actor) null).growX();
+        row();
+        showError(error);
+        add(title).growX().left().row();
+        if (!tight) {
+            add(faces).left().padTop(Space.S16).row();
+        }
+        float between = tight ? Space.S16 : Space.BETWEEN;
+        add(lotLine).growX().left().padTop(tight ? Space.S8 : Space.BETWEEN).row();
+        add(lotItems).growX().left().row();
+        add(priceRow).growX().padTop(between).row();
+        add(leaderLine).growX().left().padTop(Space.S4).row();
         add(bar).growX().height(BAR_HEIGHT).padTop(Space.S8).row();
+        if (tight) {
+            add(faces).left().padTop(between).padBottom(Space.S16).row();
+        }
     }
 
     /** The save's error banner at the top, or none (F15 AC4; DESIGN §2.7, row 10). */
-    void showError(Banner banner) {
+    void showError(Actor banner) {
+        error = banner;
         if (banner == null) {
             errorRow.clearActor();
             errorRow.padBottom(0);
@@ -205,14 +236,21 @@ final class AuctionMiddle extends Table {
         private final MoodFace face;
         private final DfLabel name;
         private final DfLabel word;
+        private final Cell<DfLabel> wordRow;
 
         RivalTile(Styles styles, PlatformServices platform, int index) {
             face = new MoodFace(styles, platform, styles.rivalFaces.get(index));
             name = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
             word = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
-            add(face).size(MoodFace.SIZE).left().row();
+            add(face).left().row();
             add(name).left().padTop(Space.S8).row();
-            add(word).left().padTop(Space.S4);
+            wordRow = add(word).left().padTop(Space.S4);
+        }
+
+        void fit(boolean tight) {
+            face.setFaceSize(tight ? MoodFace.SMALL : MoodFace.SIZE);
+            wordRow.padTop(tight ? 0 : Space.S4);
+            invalidate();
         }
 
         void show(AuctionView.Rival rival) {

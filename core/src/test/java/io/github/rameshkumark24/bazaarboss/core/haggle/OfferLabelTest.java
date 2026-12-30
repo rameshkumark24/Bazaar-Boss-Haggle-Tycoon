@@ -17,12 +17,12 @@ class OfferLabelTest {
 
     @Test
     void theButtonNamesThePriceOnTheSlider() {
-        assertEquals("Offer ₹455", HaggleScreen.offerLabel(true, 455));
+        assertEquals("Offer ₹455", HagglePanel.offerLabel(true, 455));
     }
 
     /** Cash spent to ₹0, say: the slider has no stop, and the disabled button names no price. */
     @Test
     void withNoOfferWithinReach_theButtonNamesNoPrice() {
-        assertEquals("Offer", HaggleScreen.offerLabel(false, 0));
+        assertEquals("Offer", HagglePanel.offerLabel(false, 0));
     }
 }

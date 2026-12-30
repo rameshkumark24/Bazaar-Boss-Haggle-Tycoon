@@ -2,7 +2,6 @@ package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
@@ -58,7 +57,7 @@ public final class ModalCard extends Panel {
 
     /** Any other content, between the lines and the actions. A list in its own scroll pane is what scrolls. */
     public ModalCard content(Actor actor) {
-        listScrolls |= actor instanceof ScrollPane;
+        listScrolls |= actor instanceof CardList;
         body.add(actor).growX().left().padTop(Space.S8).padLeft(TEXT_INSET).padRight(TEXT_INSET).row();
         return this;
     }
@@ -98,9 +97,7 @@ public final class ModalCard extends Panel {
         if (listScrolls) {
             add(body).grow().row();
         } else {
-            ScrollPane lines = new ScrollPane(body);
-            lines.setScrollingDisabled(true, false);
-            add(lines).grow().row();
+            add(new CardList(styles, body, 0)).grow().row();
         }
         if (actions.hasChildren()) {
             add(actions).growX().padTop(Space.BETWEEN);

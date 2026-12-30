@@ -1,6 +1,5 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
@@ -17,8 +16,7 @@ public final class RowsCard {
 
     /** These rows under what the card has, scrolling when they don't fit (XL text), then Close, which is back's too. */
     public static ModalCard of(Styles styles, ModalCard card, Table rows, Runnable close) {
-        ScrollPane list = new ScrollPane(rows);
-        list.setScrollingDisabled(true, false);
+        CardList list = new CardList(styles, rows);
         return card.content(list).action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CLOSE))
                 .onTap(close)).onBack(close).done();
     }
