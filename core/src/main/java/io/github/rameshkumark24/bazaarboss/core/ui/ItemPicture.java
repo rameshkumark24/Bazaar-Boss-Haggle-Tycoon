@@ -19,6 +19,8 @@ public final class ItemPicture extends WidgetGroup {
 
     /** On the haggle and Inspect (DESIGN §2.7, 14). */
     public static final float LARGE = 72;
+    /** The large drawing shown smaller where the screen is short, as the face is (Phase 23a; DESIGN §6). */
+    public static final float SMALL = MoodFace.SMALL;
     /** In a list row (DESIGN §2.7, 11 and 14). */
     public static final float ROW = 40;
     /** The gunny bag on the Reveal and in an empty godown (DESIGN §4; Phase 18). */
@@ -26,7 +28,10 @@ public final class ItemPicture extends WidgetGroup {
 
     private final Styles styles;
     private final PlatformServices platform;
+    /** The size its texture is drawn at. */
     private final float size;
+    /** And the size it's shown at. */
+    private float shownSize;
     private String kit;
     private Image shown;
 
@@ -34,7 +39,17 @@ public final class ItemPicture extends WidgetGroup {
         this.styles = styles;
         this.platform = platform;
         this.size = size;
+        this.shownSize = size;
         setTouchable(Touchable.disabled);
+    }
+
+    /** The same drawing smaller, where the screen is short (K35). */
+    public void setShownSize(float size) {
+        shownSize = size;
+        if (shown != null) {
+            shown.setSize(size, size);
+        }
+        invalidateHierarchy();
     }
 
     /** Shows the item drawn by this art kit. */
@@ -61,12 +76,12 @@ public final class ItemPicture extends WidgetGroup {
 
     @Override
     public float getPrefWidth() {
-        return size;
+        return shownSize;
     }
 
     @Override
     public float getPrefHeight() {
-        return size;
+        return shownSize;
     }
 
     private void arrived(String artKit, TextureRegion item) {
@@ -77,10 +92,10 @@ public final class ItemPicture extends WidgetGroup {
 
     private void put(TextureRegion item, boolean fade) {
         Image image = new Image(new TextureRegionDrawable(item));
-        image.setSize(size, size);
+        image.setSize(shownSize, shownSize);
         if (fade) {
             image.getColor().a = 0;
-            image.addAction(Actions.fadeIn(Motion.faceCrossfade(platform.animatorScale())));
+            image.addAction(Actions.fadeIn(styles.motion.fade(Motion.FACE_CROSSFADE)));
         }
         addActor(image);
         shown = image;

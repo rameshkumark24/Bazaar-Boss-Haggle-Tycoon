@@ -1,11 +1,11 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.CardList;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
@@ -63,8 +63,7 @@ final class StallCards {
             items.add(new ListRow(styles, picture, Strings.text(item.itemLineId()), Strings.condition(item.condition()),
                     () -> choice.item(id))).growX().row();
         }
-        ScrollPane list = new ScrollPane(items);
-        list.setScrollingDisabled(true, false);
+        CardList list = new CardList(styles, items);
         return new ModalCard(styles, Strings.text(UiLine.PUT_ON_DISPLAY)).content(list)
                 .action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CLOSE)).onTap(close))
                 .onBack(close).done();

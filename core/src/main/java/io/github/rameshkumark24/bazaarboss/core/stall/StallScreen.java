@@ -14,10 +14,10 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
-import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -37,13 +37,12 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
 
     private final PlatformServices platform;
     private final StallFlow flow;
-    private final PlayerSettings settings;
     private final ModalQueue modals;
 
     private final Purse purse;
     private final GameButton gear;
     /** Sound on or off (F14; Phase 23). It works even while a step saves: a mute is wanted now. */
-    private final GameButton mute;
+    private final SoundButton sound;
     private final GoalBar goal;
     private final StallMiddle content;
     /** The morning's and the evening's one marigold button: "Open the stall", "Start Day N+1". */
@@ -67,12 +66,10 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         this.platform = platform;
         this.flow = flow;
         this.modals = modals;
-        this.settings = settings;
 
         gear = gear(onSettings);
-        mute = GameButton.icon(styles, Icons.SOUND_ON, Strings.text(UiLine.MUTE)).onTap(this::toggleSound);
-        showSound();
-        purse = cashBar(gear, mute);
+        sound = new SoundButton(styles, settings);
+        purse = cashBar(gear, sound.button());
         goal = new GoalBar(styles);
         underTop(goal);
 
@@ -97,6 +94,12 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         flow.attach(this);
     }
 
+    /** On a short screen the special and the customers come before the counter (K32). */
+    @Override
+    protected void fit(boolean tight, boolean narrow) {
+        content.fit(tight);
+    }
+
     /** Debug builds and the desktop window: a long press on the cash opens the dev menu (LLD §1). */
     public void onCashLongPress(Runnable action) {
         purse.onLongPress(action);
@@ -116,18 +119,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void shown() {
         card = null;
-        showSound();
+        sound.show();
         flow.attach(this);
-    }
-
-    private void toggleSound() {
-        settings.setSound(!settings.now().soundOn());
-        showSound();
-    }
-
-    private void showSound() {
-        boolean on = settings.now().soundOn();
-        mute.setIcon(on ? Icons.SOUND_ON : Icons.MUTED, Strings.text(on ? UiLine.MUTE : UiLine.UNMUTE));
     }
 
     @Override
@@ -182,7 +175,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
                 card = null;
                 hideCard();
             }
-        } else if (getParent() != null && !step.kanakkuOpen()) {
+        } else if (ScreenLayer.onTop(this) && !step.kanakkuOpen()) {
             card = StallCards.of(which, styles, platform, step, flow.cards());
             showCard(card);
         }

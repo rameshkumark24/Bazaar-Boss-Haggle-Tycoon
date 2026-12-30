@@ -1,9 +1,9 @@
 package io.github.rameshkumark24.bazaarboss.core.stall;
 
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.CardList;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
@@ -33,8 +33,7 @@ final class LowCashCards {
         ListRow sellers = new ListRow(styles, Strings.text(UiLine.CHEAP_DAY), cheapDayLine(low),
                 low.canSendSellers() ? cards::cheapSellerDay : null);
         rows.add(low.canSendSellers() ? sellers : sellers.resting()).growX().row();
-        ScrollPane list = new ScrollPane(rows);
-        list.setScrollingDisabled(true, false);
+        CardList list = new CardList(styles, rows);
         return new ModalCard(styles, Strings.text(UiLine.LOW_CASH))
                 .line(Strings.text(UiLine.LOW_CASH_BODY), Type.BODY, Palette.TEXT)
                 .content(list)

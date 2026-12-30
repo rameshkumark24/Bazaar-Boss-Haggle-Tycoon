@@ -38,6 +38,7 @@ final class HaggleMiddle extends Table {
     /** The reason's row: empty, and no height, before the first offer. */
     private final Cell<DfLabel> reasonRow;
     private final PatienceMeter patience;
+    private final Cell<PatienceMeter> patienceRow;
     private final SpeechLine speech;
     private final ItemPicture picture;
     private final DfLabel item;
@@ -47,13 +48,18 @@ final class HaggleMiddle extends Table {
     /** Opens Inspect, which is free: only its "Look closer" costs patience (Q4; Phase 15). */
     private final GameButton inspect;
     private final OfferHistory history;
+    private final Table customer = new Table();
+    private boolean tight;
+    private boolean speechFirst;
     /**
      * A lasting error banner ("Couldn't save…"), then a first-time hint, at the top so they scroll with the rest:
      * at XL text on a 316 dp phone either is taller than the room above the panel, which covered them when they
      * sat above the middle (DESIGN §2; the error banner Phase 13). Empty, and no height, without one.
      */
-    private final Cell<Actor> errorRow;
-    private final Cell<Actor> hintRow;
+    private Cell<Actor> errorRow;
+    private Cell<Actor> hintRow;
+    private Actor error;
+    private Actor hint;
 
     HaggleMiddle(Styles styles, HaggleFlow flow, PlatformServices platform) {
         face = new MoodFace(styles, platform);
@@ -69,9 +75,8 @@ final class HaggleMiddle extends Table {
         about.add(mood).left().row();
         reasonRow = about.add(reason).growX().left();
         about.row();
-        about.add(patience).growX().left().padTop(Space.S8);
-        Table customer = new Table();
-        customer.add(face).size(MoodFace.SIZE).top().padRight(Space.S12);
+        patienceRow = about.add(patience).growX().left();
+        customer.add(face).top().padRight(Space.S12);
         customer.add(about).growX().top();
 
         speech = new SpeechLine(styles);
@@ -90,24 +95,52 @@ final class HaggleMiddle extends Table {
         history = new OfferHistory(styles, flow);
 
         top().left();
+        build();
+    }
+
+    /**
+     * How the middle sits on this screen (K14, K35; Phase 23a): on a short one a smaller face and drawing and closer
+     * groups, and at XL text on a narrow one, where the goods take three rows, what they say straight after the face
+     * it belongs to.
+     */
+    void fit(boolean tight, boolean speechFirst) {
+        if (tight == this.tight && speechFirst == this.speechFirst) {
+            return;
+        }
+        this.tight = tight;
+        this.speechFirst = speechFirst;
+        face.setFaceSize(tight ? MoodFace.SMALL : MoodFace.SIZE);
+        goods.setTight(tight);
+        inspect.tight(tight);
+        build();
+    }
+
+    private void build() {
+        clearChildren();
+        patienceRow.padTop(tight ? Space.S4 : Space.S8);
+        float between = tight ? Space.S16 : Space.BETWEEN;
         errorRow = add((Actor) null).growX();
         row();
         hintRow = add((Actor) null).growX();
         row();
+        show(errorRow, error);
+        show(hintRow, hint);
         add(customer).growX().row();
-        add(goods).growX().padTop(Space.BETWEEN).row();
-        add(speech).growX().padTop(Space.BETWEEN).row();
-        add(history).growX().padTop(Space.BETWEEN).padBottom(Space.S16).row();
+        add(speechFirst ? speech : goods).growX().padTop(between).row();
+        add(speechFirst ? goods : speech).growX().padTop(between).row();
+        add(history).growX().padTop(between).padBottom(Space.S16).row();
     }
 
     /** The error banner at the top of the middle, or none. */
     void showError(Actor banner) {
+        error = banner;
         show(errorRow, banner);
     }
 
     /** The hint at the top of the middle, under any error banner, or none. */
-    void showHint(Actor hint) {
-        show(hintRow, hint);
+    void showHint(Actor banner) {
+        hint = banner;
+        show(hintRow, banner);
     }
 
     private void show(Cell<Actor> row, Actor banner) {
@@ -116,7 +149,7 @@ final class HaggleMiddle extends Table {
             row.padBottom(0);
         } else {
             row.setActor(banner);
-            row.padBottom(Space.BETWEEN);
+            row.padBottom(tight ? Space.S16 : Space.BETWEEN);
         }
         invalidateHierarchy();
     }

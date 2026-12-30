@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -33,6 +34,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -52,6 +54,7 @@ final class WholeApp implements AutoCloseable {
     private Launch launch;
     private Screens screens;
     private Group layers;
+    private Stage stage;
     /** What this phone's player has heard and felt since the launch, in order. */
     private final List<SoundId> heard = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
@@ -107,8 +110,66 @@ final class WholeApp implements AutoCloseable {
     /** Every screen made again, as after a new text size (DV-7). */
     void rebuild() {
         layers = new Group();
-        new Stage(new ScreenViewport(), FakeGl.batch(() -> { })).addActor(layers);
+        stage = new Stage(new ScreenViewport(), FakeGl.batch(() -> { }));
+        stage.addActor(layers);
         screens.build(styles, layers);
+    }
+
+    /** The window is too small to play in, as half of a split screen is, or big enough again (DV-6). */
+    void window(boolean tooSmall) {
+        screens.window(tooSmall);
+        settle();
+    }
+
+    /** The phone's screen is this big, in dp, and the game has laid itself out on it. */
+    void size(int width, int height) {
+        stage.getViewport().update(width, height, true);
+        layers.setSize(width, height);
+        // A wrapped line settles once it knows its width: the game draws another frame until all have.
+        for (int frame = 0; frame < 4; frame++) {
+            stage.draw();
+        }
+    }
+
+    /** Every word on the screen the player sees, in no order: its labels, and its buttons by name. */
+    List<String> words() {
+        List<String> words = new ArrayList<>();
+        read(screen(), words);
+        Collections.sort(words);
+        return words;
+    }
+
+    private static void read(Actor actor, List<String> words) {
+        if (actor instanceof GameButton) {
+            words.add(((GameButton) actor).accessibleName());
+        } else if (actor instanceof DfLabel) {
+            words.add(((DfLabel) actor).getText().toString());
+        } else if (actor instanceof Group) {
+            for (Actor child : ((Group) actor).getChildren()) {
+                read(child, words);
+            }
+        }
+    }
+
+    /** How far up the screen what says this is, in dp from the bottom. */
+    float heightOf(String says) {
+        Actor found = saying(screen(), says);
+        if (found == null) {
+            throw new AssertionError("nothing says “" + says + "” on " + top());
+        }
+        return found.localToStageCoordinates(new Vector2()).y;
+    }
+
+    boolean smallWindowUp() {
+        return ((SmallWindow) layers.getChild(0)).isUp();
+    }
+
+    /** This long goes by on the stage, a frame at a time, and each step it takes is saved. */
+    void time(float seconds) {
+        for (float gone = 0; gone < seconds; gone += 0.05f) {
+            stage.act(0.05f);
+            settle();
+        }
     }
 
     /** Back, once: as the key or the gesture brings it. */
@@ -157,7 +218,17 @@ final class WholeApp implements AutoCloseable {
 
     /** The screen the player sees, under any card. */
     ScreenRouter.Kind top() {
-        return ((ScreenRouter.Screen) ((Group) layers.getChild(0)).getChild(0)).kind();
+        return ((ScreenRouter.Screen) screen()).kind();
+    }
+
+    /** The one on top is its layer's last; one still fading out lies under it. */
+    private Actor screen() {
+        return ((Group) layer(0)).getChildren().peek();
+    }
+
+    /** The screens, 0, or the cards over them, 1, under the small window's card. */
+    private Actor layer(int index) {
+        return ((Group) layers.getChild(0)).getChild(index);
     }
 
     boolean cardUp() {
@@ -176,7 +247,7 @@ final class WholeApp implements AutoCloseable {
      * or a tile, by any of its words.
      */
     void tap(String says) {
-        Actor found = saying(cardUp() ? cards() : layers, says);
+        Actor found = saying(cardUp() ? cards() : screen(), says);
         while (found != null && !taps(found)) {
             found = found.getParent();
         }
@@ -193,7 +264,7 @@ final class WholeApp implements AutoCloseable {
     }
 
     private ModalLayer cards() {
-        return (ModalLayer) layers.getChild(1);
+        return (ModalLayer) layer(1);
     }
 
     private static boolean taps(Actor actor) {

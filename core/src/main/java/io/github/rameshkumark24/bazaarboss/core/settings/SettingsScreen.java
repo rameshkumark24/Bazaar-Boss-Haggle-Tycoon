@@ -184,8 +184,9 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
     @Override
     public void layout() {
         float d = styles.density;
-        float left = insets.left / d;
-        float right = insets.right / d;
+        float beside = Space.beside(getWidth() - (insets.left + insets.right) / d);
+        float left = insets.left / d + beside;
+        float right = insets.right / d + beside;
         float topInset = insets.top / d;
         float bottom = insets.bottom / d;
         float inner = getWidth() - left - right;

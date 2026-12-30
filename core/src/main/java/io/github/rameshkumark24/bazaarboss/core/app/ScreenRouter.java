@@ -1,8 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Group;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,8 +11,9 @@ import java.util.List;
 /**
  * The stack of screens (LLD §1.2; from Phase 7): the stall at the bottom (Phase 14), a customer's haggle pushed
  * over it, Inspect over the haggle (Phase 15), the morning's auction over it (Phase 17), then the lot it won (Phase 18), and
- * Settings over any that opens it; the newer-save block and the voice picker (Phase 22) each a root of its own. Only the top screen is on its layer, so
- * the ones under it draw nothing and take no taps, and keep their state for when they come back. What back does on each is
+ * Settings over any that opens it; the newer-save block and the voice picker (Phase 22) each a root of its own. Only the
+ * top screen is on its layer, so the ones under it draw nothing and take no taps, and keep their state for when they come
+ * back; the one just covered or closed fades out there first ({@link ScreenLayer}; Phase 23a). What back does on each is
  * {@link BackDispatcher}'s; this only pushes and pops.
  */
 public final class ScreenRouter {
@@ -52,13 +53,13 @@ public final class ScreenRouter {
         void shown();
     }
 
-    private final Group layer;
+    private final ScreenLayer layer;
     private final List<Screen> stack = new ArrayList<>();
     private Runnable onChange = () -> { };
     private Insets insets = Insets.NONE;
 
-    /** Screens go on this layer, under the cards. */
-    public ScreenRouter(Group layer) {
+    /** Screens go on this layer, under the cards. How one gives way to the next is the layer's. */
+    public ScreenRouter(ScreenLayer layer) {
         this.layer = layer;
     }
 
@@ -78,22 +79,18 @@ public final class ScreenRouter {
 
     /** This screen alone: any others go. Its own card, if it showed one as it was made, stays. */
     public void root(Screen screen) {
-        for (Screen gone : stack) {
-            gone.actor().remove();
-        }
         stack.clear();
         stack.add(screen);
         screen.setInsets(insets);
-        layer.addActor(screen.actor());
+        layer.change(screen.actor());
     }
 
     /** This screen over the top one, which keeps its state underneath. */
     public void push(Screen screen) {
         Check.state(!stack.isEmpty(), "a screen is pushed over another");
-        top().actor().remove();
         stack.add(screen);
         screen.setInsets(insets);
-        layer.addActor(screen.actor());
+        layer.change(screen.actor());
         onChange.run();
     }
 
@@ -102,10 +99,10 @@ public final class ScreenRouter {
         if (stack.size() < 2) {
             return false;
         }
-        stack.remove(stack.size() - 1).actor().remove();
+        stack.remove(stack.size() - 1);
         Screen under = top();
         under.setInsets(insets);
-        layer.addActor(under.actor());
+        layer.change(under.actor());
         onChange.run();
         under.shown();
         return true;

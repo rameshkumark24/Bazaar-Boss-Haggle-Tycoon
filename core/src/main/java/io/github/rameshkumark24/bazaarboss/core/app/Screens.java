@@ -2,7 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealScreen;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortScreen;
@@ -24,6 +24,7 @@ import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallScreen;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
@@ -52,6 +53,7 @@ final class Screens {
     private ScreenRouter router;
     private ModalQueue modals;
     private BackDispatcher dispatcher;
+    private SmallWindow smallWindow;
     private StallScreen stallScreen;
     /** The newer-save block, while it stands; null otherwise. */
     private NewerSaveScreen newerSave;
@@ -89,11 +91,10 @@ final class Screens {
     void build(Styles now, Group app) {
         List<ScreenRouter.Kind> stood = router == null ? Collections.<ScreenRouter.Kind>emptyList() : router.kinds();
         styles = now;
-        WidgetGroup layer = new WidgetGroup();
-        layer.setFillParent(true);
+        ScreenLayer layer = new ScreenLayer(styles.motion);
         modals = new ModalQueue(new ModalLayer(styles));
-        app.addActor(layer);
-        app.addActor(modals.layer());
+        smallWindow = new SmallWindow(styles, layer, modals.layer());
+        app.addActor(smallWindow);
         router = new ScreenRouter(layer);
         router.onChange(modals::clear);
         if (playing()) {
@@ -264,15 +265,30 @@ final class Screens {
         Gdx.graphics.requestRendering();
     }
 
-    /** Back: the card that's up, or the top screen's row of the one table (APP-FLOW §1.7). */
+    /**
+     * Back: the card that's up, or the top screen's row of the one table (APP-FLOW §1.7). In a window too small to play
+     * in it does nothing: whatever it did, the player couldn't see it.
+     */
     void back() {
-        dispatcher.back();
+        if (!smallWindow.isUp()) {
+            dispatcher.back();
+        }
+    }
+
+    /** The window's new size, or a rebuilt game's: too small to play in, it pauses behind a card (DV-6). */
+    void window(boolean tooSmall) {
+        if (tooSmall) {
+            focusLost();
+        }
+        smallWindow.show(tooSmall);
     }
 
     /** The bars and cutout, in screen pixels, at this density: the top screen and the cards stay inside them. */
     void setInsets(Insets insets, float density) {
         router.setInsets(insets);
         modals.setSafeArea(insets.left / density, insets.bottom / density, insets.right / density,
+                insets.top / density);
+        smallWindow.setSafeArea(insets.left / density, insets.bottom / density, insets.right / density,
                 insets.top / density);
     }
 

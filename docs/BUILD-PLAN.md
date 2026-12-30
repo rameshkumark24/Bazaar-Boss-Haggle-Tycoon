@@ -3086,7 +3086,7 @@ Started 2026-12-25 on `phase-23-sound-back-resume`, cut from `main` at `1c99070`
 
 ## Phase 23a — Small screens, XL text, animations off
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: Every screen can be used at XL text on a 316 dp phone, in a split screen and with animations off (*split from Phase 23 by the owner, 2026-12-25*).
 
@@ -3109,7 +3109,7 @@ DONE WHEN:
 3. USER — K14, K22, K25, K30, K32, K33 and K35: each fixed, or kept with the owner's yes → a screenshot of each at XL text on 316 dp, or at the size its row names.
 4. USER — with animations off, each card and screen change only fades → screenshots mid-fade.
 
-*Checks 1, 3 and 4 are proposed with the split, since Phase 23's checks named only the card: the owner's to confirm before the phase starts.*
+*Checks 1, 3 and 4 were proposed with the split, since Phase 23's checks named only the card. The owner confirmed them as written (2026-12-30).*
 
 ASK FIRST IF: A fix takes something off a screen, or changes a size in DESIGN's scales.
 
@@ -3118,6 +3118,27 @@ DEPENDS ON: Phase 23.
 PLAN MODE: No.
 
 PROGRESS:
+
+**Started 2026-12-30.** Branch: `phase-23a-small-screens`, cut from `main` after PR #50.
+
+**Found before starting:** DESIGN §4 has always described a fade between screens ("fades in and grows from 0.95 to 1.0 in 220 ms; the outgoing one fades out in 150 ms"), and the traceability table counted it as built in Phases 6 and 14. It never was: screens swapped at once, and no doc said it was dropped. DONE WHEN 4 looks at each screen change mid-fade, so it's built here, as DESIGN has it.
+
+**The plan** (each item: its tests, its docs, a commit):
+1. **Animations off, and the fade between screens** (DV-8): one place that says how long a fade takes and whether things move; the cards, banners, buttons, faces, the Reveal and the screens ask it.
+2. **The minimum size** (DV-6): the card, with the haggle and the auction paused under it; below 300 dp wide, everything scales down evenly.
+3. **The launch card's date** (K22): it never breaks inside itself.
+4. **The haggle's panel and middle** (K14, K35).
+5. **The auction's middle** (K25), and **the cards** (K30, K33).
+6. **The stall** (K32).
+7. **The proof:** every screen at XL text on 316 dp, in a split screen, and mid-fade with animations off; DESIGN §10; the docs.
+
+**Progress:**
+- **Item 1 done (2026-12-30): the motion.** `Motion` is one object in `Styles` that reads Android's setting as it is then: with "Remove animations" on every fade takes 100 ms and nothing moves or grows, a pressed button's 0.97 and the Reveal's scroll included. `core.ui.ScreenLayer` fades one screen into the next as DESIGN §4 says. The screen on its way out takes no taps and its clocks stop; a screen passed through within a frame, as the stall is between the bag and Sort, is never seen; a launch's first screen doesn't move. Tests: `MotionTest`, `ScreenLayerTest`; `core`'s 327 pass.
+- **Item 2 done (2026-12-30): the minimum size** (EDGE-CASES DV-6 has the numbers and why). In half of a split screen one card says "Make the window bigger to play", the haggle or the auction paused under it; two thirds of the screen plays (`shots/p23a-split-half.png`, `p23a-split-two-thirds.png`). Under 300 dp wide everything scales down evenly. **The manifest declares no minimum:** Android would crop the game to the window instead of telling it. The 480 dp column for wide windows, in DESIGN §2.6 since the start, was never built either; it's built. **Found by the tests:** after the window grew back, the game was put over the card as it faded out. **Found on the emulator:** a card with no button is lower than its shadow's corners, which overlapped as a dark band beside it; a low card's shadow is squashed to fit now. Tests: `WindowSizeTest`, `SmallWindowTest`, `BackTableTest`'s new row, `ScreenFrameTest`.
+- **Item 3 done (2026-12-30): the launch card's date** (K22). A no-break space, baked with the fonts, holds a date together. A content file still can't have one: the validator refuses it as invisible (IN-2).
+- **Item 4 done (2026-12-30): the haggle's panel and middle** (K14, K35). A short screen gets a tighter layout: DESIGN §6 has what changes, and `ScreenFrame` tells each screen (`ScreenFit`). Nothing is taken off a screen and no scale changes: `ShortScreenTest` checks that the haggle, the auction and the stall say the same words on 360 × 640 dp as on 411 × 914 dp. The face goes from 96 to 56 dp there, and the item's drawing from 72. The panel's controls moved out of `HaggleScreen`, past 300 lines, into `HagglePanel`.
+- **Item 5 done (2026-12-30): the auction's middle and the cards** (K25, K30, K33). The auction's lot, price and time come before the rivals on a short screen. K30's button was inside its card already, since Phase 20 made a tall card's text scroll; what was left was K33's fault too, that nothing said there was more. Every card that scrolls now has a bar saying so (`CardList`, which the six hand-made lists became).
+- **Item 6 done (2026-12-30): the stall** (K32, and K35's last part). On a short screen the special and the customers come before the counter. `DisplaySlots` and `SoundButton` moved out of the stall's two classes, both past 300 lines.
 
 ## Phase 24 — Spike: hand-offs and backups
 
@@ -4031,7 +4052,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K19 | The last customer's five faces stay in memory until the next customer's arrive, about 1 MB, and a lost GL context redraws them too: about 75–150 ms more on `LowEnd_A9`'s resume | Low | Phase 11's code review (2026-12-10), finding 4 | Kept on purpose, so the leaving face can fade out (TRD §4.10). A lost context is rare, and resume redraws everything anyway | Phase 29, if resume is too slow on the cheap phone: release them once the fade ends (`MoodFace` tells `FaceTextures`) |
 | K20 | ~~Every new game shows the same faces in the same order~~ **Resolved in Phase 20a (2026-12-23):** the look mixes in the game's own number, kept in the save, and a regular's comes from who they are, so it lasts (`game.Regulars`; `CustomerChainTest`). Was: Every new game shows the same faces in the same order: a look comes from the visit's id, and every new game counts visits from the same start. The first customer is the walk-in seller in every game (PRD F1), so the first face matching is by design; later visits differ in type, but visit N's face is the same | Low, design | Phase 11's code review (2026-12-10), finding 6 | Within a game every visit has its own face, which is what F3 AC4 and DESIGN §2.7 ask; seeing the repeat takes starting over | Phase 20a, when regulars get lasting looks: mix a per-game salt, kept in the save, into the look seed. A product decision first |
 | K21 | ~~A result owed at launch shows over an empty haggle~~ **Resolved in Phase 23 (2026-12-25):** it shows over the stall, with the customers waiting behind it (`haggle.OwedResultCard`; `RelaunchTest`; `shots/p23-relaunch-deal.png`). Was: After a relaunch at a result, the deal or Lesson card shows over an empty stall: the customer, the item and the panel behind it are gone | Low | Phase 12a, item 4 (2026-12-14), on the emulator (`shots/p12a-m-relaunch-at-result.png`) | The card now says what was traded, the price against the market and who's next, so nothing the player needs is hidden; only the scene behind the scrim is bare. Drawing the last customer there would need the finished haggle kept in the save. Phase 13's launch cards ("Backup restored", "Welcome back") show over the same bare stall when the save owes a result card; over a save mid-haggle the stall shows behind them (`shots/p13-card-restored-m.png`, `shots/p13-card-welcome-back-m.png`) | ~~Phase 14~~ The stall has its own screen since Phase 14, but a result owed at launch still opens the haggle over it, so the card shows over the haggle's empty middle. ~~Phase 19~~ It's done, and the card still shows over the haggle's empty middle. **Phase 23,** resume on every screen (*doc check 9*) |
-| K22 | At XL text a launch card's date can wrap inside itself: "26 / Nov 2026", "6:59 / pm." The baked atlas has no non-breaking space to hold it together | Low | Phase 13, item 6 (2026-12-14), at XL on 316 dp (`shots/p13-card-welcome-back-xl-316.png`, `shots/p13-card-restored-xl-316.png`) | Wrapped, not clipped: every word still shows, so DESIGN §10 Q12 holds. Needs the non-breaking space in FontBaker's set and in `Dates` | Phase 23a's XL pass |
+| K22 | ~~At XL text a launch card's date can wrap inside itself~~ **Resolved in Phase 23a (2026-12-30):** a no-break space, baked with the fonts, joins a date and a time to its am or pm (`Dates`; `DatesTest`; `shots/p23a-welcome-back-xl.png`, `p23a-restored-xl.png`). Was: "26 / Nov 2026", "6:59 / pm." The baked atlas has no non-breaking space to hold it together | Low | Phase 13, item 6 (2026-12-14), at XL on 316 dp (`shots/p13-card-welcome-back-xl-316.png`, `shots/p13-card-restored-xl-316.png`) | Wrapped, not clipped: every word still shows, so DESIGN §10 Q12 holds. Needs the non-breaking space in FontBaker's set and in `Dates` | Phase 23a's XL pass |
 | K23 | ~~`BannerColumn` and `Banner.Kind.INFO` have no user~~ **Resolved in Phase 14 (2026-12-15):** `StallMiddle` shows the save's error banner in `BannerColumn`, and HE-7's notice is an info banner (*checked by doc check 6*). **Decided by doc check 5 and accepted by the owner (2026-12-14):** keep both. Phase 14's stall shows the save's error banner under its top bar, in `BannerColumn`; the info kind is four lines of DESIGN's Banner (row 10), for the in-game "Restoration done" banner (APP-FLOW §1.6). Was: `BannerColumn` and `Banner.Kind.INFO` have no user in the game since Phase 13: the haggle's banners moved into its scrolling middle, and the launch cards replaced the info banner | Low | Phase 13, item 6 (2026-12-14) | Both are DESIGN's components, tested, and small; a later screen with a pinned banner or a passing note uses them | The next doc check: keep them if a planned screen uses them, otherwise a refactor phase removes them |
 | K24 | ~~A button can stay drawn pressed after its tap~~ **Resolved in Phase 19a (2026-12-22):** `GameButton` takes its look from `core.ui.TapListener`, which asks for another frame each time the look is read. *The cause was finer than first written:* libGDX's `Button.draw` does ask, but only after it has drawn, so a look that ended in between stayed. Was: with frames drawn on demand, a button can stay drawn pressed after its tap until something draws again: libGDX keeps a button "visually pressed" for 0.1 s after a click and asks for no frame when that ends (`ClickListener.isVisualPressed`, libGDX 1.14.2). Seen on "Walk away" after a call-back, where nothing else moved, and again in Phase 15 on Inspect's "Back to the haggle" at XL | Low | Phase 14, item 6 (2026-12-15), on the emulator (`shots/p14-k-stale-pressed-before.png`, `-after.png`) | Only the look: the tap was taken and the step shown. The next touch draws it right. The fix is one frame asked for while a button is visually pressed, in `GameButton`, with a test in `RenderOnDemandTest`'s style | Resolved in Phase 19a |
 | K25 | At XL text on a 316 dp phone, the auction's middle doesn't hold everything: the peek's items, and in bidding the leader line and the time bar, sit below the fold; the middle scrolls. The price tag and the countdown stay in view, and who leads shows under the rivals' faces and on the bid buttons | Low | Phase 17 (2026-12-22), its XL screenshots | Nothing is clipped (DESIGN §10, 12), and the numbers that decide a bid are in view | Phase 23a, with DV-2's haggle at XL: a smaller face at XL, or the peek's items beside the faces |
@@ -4125,7 +4146,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | Components 11–12 (list row, empty state) | 18 |
 | Component 13, the skeleton | 37 |
 | Scales and palette | 6, with the palette guard |
-| Motion: transitions | 6, 14 |
+| Motion: transitions | 6, 23a |
 | Motion: the Reveal | 18 |
 | Motion: reduced | 11, 18, 23a |
 | The five states | Every phase's USER check |

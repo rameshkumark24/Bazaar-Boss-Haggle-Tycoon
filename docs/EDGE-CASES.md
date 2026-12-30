@@ -517,7 +517,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the haggle screen fits at 300 dp with XL text in every round. The history shows the last two rounds plus "Earlier offers". Below 300 dp, the whole layout scales down evenly.
 - **Fix in:** `core`. DESIGN §10's screenshots include this size.
 - **Reproduce:** `"$ADB" shell wm density 546` (verified; reset with `wm density reset`), Settings → Text size → XL, then six rounds.
-- **Phase 11 (2026-12-10), the history's half:** once the middle can't hold every round, the history keeps the last two under "Earlier offers", and a tap shows them all for the rest of the haggle (DESIGN §6). A new customer's haggle starts at the top of the middle: it had kept the last one's scroll, hiding the new face. Verified at `font_scale 1.3` and `wm density 546` (`shots/p11-xl-316dp-*.png`). The rest, the panel's height at that size and scaling down below 300 dp, is Phase 23's (BUILD-PLAN K14; it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3).
+- **Phase 11 (2026-12-10), the history's half:** once the middle can't hold every round, the history keeps the last two under "Earlier offers", and a tap shows them all for the rest of the haggle (DESIGN §6). A new customer's haggle starts at the top of the middle: it had kept the last one's scroll, hiding the new face. Verified at `font_scale 1.3` and `wm density 546` (`shots/p11-xl-316dp-*.png`). The rest, the panel's height at that size and scaling down below 300 dp, is Phase 23a's (BUILD-PLAN K14; it said Phase 12, which is G1's playtest and builds nothing: corrected by doc check 3). *Phase 23a, the scaling:* `WindowSize`; a 270 dp window shows the 300 dp layout at 90%. *The panel's height:* a short screen gets a tighter layout (`ScreenFit`; DESIGN §6), so at XL on 316 × 703 dp the face, the mood, the patience and a three-line speech sit above the panel, where about two lines did.
 - **Phase 20, modal cards:** a deal card with the loan's line, at XL text on 316 dp, was taller than the screen: its title went under the status bar and Continue under the navigation bar. A card's title and actions now stay, and what's between them scrolls (`core.ui.ModalCard`; `ModalCardTest`, failing first; `shots/p20-deal-repaid-xl-before.png` and `-xl.png`).
 
 #### DV-3 · Buttons under the system bars — 12 · v1 · 1, 12
@@ -548,9 +548,14 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 #### DV-6 · Split screen and foldables — 6 · v1 · 12
 - **Trigger:** split screen gives the game half the height, and unfolding a foldable changes the width mid-haggle. The portrait lock doesn't hold in split screen.
 - **Unhandled:** overlapping or cut-off controls.
-- **Should:** the manifest asks for a minimum size (`<layout android:minWidth="320dp" android:minHeight="480dp"/>`, from memory). Below it, the game pauses behind a "Make the window bigger to play" card. Above it, the layout follows the width, up to DESIGN's 480 dp column.
-- **Fix in:** `android`, `core`.
-- **Reproduce:** by hand: Recents → the game's icon → Split screen.
+- **Should:** below a minimum size, the game pauses behind a "Make the window bigger to play" card. Above it, the layout follows the width, up to DESIGN's 480 dp column.
+- **Fix in:** `core`.
+- **Reproduce:** by hand: Recents → the game's icon → Split screen → another app; then drag the divider. The size alone, without the second app: `"$ADB" shell wm size 1080x1150` (reset with `wm size reset`).
+- **As built** (*Phase 23a*):
+  - **The minimum is 480 dp high and 240 dp wide** (`core.app.WindowSize`). Half of a phone's split screen is under it; two thirds is over. Under 300 dp wide, everything is laid out for 300 dp and scales down evenly (DV-2), so 240 dp is 80% of full size: smaller text couldn't be read.
+  - **The card** (`core.app.SmallWindow`) has no button, and back does nothing (APP-FLOW §1.7). Under it the game is off the stage: a haggle or an auction is paused, and the bag's clock stands still.
+  - **No minimum in the manifest.** This row had asked for `<layout android:minHeight="480dp"/>`, from memory. Android's documentation says it **crops** an activity made smaller than its declared minimum, so the game would be cut off and never told: no card, and its buttons outside the window.
+  - **The 480 dp column** is `ScreenFrame`'s and Settings'. The awning and the counter stay in it too (DESIGN §2.6).
 
 #### DV-7 · Text size changed mid-haggle — 6 · v1 · 12
 - **Trigger:** Settings → Text size, while a haggle waits paused behind Settings.
@@ -566,7 +571,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Should:** the reply shows at the later of two moments: the animation's end, and "committed".
 - **Fix in:** `core`.
 - **Reproduce:** `"$ADB" shell settings put global animator_duration_scale 0` (verified; reset with `1`), with the dev switch "slow commit 500 ms".
-- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.faceCrossfade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. The cards still scale and fade at full length: Phase 23 makes every fade 100 ms and drops the scaling (DESIGN §4).
+- **Holds by construction so far** (*Phase 11; written down by doc check 3*): `TapGuard` shows a reply only once its commit is on disk, and nothing waits on an animation, so there's no animation end to race. With animations off the face's crossfade is 100 ms (`Motion.fade`). *The Reveal, Phase 18:* an item is put on the counter only once its commit is on disk, whatever the animations (`RevealFlowTest.theBagEmptiesItself_anItemEvery400ms_eachShownOnlyOnceSaved`); with them off it fades in place in 100 ms. *Phase 23a:* every fade is 100 ms and nothing scales or moves: the cards, the banners, the buttons and the screens ask one `Motion` for what's left (`MotionTest`, `ScreenLayerTest`).
 
 DV-9 (TalkBack) is in §4.
 

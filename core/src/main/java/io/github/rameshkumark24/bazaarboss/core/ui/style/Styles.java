@@ -17,6 +17,8 @@ public final class Styles implements Disposable {
     /** Screen pixels per dp. */
     public final float density;
     public final TextSize textSize;
+    /** What moves, and how long a fade takes: Android's "Remove animations" decides (DV-8). */
+    public final Motion motion;
     public final Drawables drawables;
     /** The customer's faces, drawn off the frame when they arrive (TRD §4.10). */
     public final FaceTextures faces;
@@ -26,10 +28,11 @@ public final class Styles implements Disposable {
     public final List<FaceTextures> rivalFaces;
 
     /** The fonts are the game's: they don't depend on the density, and outlive these styles. */
-    public Styles(Fonts fonts, float density, TextSize textSize) {
+    public Styles(Fonts fonts, float density, TextSize textSize, Motion motion) {
         this.fonts = fonts;
         this.density = density;
         this.textSize = textSize;
+        this.motion = motion;
         this.drawables = new Drawables(density);
         this.faces = new FaceTextures(density);
         this.items = new ItemTextures(density);

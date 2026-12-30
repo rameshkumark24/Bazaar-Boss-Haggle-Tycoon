@@ -36,8 +36,12 @@ public class Panel extends Table {
         Color color = getColor();
         batch.setColor(color.r, color.g, color.b, color.a * parentAlpha);
         float extent = styles.drawables.shadowExtent();
-        styles.drawables.shadow(atBottom).draw(batch, x - extent, y - extent - Surfaces.SHADOW_Y,
-                getWidth() + 2 * extent, getHeight() + 2 * extent);
+        float height = getHeight() + 2 * extent;
+        // Lower than the shadow's own corners, it's drawn at their height and squashed: they'd overlap in the middle
+        // otherwise, as a dark band beside the card (the small window's, Phase 23a).
+        float drawn = Math.max(height, styles.drawables.shadowCorners());
+        styles.drawables.shadow(atBottom).draw(batch, x - extent, y - extent - Surfaces.SHADOW_Y, 0, 0,
+                getWidth() + 2 * extent, drawn, 1, height / drawn, 0);
         super.drawBackground(batch, parentAlpha, x, y);
     }
 }

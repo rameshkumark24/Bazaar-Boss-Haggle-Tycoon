@@ -82,6 +82,28 @@ class ScreenFrameTest {
         }
     }
 
+    /** A tablet, or an unfolded phone (DV-6; DESIGN §2.6): 480 dp of screen in the middle, and the panel's fill wide. */
+    @Test
+    void onAWideScreen_everythingStaysInOneColumn_inTheMiddle() throws IOException {
+        FakeGl gl = new FakeGl();
+        try {
+            ScreenFrame screen = new ScreenFrame(FakeGl.styles(folder)) {
+            };
+            for (float[] widthAndSide : new float[][] {{411, 16}, {512, 16}, {800, 160}}) {
+                screen.setFillParent(false);
+                screen.setSize(widthAndSide[0], 900);
+                screen.validate();
+                assertEquals(widthAndSide[1], screen.scroll.getX());
+                assertEquals(widthAndSide[0] - 2 * widthAndSide[1], screen.scroll.getWidth());
+                assertEquals(screen.scroll.getX(), screen.top.getX());
+                assertEquals(widthAndSide[0], screen.panel.getWidth());
+                assertEquals(widthAndSide[1], screen.panel.getPadLeft());
+            }
+        } finally {
+            gl.close();
+        }
+    }
+
     /** Scrolled partway down and still moving: the finger has just let go. */
     private static ScrollPane flungDown() {
         Actor tall = new Actor();

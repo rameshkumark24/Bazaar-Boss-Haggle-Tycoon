@@ -44,6 +44,7 @@ public final class OfferSlider extends Table {
     private OfferRange range;
     private long value;
     private boolean enabled = true;
+    private boolean tight;
     private boolean dragging;
     private Listener listener;
 
@@ -54,12 +55,33 @@ public final class OfferSlider extends Table {
         less = GameButton.icon(styles, Icons.REMOVE, Strings.text(UiLine.LOWER_OFFER)).onTap(() -> nudge(false));
         more = GameButton.icon(styles, Icons.ADD, Strings.text(UiLine.RAISE_OFFER)).onTap(() -> nudge(true));
         track = new Track();
-        add(caption).colspan(3).left().row();
-        add(valueLabel).colspan(3).left().padBottom(Space.S4).row();
+        build();
+        showValue();
+    }
+
+    /** On a short screen "Your offer" sits beside its price, not over it: a line less (BUILD-PLAN K14, K35). */
+    public void setTight(boolean tight) {
+        if (tight != this.tight) {
+            this.tight = tight;
+            build();
+            invalidateHierarchy();
+        }
+    }
+
+    private void build() {
+        clearChildren();
+        if (tight) {
+            Table line = new Table();
+            line.add(caption).padRight(Space.S8);
+            line.add(valueLabel);
+            add(line).colspan(3).left().row();
+        } else {
+            add(caption).colspan(3).left().row();
+            add(valueLabel).colspan(3).left().padBottom(Space.S4).row();
+        }
         add(less).size(TARGET);
         add(track).expandX().fillX().height(TARGET).padLeft(Space.GAP).padRight(Space.GAP);
         add(more).size(TARGET);
-        showValue();
     }
 
     public OfferSlider onChange(Listener listener) {

@@ -65,6 +65,8 @@ class ModalCardTest {
         ScrollPane lines = scrollOf(card);
         assertNotNull(lines);
         assertTrue(lines.getMaxY() > 0, "the rest is a scroll away");
+        float bar = ((CardList) lines).shown();
+        assertTrue(bar > 0 && bar < 0.5f, "and the bar says so (K30, K33): " + bar);
     }
 
     /** The screen's other buttons rest while a step saves; the card's own says "Saving…" when it's the one tapped. */
@@ -94,6 +96,7 @@ class ModalCardTest {
 
         assertTrue(before < three.getHeight() && three.getHeight() < PHONE_HEIGHT / 2);
         assertEquals(0, scrollOf(three).getMaxY(), HAIR);
+        assertEquals(1, ((CardList) scrollOf(three)).shown(), "no bar");
         assertOnTheCard(three, next);
     }
 
@@ -104,7 +107,7 @@ class ModalCardTest {
         for (int row = 0; row < 40; row++) {
             rows.add(new DfLabel(styles, "x", Type.BODY, Palette.TEXT)).row();
         }
-        ScrollPane list = new ScrollPane(rows);
+        CardList list = new CardList(styles, rows);
         ModalCard card = new ModalCard(styles, "x").line("x", Type.BODY, Palette.TEXT).content(list).action(next).done();
         shown(card);
 

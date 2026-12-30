@@ -39,6 +39,7 @@ public final class GameButton extends Button {
     }
 
     private final Kind kind;
+    private final Motion motion;
     private final DfLabel label;
     private String accessibleName;
     /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
@@ -54,18 +55,14 @@ public final class GameButton extends Button {
     private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
         super(style(styles, kind));
         this.kind = kind;
+        this.motion = styles.motion;
         this.text = text;
         this.accessibleName = accessibleName;
         label = new DfLabel(styles, text, type, Palette.TEXT);
         add(label);
-        if (kind == Kind.ICON) {
-            pad(0);
-        } else if (kind == Kind.TEXT) {
-            // No fill to frame: the padding only widens the target, so a text button gives a row more room.
-            pad(0, Space.S12, 0, Space.S12);
-        } else {
-            pad(0, Space.S16, 0, Space.S16);
-        }
+        // A text button has no fill to frame: the padding only widens the target, so it gives a row more room.
+        float side = kind == Kind.ICON ? 0 : kind == Kind.TEXT ? Space.S12 : Space.S16;
+        pad(0, side, 0, side);
         setTransform(true);
         tap = new TapListener(this::tapped);
         addListener(tap);
@@ -91,6 +88,16 @@ public final class GameButton extends Button {
      */
     public static GameButton icon(Styles styles, char glyph, String accessibleName) {
         return new GameButton(styles, Kind.ICON, String.valueOf(glyph), Type.ICON, accessibleName);
+    }
+
+    /** Less padding beside its label, so more buttons fit on a line; its target stays 48 dp at the least (K14). */
+    public GameButton tight(boolean tight) {
+        float side = tight ? Space.S8 : kind == Kind.TEXT ? Space.S12 : Space.S16;
+        if (kind != Kind.ICON && getPadLeft() != side) {
+            pad(0, side, 0, side);
+            invalidateHierarchy();
+        }
+        return this;
     }
 
     /** Another glyph and name on an icon button: one that turns something on and off. */
@@ -167,7 +174,7 @@ public final class GameButton extends Button {
     public void draw(Batch batch, float parentAlpha) {
         boolean pressed = isPressed() && !isDisabled();
         setOrigin(getWidth() / 2, getHeight() / 2);
-        setScale(pressed ? Motion.PRESSED_SCALE : 1);
+        setScale(pressed ? motion.pressedScale() : 1);
         label.setTextColor(labelColor());
         super.draw(batch, parentAlpha);
     }

@@ -38,8 +38,8 @@ public final class Banner extends Table {
         words.setWrap(true, Align.left);
         add(words).growX().left();
         if (kind == Kind.INFO) {
-            addAction(Actions.sequence(Actions.delay(Motion.INFO_BANNER), Actions.fadeOut(Motion.CARD_OUT, Motion.OUT),
-                    Actions.removeActor()));
+            addAction(Actions.sequence(Actions.delay(Motion.INFO_BANNER),
+                    Actions.fadeOut(styles.motion.fade(Motion.CARD_OUT), Motion.OUT), Actions.removeActor()));
         }
     }
 

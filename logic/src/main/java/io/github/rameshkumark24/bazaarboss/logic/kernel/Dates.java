@@ -8,6 +8,8 @@ public final class Dates {
 
     public static final long MS_PER_DAY = 86_400_000L;
 
+    /** A space no line breaks at: a date, or a time and its am or pm, wraps as one word (K22; Phase 23a). */
+    private static final char JOINED = '\u00A0';
     private static final String[] MONTHS = {
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     };
@@ -31,13 +33,13 @@ public final class Dates {
         long minute = minuteOfDay % 60;
         long hour12 = hour % 12 == 0 ? 12 : hour % 12;
         return format(Math.floorDiv(local, MS_PER_DAY)) + ", " + Long.toString(hour12) + ":"
-                + (minute < 10 ? "0" : "") + Long.toString(minute) + (hour < 12 ? " am" : " pm");
+                + (minute < 10 ? "0" : "") + Long.toString(minute) + JOINED + (hour < 12 ? "am" : "pm");
     }
 
     /** A day as "26 Nov 2026". */
     public static String format(long epochDay) {
         long[] date = civil(epochDay);
-        return Long.toString(date[2]) + " " + MONTHS[(int) date[1] - 1] + " " + Long.toString(date[0]);
+        return Long.toString(date[2]) + JOINED + MONTHS[(int) date[1] - 1] + JOINED + Long.toString(date[0]);
     }
 
     /** A day as "2026-11-26" (ISO 8601): Share my stats' dates, which sort as text (CL-3). */

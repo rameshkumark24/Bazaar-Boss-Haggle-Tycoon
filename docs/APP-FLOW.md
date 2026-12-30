@@ -141,6 +141,7 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | Any modal | Its safe choice: Continue (results), Cancel (confirmations), Keep (Sort), Close (previews and reports — nothing sent) | — |
 | Newer-save block | Leaves the app; from a card with an address on it (no email app, no Play), back to the block (*Phase 13*) | Nothing else is possible until an update |
 | Pause | Resume | — |
+| **Window too small** (split screen; *Phase 23a*) | Nothing. The card goes once the window is bigger, and the game is as it was, a haggle or an auction paused | Whatever back did, the player couldn't see it |
 
 ### 1.8 ⭐ The table — one row per screen
 

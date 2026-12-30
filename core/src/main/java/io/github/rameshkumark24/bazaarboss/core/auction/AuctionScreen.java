@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.auction;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.app.ModalQueue;
@@ -16,6 +17,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -45,6 +47,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     private final DfLabel panelLine;
     private final GameButton leave;
     private final Table actions = new Table();
+    private final Cell<Table> actionsRow;
     private final List<GameButton> bids = new ArrayList<>();
     private AuctionStep step;
     private boolean pauseUp;
@@ -66,8 +69,19 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         panelLine.setWrap(true, Align.left);
         leave = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.LEAVE)).onTap(flow::askLeave);
         panel.add(panelLine).growX().left().row();
-        panel.add(actions).growX().padTop(Space.S16);
+        actionsRow = panel.add(actions).growX().padTop(Space.S16);
         flow.attach(this);
+    }
+
+    /** On a short screen the lot, its price and the time stay in sight (K25). */
+    @Override
+    protected void fit(boolean tight, boolean narrow) {
+        content.fit(tight);
+        actionsRow.padTop(tight ? Space.S8 : Space.S16);
+        leave.tight(tight);
+        for (GameButton button : bids) {
+            button.tight(tight);
+        }
     }
 
     @Override
@@ -248,6 +262,6 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
 
     /** Whether the router shows this screen: it takes the ones under the top off the stage. */
     private boolean onTop() {
-        return getParent() != null;
+        return ScreenLayer.onTop(this);
     }
 }

@@ -65,6 +65,7 @@ class BackTableTest {
         checks.put("Any modal", this::anyCard);
         checks.put("Newer-save block", this::theNewerSave);
         checks.put("Pause", this::pause);
+        checks.put("Window too small (split screen; Phase 23a)", this::theSmallWindow);
 
         assertEquals(rows(), new ArrayList<>(checks.keySet()), "APP-FLOW §1.7's rows, in order");
         checks.values().forEach(Runnable::run);
@@ -249,6 +250,18 @@ class BackTableTest {
         assertFalse(app.cardUp());
         assertFalse(app.flows().haggle.isPaused());
         assertEquals(Kind.HAGGLE, app.top());
+    }
+
+    /** Not even the Pause card under it is resumed. */
+    private void theSmallWindow() {
+        app.holding(Saves.haggle()).launch();
+        app.window(true);
+        int before = app.exits();
+        app.back();
+        assertTrue(app.smallWindowUp());
+        assertEquals(before, app.exits());
+        app.window(false);
+        assertPaused();
     }
 
     /** Paused on the haggle, never walked away from. */

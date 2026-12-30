@@ -6,8 +6,16 @@ import com.badlogic.gdx.math.Interpolation;
  * DESIGN §4's motion, in seconds. Many-times-a-day changes are instant or under 150 ms; cards and banners take
  * 200–300 ms, in with ease-out and out faster with ease-in-out, from 0.95 scale and transparent. Only position,
  * scale and opacity ever animate, and nothing blocks the next tap.
+ *
+ * <p>One of these, in the {@link Styles}, says what's left of it with Android's "Remove animations" on (DV-8): every
+ * fade in 100 ms, and nothing moves or grows. It asks each time, so the setting counts from the next motion on.
  */
 public final class Motion {
+
+    /** Android's animator duration scale: 0 is "Remove animations". */
+    public interface AnimatorScale {
+        float now();
+    }
 
     /** The pressed state's scale, shown on touch-down (within 100 ms). */
     public static final float PRESSED_SCALE = 0.97f;
@@ -18,6 +26,8 @@ public final class Motion {
     public static final float CARD_IN = 0.25f;
     /** And leaves faster. */
     public static final float CARD_OUT = 0.15f;
+    /** A screen that comes on top enters as a card does, in this time; the one it replaces fades in CARD_OUT. */
+    public static final float SCREEN_IN = 0.22f;
     public static final float ENTER_SCALE = 0.95f;
 
     /** The face's expression changes as a crossfade. */
@@ -44,11 +54,29 @@ public final class Motion {
     public static final Interpolation IN = Interpolation.pow2Out;
     public static final Interpolation OUT = Interpolation.smooth;
 
-    private Motion() {
+    private final AnimatorScale scale;
+
+    public Motion(AnimatorScale scale) {
+        this.scale = scale;
     }
 
-    /** The face's crossfade at this animator duration scale: 0 is "Remove animations". */
-    public static float faceCrossfade(float animatorScale) {
-        return animatorScale <= 0 ? FADE_REDUCED : FACE_CROSSFADE;
+    /** Whether things may move and grow: not with "Remove animations" on. */
+    public boolean moves() {
+        return scale.now() > 0;
+    }
+
+    /** How long a fade of this length takes now: 100 ms with "Remove animations" on, never gone. */
+    public float fade(float seconds) {
+        return moves() ? seconds : FADE_REDUCED;
+    }
+
+    /** The scale that what enters grows from, and what leaves shrinks to. */
+    public float enterScale() {
+        return moves() ? ENTER_SCALE : 1;
+    }
+
+    /** A pressed button's scale; its pressed colour shows either way. */
+    public float pressedScale() {
+        return moves() ? PRESSED_SCALE : 1;
     }
 }

@@ -7,8 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.Group;
 import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
+import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class BackDispatcherTest {
 
     private final List<String> did = new ArrayList<>();
-    private final Group layer = new Group();
+    private final ScreenLayer layer = new ScreenLayer(new Motion(() -> 1));
     private final ScreenRouter router = new ScreenRouter(layer);
     private final FakeCards cards = new FakeCards();
     private final BackDispatcher back = new BackDispatcher(router, cards, () -> did.add("ask to leave the game"),

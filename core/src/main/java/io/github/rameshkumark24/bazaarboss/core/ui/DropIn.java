@@ -17,11 +17,10 @@ public final class DropIn extends Container<Actor> {
     private final float duration;
     private float time;
 
-    /** @param animatorScale Android's animator duration scale: 0 is "Remove animations" */
-    public DropIn(Actor actor, float animatorScale) {
+    public DropIn(Actor actor, Motion motion) {
         super(actor);
-        moves = animatorScale > 0;
-        duration = moves ? Motion.REVEAL_ITEM : Motion.FADE_REDUCED;
+        moves = motion.moves();
+        duration = motion.fade(Motion.REVEAL_ITEM);
         fillX();
         setTransform(true);
         apply();

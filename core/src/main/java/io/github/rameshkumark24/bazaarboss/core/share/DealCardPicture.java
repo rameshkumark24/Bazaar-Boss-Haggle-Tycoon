@@ -21,6 +21,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -59,7 +60,7 @@ final class DealCardPicture implements Sharing.Painter {
     @Override
     public Pixmap paint(DealResult deal, Pixmap item) {
         // The text size M whatever the player's own: it's the same picture for everyone.
-        Styles styles = new Styles(fonts, DENSITY, TextSize.M);
+        Styles styles = new Styles(fonts, DENSITY, TextSize.M, new Motion(() -> 0));
         Texture drawing = new Texture(item);
         drawing.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         SpriteBatch batch = new SpriteBatch(100);
