@@ -82,6 +82,22 @@ class RelaunchTest {
         assertLanded(Kind.STALL, false);
     }
 
+    /** The card that brought the result back is done with: the next customer gets one haggle, and it ends at the stall. */
+    @Test
+    void afterAnOwedResult_theNextCustomersHaggle_endsAtTheStall() {
+        killed(Saves.dealResult(), Kind.STALL, true);
+        app.tap(Strings.text(UiLine.CONTINUE));
+        assertLanded(Kind.STALL, false);
+        app.flows().stall.serve(app.flows().stall.shown().waiting().get(0).visitId(), null);
+        app.settle();
+        assertLanded(Kind.HAGGLE, false);
+        app.flows().haggle.accept(null);
+        app.settle();
+        assertLanded(Kind.HAGGLE, true);
+        app.back();
+        assertLanded(Kind.STALL, false);
+    }
+
     /** The same for a Lesson; after a new game's first seller, its Continue brings the second one's haggle (EF-1). */
     @Test
     void atALesson_theLessonFirst_thenTheSecondSeller() {

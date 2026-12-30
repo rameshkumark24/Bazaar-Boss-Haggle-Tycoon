@@ -99,6 +99,11 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
         screen.saveHealth(game.saveHealth());
     }
 
+    /** The app took away what showed the haggle: nothing shows this flow until the next customer's screen attaches. */
+    public void detach() {
+        display = null;
+    }
+
     public HaggleStep shown() {
         return shown;
     }

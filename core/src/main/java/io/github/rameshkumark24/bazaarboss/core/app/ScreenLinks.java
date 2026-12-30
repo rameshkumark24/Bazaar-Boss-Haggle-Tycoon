@@ -60,6 +60,9 @@ final class ScreenLinks {
             screens.openHaggle();
         });
         flows.haggle.onBackAtStall(step -> {
+            // The next customer gets a screen of their own. Left attached, a card that brought a result back after a
+            // launch (OwedResultCard) opened a second one under it, and that haggle's end showed it, dead.
+            flows.haggle.detach();
             flows.stall.backAtStall(step);
             screens.close();
             endTheDay();
