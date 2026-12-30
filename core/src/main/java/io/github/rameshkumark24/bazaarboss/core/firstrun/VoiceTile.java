@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.core.firstrun;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.SpeechLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
@@ -29,7 +30,7 @@ final class VoiceTile extends Table {
         pad(Space.S12);
         add(new DfLabel(styles, name, Type.LABEL, Palette.TEXT)).left().row();
         SpeechLine said = new SpeechLine(styles);
-        said.say(sample);
+        said.say(UiLine.VOICE_SAMPLE, sample);
         add(said).growX().left().padTop(Space.S8);
         click = new TapListener(onTap);
         addListener(click);

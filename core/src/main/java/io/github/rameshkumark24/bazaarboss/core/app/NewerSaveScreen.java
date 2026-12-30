@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.Insets;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.AddressCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
@@ -70,12 +71,7 @@ final class NewerSaveScreen extends WidgetGroup implements ScreenRouter.Screen {
 
     /** No app took it: the address, to use on another device. Close, and back, come back to the block. */
     private void showAddress(String titleId, String bodyId, String address) {
-        Runnable close = this::showBlock;
-        ModalCard card = new ModalCard(styles, Strings.text(titleId))
-                .line(Strings.text(bodyId), Type.BODY, Palette.TEXT)
-                .line(address, Type.LABEL, Palette.TEXT);
-        card.action(GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CLOSE)).onTap(close));
-        layer.show(card.onBack(close).done());
+        layer.show(AddressCard.of(styles, titleId, bodyId, address, this::showBlock));
         Gdx.graphics.requestRendering();
     }
 

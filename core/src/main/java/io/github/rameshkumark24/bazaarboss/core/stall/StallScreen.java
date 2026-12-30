@@ -262,7 +262,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     }
 
     private Banner hintBanner(String hintId) {
-        Banner banner = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId));
+        Banner banner = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId)).voiced(hintId);
         return banner.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(banner));
     }
 

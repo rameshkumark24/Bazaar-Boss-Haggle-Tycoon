@@ -42,8 +42,8 @@ final class Launch {
     private LaunchRouter.First first;
     /** Every screen's flow, all sharing the game; null while there's no game. */
     private Flows flows;
-    /** What the loader found in a newer save, for Write to us. */
-    private String newerSaveFound;
+    /** What the loader found wrong, or in a newer save: for a report, and Write to us. Null when all was well. */
+    private String found;
     /** The launch cards not yet dismissed, in order. */
     private final List<LaunchRouter.Card> cards = new ArrayList<>();
     /** The restored backup's last write, and the last day played, as the cards say them (CL-3). */
@@ -74,9 +74,8 @@ final class Launch {
         pack = ContentPackReader.readBuilt(Gdx.files.internal("content/pack.json").readString("UTF-8"));
         LoadOutcome loaded = new SaveLoader().load(files, pack, platform.versions().versionCode);
         first = LaunchRouter.first(loaded.kind());
-        if (first == LaunchRouter.First.NEWER_SAVE) {
-            newerSaveFound = loaded.problem();
-        } else if (first == LaunchRouter.First.GAME) {
+        found = loaded.problem();
+        if (first == LaunchRouter.First.GAME) {
             cards.addAll(LaunchRouter.cards(loaded.kind(), new SeenSaveMarker(platform.noBackupDir()).present()));
             play(sink -> start(loaded, sink));
         }
@@ -174,16 +173,24 @@ final class Launch {
         return game.records().statsText(Strings::text, platform.versions().shown());
     }
 
-    /** What the loader found in a newer save; null otherwise. */
-    String newerSaveFound() {
-        return newerSaveFound;
+    /** What the loader found wrong at this launch, or in a newer save; null when all was well (LLD §4.3). */
+    String found() {
+        return found;
     }
 
-    /** The launch cards still to dismiss, before the screen's own card; {@code after} shows its own again. */
-    void showCards(Styles styles, ModalQueue modals, Runnable after) {
+    /**
+     * The launch cards still to dismiss, before the screen's own card.
+     *
+     * @param after shows the screen's own card again, once the last has gone
+     * @param report opens a report of lost progress, from the card that says no copy could be read (F19)
+     */
+    void showCards(Styles styles, ModalQueue modals, Runnable after, Runnable report) {
         modals.afterLaunch(after);
         for (LaunchRouter.Card card : cards) {
-            modals.launch(LaunchCards.of(styles, card, restoredTime, welcomeDate, () -> cardDone(modals)));
+            modals.launch(LaunchCards.of(styles, card, restoredTime, welcomeDate, () -> cardDone(modals), () -> {
+                cardDone(modals);
+                report.run();
+            }));
         }
     }
 

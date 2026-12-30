@@ -8,7 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
  * DESIGN §2.7's speech line: what a character says, in display type and curly quotes. It wraps as far as it
- * needs (two lines at M, three at XL) and is never cut short. Reporting a line by long-press is F19's, later.
+ * needs (two lines at M, three at XL) and is never cut short. A long press on it reports it (F19 AC4).
  */
 public final class SpeechLine extends Table {
 
@@ -20,7 +20,8 @@ public final class SpeechLine extends Table {
         add(words).growX().left();
     }
 
-    public void say(CharSequence spoken) {
-        words.setText("“" + spoken + "”");
+    /** @param lineId the line these words are, or null while nobody has said anything */
+    public void say(String lineId, CharSequence spoken) {
+        words.voiced(lineId).setText("“" + spoken + "”");
     }
 }

@@ -169,7 +169,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         hintShown = hintId;
         Banner hint = null;
         if (hintId != null) {
-            hint = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId));
+            hint = new Banner(styles, Banner.Kind.HINT, Strings.text(hintId)).voiced(hintId);
             Banner tapped = hint;
             hint.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(tapped));
         }

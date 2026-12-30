@@ -3277,7 +3277,11 @@ PROGRESS:
 - **Item 2 done (2026-12-30), crash notes:** `core.report.CrashNotes` and `CrashHandler`, installed by `AndroidLauncher` before the game is made; `AppVersions` also says the Android version. `CrashNotesTest` (9).
   - **Changed from the plan:** the handler is in `core.report`, not `android`, so the JVM tests can check that a crash is passed on even when its note can't be written.
   - **On `Medium_Phone_API_36.1`:** "Crash the game" in the dev menu left `crash-1.txt`, and Android recorded the crash itself (`data_app_crash`). With K40's bad settings file, a crash at start-up left its note too.
-- **Left:** items 3–6.
+- **Items 3 and 4 done (2026-12-30), Report a problem and Report this line,** in one commit because they share the cards. `core.report`: `Report` (its words, field by field), `ReportCards`, `Reporting` (the flow) and `LineReports` (the long press). Settings and what it opens moved out of `Screens` first, into `SettingsLinks`; `AddressCard` replaces two copies of the same card. 13 new lines in `strings.csv` (533 now).
+  - **The long press** is 0.5 s. A label knows which line it shows (`DfLabel.voiced`), and one listener over every screen and card finds it. `ReportThisLineTest` walks 15 saves in Tanglish and fails if any voiced line on screen can't be reported (tried: unmarking the verdict fails it).
+  - **Tests:** `ReportTest` (4, the exact words), `ReportingTest` (6) and `ReportThisLineTest` (5) in the whole app.
+  - **On `Medium_Phone_API_36.1`,** at M text and at XL on a 316 dp screen: the reasons, the message, the crash note ticked, a line and a hint held, and no email app (`shots/p25-*.png`). One long press in six did nothing, just after a display-size change on a slow emulator; five after it worked.
+- **Left:** items 5 and 6.
 
 ## Phase 26 — Dialogue, part 1: the haggle in three voices
 

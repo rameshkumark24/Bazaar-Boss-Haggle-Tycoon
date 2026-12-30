@@ -17,6 +17,7 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestWriters;
 import io.github.rameshkumark24.bazaarboss.core.platform.Sfx;
 import io.github.rameshkumark24.bazaarboss.core.platform.SoundId;
+import io.github.rameshkumark24.bazaarboss.core.report.LineReports;
 import io.github.rameshkumark24.bazaarboss.core.settings.PlayerSettings;
 import io.github.rameshkumark24.bazaarboss.core.share.PlainSharing;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
@@ -36,6 +37,8 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * The app as a launch makes it, on the JVM: the real launch, flows, screens, router and cards, over real save files,
@@ -136,6 +139,13 @@ final class WholeApp implements AutoCloseable {
         List<String> words = new ArrayList<>();
         read(screen(), words);
         Collections.sort(words);
+        return words;
+    }
+
+    /** Every word on the card that's up, from the top. */
+    List<String> cardWords() {
+        List<String> words = new ArrayList<>();
+        read(card(), words);
         return words;
     }
 
@@ -264,6 +274,71 @@ final class WholeApp implements AutoCloseable {
             found.fire(event);
         }
         settle();
+    }
+
+    /** Each voiced line the player can see on the screen or its card: its words, by the ID a report would name. */
+    Map<String, String> voicedLines() {
+        Map<String, String> lines = new TreeMap<>();
+        for (DfLabel label : labels()) {
+            if (label.lineId() != null) {
+                lines.put(label.lineId(), label.getText().toString());
+            }
+        }
+        return lines;
+    }
+
+    /** The words on the screen and its card that no report could name: what isn't a voiced line. */
+    List<String> unvoicedWords() {
+        List<String> words = new ArrayList<>();
+        for (DfLabel label : labels()) {
+            if (label.lineId() == null) {
+                words.add(label.getText().toString());
+            }
+        }
+        return words;
+    }
+
+    private List<DfLabel> labels() {
+        List<DfLabel> labels = new ArrayList<>();
+        collect(screen(), labels);
+        if (cardUp()) {
+            collect(card(), labels);
+        }
+        return labels;
+    }
+
+    private static void collect(Actor actor, List<DfLabel> labels) {
+        if (actor instanceof DfLabel) {
+            labels.add((DfLabel) actor);
+        } else if (actor instanceof Group && actor.isVisible()) {
+            for (Actor child : ((Group) actor).getChildren()) {
+                collect(child, labels);
+            }
+        }
+    }
+
+    /**
+     * A finger down on what says this, held for a long press, then lifted. Needs {@link #size} first: it goes by where
+     * things are, as a finger does. True if something heard the long press.
+     */
+    boolean longPress(String says) {
+        Actor on = saying(cardUp() ? card() : screen(), says);
+        if (on == null) {
+            throw new AssertionError("nothing says “" + says + "” on " + top());
+        }
+        Vector2 at = on.localToStageCoordinates(new Vector2(on.getWidth() / 2, on.getHeight() / 2));
+        Vector2 finger = stage.stageToScreenCoordinates(new Vector2(at));
+        stage.touchDown((int) finger.x, (int) finger.y, 0, 0);
+        boolean heard = false;
+        Group over = (Group) layers.getChild(0);
+        for (EventListener listener : over.getListeners()) {
+            if (listener instanceof LineReports) {
+                heard = ((LineReports) listener).longPress(over, at.x, at.y);
+            }
+        }
+        stage.touchUp((int) finger.x, (int) finger.y, 0, 0);
+        settle();
+        return heard;
     }
 
     /** The card that's up: one fading out is still under it. */
