@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
@@ -14,15 +15,17 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Surfaces;
 /**
  * Shows one {@link ModalCard} over the scrim (surface at 60%, no blur), centred in the safe area. It enters
  * in 250 ms, from 0.95 scale and transparent, and leaves in 150 ms (DESIGN §4); with "Remove animations" on it only
- * fades, in 100 ms each way (DV-8). While it's up, a tap behind it goes nowhere. Nothing waits on the motion: the
- * card's buttons work as soon as it starts to appear.
+ * fades, in 100 ms each way (DV-8). A card that takes another's place fades in over it as it fades out, and the scrim
+ * stays, so the screen behind never flashes up between them (Phase 23a). While a card is up, a tap behind it goes
+ * nowhere. Nothing waits on the motion: the card's buttons work as soon as it starts to appear.
  */
 public final class ModalLayer extends WidgetGroup {
 
     private final Styles styles;
-    private final Color scrim;
-    private final Color previous = new Color();
+    private final Scrim scrim;
     private ModalCard card;
+    /** The card fading out, or null: the last one, or the one another took the place of. */
+    private ModalCard leaving;
     private float safeLeft;
     private float safeBottom;
     private float safeRight;
@@ -30,8 +33,8 @@ public final class ModalLayer extends WidgetGroup {
 
     public ModalLayer(Styles styles) {
         this.styles = styles;
-        scrim = new Color(Palette.SURFACE);
-        scrim.a = Surfaces.SCRIM_ALPHA;
+        scrim = new Scrim(styles);
+        addActor(scrim);
         setFillParent(true);
         setVisible(false);
         setTouchable(Touchable.enabled);
@@ -46,45 +49,63 @@ public final class ModalLayer extends WidgetGroup {
         invalidate();
     }
 
+    /** This card, over the one that's up, if any, as that fades out. */
     public void show(ModalCard next) {
-        // A card still leaving goes now: clearing the actions cancels the step that would remove it.
-        clearActions();
-        clearChildren();
+        leave();
+        if (next == leaving) {
+            drop();
+        }
         card = next;
-        addActor(card);
+        addActor(next);
         setVisible(true);
         setTouchable(Touchable.enabled);
-        getColor().a = 0;
         float seconds = styles.motion.fade(Motion.CARD_IN);
-        addAction(Actions.fadeIn(seconds, Motion.IN));
-        card.setScale(styles.motion.enterScale());
-        card.addAction(Actions.scaleTo(1, 1, seconds, Motion.IN));
+        scrim.clearActions();
+        scrim.addAction(Actions.fadeIn(seconds, Motion.IN));
+        next.getColor().a = 0;
+        next.setScale(styles.motion.enterScale());
+        next.addAction(Actions.parallel(Actions.fadeIn(seconds, Motion.IN),
+                Actions.scaleTo(1, 1, seconds, Motion.IN)));
         invalidate();
     }
 
     /** Takes the card away, then runs {@code after}; taps go through again at once. */
     public void hide(Runnable after) {
-        if (card == null) {
-            if (after != null) {
-                after.run();
-            }
-            return;
+        if (card != null) {
+            leave();
+            setTouchable(Touchable.disabled);
+            scrim.clearActions();
+            scrim.addAction(Actions.sequence(Actions.fadeOut(styles.motion.fade(Motion.CARD_OUT), Motion.OUT),
+                    Actions.run(() -> setVisible(false))));
         }
-        ModalCard leaving = card;
-        card = null;
-        setTouchable(Touchable.disabled);
-        clearActions();
-        float seconds = styles.motion.fade(Motion.CARD_OUT);
-        float small = styles.motion.enterScale();
-        leaving.addAction(Actions.scaleTo(small, small, seconds, Motion.OUT));
-        addAction(Actions.sequence(Actions.fadeOut(seconds, Motion.OUT), Actions.run(() -> {
-            leaving.remove();
-            if (card == null) {
-                setVisible(false);
-            }
-        })));
         if (after != null) {
             after.run();
+        }
+    }
+
+    /** The card that's up, if any, starts to go: it takes no more taps. One still going before it is gone now. */
+    private void leave() {
+        if (card == null) {
+            return;
+        }
+        drop();
+        leaving = card;
+        card = null;
+        leaving.setTouchable(Touchable.disabled);
+        leaving.clearActions();
+        float seconds = styles.motion.fade(Motion.CARD_OUT);
+        float small = styles.motion.enterScale();
+        leaving.addAction(Actions.sequence(Actions.parallel(Actions.fadeOut(seconds, Motion.OUT),
+                Actions.scaleTo(small, small, seconds, Motion.OUT)), Actions.run(this::drop)));
+    }
+
+    /** The card fading out is gone, and as it was before it came, should it be shown again. */
+    private void drop() {
+        if (leaving != null) {
+            leaving.clearActions();
+            leaving.remove();
+            leaving.setTouchable(Touchable.enabled);
+            leaving = null;
         }
     }
 
@@ -103,6 +124,7 @@ public final class ModalLayer extends WidgetGroup {
 
     @Override
     public void layout() {
+        scrim.setBounds(0, 0, getWidth(), getHeight());
         if (card == null) {
             return;
         }
@@ -119,13 +141,25 @@ public final class ModalLayer extends WidgetGroup {
         card.setOrigin(width / 2, height / 2);
     }
 
-    @Override
-    public void draw(Batch batch, float parentAlpha) {
-        validate();
-        previous.set(batch.getColor());
-        batch.setColor(1, 1, 1, getColor().a * parentAlpha);
-        styles.drawables.solid(scrim).draw(batch, getX(), getY(), getWidth(), getHeight());
-        batch.setColor(previous);
-        super.draw(batch, parentAlpha);
+    /** What dims the screen behind the card. */
+    private static final class Scrim extends Actor {
+
+        private final Styles styles;
+        private final Color fill = new Color(Palette.SURFACE);
+        private final Color previous = new Color();
+
+        Scrim(Styles styles) {
+            this.styles = styles;
+            fill.a = Surfaces.SCRIM_ALPHA;
+            getColor().a = 0;
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            previous.set(batch.getColor());
+            batch.setColor(1, 1, 1, getColor().a * parentAlpha);
+            styles.drawables.solid(fill).draw(batch, getX(), getY(), getWidth(), getHeight());
+            batch.setColor(previous);
+        }
     }
 }

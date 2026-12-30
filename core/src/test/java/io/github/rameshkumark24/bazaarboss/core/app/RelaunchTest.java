@@ -98,6 +98,7 @@ class RelaunchTest {
     void midAuction_theAuctionPaused() {
         for (byte[] save : new byte[][] {Saves.peek(), Saves.bidding()}) {
             killed(save, Kind.AUCTION, true);
+            assertTrue(app.words().contains(Strings.text(UiLine.PRICE_NOW)), "its price");
             app.says(UiLine.AUCTION_PAUSED);
             assertFalse(app.flows().auction.running());
         }
@@ -110,6 +111,7 @@ class RelaunchTest {
         app.launch();
         assertLanded(Kind.STALL, false);
         killed(Saves.wonLot(), Kind.AUCTION, true);
+        assertFalse(app.words().contains(Strings.text(UiLine.PRICE_NOW)), "no empty price tag behind the result");
         app.back();
         app.launch();
         assertLanded(Kind.REVEAL, false);

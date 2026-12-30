@@ -82,6 +82,9 @@ final class AuctionMiddle extends Table {
         priceRow.add(clockLabel).right().bottom().padLeft(Space.S16);
         leaderLine = label("", Type.BODY, Palette.TEXT_MUTED);
         bar = new Bar(styles);
+        // A game reopened on the auction's result has no price to show; the screen's fade out would show an empty tag.
+        priceTag.setVisible(false);
+        bar.setVisible(false);
         top().left();
         build();
     }
@@ -145,6 +148,8 @@ final class AuctionMiddle extends Table {
             rivals.get(i).show(view.rivals().get(i));
         }
         showLot(view);
+        priceTag.setVisible(true);
+        bar.setVisible(true);
         priceTag.setAmount(view.price());
         leaderLine.setText(leaderLine(view));
         tenthShown = -1;

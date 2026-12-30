@@ -98,8 +98,11 @@ final class StallMiddle extends Table {
     private final Cell<Actor> specialLaterRow;
     /** The customers' row: no height between customers, or outside trading. */
     private final Cell<Table> waitingRow;
-    /** The way into the godown, on the display's own line: always in view, however many wait (F9; Phase 18). */
+    /** The way into the godown, on the display's own line, or the day's: in view, however many wait (F9; Phase 18). */
     private final GameButton godown;
+    private final DfLabel displayLine;
+    private final Cell<Actor> dayRow;
+    private final Cell<Actor> displayRow;
 
     StallMiddle(Styles styles, PlatformServices platform, Taps taps) {
         this.styles = styles;
@@ -120,7 +123,8 @@ final class StallMiddle extends Table {
         counter.add(slots).growX();
 
         about.add(new Scenery.Awning(styles)).growX().row();
-        about.add(day).left().padTop(Space.S16).row();
+        dayRow = about.add((Actor) null).growX();
+        about.row();
         about.add(reputation).growX().left().padTop(Space.S4).row();
         foundRow = row(about);
         specialTomorrowRow = row(about);
@@ -128,7 +132,9 @@ final class StallMiddle extends Table {
         starterLotRow = about.add((Actor) null).left();
         about.row();
         helpRow = about.add((Actor) null).left();
-        display.add(new ActionRow(true).button(heading(UiLine.DISPLAY)).button(godown)).growX().padTop(Space.S16).row();
+        displayLine = heading(UiLine.DISPLAY);
+        displayRow = display.add((Actor) null).growX().padTop(Space.S16);
+        display.row();
         display.add(counter).growX().padTop(Space.S8).row();
         nothingRow = row(display);
         specialRow = row(callers);
@@ -141,7 +147,8 @@ final class StallMiddle extends Table {
 
     /**
      * On a short screen today's special and the customers come before the counter, which is taller than what's left
-     * under it: they're what the player taps (K32, K35; Phase 23a).
+     * under it: they're what the player taps (K32, K35; Phase 23a). The godown's button moves up to the day's line, so
+     * it stays in view.
      */
     void fit(boolean tight) {
         if (tight != this.tight) {
@@ -152,6 +159,9 @@ final class StallMiddle extends Table {
 
     private void build() {
         clearChildren();
+        dayRow.setActor(tight ? new ActionRow(true).button(day).button(godown) : day)
+                .padTop(tight ? Space.S8 : Space.S16);
+        displayRow.setActor(tight ? displayLine : new ActionRow(true).button(displayLine).button(godown));
         add(banners).growX().row();
         add(about).growX().row();
         add(tight ? callers : display).growX().row();
