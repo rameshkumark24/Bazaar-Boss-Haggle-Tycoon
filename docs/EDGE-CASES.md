@@ -531,9 +531,9 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 
 #### DV-4 · Little room left on start-up time — 9 · v1 · 1, 14
 - **Trigger:** **verified:** the empty project's first cold start took 3,986 ms on the emulator, and 2,673 ms after a force-stop. TRD §0.4's target is 4 s at p95 on a cheap phone, and the content, fonts and save aren't loaded yet. Separately, older phone GPUs can't load font atlases larger than 2,048 px (from memory).
-- **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29 the release build on the phone.
-- **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`,** from the launch intent to the first frame, 5 runs each: 1.4–3.1 s in the debug build; 1.0–1.55 s in a build that isn't debuggable, as first installed; 0.96–1.10 s once compiled. The fonts are now the biggest part (98–223 ms), then the screen with its face. The emulator runs on the PC's CPU, so Phase 29's phone is the real test (LLD U12).
-- **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release build's first cold launch took 1.03 s (`am start -W`, `TotalTime: 1028`). That isn't the cheap phone: Phase 29 still measures it there.
+- **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29a the release build on the phone.
+- **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`,** from the launch intent to the first frame, 5 runs each: 1.4–3.1 s in the debug build; 1.0–1.55 s in a build that isn't debuggable, as first installed; 0.96–1.10 s once compiled. The fonts are now the biggest part (98–223 ms), then the screen with its face. The emulator runs on the PC's CPU, so Phase 29a's phone is the real test (LLD U12).
+- **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release build's first cold launch took 1.03 s (`am start -W`, `TotalTime: 1028`). That isn't the cheap phone: Phase 29a still measures it there.
 - **Unhandled:** the first offer misses F1 AC3's 30 seconds, and text goes blank on some older phones.
 - **Should:** measure start-up at every slice, load only the chosen voice (the three font atlases serve every text-size step, TRD TD-36), and keep atlases at 2,048 px or less.
 - **Fix in:** `core`, `tools` (the font baker).
@@ -825,6 +825,7 @@ MN-6 (a refund while the theme is equipped) is in §4.
 - **Should:** the simulator's report is committed to git, dated, before the closed test opens.
 - **Fix in:** `owner`.
 - **Reproduce:** `git log` on the report: its date comes before the test's.
+- **Phase 29, done (2026-12-31):** the prediction has a report of its own, `sim/reports/pace.csv`: 37 minutes. `F7Ac5PaceTest` fails if the game's numbers move away from it, so it can't change without a commit that says so. Once testers have played, leave it alone, whatever they say.
 
 ### 3.15 ST · Store and testers
 

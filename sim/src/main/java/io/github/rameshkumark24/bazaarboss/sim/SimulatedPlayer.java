@@ -404,11 +404,16 @@ final class SimulatedPlayer {
 
     /** The middle of these, the lower of two; 0 for none. */
     static long median(List<Long> values) {
+        return percentile(values, 50);
+    }
+
+    /** The value this percent of the way through them, sorted, the lower of two; 0 for none. */
+    static long percentile(List<Long> values, int percent) {
         if (values.isEmpty()) {
             return 0;
         }
         List<Long> sorted = new ArrayList<>(values);
         Collections.sort(sorted);
-        return sorted.get((sorted.size() - 1) / 2);
+        return sorted.get((sorted.size() - 1) * percent / 100);
     }
 }

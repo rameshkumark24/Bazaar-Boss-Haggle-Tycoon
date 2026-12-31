@@ -107,7 +107,7 @@ class GameTest {
         assertEquals(1, sink.commits());
         assertEquals(1, game.turn().value());
         HaggleStep step = game.haggle().current();
-        assertEquals(2_500, step.cash());
+        assertEquals(Saves.pack().tuning().startingCash(), step.cash());
         HaggleView view = step.haggle();
         assertEquals(1, view.offers().size());
         assertEquals(LineId.REASON_OPENING, view.offers().get(0).reasonId());
@@ -140,7 +140,7 @@ class GameTest {
         GameState saved = Saves.load(sink.last()).state();
         assertEquals(1, saved.stats().deals());
         assertEquals(1, saved.day().deals().size());
-        assertEquals(2_500 - table, saved.player().cash());
+        assertEquals(Saves.pack().tuning().startingCash() - table, saved.player().cash());
     }
 
     @Test
