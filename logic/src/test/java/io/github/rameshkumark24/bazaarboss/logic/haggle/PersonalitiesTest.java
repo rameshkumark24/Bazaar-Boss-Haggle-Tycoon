@@ -40,7 +40,7 @@ class PersonalitiesTest {
     @Test
     void everyPersonalityInContentHasRules_andItsNumbersPlay() {
         for (PersonalityDef def : PACK.personalities()) {
-            assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(def), def.id());
+            assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(def, PACK), def.id());
         }
         assertEquals(ALL.length, PACK.personalities().size());
     }
@@ -99,8 +99,8 @@ class PersonalitiesTest {
         params.put("callBackChanceBp", 1_000);
         PersonalityDef calling = new PersonalityDef("rushed_buyer", 2, params,
                 PACK.personality("rushed_buyer").lineSets());
-        assertTrue(HaggleRules.contentProblems(calling).get(0).contains("callBackChanceBp is 1000"),
-                HaggleRules.contentProblems(calling).toString());
+        assertTrue(HaggleRules.contentProblems(calling, PACK).get(0).contains("callBackChanceBp is 1000"),
+                HaggleRules.contentProblems(calling, PACK).toString());
     }
 
     /** The rushed buyer only buys, and pays well for a quick deal: their line is above what the item's worth. */

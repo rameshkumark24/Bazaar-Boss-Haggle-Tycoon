@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
+import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.awt.Font;
@@ -27,7 +28,8 @@ import org.junit.jupiter.api.Test;
  * DESIGN §2.7's speech line, measured in its own typeface: whatever a customer says at a price of up to five digits
  * takes two lines at M text on an ordinary phone, and three at XL on a 316 dp one, in every voice (F13 AC2; Phase 26).
  * A max_len can't promise that: it counts characters, and long words wrap early. No word is wider than a line either:
- * it would break in half ("sodhikkaadheen", "ga").
+ * it would break in half ("sodhikkaadheen", "ga"). A regular's greeting names an item too, so at XL it may take five,
+ * whichever item it is (Phase 27).
  */
 class SpeechFitsTest {
 
@@ -59,18 +61,35 @@ class SpeechFitsTest {
         }
         assertTrue(ids.size() > 60, "the haggle's lines were read: " + ids.size());
         List<String> tooLong = new ArrayList<>();
+        // An item's name is English in every voice.
+        Map<String, String> english = Content.table(Voice.ENGLISH);
+        int greetings = 0;
         for (Voice voice : Voice.values()) {
             Map<String, String> table = Content.table(voice);
             for (String id : ids) {
                 for (Gender gender : Gender.values()) {
-                    String words = "“" + table.get(gender.variant(id)).replace("{price}", PRICE) + "”";
-                    if (lines(words, ORDINARY, TextSize.M) > 2 || lines(words, NARROW, TextSize.XL) > 3) {
-                        tooLong.add(gender.variant(id) + " in " + voice.id() + ": " + words);
+                    String said = "“" + table.get(gender.variant(id)).replace("{price}", PRICE) + "”";
+                    if (!said.contains("{item}")) {
+                        check(said, 3, gender.variant(id) + " in " + voice.id(), tooLong);
+                        continue;
+                    }
+                    greetings++;
+                    for (ItemDef item : Content.pack().items()) {
+                        check(said.replace("{item}", english.get(item.nameLineId())), 5,
+                                gender.variant(id) + " in " + voice.id(), tooLong);
                     }
                 }
             }
         }
         assertEquals(Collections.<String>emptyList(), tooLong);
+        assertTrue(greetings > 50, "the regulars' greetings were read: " + greetings);
+    }
+
+    /** Two lines at M on an ordinary phone, and at most this many at XL on a narrow one. */
+    private static void check(String words, int atXl, String which, List<String> tooLong) {
+        if (lines(words, ORDINARY, TextSize.M) > 2 || lines(words, NARROW, TextSize.XL) > atXl) {
+            tooLong.add(which + ": " + words);
+        }
     }
 
     /** As libGDX wraps it: whole words, as many to a line as fit; a word wider than the line fits in no number. */

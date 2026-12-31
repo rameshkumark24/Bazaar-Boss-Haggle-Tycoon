@@ -58,8 +58,10 @@ public final class LineReports extends ActorGestureListener {
         return inside instanceof DfLabel && ((DfLabel) inside).lineId() != null ? (DfLabel) inside : null;
     }
 
-    /** What a character says is drawn in quotes; the line itself has none. */
-    private static String unquoted(String shown) {
-        return shown.startsWith("“") && shown.endsWith("”") ? shown.substring(1, shown.length() - 1) : shown;
+    /** What a character says is drawn in quotes, after their name where no face shows it; the line has neither. */
+    static String unquoted(String shown) {
+        int open = shown.indexOf('“');
+        boolean said = shown.endsWith("”") && (open == 0 || open > 1 && shown.startsWith(": ", open - 2));
+        return said ? shown.substring(open + 1, shown.length() - 1) : shown;
     }
 }

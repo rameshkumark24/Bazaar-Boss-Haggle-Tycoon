@@ -1,8 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
-
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -90,9 +92,15 @@ final class Dialogue {
      * What's wrong with a personality's lines, or nothing, for the content validator: a moment it can reach with no
      * line, a set for one it can't, a line of another family, or one listed twice in a set.
      */
-    static List<String> problems(PersonalityDef def, Personality rules) {
+    static List<String> problems(PersonalityDef def, Personality rules, ContentPack pack) {
         List<String> problems = new ArrayList<>();
         Set<String> moments = moments(rules);
+        for (RegularDef regular : pack.regulars()) {
+            CustomerTypeDef type = pack.customerType(regular.customerTypeId());
+            if (type.personalityId().equals(def.id())) {
+                greetings(type, moments);
+            }
+        }
         for (String moment : moments) {
             if (def.lines(moment).isEmpty()) {
                 problems.add("has no lines for " + moment + ". Add them to its lineSets (F3).");
@@ -115,6 +123,17 @@ final class Dialogue {
             }
         }
         return problems;
+    }
+
+    /** A regular's first lines, about their last deal, whichever way it can have gone (F3 AC2; Phase 27). */
+    private static void greetings(CustomerTypeDef type, Set<String> moments) {
+        if (type.buys()) {
+            moments.add(LineId.REASON_REGULAR_BOUGHT);
+            moments.add(LineId.REASON_REGULAR_FOUND_OUT);
+        }
+        if (type.sells()) {
+            moments.add(LineId.REASON_REGULAR_SOLD);
+        }
     }
 
     /** Every moment this personality has its own words for, by the ways it trades. */

@@ -31,6 +31,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -69,8 +70,13 @@ final class WholeApp implements AutoCloseable {
 
     /** @param folder this phone's files */
     WholeApp(File folder) {
+        this(folder, null);
+    }
+
+    /** @param realFacesAt the game's own faces at this text size, for a test that measures words; null: a made-up one */
+    WholeApp(File folder, TextSize realFacesAt) {
         try {
-            styles = FakeGl.styles(folder);
+            styles = realFacesAt == null ? FakeGl.styles(folder) : FakeGl.realStyles(realFacesAt);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -316,6 +322,21 @@ final class WholeApp implements AutoCloseable {
             }
         }
         return words;
+    }
+
+    /** The labels that show a voiced line, laid out. */
+    List<DfLabel> voicedLabels() {
+        List<DfLabel> voiced = new ArrayList<>();
+        for (DfLabel label : labels()) {
+            if (label.lineId() != null) {
+                voiced.add(label);
+            }
+        }
+        return voiced;
+    }
+
+    Styles styles() {
+        return styles;
     }
 
     private List<DfLabel> labels() {

@@ -27,15 +27,23 @@ final class Families {
      * Lines about the player, in every voice, with no gender to agree with: one row each (Phase 9). The
      * first-time hints are the game's own guidance, like a Lesson, so they speak in the chosen voice too (Phase 12a).
      * So do the kanakku's Lessons and tomorrow's teasers (Phase 19), and what Today's special says (Phase 20a). A
-     * voice's sample is said to the player, before there's a customer (Phase 22).
+     * voice's sample is said to the player, before there's a customer (Phase 22); "welcome" is the game's own line to
+     * a player who was away (Phase 27).
      */
-    static final Set<String> ABOUT_PLAYER = set("reputation", "hint", "evening", "teaser", "special", "voice");
+    static final Set<String> ABOUT_PLAYER = set("reputation", "hint", "evening", "teaser", "special", "voice",
+            "welcome");
+    /**
+     * What one known person says, in every voice: one row each, in that person's own gender, since nobody else ever
+     * says it. A rival dealer's lines are named after them, and Periyappa's all begin with their name (Phase 27).
+     */
+    static final Set<String> ONE_SPEAKER = set("dealer", "periyappa");
     static final Set<String> KNOWN;
 
     static {
         Set<String> known = new LinkedHashSet<>(ENGLISH_ONLY);
         known.addAll(ABOUT_CUSTOMER);
         known.addAll(ABOUT_PLAYER);
+        known.addAll(ONE_SPEAKER);
         KNOWN = Collections.unmodifiableSet(known);
     }
 

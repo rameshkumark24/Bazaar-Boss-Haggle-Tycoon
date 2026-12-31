@@ -49,6 +49,7 @@ final class AuctionMiddle extends Table {
     private final Table lotItems = new Table();
     private final PriceTag priceTag;
     private final DfLabel leaderLine;
+    private final DfLabel saidLine;
     private final DfLabel clockLabel;
     private final Bar bar;
     /** "4.6 s", by tenths; "The peek: 7 s left", by seconds: made once, so a frame makes nothing. */
@@ -81,6 +82,7 @@ final class AuctionMiddle extends Table {
         priceRow.add().expandX();
         priceRow.add(clockLabel).right().bottom().padLeft(Space.S16);
         leaderLine = label("", Type.BODY, Palette.TEXT_MUTED);
+        saidLine = label("", Type.BODY, Palette.TEXT);
         bar = new Bar(styles);
         // A game reopened on the auction's result has no price to show; the screen's fade out would show an empty tag.
         priceTag.setVisible(false);
@@ -119,6 +121,8 @@ final class AuctionMiddle extends Table {
         add(priceRow).growX().padTop(between).row();
         add(leaderLine).growX().left().padTop(Space.S4).row();
         add(bar).growX().height(BAR_HEIGHT).padTop(Space.S8).row();
+        // Under the price and the time, so the longest line moves neither (Phase 27).
+        add(saidLine).growX().left().padTop(Space.S16).row();
         if (tight) {
             add(faces).left().padTop(between).padBottom(Space.S16).row();
         }
@@ -152,6 +156,8 @@ final class AuctionMiddle extends Table {
         bar.setVisible(true);
         priceTag.setAmount(view.price());
         leaderLine.setText(leaderLine(view));
+        AuctionView.Said said = view.said();
+        saidLine.voiced(said == null ? null : said.lineId()).setText(said == null ? "" : saidLine(said));
         tenthShown = -1;
         secondShown = -1;
         clock(view.peekRemainingMs(), view.countdownMs());
@@ -228,6 +234,11 @@ final class AuctionMiddle extends Table {
             default:
                 return Strings.price(UiLine.OPENING_BID, view.price());
         }
+    }
+
+    /** What a rival says, after their name: "Murugan: “₹550. Write it down.”" (F5; Phase 27). */
+    static String saidLine(AuctionView.Said said) {
+        return Strings.said(said.speakerNameLineId(), Strings.price(said.lineId(), said.price()));
     }
 
     private DfLabel label(String text, Type type, Color color) {

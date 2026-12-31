@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.Gender;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Haggles;
 import java.util.ArrayList;
@@ -144,13 +145,44 @@ class DialogueTest {
         assertEquals(3, openings.size());
     }
 
-    /** A regular's first line is about the last deal, the same for every regular (F3 AC2): no set, no change. */
+    /** What the player did is the same whoever is there; and a personality with no regulars has no greeting of its own. */
     @Test
     void aLineWithNoSetStaysTheRulesOwn() {
-        PersonalityDef tough = PACK.personality("tough_bargainer");
-        assertEquals(LineId.REASON_REGULAR_BOUGHT,
-                Dialogue.lines(haggle(1, 0, LineId.REASON_REGULAR_BOUGHT), tough).get(0));
-        assertEquals(LineId.LESSON_YOU_WALKED, Dialogue.about(tough, LineId.LESSON_YOU_WALKED, 1));
+        assertEquals(LineId.REASON_REGULAR_SOLD,
+                Dialogue.lines(haggle(1, 0, LineId.REASON_REGULAR_SOLD), Haggles.emotional()).get(0));
+        assertEquals(LineId.LESSON_YOU_WALKED,
+                Dialogue.about(PACK.personality("tough_bargainer"), LineId.LESSON_YOU_WALKED, 1));
+    }
+
+    /** Each regular greets the player in their own way, about the last deal, and not the same twice running (F3 AC2). */
+    @Test
+    void aRegularGreetsInTheirPersonalitysWords() {
+        Set<String> greetings = new HashSet<>();
+        for (RegularDef regular : PACK.regulars()) {
+            CustomerTypeDef type = PACK.customerType(regular.customerTypeId());
+            PersonalityDef personality = PACK.personality(type.personalityId());
+            for (long visit = 1; visit <= 6; visit++) {
+                String now = Dialogue.lines(haggle(visit, 0, LineId.REASON_REGULAR_BOUGHT), personality).get(0);
+                assertNotEquals(LineId.REASON_REGULAR_BOUGHT, now, regular.id());
+                assertNotEquals(now, Dialogue.lines(haggle(visit + 1, 0, LineId.REASON_REGULAR_BOUGHT), personality).get(0));
+                greetings.add(now);
+            }
+        }
+        assertEquals(2 * PACK.regulars().size(), greetings.size(), "two each, nobody else's: " + greetings);
+    }
+
+    /** A personality with a regular needs their greetings, only for the ways that regular trades (Phase 27). */
+    @Test
+    void aRegularWithNoGreeting_fails_andOneNobodyHearsDoesToo() {
+        PersonalityDef rushed = PACK.personality("rushed_buyer");
+        SortedMap<String, List<String>> sets = new TreeMap<>(rushed.lineSets());
+        sets.remove(LineId.REASON_REGULAR_FOUND_OUT);
+        sets.put(LineId.REASON_REGULAR_SOLD, Collections.singletonList(LineId.REASON_REGULAR_SOLD));
+        List<String> problems = HaggleRules.contentProblems(
+                new PersonalityDef(rushed.id(), rushed.patienceStart(), rushed.params(), sets), PACK);
+        assertEquals(2, problems.size(), problems.toString());
+        assertEquals("has no lines for reason_regular_found_out. Add them to its lineSets (F3).", problems.get(0));
+        assertTrue(problems.get(1).startsWith("has lines for reason_regular_sold, which its customers never reach"));
     }
 
     /** The Lesson and the last words are the personality's; the player walking away gets another goodbye than being left. */
@@ -178,7 +210,7 @@ class DialogueTest {
     @Test
     void theShippedPersonalitiesHaveEveryLineTheyNeed() {
         for (PersonalityDef personality : PACK.personalities()) {
-            assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(personality), personality.id());
+            assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(personality, PACK), personality.id());
         }
     }
 
@@ -189,7 +221,7 @@ class DialogueTest {
         sets.put("farewell_deal", Collections.<String>emptyList());
         assertEquals(Arrays.asList("has no lines for reason_counter_sore. Add them to its lineSets (F3).",
                 "has no lines for farewell_deal. Add them to its lineSets (F3)."),
-                HaggleRules.contentProblems(with(sets)));
+                HaggleRules.contentProblems(with(sets), PACK));
     }
 
     /** The emotional seller never buys, so a buyer's opening would be written, read and never seen. */
@@ -197,7 +229,7 @@ class DialogueTest {
     void linesNobodyCouldHear_fail() {
         SortedMap<String, List<String>> sets = new TreeMap<>(Haggles.emotional().lineSets());
         sets.put(LineId.REASON_BUYER_OPENING, Collections.singletonList("reason_buyer_opening"));
-        List<String> problems = HaggleRules.contentProblems(with(sets));
+        List<String> problems = HaggleRules.contentProblems(with(sets), PACK);
         assertEquals(1, problems.size(), problems.toString());
         assertTrue(problems.get(0).startsWith("has lines for reason_buyer_opening, which its customers never reach"));
     }
@@ -207,7 +239,7 @@ class DialogueTest {
         SortedMap<String, List<String>> sets = new TreeMap<>(Haggles.emotional().lineSets());
         sets.put("verdict_buy", Arrays.asList("verdict_buy", "lesson_insulted", "verdict_buy"));
         assertEquals(Arrays.asList("lists lesson_insulted under verdict_buy, which isn’t a line of that kind",
-                "lists verdict_buy twice under verdict_buy"), HaggleRules.contentProblems(with(sets)));
+                "lists verdict_buy twice under verdict_buy"), HaggleRules.contentProblems(with(sets), PACK));
     }
 
     /** The view hands the screen the customer's own row of the personality's line (CL-1). */

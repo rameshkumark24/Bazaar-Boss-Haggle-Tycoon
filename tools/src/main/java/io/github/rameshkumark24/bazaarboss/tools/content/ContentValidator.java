@@ -75,7 +75,7 @@ public final class ContentValidator {
         if (parsed != null) {
             // Parsing checks the shapes; only a personality's rules know which numbers they read, and their range.
             for (PersonalityDef personality : parsed.personalities()) {
-                for (String problem : HaggleRules.contentProblems(personality)) {
+                for (String problem : HaggleRules.contentProblems(personality, parsed)) {
                     problems.error("customers.json, personality " + personality.id(), problem);
                 }
             }

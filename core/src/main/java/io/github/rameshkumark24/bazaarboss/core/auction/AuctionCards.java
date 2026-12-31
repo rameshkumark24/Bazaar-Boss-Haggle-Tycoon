@@ -47,9 +47,13 @@ final class AuctionCards {
     /**
      * After the hammer (F5 AC4; DR19): who won and for how much, or that nobody bid; how many items a
      * won lot has, and "Open the sack", which the Reveal does (Phase 18); and every rival's estimate, whoever won.
+     * A rival's own words come first, as a customer's last words do on a deal's result (Phase 27).
      */
     static ModalCard result(Styles styles, AuctionResult result, Runnable onContinue) {
         ModalCard card = new ModalCard(styles, title(result));
+        if (result.said() != null) {
+            card.voiced(result.said().lineId(), AuctionMiddle.saidLine(result.said()), Palette.TEXT);
+        }
         switch (result.winner()) {
             case PLAYER:
                 card.line(Strings.price(UiLine.YOU_PAID_LOT, result.price()), Type.BODY, Palette.TEXT);

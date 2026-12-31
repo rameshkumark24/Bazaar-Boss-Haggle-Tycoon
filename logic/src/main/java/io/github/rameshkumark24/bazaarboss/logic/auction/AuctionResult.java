@@ -15,14 +15,16 @@ public final class AuctionResult {
 
     private final AuctionView.Leader winner;
     private final String winnerNameLineId;
+    private final AuctionView.Said said;
     private final long price;
     private final int lotSize;
     private final List<Estimate> estimates;
 
-    private AuctionResult(AuctionView.Leader winner, String winnerNameLineId, long price, int lotSize,
+    private AuctionResult(AuctionView.Leader winner, String winnerNameLineId, AuctionView.Said said, long price, int lotSize,
             List<Estimate> estimates) {
         this.winner = winner;
         this.winnerNameLineId = winnerNameLineId;
+        this.said = said;
         this.price = price;
         this.lotSize = lotSize;
         this.estimates = Collections.unmodifiableList(new ArrayList<>(estimates));
@@ -36,13 +38,14 @@ public final class AuctionResult {
             estimates.add(new Estimate(def.id(), def.nameLineId(), rival.estimate()));
         }
         if (Auction.NOBODY.equals(auction.leader())) {
-            return new AuctionResult(AuctionView.Leader.NOBODY, null, 0, auction.lot().size(), estimates);
+            return new AuctionResult(AuctionView.Leader.NOBODY, null, null, 0, auction.lot().size(), estimates);
         }
+        AuctionView.Said said = RivalWords.sold(auction, pack);
         if (auction.playerLeads()) {
-            return new AuctionResult(AuctionView.Leader.PLAYER, null, auction.currentBid(), auction.lot().size(),
-                    estimates);
+            return new AuctionResult(AuctionView.Leader.PLAYER, null, said, auction.currentBid(),
+                    auction.lot().size(), estimates);
         }
-        return new AuctionResult(AuctionView.Leader.RIVAL, pack.rival(auction.leader()).nameLineId(),
+        return new AuctionResult(AuctionView.Leader.RIVAL, pack.rival(auction.leader()).nameLineId(), said,
                 auction.currentBid(), auction.lot().size(), estimates);
     }
 
@@ -58,6 +61,11 @@ public final class AuctionResult {
     /** The winning rival's name line; null otherwise. */
     public String winnerNameLineId() {
         return winnerNameLineId;
+    }
+
+    /** What a rival says about it: the winner, or one the player beat; null when nobody bid (Phase 27). */
+    public AuctionView.Said said() {
+        return said;
     }
 
     /** What the lot went for; 0 when nobody bid. */

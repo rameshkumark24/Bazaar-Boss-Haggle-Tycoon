@@ -118,6 +118,11 @@ public final class Strings {
         return fill(text(id), "rival", text(rivalNameLineId));
     }
 
+    /** Someone's words after their name, "Murugan: “₹550. Write it down.”", where no face says whose they are (Phase 27). */
+    public static String said(String speakerNameLineId, String words) {
+        return text(speakerNameLineId) + ": “" + words + "”";
+    }
+
     /** "Found 3 of 40 items" (F4 AC4; Phase 15). */
     public static String found(int found, int of) {
         return of(UiLine.FOUND, found, of);

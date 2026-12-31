@@ -48,6 +48,24 @@ class DialogueLinesTest {
         assertTrue(priced > 150, "the haggle's lines were read: " + priced);
     }
 
+    /** A regular's first line names the item of the last deal (F3 AC2), and a rival's bid names their price (F5). */
+    @Test
+    void aGreetingNamesTheItem_andABidItsPrice() {
+        int read = 0;
+        for (StringRow row : ROWS.values()) {
+            boolean greeting = row.id.startsWith("reason_regular_");
+            if (greeting || row.family().equals("dealer")) {
+                for (Voice voice : Voice.values()) {
+                    assertEquals(greeting, row.text(voice).contains("{item}"), row.where(voice));
+                    assertEquals(row.id.startsWith("dealer_bid_"), row.text(voice).contains("{price}"), row.where(voice));
+                }
+                assertTrue(row.spoken(), row.where());
+                read++;
+            }
+        }
+        assertTrue(read >= 6 + 22 + 18, "the greetings and the dealers' lines were read: " + read);
+    }
+
     /** A Lesson says so (F2 AC8), and only what a character says stands in quotes on a card. */
     @Test
     void aLessonStartsWithTheWord_andAGoodbyeIsSpoken() {

@@ -223,7 +223,7 @@ Each feature lists four things:
 - **The con artist** sells only fakes, each with a giveaway clue (decided by the owner 2026-12-06; built in Phase 15). He opens high and comes down fast, but never below about a genuine one's worth, so a quick deal that looks like a bargain still buys a fake: only an Inspect saves you. *Until Phase 15 his items were genuine, and the same haggle punished accepting without knowing the worth.*
 - 2–3 regulars come back and remember your last deal. *Phase 20a, as built:* three, a trader, a shopper and a collector, each coming every second in-game day [A]. A regular is one of the day's customers, not one more, and a special visitor is never a regular (*doc check 9*). Once you've dealt with them, they have their own name ("Regular trader"), keep one face for the whole game, and open with your last deal: what they bought, what they sold you, or the fake you sold them. They say what they got or gave, never what you paid (§7.2). Everyone else gets a new face each visit, and two games never deal the same faces in the same order.
 - Women and men appear as both traders and customers.
-- **Each personality talks its own way** (*Phase 26*): its own opening, counters by mood, firm price, call-back, Lesson and verdict, and its last words on the deal result or the Lesson ("Take care of it, boss."). The lines that say how the player's own offer landed are the same for everyone.
+- **Each personality talks its own way** (*Phase 26*): its own opening, counters by mood, firm price, call-back, Lesson and verdict, and its last words on the deal result or the Lesson ("Take care of it, boss."). The lines that say how the player's own offer landed are the same for everyone. A regular's first line, about the last deal, is in their personality's words too (*Phase 27*).
 
 **Acceptance**
 1. Given the haggle simulator runs its seven bots (lowballer, creeper, splitter, impatient, honest, and since Phase 9 walker and last-price-first: EDGE-CASES HE-3) over many days, then no bot earns the most against all five personalities: every habit loses somewhere.
@@ -279,6 +279,7 @@ Each feature lists four things:
 - The winner pays. The gunny bag empties itself item by item — tap to speed it up. That's the **Reveal**.
 - Then comes the **Sort** list: every item starts as Keep, and the player picks any junk to scrap. *Why two screens:* a fast tap through the show must never land on Scrap (APP-FLOW.md §4).
 - After every auction, each rival's estimate of the lot is shown.
+- **The rivals talk** (*Phase 27*): Murugan, slow and careful, and Selvi, quick and cheerful, each say a short line in the chosen voice when they bid, when they stop, and when the hammer falls. It's never about the lot, their money or what they'll do next, so it gives nothing away before the estimates do (DR19).
 
 **Acceptance**
 1. Given the morning, when I open the auction, then I see part of the lot for 10 seconds, then bidding opens. I may skip the auction instead [A].
@@ -442,6 +443,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
   - **Broke** is judged on what the player can see: the cash, and what the stock is worth as they know it, are under a line together (TRD's tuning table), so the card never hints at a walk-away price (DR7).
   - **A cheap-seller day** is the next day to open: today while it's still morning, tomorrow otherwise. Every seller that day asks a price the player can pay, except one promised by last night's teaser, who keeps their own (DR27).
   - A way out that can't be taken now stays on the card, resting, and says why.
+- **Periyappa speaks twice** (*Phase 27*), in the chosen voice: a kind word over the three ways out, and one when the loan is paid back. The loan's terms stay in plain English, as the game's own words.
 
 **Acceptance**
 1. Given I can't afford anything on offer and have nothing worth selling [A — "broke" is defined in tuning, Q9], then the low-cash overlay appears with the three ways out.
@@ -485,7 +487,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 
 ### F13 · Voices, text and numbers
 **Does:**
-- Characters speak in the chosen voice — English, Tanglish or Hinglish — all in Latin script.
+- Characters speak in the chosen voice — English, Tanglish or Hinglish — all in Latin script. So does the game when it talks to the player rather than labelling something: hints, Lessons, reputation, teasers, Today's special and the welcome back (*Phase 27*).
 - Menus and Settings are plain English in every voice.
 - Bazaar words (kanakku, godown) are the same in all voices [A — the Hinglish reader may ask for changes, Q2].
 - Numbers use Indian grouping and lakh/crore short forms, and ₹ appears with a stylised coin icon.
@@ -1593,3 +1595,4 @@ How each part is measured:
 | 2026-12-30 | Doc check 11 (after Phases 22a, 23 and 23a). No product change; the text now says what's built. **§6:** the small-window card has its row. **Q15:** only the phone-number question is left, since Q19 settled the CA's half. **Q13:** the 2–3 GB phone is still to be borrowed. **The data table** lists every field; the launch marker's row says what Phase 23 added to it. No new library or web view |
 | 2026-12-30 | Phase 25's plan, approved by the owner. **The data table** gains a row: the last three crash notes, kept on the phone, never backed up, with no IDs (F19). Its settings row now spells out what "Same" said, which had come to point at the launch markers. **F19:** the game's email address always shows beside the report, not only with no email app, because Gmail with no account signed in loses the report and the game isn't told; the player's own line comes last in the message. Still "No data collected": nothing leaves the phone but a report the player sends. The privacy policy names crash notes from its next version, before the next upload to Play (BUILD-PLAN Phase 30) |
 | 2026-12-30 | Phase 26, as built. **F3:** each personality has its own lines in all three voices, and says a last word on the deal result and on the Lesson. No rule and no price changes. |
+| 2026-12-31 | Phase 27, as built. **F5:** the two rival dealers speak as they bid, stop, win or lose, and never about the lot, their money or their plans. **F3:** each regular greets the player in their personality's words. **F11:** Periyappa has a line on the low-cash card and one when the loan is paid back. **F6, F13:** the welcome-back lot's line is in all three voices. No rule, no price and no saved field changes. |
