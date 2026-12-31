@@ -664,6 +664,7 @@ DC-3 (two phones on one account) is in §4.
 - **Unhandled:** the guard fails the first time it runs, and the quick fix, loosening it, would let a real leak through later.
 - **Should:** the guard allows a named list: the launcher, plus this receiver for as long as it keeps the `DUMP` permission. (Or remove the receiver with `tools:node="remove"`; it only speeds up start-up.) TRD §4.7 is corrected.
 - **Fix in:** `build`, and the TRD.
+- **Done in Phase 6** (*written here by doc check 12*): `ManifestGuard` allows the launcher and this receiver, and only while the receiver keeps `DUMP` (`ManifestGuardTest`).
 - **Reproduce:** `"$LOCALAPPDATA/Android/Sdk/build-tools/35.0.0/aapt2.exe" dump xmltree --file AndroidManifest.xml android/build/outputs/apk/debug/android-debug.apk`, then look for `exported=true` (verified).
 
 #### BR-2 · A phone-to-phone transfer copies everything the rules don't name — 9 · v1 · 15
