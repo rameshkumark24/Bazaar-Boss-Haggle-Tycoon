@@ -1,6 +1,6 @@
 {
   "tuning": {
-    "startingCash": 2500,
+    "startingCash": 3000,
     "conditionBp": [6000, 7000, 8000, 9000, 10000],
     "scrapMarginBp": 2000,
     "bohniBp": 500,

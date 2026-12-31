@@ -8,8 +8,10 @@
 # every hash changed; every move and every customer is as it was. (Its history: Phase 9, item 7;
 # Phase 12a, items 2, 3 and 5; Phase 14, items 3 and 4; Phase 15, item 5; Phase 19, item 2.)
 # And 2026-12-23: the shop's target is ₹8,000 (K31), so Periyappa's gift on the bar, and with it
-# every hash, changed, and nothing else. If a rule or a number
-# changes on purpose, the hashes change: record it again, and say why in the commit.
+# every hash, changed, and nothing else. And 2026-12-31: a new game starts with ₹3,000, not ₹2,500
+# (Phase 29), so every hash changed. Day 1's moves and customers are as they were; a richer player
+# meets others after it, so days 2 and 3 were played afresh with the same kinds of moves. If a rule
+# or a number changes on purpose, the hashes change: record it again, and say why in the commit.
 seed 12
 # day 1: a new game opens trading, with the walk-in seller first
 # customer 1: walk_in_seller sells brass_lamp
@@ -18,19 +20,19 @@ got-it
 inspect
 last-price
 accept
-hash 8be522b5
+hash d39d2a59
 continue
 serve 2
 # customer 2: busy_shopper buys brass_lamp
 got-it
 quick 10
-hash d30b4ca5
+hash 567cf631
 continue
 serve 3
 # customer 3: shrewd_trader sells carrom_board
 walk
 accept
-hash 1bcf28e2
+hash aba5a6df
 continue
 serve 1
 # customer 4: shrewd_trader sells painted_dolls
@@ -38,7 +40,7 @@ inspect
 inspect
 offer 335
 accept
-hash ce9e1750
+hash 7c98121b
 continue
 serve 2
 # customer 5: smooth_talker sells carrom_board
@@ -48,12 +50,12 @@ inspect
 offer 930
 walk
 accept
-hash 5f890090
+hash 589dbc79
 continue
 serve 2
 # customer 6: antique_collector sells gramophone
 walk
-hash 9489cf0c
+hash 02b722ee
 continue
 serve 1
 # customer 7: smooth_talker sells painted_dolls
@@ -61,89 +63,92 @@ inspect
 inspect
 # found out: a fake
 walk
-hash b3b98465
+hash caa96a82
 continue
-hash 66fd7216
+hash 2c267a9b
 next-day
 # day 2
-hash ac710977
+hash 39438c30
 take-off 0
-hash 9ca1ae6d
+hash 67570833
 put-on 0 1
-hash ac710977
+hash 39438c30
 open
 serve 2
-# customer 8: smooth_talker sells coffee_filter
+# customer 8: smooth_talker sells spinning_top
 inspect
+# found out: a fake
 walk
-walk
-hash 880512e9
+hash ea5103c3
 continue
 serve 3
 # customer 9: busy_shopper buys carrom_board
 quick 10
-hash 37100c92
+hash c07759a7
 continue
 serve 3
-# customer 10: walk_in_seller sells pocket_watch
+# customer 10: walk_in_seller sells door_knocker
 last-price
 walk
-hash fe6d8136
+walk
+hash 2ab054fd
 continue
 serve 3
-# customer 11: smooth_talker sells steel_tiffin
+# customer 11: smooth_talker sells butter_churn
 walk
 walk
-hash bb8cc486
+hash 6f0637c7
 continue
 serve 3
-# customer 12: smooth_talker sells copper_pot
+# customer 12: smooth_talker sells brass_kettle
 walk
 walk
-hash 6776558b
+hash f127d6ac
 continue
 serve 2
-# customer 13: shrewd_trader sells copper_pot
+# customer 13: shrewd_trader sells coffee_filter
 inspect
 inspect
-walk
-walk
-hash 2dcce71e
+quick -10
+accept
+hash e25a1f0d
 continue
 close
-hash 7da85f90
+hash 8f5ff759
 next-day
 # day 3
-hash 0a598c95
+hash f9a1da32
 open
 serve 1
-# customer 14: antique_collector buys brass_lamp
-offer 575
-accept
-hash 7cf89b6b
+# customer 14: walk_in_seller sells silk_saree
+walk
+walk
+hash f423cd1f
 continue
-serve 2
-# customer 15: shrewd_trader buys carrom_board
+serve 1
+# customer 15: busy_shopper buys brass_lamp
 last-price
 accept
-hash eb8600ca
-continue
-serve 3
-# customer 16: smooth_talker sells table_radio
-walk
-walk
-hash ac69b825
+hash de795096
 continue
 serve 1
-# customer 17: busy_shopper buys painted_dolls
-walk
-hash 33af28e4
-continue
-serve 1
-# customer 18: walk_in_seller sells spinning_top
-inspect
-offer 270
+# customer 16: shrewd_trader sells cushion_cover
+offer 200
+offer 230
 accept
-hash d738fcf5
+hash 59e40a31
 continue
-hash e6419ee5
+serve 1
+# customer 17: smooth_talker sells brass_lamp
+inspect
+inspect
+# found out: a fake
+walk
+hash 26ccc84c
+continue
+serve 1
+# customer 18: busy_shopper buys painted_dolls
+walk
+hash e24d4a51
+continue
+hash c901c230

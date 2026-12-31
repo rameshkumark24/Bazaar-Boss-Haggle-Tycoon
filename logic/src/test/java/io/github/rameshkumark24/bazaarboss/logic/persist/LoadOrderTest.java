@@ -46,7 +46,7 @@ class LoadOrderTest {
                 .writtenAt(Slot.BAK1, BAK_TIME);
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
-        assertEquals(1_965, outcome.state().player().cash());
+        assertEquals(Saves.pack().tuning().startingCash() - 535, outcome.state().player().cash());
         assertEquals(Slot.BAK1, outcome.restoredFrom());
         assertEquals(BAK_TIME, outcome.backupWrittenAtMs());
         assertEquals(Arrays.asList("game", "bak1"), files.began());

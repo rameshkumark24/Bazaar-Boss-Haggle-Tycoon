@@ -825,6 +825,7 @@ MN-6 (a refund while the theme is equipped) is in §4.
 - **Should:** the simulator's report is committed to git, dated, before the closed test opens.
 - **Fix in:** `owner`.
 - **Reproduce:** `git log` on the report: its date comes before the test's.
+- **Phase 29, done (2026-12-31):** the prediction has a report of its own, `sim/reports/pace.csv`: 37 minutes. `F7Ac5PaceTest` fails if the game's numbers move away from it, so it can't change without a commit that says so. Once testers have played, leave it alone, whatever they say.
 
 ### 3.15 ST · Store and testers
 

@@ -53,7 +53,7 @@ class CustomerChainTest {
         assertEquals(1, item.acquiredDay());
         // Free, unless a customer already waiting is a buyer who wants it (DR40).
         assertTrue(!item.reserved() || state.day().find(item.reservedByVisit()).wantsItemId() == item.id());
-        assertEquals(2_500 - deal.price(), state.player().cash());
+        assertEquals(Saves.pack().tuning().startingCash() - deal.price(), state.player().cash());
     }
 
     /**

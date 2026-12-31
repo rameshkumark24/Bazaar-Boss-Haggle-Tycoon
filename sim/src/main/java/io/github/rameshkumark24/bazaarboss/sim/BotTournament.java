@@ -114,8 +114,10 @@ public final class BotTournament {
         MarketDays market = MarketDays.run(pack, MarketDays.GAMES, MarketDays.DAYS);
         write(reports, "market-days.csv", market.csv());
         System.out.println(market.verdict());
-        System.out.println(market.paceVerdict());
-        if (!scrap.loses() || !market.noDeadEnd() || !market.onPace()) {
+        Pace pace = Pace.run(pack, Pace.GAMES, MarketDays.DAYS);
+        write(reports, "pace.csv", pace.csv());
+        System.out.println(pace.verdict());
+        if (!scrap.loses() || !market.noDeadEnd() || !pace.holds()) {
             System.exit(1);
         }
     }
