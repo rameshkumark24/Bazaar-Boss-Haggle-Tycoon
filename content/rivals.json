@@ -7,7 +7,13 @@
       "budgetMin": 1500,
       "budgetMax": 4000,
       "riskBp": 5000,
-      "favouriteCategoryIds": ["brass", "kitchen"]
+      "favouriteCategoryIds": ["brass", "kitchen"],
+      "lineSets": {
+        "dealer_bid": ["dealer_bid_murugan_1", "dealer_bid_murugan_2", "dealer_bid_murugan_3"],
+        "dealer_out": ["dealer_out_murugan_1", "dealer_out_murugan_2"],
+        "dealer_won": ["dealer_won_murugan_1", "dealer_won_murugan_2"],
+        "dealer_lost": ["dealer_lost_murugan_1", "dealer_lost_murugan_2"]
+      }
     },
     {
       "id": "selvi",
@@ -16,7 +22,13 @@
       "budgetMin": 1200,
       "budgetMax": 3500,
       "riskBp": 6000,
-      "favouriteCategoryIds": ["cloth", "toys"]
+      "favouriteCategoryIds": ["cloth", "toys"],
+      "lineSets": {
+        "dealer_bid": ["dealer_bid_selvi_1", "dealer_bid_selvi_2", "dealer_bid_selvi_3"],
+        "dealer_out": ["dealer_out_selvi_1", "dealer_out_selvi_2"],
+        "dealer_won": ["dealer_won_selvi_1", "dealer_won_selvi_2"],
+        "dealer_lost": ["dealer_lost_selvi_1", "dealer_lost_selvi_2"]
+      }
     }
   ]
 }

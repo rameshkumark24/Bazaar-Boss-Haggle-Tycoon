@@ -52,6 +52,10 @@ final class Cards {
         }
         if (deal.loanRepaid() > 0) {
             card.line(loanLine(deal.loanRepaid(), deal.loanLeft()), Type.BODY, Palette.TEXT);
+            if (deal.loanLeft() == 0) {
+                card.voiced(UiLine.PERIYAPPA_LOAN_CLEARED,
+                        Strings.said(UiLine.PERIYAPPA, Strings.text(UiLine.PERIYAPPA_LOAN_CLEARED)), Palette.TEXT);
+            }
         }
         long gain = deal.marketGain();
         card.line(marketLine(deal.bought(), gain, deal.knownFake()), Type.BODY, gain > 0 ? Palette.PROFIT
@@ -157,10 +161,10 @@ final class Cards {
         return Strings.profit(profit);
     }
 
-    /** "₹84 went to Periyappa's loan. ₹556 still to pay back.", or that it's all paid back (DR3; Phase 20). */
+    /** "₹84 went to Periyappa's loan. ₹556 still to pay back."; once nothing is left, Periyappa says so (DR3). */
     static String loanLine(long repaid, long left) {
-        return Strings.price(UiLine.LOAN_REPAID, repaid) + " "
-                + (left > 0 ? Strings.price(UiLine.LOAN_STILL, left) : Strings.text(UiLine.LOAN_CLEARED));
+        String went = Strings.price(UiLine.LOAN_REPAID, repaid);
+        return left > 0 ? went + " " + Strings.price(UiLine.LOAN_STILL, left) : went;
     }
 
     /** What the haggle did to the player's reputation, and why; nothing when it didn't move. */

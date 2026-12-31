@@ -118,7 +118,8 @@ final class KanakkuMiddle extends Table {
         part(text(Strings.count(UiLine.REPUTATION, step.reputation()), Type.CAPTION, Palette.TEXT_MUTED), Space.S16);
         String why = step.kanakku().foundOutReasonId();
         if (why != null) {
-            part(text(Strings.signed(why, step.kanakku().foundOutChange()), Type.BODY, Palette.TEXT), Space.S4);
+            part(text(Strings.signed(why, step.kanakku().foundOutChange()), Type.BODY, Palette.TEXT).voiced(why),
+                    Space.S4);
         }
     }
 

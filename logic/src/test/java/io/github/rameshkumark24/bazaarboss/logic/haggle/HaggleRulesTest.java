@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
+import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.PACK;
 import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.STEPS;
 import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.emotional;
 import static io.github.rameshkumark24.bazaarboss.logic.testing.Haggles.opened;
@@ -111,13 +112,13 @@ class HaggleRulesTest {
     @Test
     void theContentCheckCoversEveryNumberTheShippedPersonalityHas() {
         PersonalityDef shipped = emotional();
-        assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(shipped));
+        assertEquals(Collections.<String>emptyList(), HaggleRules.contentProblems(shipped, PACK));
         for (String name : shipped.params().keySet()) {
             SortedMap<String, Integer> without = new TreeMap<>(shipped.params());
             without.remove(name);
             assertEquals(Collections.singletonList("has no " + name + ", which its rules read"),
                     HaggleRules.contentProblems(new PersonalityDef(shipped.id(), shipped.patienceStart(), without,
-                            shipped.lineSets())));
+                            shipped.lineSets()), PACK));
         }
     }
 

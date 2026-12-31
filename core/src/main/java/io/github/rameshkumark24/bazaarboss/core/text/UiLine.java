@@ -190,14 +190,18 @@ public final class UiLine {
     public static final String LEAVE_SPECIAL_TITLE = "ui_leave_special_title";
     public static final String LEAVE_SPECIAL_BODY = "ui_leave_special_body";
     public static final String STARTER_LOT = "ui_starter_lot";
-    public static final String STARTER_LOT_BODY = "ui_starter_lot_body";
+    /** The game's own welcome, in the player's voice (Phase 27). */
+    public static final String STARTER_LOT_BODY = "welcome_starter_lot";
     public static final String STARTER_LOT_PRICE = "ui_starter_lot_price";
     public static final String STARTER_LOT_TAKE = "ui_starter_lot_take";
     public static final String NOT_NOW = "ui_not_now";
     // Low cash and Periyappa's loan (PRD F11; Phase 20).
     public static final String PERIYAPPA_CAN_HELP = "ui_periyappa_can_help";
     public static final String LOW_CASH = "ui_low_cash";
-    public static final String LOW_CASH_BODY = "ui_low_cash_body";
+    public static final String PERIYAPPA = "ui_periyappa";
+    /** What Periyappa says, over the three ways out and once the loan is paid back (Phase 27). */
+    public static final String PERIYAPPA_LOW_CASH = "periyappa_low_cash";
+    public static final String PERIYAPPA_LOAN_CLEARED = "periyappa_loan_cleared";
     public static final String LOAN = "ui_loan";
     public static final String LOAN_MORE = "ui_loan_more";
     public static final String LOAN_ROW = "ui_loan_row";
@@ -210,7 +214,7 @@ public final class UiLine {
     public static final String LOAN_LEFT = "ui_loan_left";
     public static final String LOAN_REPAID = "ui_loan_repaid";
     public static final String LOAN_STILL = "ui_loan_still";
-    public static final String LOAN_CLEARED = "ui_loan_cleared";
+
     public static final String SCRAP_WAY = "ui_scrap_way";
     public static final String SCRAP_WAY_BODY = "ui_scrap_way_body";
     public static final String NOTHING_TO_SCRAP = "ui_nothing_to_scrap";

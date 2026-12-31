@@ -49,6 +49,19 @@ class RivalRulesTest {
                 "rivals.json, rival selvi", "rival_kumar");
     }
 
+    /** Each rival speaks as they bid, stop, win and lose (F5; Phase 27): a moment with no line fails, and so does its row. */
+    @Test
+    void aRivalWithNothingToSayFails() {
+        String none = Fixtures.RIVALS.replace("\"dealer_won\": [\"dealer_words\"], ", "");
+        fails(release(sources().withRivals(none)), "content/*.json", "not for each of");
+        fails(release(sources().withRivals(Fixtures.RIVALS.replace("\"dealer_won\": [\"dealer_words\"]",
+                "\"dealer_won\": []"))), "content/*.json", "murugan: has no line for dealer_won");
+        fails(release(sources().withRivals(Fixtures.RIVALS.replace("[\"dealer_bid_words\"]",
+                "[\"reason_words\"]"))), "content/*.json", "isn't a dealer's line");
+        fails(release(sources().withRivals(Fixtures.RIVALS.replace("[\"dealer_bid_words\"]",
+                "[\"dealer_bid_shout\"]"))), "rivals.json, rival selvi", "dealer_bid_shout");
+    }
+
     /** The peek shows part of the lot, never all of it (F5): a peek of 3 from a lot of 3 shows everything. */
     @Test
     void aPeekThatShowsTheWholeLotFails() {

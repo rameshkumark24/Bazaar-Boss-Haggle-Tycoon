@@ -36,6 +36,7 @@ public final class AuctionView {
     private final List<Rival> rivals;
     private final Leader leader;
     private final String leaderNameLineId;
+    private final Said said;
     private final long price;
     private final int countdownMs;
     private final int countdownFullMs;
@@ -75,6 +76,7 @@ public final class AuctionView {
             this.leader = Leader.RIVAL;
             this.leaderNameLineId = pack.rival(auction.leader()).nameLineId();
         }
+        this.said = RivalWords.bidding(auction, pack);
         this.price = auction.currentBid();
         this.countdownMs = auction.countdownMs();
         this.countdownFullMs = tuning.countdownMs();
@@ -140,6 +142,11 @@ public final class AuctionView {
     /** The leading rival's name line; null when nobody or the player leads. */
     public String leaderNameLineId() {
         return leaderNameLineId;
+    }
+
+    /** What the rival who acted last says: their bid, or that they've stopped; null when none has (Phase 27). */
+    public Said said() {
+        return said;
     }
 
     /** The price now: the opening bid until someone bids. */
@@ -237,6 +244,33 @@ public final class AuctionView {
         /** They've stopped bidding: the price passed what they'll pay. */
         public boolean out() {
             return out;
+        }
+    }
+
+    /** What a rival says: whose words, which line, and the price it can name (F5; Phase 27). */
+    public static final class Said {
+        private final String speakerNameLineId;
+        private final String lineId;
+        private final long price;
+
+        Said(String speakerNameLineId, String lineId, long price) {
+            this.speakerNameLineId = speakerNameLineId;
+            this.lineId = lineId;
+            this.price = price;
+        }
+
+        /** Who says it: their name's line. */
+        public String speakerNameLineId() {
+            return speakerNameLineId;
+        }
+
+        public String lineId() {
+            return lineId;
+        }
+
+        /** The price now, which is the bid's own when they've just bid: a bid's line names it. */
+        public long price() {
+            return price;
         }
     }
 

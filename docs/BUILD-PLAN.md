@@ -3385,6 +3385,11 @@ PROGRESS:
   4. **The older lines, read again** against Phase 26's style guide (one spelling for a word, "vikka" not "virkka"), and the hints reworded so no word breaks in half (K43).
   5. **The guards:** no voiced line on any screen or in any built table is English standing in for a missing one; no word of a voiced line is wider than its box at XL on 316 dp.
   6. **The proof and the reading sheets:** every screen with a character line, in each voice, at XL; then a sheet each for the owner and the Hinglish reader with the lines Phase 26's sheets didn't have.
+- **Items 1 to 3 done (2026-12-31):** 18 lines for the two rivals, 11 greetings for the three regulars (a row for a man and a woman each), two for Periyappa, and the starter lot's in three voices.
+  - Which rival speaks, and which line, comes from the auction as it stands (`auction.RivalWords`), so the save holds nothing new. One who stops says so once, not at each of the player's later bids.
+  - All 11 greetings come up in ordinary play: 400 seeded games reached every one.
+  - **A bug the new walk over every screen found:** the kanakku's line about a fake found out couldn't be reported with a long press (F19 AC4). It can now.
+  - Seen on the emulator, in Tanglish at M text: a live auction with both rivals bidding and Murugan stopping, both results, the low-cash card, the loan's last repayment, the welcome-back card and a regular's greeting.
 
 ## Phase 28 — Spike: the oldest Android
 

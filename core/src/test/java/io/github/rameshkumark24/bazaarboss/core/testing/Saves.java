@@ -2,9 +2,13 @@ package io.github.rameshkumark24.bazaarboss.core.testing;
 
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionCommands;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -108,6 +112,21 @@ public final class Saves {
         return saves.last;
     }
 
+    /** The end of a day that went badly, a loss or a fake found out: its kanakku has the Lesson (F10). */
+    public static byte[] kanakkuWithALesson() {
+        for (long seed = 1; seed <= 40; seed++) {
+            Saves saves = new Saves();
+            Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, saves.sink, seed, 1);
+            for (int step = 0; step < 400; step++) {
+                if (game.kanakkuOpen() && !game.day().current().kanakku().lessonLineIds().isEmpty()) {
+                    return saves.last;
+                }
+                onward(game);
+            }
+        }
+        throw new AssertionError("no day went badly in 40 games");
+    }
+
     /** A day's end with the goal reached, Upgrade not tapped yet. */
     public static byte[] barFull() {
         return Evenings.barFull();
@@ -121,11 +140,94 @@ public final class Saves {
         return saves.last;
     }
 
+    /** The evening's stall with ₹320 and nothing to sell: broke, Periyappa's help a tap away (F11). */
+    public static byte[] broke(File dir) {
+        Saves saves = new Saves();
+        Evenings.broke(dir, 320, saves.sink);
+        return saves.last;
+    }
+
+    /** A sale whose share paid back the last rupee of Periyappa's loan, its result still to dismiss (F11 AC2). */
+    public static byte[] loanPaidBack(File dir) {
+        byte[] owing = edited(stall(), "\"loan\":null",
+                "\"loan\":{\"principal\":1000,\"repaid\":999,\"repayShareBp\":2000,\"takenOnDay\":1}");
+        Saves saves = new Saves();
+        Game game = Evenings.resumed(dir, owing, saves.sink);
+        for (int step = 0; step < 400; step++) {
+            HaggleStep now = game.haggling() ? game.haggle().current() : null;
+            if (now != null && now.deal() != null && now.deal().loanRepaid() > 0) {
+                return saves.last;
+            }
+            onward(game);
+        }
+        throw new AssertionError("nobody bought anything");
+    }
+
+    /** The stall, last played five days before this phone's date: the welcome-back lot is due (F6 AC6). */
+    public static byte[] afterDaysAway() {
+        long lastDay = Clocks.SLICE_DAY.nowUtcMs() / 86_400_000L - 5;
+        return edited(edited(edited(stall(), "\"firstPlayedEpochDay\":\\d+", "\"firstPlayedEpochDay\":" + lastDay),
+                "\"lastPlayedEpochDay\":\\d+", "\"lastPlayedEpochDay\":" + lastDay),
+                "\"maxEpochDaySeen\":\\d+", "\"maxEpochDaySeen\":" + lastDay);
+    }
+
+    /** A regular the player has dealt with before, haggling: their first line is about that deal (F3 AC2). */
+    public static byte[] regularReturns() {
+        for (long seed = 1; seed <= 40; seed++) {
+            Saves saves = new Saves();
+            Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, saves.sink, seed, 1);
+            for (int step = 0; step < 400; step++) {
+                HaggleView view = game.haggling() ? game.haggle().current().haggle() : null;
+                if (view != null && view.rememberedItemLineId() != null) {
+                    return saves.last;
+                }
+                onward(game);
+            }
+        }
+        throw new AssertionError("no regular came back in 40 games");
+    }
+
+    /** Every place and card where a line of the voices shows, each a save that opens on it or one tap from it. */
+    public static List<byte[]> withLines(File dir) {
+        return Arrays.asList(firstHaggle(), dealResult(), lesson(), stall(), haggle(), regularReturns(), peek(),
+                bidding(), lostLot(), wonLot(), halfRevealed(), sort(), kanakku(), kanakkuWithALesson(), barFull(),
+                tierUp(dir), broke(dir), loanPaidBack(dir), secondMorning(), afterDaysAway());
+    }
+
+    /** One step of a plain game: every price it can pay or take is taken, and the next customer or day comes. */
+    private static void onward(Game game) {
+        if (game.haggling()) {
+            HaggleView view = game.haggle().current().haggle();
+            if (view == null) {
+                game.haggle().continueToNext(game.turn());
+            } else if (!view.acceptAvailable() || !game.haggle().accept(game.turn()).isOk()) {
+                game.haggle().walkAway(game.turn());
+            }
+        } else if (game.kanakkuOpen()) {
+            game.day().close(game.turn());
+        } else if (game.stall().current().evening()) {
+            game.stall().startNextDay(game.turn());
+        } else if (game.stall().current().morning()) {
+            game.stall().openStall(game.turn());
+        } else {
+            game.stall().serve(game.turn(), game.stall().current().waiting().get(0).visitId());
+        }
+    }
+
+    /** The save with one thing in its JSON changed. */
+    private static byte[] edited(byte[] save, String regex, String with) {
+        String document = new String(save, StandardCharsets.UTF_8);
+        String json = document.substring(document.indexOf('\n') + 1);
+        String changed = json.replaceFirst(regex, with);
+        if (changed.equals(json)) {
+            throw new AssertionError("nothing in the save matches " + regex);
+        }
+        return Evenings.withHeader(changed);
+    }
+
     /** The same game, written by a later version of the app (F15 AC7). */
     public static byte[] fromANewerApp() {
-        String document = new String(stall(), StandardCharsets.UTF_8);
-        String json = document.substring(document.indexOf('\n') + 1);
-        return Evenings.withHeader(json.replaceFirst("\"formatVersion\":1", "\"formatVersion\":2"));
+        return edited(stall(), "\"formatVersion\":1", "\"formatVersion\":2");
     }
 
     private static byte[] from(Consumer<Game> played) {

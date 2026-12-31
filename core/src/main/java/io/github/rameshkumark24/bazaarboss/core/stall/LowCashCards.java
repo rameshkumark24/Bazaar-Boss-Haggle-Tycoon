@@ -21,7 +21,7 @@ final class LowCashCards {
     private LowCashCards() {
     }
 
-    /** "Low on cash": Periyappa's loan, scrap, or a cheap-seller day (AC1). */
+    /** "Low on cash": a kind word from Periyappa, then their loan, scrap, or a cheap-seller day (AC1). */
     static ModalCard ways(Styles styles, LowCashView low, StallCardFlow cards) {
         Table rows = new Table();
         rows.add(loan(styles, low, cards)).growX().row();
@@ -35,7 +35,8 @@ final class LowCashCards {
         rows.add(low.canSendSellers() ? sellers : sellers.resting()).growX().row();
         CardList list = new CardList(styles, rows);
         return new ModalCard(styles, Strings.text(UiLine.LOW_CASH))
-                .line(Strings.text(UiLine.LOW_CASH_BODY), Type.BODY, Palette.TEXT)
+                .voiced(UiLine.PERIYAPPA_LOW_CASH,
+                        Strings.said(UiLine.PERIYAPPA, Strings.text(UiLine.PERIYAPPA_LOW_CASH)), Palette.TEXT)
                 .content(list)
                 .action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.CLOSE))
                         .onTap(cards::close))

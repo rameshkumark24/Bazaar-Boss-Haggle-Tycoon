@@ -86,6 +86,11 @@ final class IdRules {
             }
             for (RivalDef rival : pack.rivals()) {
                 wanted.put(rival.nameLineId(), "rivals.json, rival " + rival.id());
+                for (List<String> set : rival.lineSets().values()) {
+                    for (String lineId : set) {
+                        wanted.put(lineId, "rivals.json, rival " + rival.id());
+                    }
+                }
             }
             for (TeaserDef teaser : pack.teasers()) {
                 wanted.put(teaser.lineId(), "teasers.json, teaser " + teaser.id());

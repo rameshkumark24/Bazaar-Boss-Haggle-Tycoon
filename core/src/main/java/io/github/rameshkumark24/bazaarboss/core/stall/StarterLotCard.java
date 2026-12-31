@@ -34,7 +34,7 @@ final class StarterLotCard {
         take.setName(ModalCard.ACTION);
         take.setDisabled(!canTake(lot));
         return new ModalCard(styles, Strings.text(UiLine.WELCOME_BACK_TITLE))
-                .line(Strings.text(UiLine.STARTER_LOT_BODY), Type.BODY, Palette.TEXT)
+                .voiced(UiLine.STARTER_LOT_BODY, Strings.text(UiLine.STARTER_LOT_BODY), Palette.TEXT)
                 .content(list)
                 .line(Strings.price(UiLine.STARTER_LOT_PRICE, lot.price()), Type.BODY, Palette.TEXT)
                 .action(GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.NOT_NOW))

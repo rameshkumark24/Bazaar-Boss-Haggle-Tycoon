@@ -87,6 +87,16 @@ class ReportThisLineTest {
         }
     }
 
+    /** A rival's words stand after their name, which isn't part of the line (Phase 27). */
+    @Test
+    void whatARivalSays_isReportedWithoutTheirName() {
+        on(Saves.lostLot());
+        Map.Entry<String, String> said = line("dealer_won_");
+        String words = said.getValue().substring(said.getValue().indexOf('“') + 1, said.getValue().length() - 1);
+        assertTrue(app.longPress(said.getValue()));
+        assertTrue(app.cardWords().contains("Line: " + said.getKey() + " \"" + words + "\""), app.cardWords().toString());
+    }
+
     /** The picker's tile is one big tap: holding it reports its sample, and starts no game. */
     @Test
     void aVoicesSample_reportsIt_andPicksNoVoice() {
@@ -114,12 +124,11 @@ class ReportThisLineTest {
         Map<String, String> tanglish = Content.table(Voice.TANGLISH);
         List<Pattern> voiced = new ArrayList<>();
         for (String words : tanglish.values()) {
-            voiced.add(Pattern.compile("“?" + Pattern.quote(words).replaceAll("\\{[a-z]+}", "\\\\E.+\\\\Q") + "”?"));
+            voiced.add(Pattern.compile("(.+: )?“?" + Pattern.quote(words).replaceAll("\\{[a-z]+}", "\\\\E.+\\\\Q")
+                    + "”?"));
         }
         TreeSet<String> families = new TreeSet<>();
-        for (byte[] save : new byte[][] {Saves.firstHaggle(), Saves.dealResult(), Saves.lesson(), Saves.stall(),
-                Saves.haggle(), Saves.peek(), Saves.bidding(), Saves.lostLot(), Saves.wonLot(), Saves.halfRevealed(),
-                Saves.sort(), Saves.kanakku(), Saves.barFull(), Saves.tierUp(other), Saves.secondMorning()}) {
+        for (byte[] save : Saves.withLines(other)) {
             on(save);
             check(voiced, families);
             if (app.top() == Kind.HAGGLE && !app.cardUp()) {
@@ -129,9 +138,15 @@ class ReportThisLineTest {
                 app.size(411, 850);
                 check(voiced, families);
             }
+            if (!app.cardUp() && app.words().contains(Strings.text(UiLine.PERIYAPPA_CAN_HELP))) {
+                app.tap(Strings.text(UiLine.PERIYAPPA_CAN_HELP));
+                app.size(411, 850);
+                check(voiced, families);
+            }
         }
-        assertTrue(families.containsAll(Arrays.asList("farewell", "hint", "lesson", "mood", "reason", "reputation",
-                "special", "teaser", "verdict")), "what this walk has seen: " + families);
+        assertTrue(families.containsAll(Arrays.asList("dealer", "evening", "farewell", "hint", "lesson", "mood",
+                "periyappa", "reason", "reputation", "special", "teaser", "verdict", "welcome")),
+                "what this walk has seen: " + families);
     }
 
     private void check(List<Pattern> voiced, TreeSet<String> families) {

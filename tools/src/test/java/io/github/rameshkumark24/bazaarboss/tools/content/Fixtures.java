@@ -30,6 +30,7 @@ final class Fixtures {
             + " \"callBackConcedeBp\": 5000, \"pleasedFromMood\": 40,"
             + " \"hopefulFromMood\": 10, \"firmFromMood\": -15, \"annoyedFromMood\": -45}, \"lineSets\": {"
             + "\"reason_opening\": [\"reason_words\"], \"reason_holds\": [\"reason_words\"],"
+            + " \"reason_regular_sold\": [\"reason_words\"],"
             + " \"reason_counter_warm\": [\"reason_words\"], \"reason_counter_firm\": [\"reason_words\"],"
             + " \"reason_counter_sore\": [\"reason_words\"], \"reason_last_price\": [\"reason_words\"],"
             + " \"reason_call_back\": [\"reason_words\"], \"lesson_insulted\": [\"lesson_words\"],"
@@ -49,9 +50,13 @@ final class Fixtures {
             + " \"customerTypeId\": \"seller\", \"wantsCategoryId\": null, \"bringsItemId\": \"lamp\"}]}";
     static final String RIVALS = "{\"rivals\": [{\"id\": \"murugan\", \"nameLineId\": \"rival_murugan\","
             + " \"gender\": \"m\", \"budgetMin\": 1500, \"budgetMax\": 3500, \"riskBp\": 9000,"
-            + " \"favouriteCategoryIds\": [\"brass\"]}, {\"id\": \"selvi\", \"nameLineId\": \"rival_selvi\","
+            + " \"favouriteCategoryIds\": [\"brass\"], \"lineSets\": {\"dealer_bid\": [\"dealer_bid_words\"],"
+            + " \"dealer_out\": [\"dealer_words\"], \"dealer_won\": [\"dealer_words\"], \"dealer_lost\":"
+            + " [\"dealer_words\"]}}, {\"id\": \"selvi\", \"nameLineId\": \"rival_selvi\","
             + " \"gender\": \"f\", \"budgetMin\": 1200, \"budgetMax\": 3000, \"riskBp\": 10500,"
-            + " \"favouriteCategoryIds\": []}]}";
+            + " \"favouriteCategoryIds\": [], \"lineSets\": {\"dealer_bid\": [\"dealer_bid_words\"],"
+            + " \"dealer_out\": [\"dealer_words\"], \"dealer_won\": [\"dealer_words\"], \"dealer_lost\":"
+            + " [\"dealer_words\"]}}]}";
     static final String MARKET = "{\"contentVersion\": 1, \"bazaarSteps\": [[0, 1]]}";
     static final String TUNING = "{\"tuning\": {\"startingCash\": 2500, \"conditionBp\": [6000, 7000, 8000, 9000,"
             + " 10000], \"scrapMarginBp\": 2000, \"bohniBp\": 500, \"walkAwaySpreadBp\": 1000, \"rarityWeights\":"
@@ -88,6 +93,8 @@ final class Fixtures {
         "clue_stamp_fake,A blurred stamp.,,,64,Inspect: fake marks",
         "rival_murugan,Murugan,,,16,A rival's name",
         "rival_selvi,Selvi,,,16,A rival's name",
+        "dealer_bid_words,{price}!,{price}!,{price}!,60,Spoken: a rival bids",
+        "dealer_words,Well!,Sari!,Achha!,60,Spoken: everything else a rival says",
         "teaser_brings_lamp,Tomorrow: a lamp.,Naalaikku: oru lamp.,Kal: ek lamp.,80,Tomorrow's teaser",
         "customer_regular_seller,Regular seller,,,24,A regular's name",
         "special_brass_lot,A brass lot.,Oru brass lot.,Ek peetal ka lot.,80,Today's special",

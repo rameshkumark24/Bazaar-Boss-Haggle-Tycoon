@@ -230,17 +230,23 @@ public final class ContentPackReader {
             params.put(param.name(), JsonFields.checkedInt(param.asLong(),
                     "personality " + personality.string("id") + "'s " + param.name()));
         }
+        String who = "personality " + personality.string("id");
+        SortedMap<String, List<String>> lineSets = lineSets(personality, who);
+        return withWhere(who, () -> new PersonalityDef(personality.string("id"),
+                personality.intValue("patienceStart"), params, lineSets));
+    }
+
+    /** What a personality or a rival says: for each moment, its line IDs in the order they're used. */
+    private static SortedMap<String, List<String>> lineSets(JsonFields of, String who) throws SaveFormatException {
         SortedMap<String, List<String>> lineSets = new TreeMap<>();
-        for (JsonValue set = personality.object("lineSets").child(); set != null; set = set.next()) {
-            String where = "personality " + personality.string("id") + "'s " + set.name() + " lines";
+        for (JsonValue set = of.object("lineSets").child(); set != null; set = set.next()) {
+            String where = who + "'s " + set.name() + " lines";
             if (!set.isArray()) {
                 throw new SaveFormatException(where + " aren't a list");
             }
             lineSets.put(set.name(), JsonFields.strings(set, where));
         }
-        return withWhere("personality " + personality.string("id"),
-                () -> new PersonalityDef(personality.string("id"), personality.intValue("patienceStart"), params,
-                        lineSets));
+        return lineSets;
     }
 
     private static CustomerTypeDef customerType(JsonValue value) throws SaveFormatException {
@@ -285,7 +291,7 @@ public final class ContentPackReader {
 
     private static RivalDef rival(JsonValue value) throws SaveFormatException {
         JsonFields rival = JsonFields.of(value, "a rival", "id", "nameLineId", "gender", "budgetMin", "budgetMax",
-                "riskBp", "favouriteCategoryIds");
+                "riskBp", "favouriteCategoryIds", "lineSets");
         Gender gender = Gender.fromId(rival.string("gender"));
         if (gender == null) {
             throw new SaveFormatException(rival.where("gender") + " is \"" + rival.string("gender") + "\", not m or f");
@@ -297,9 +303,11 @@ public final class ContentPackReader {
             }
             favourites.add(id.asString());
         }
-        return withWhere("rival " + rival.string("id"), () -> new RivalDef(rival.string("id"),
-                rival.string("nameLineId"), gender, rival.longValue("budgetMin"), rival.longValue("budgetMax"),
-                rival.intValue("riskBp"), favourites));
+        String who = "rival " + rival.string("id");
+        SortedMap<String, List<String>> lineSets = lineSets(rival, who);
+        return withWhere(who, () -> new RivalDef(rival.string("id"), rival.string("nameLineId"), gender,
+                rival.longValue("budgetMin"), rival.longValue("budgetMax"), rival.intValue("riskBp"), favourites,
+                lineSets));
     }
 
     private static BazaarSteps steps(JsonValue list) throws SaveFormatException {

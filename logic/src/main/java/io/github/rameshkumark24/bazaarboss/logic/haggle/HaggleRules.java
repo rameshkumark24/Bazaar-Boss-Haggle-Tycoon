@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
@@ -199,15 +200,18 @@ public final class HaggleRules {
      * Why the game can't play a personality, or nothing, for the content validator (TRD §4.11): no rules for its
      * id, or a number its rules read that's missing or out of their range; then its lines: a moment it can reach
      * with none (Phase 26). Content that passes never trips a rule's own check the first time a customer is served.
+     *
+     * @param pack whose regulars may have this personality: they greet the player in its words (Phase 27)
      */
-    public static List<String> contentProblems(PersonalityDef def) {
+    public static List<String> contentProblems(PersonalityDef def, ContentPack pack) {
         List<String> problems = Personalities.problems(def);
-        return problems.isEmpty() ? Dialogue.problems(def, Personalities.of(def)) : problems;
+        return problems.isEmpty() ? Dialogue.problems(def, Personalities.of(def), pack) : problems;
     }
 
     /**
      * Why customers of this type can't be served: their personality doesn't trade the way they do. Nothing if
-     * they can, or if the personality itself has problems ({@link #contentProblems(PersonalityDef)} says those).
+     * they can, or if the personality itself has problems ({@link #contentProblems(PersonalityDef, ContentPack)} says
+     * those).
      */
     public static List<String> contentProblems(CustomerTypeDef type, PersonalityDef def) {
         if (!Personalities.problems(def).isEmpty()) {
