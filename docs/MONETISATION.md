@@ -15,7 +15,7 @@ How the game makes money, what that costs, and what must be true before anyone i
 **Why:**
 1. **Purchases earn about 4× what ads earn per install:** ₹0.77 against ₹0.20 in the likely case (verdict §4).
 2. **Purchase money reaches your bank; ad money mostly doesn't.** Google Play pays out monthly once you're owed ₹100 (SEEN M5). AdMob holds everything until $100, about ₹9,293 (the verdict's B15). In the likely case ads earn ₹81 a month, so the first ad payout is about **115 months** away (verdict §4).
-3. **Ads cost the most for the least.** They need the age screen, the consent flow, privacy policy v2, the Data safety change and a privacy lawyer by 13 May 2027 (ADV-1). They end "collects nothing", which the competitors can't say, all for ₹81 a month in the likely case.
+3. **Ads cost the most for the least.** They need the age screen, the consent flow, a new version of the privacy policy, the Data safety change and a privacy lawyer by 13 May 2027 (ADV-1). They end "collects nothing", which the competitors can't say, all for ₹81 a month in the likely case.
 
 **What it asks of you:** one paid answer from a CA before the first sale (ADV-2), and a lawyer's answer on seller status (ADV-3). That breaks your rule "a CA only once the game has made money". **Under that rule, the likely case never sells anything:** purchases wait for an ad payout that's about ten years away. **Decided 2026-11-25: yes** (PRD Q19).
 
@@ -96,7 +96,7 @@ The income figures are the verdict's (§4), for 402 installs a month (likely) an
 - **A month:** ₹81 likely, earned but not paid out for about 115 months. ₹4,654 best, paid from about July 2027, then purchases, making ₹13,700 by November (verdict §4).
 - **Before the first rupee:**
   - ADV-1, a privacy lawyer, by 13 May 2027 (CR26): ₹199–₹10,000 [A] (M10)
-  - 3 build slices: the age screen, consent, Ads & privacy, Your data, privacy policy v2, the Tamil and Hindi notice pages, app-ads.txt, the Data safety change
+  - 3 build slices: the age screen, consent, Ads & privacy, Your data, a new version of the privacy policy, the Tamil and Hindi notice pages, app-ads.txt, the Data safety change
   - the risk of an AdMob suspension (R11)
 - **Pays back the advice:** never, at likely reach.
 - **Keeps the promise:** "no forced ads" holds, but "collects nothing" ends. Ads are the competitors' top complaint (36 of 99 reviewers, COMPETITORS §3).

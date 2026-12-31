@@ -583,14 +583,16 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 **Does:** Deletes everything the game keeps on this phone:
 - the save
 - both backups
+- the crash notes, and any shared deal card still waiting in the cache (*Phase 25*)
 - settings
 - the age and consent records, once ads exist
 
-The next launch is a first launch.
+The voice picker opens at once, with no restart, as on a first launch (*Phase 25*).
 
 **Acceptance**
 1. Given I tap Start over, then the game asks twice, and says it can't be undone [A — two steps].
 2. Given I confirm, then the next launch shows the voice picker and nothing of the old game remains. Android's App info shows the game's data back at its fresh-install size.
+   - *Accepted by the owner (2026-12-30, Phase 25):* 86 kB of user data against a fresh install's 66 kB. The difference is two empty files, with nothing of the player's in them.
 
 **When it fails:** if the player reinstalls before Android's next backup runs, the old progress can come back from Google Drive. That timing is Android's schedule, not the game's.
 
@@ -713,7 +715,7 @@ The next launch is a first launch.
 | What | Why it waits | What brings it in |
 |---|---|---|
 | Rewarded ads, opt-in only:<br>• an extra 10-second peek<br>• reopening a haggle after a walk-away, once per customer<br><br>At most 12 a day. A reward only for a completed ad. The game saves before every ad | v1 must first prove that players come back, and below about 3,000 installs a month ads earn too little to pay out (MONETISATION.md) | Installs past about 3,000 a month, after G3 (Q19) |
-| Ad compliance, all in the same release as the ads SDK:<br>• the age screen and ads consent<br>• Settings → Ads & privacy, and Settings → Your data<br>• Periyappa's tip for players under 18 or of unknown age<br>• privacy policy v2, the Tamil and Hindi notice pages, app-ads.txt<br>• the Data safety update | Needed only once there are ads | Milestone 4 |
+| Ad compliance, all in the same release as the ads SDK:<br>• the age screen and ads consent<br>• Settings → Ads & privacy, and Settings → Your data<br>• Periyappa's tip for players under 18 or of unknown age<br>• the privacy policy's ads version, the Tamil and Hindi notice pages, app-ads.txt<br>• the Data safety update | Needed only once there are ads | Milestone 4 |
 | The ad offers screen, with a "no ad right now" state | Same | Milestone 4 |
 
 **Waits for G3 — the depth, once free channels prove they bring players**
@@ -1234,7 +1236,7 @@ These are product requirements. The legal reasoning and sources are in RESEARCH.
   *(L-6, H1-7)*
 - **CR24 · Test ads in every build that isn't a release build.** The real ad unit IDs are never in git, and testers are told in writing never to tap real ads. *(L-6, H4-4)*
 - **CR25 · Disclosures, in the same release:**
-  - privacy policy v2: Google Mobile Ads data, Google as a recipient, the age screen, consent and withdrawal, DPDP rights with a 90-day reply, a contact person
+  - the privacy policy's next version (*it said v2: that number goes to the one that names crash notes, Phase 30; doc check 12*): Google Mobile Ads data, Google as a recipient, the age screen, consent and withdrawal, DPDP rights with a 90-day reply, a contact person
   - the Data safety form declares the Google Mobile Ads row
   - the advertising-ID declaration becomes "Yes"
   - app-ads.txt on GitHub Pages, with the developer website named in the listing
@@ -1290,7 +1292,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Crash notes: the last three, each with the time, the app's, the save's and Android's version numbers, and the error's stack trace. No IDs, and no phone model (*Phase 25*) | Let a player who writes to us send what went wrong (F19) | The phone only; Android never backs them up. One leaves only inside a report the player sends, once they've ticked it | Nobody | Until three newer ones, Start over or uninstall | Contract | No: on the phone |
 | Settings: voice, and whether one was ever chosen; sound, vibration, text size (*Phase 22*) | Play and resume | The phone | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet. The image waits in the app's cache, and goes at the first launch more than an hour later (*Phase 21*) | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
-| Report or support email: the sender's address, the message, and anything they chose to include (versions, crash note) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
+| Report or support email: the sender's address and what they write; the reason they picked; the app's, the save's and Android's versions; the line, if they reported one; what the load found wrong, if they lost progress; and a crash note, only if they ticked it. They read all of it before it goes (*Phase 25; spelled out by doc check 12*) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
 | Closed testers' email addresses | Run the closed test | Play Console's tester list | Google | Removed after the production launch | They agreed to test | — |
 | Crash and freeze reports | Fix crashes | Play Console (Android vitals) | Google, which collects them through Android from players who allow usage & diagnostics | Google's retention | Google's own collection | No. *Confirmed 2026-12-10 (Q16):* Google's guidance defines collecting as transmitting data off the device from the app, and the game has no internet permission, so it transmits nothing. The form was submitted as "No data collected or shared" |
 | **Ads (Milestone 4)** | | | | | | |
@@ -1304,7 +1306,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 **What the forms say, from this table**
 - **Privacy policy v1** (before the closed test): the waitlist rows and the v1 rows, as listed in CR15.
 - **Data safety, v1:** "No data collected or shared". The ad-ID declaration says "No".
-- **At ads:** privacy policy v2 adds the ads rows. Data safety declares the Google Mobile Ads row, and the ad-ID declaration becomes "Yes" — in the same release as the SDK.
+- **At ads:** a new version of the privacy policy adds the ads rows. Data safety declares the Google Mobile Ads row, and the ad-ID declaration becomes "Yes" — in the same release as the SDK.
 
 **Never collected** (cut in Hardening H3; adding any of these means redoing this table first):
 - names, phone numbers or cities
@@ -1596,3 +1598,4 @@ How each part is measured:
 | 2026-12-30 | Phase 25's plan, approved by the owner. **The data table** gains a row: the last three crash notes, kept on the phone, never backed up, with no IDs (F19). Its settings row now spells out what "Same" said, which had come to point at the launch markers. **F19:** the game's email address always shows beside the report, not only with no email app, because Gmail with no account signed in loses the report and the game isn't told; the player's own line comes last in the message. Still "No data collected": nothing leaves the phone but a report the player sends. The privacy policy names crash notes from its next version, before the next upload to Play (BUILD-PLAN Phase 30) |
 | 2026-12-30 | Phase 26, as built. **F3:** each personality has its own lines in all three voices, and says a last word on the deal result and on the Lesson. No rule and no price changes. |
 | 2026-12-31 | Phase 27, as built. **F5:** the two rival dealers speak as they bid, stop, win or lose, and never about the lot, their money or their plans. **F3:** each regular greets the player in their personality's words. **F11:** Periyappa has a line on the low-cash card and one when the loan is paid back. **F6, F13:** the welcome-back lot's line is in all three voices. No rule, no price and no saved field changes. |
+| 2026-12-31 | Doc check 12 (after Phases 24 to 28). No product change; the text now says what's built. **F17:** Start over also deletes the crash notes and any shared card still waiting, and opens the voice picker at once; the 86 kB the owner accepted stands beside its criterion. **The data table:** the report email's row names everything a report can hold. **The privacy policy:** v2 is the version that names crash notes (Phase 30); the ads' version, called v2 until now, takes the next free number (CR25). No new library, permission or web view |
