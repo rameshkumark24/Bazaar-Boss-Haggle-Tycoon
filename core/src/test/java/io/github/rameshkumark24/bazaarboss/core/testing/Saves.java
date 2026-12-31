@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.testing;
 
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionCommands;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
@@ -7,7 +8,9 @@ import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -16,6 +19,11 @@ import java.util.function.Consumer;
  * document, as it reaches the disk.
  */
 public final class Saves {
+
+    /** Every first-time hint, as a save lists the ones dismissed. */
+    public static final List<String> HINTS = Collections.unmodifiableList(Arrays.asList(LineId.HINT_AUCTION,
+            LineId.HINT_BUYING, LineId.HINT_GOAL, LineId.HINT_INSPECT, LineId.HINT_NO_DEAL, LineId.HINT_PATIENCE,
+            LineId.HINT_SELLING, LineId.HINT_STALL));
 
     private byte[] last;
     private final SaveSink sink = (seq, document) -> last = document;
@@ -192,6 +200,61 @@ public final class Saves {
         return Arrays.asList(firstHaggle(), dealResult(), lesson(), stall(), haggle(), regularReturns(), peek(),
                 bidding(), lostLot(), wonLot(), halfRevealed(), sort(), kanakku(), kanakkuWithALesson(), barFull(),
                 tierUp(dir), broke(dir), loanPaidBack(dir), secondMorning(), afterDaysAway());
+    }
+
+    /**
+     * Where this first-time hint shows, the player having dismissed every other one (F1).
+     *
+     * @param hintId such as {@link LineId#HINT_BUYING}
+     */
+    public static byte[] onlyHint(String hintId) {
+        List<String> seen = new ArrayList<>(HINTS);
+        if (!seen.remove(hintId)) {
+            throw new AssertionError("not a hint: " + hintId);
+        }
+        return edited(whereItShows(hintId), "\"hintsSeen\":\\[.*?\\]",
+                "\"hintsSeen\":[\"" + String.join("\",\"", seen) + "\"]");
+    }
+
+    private static byte[] whereItShows(String hintId) {
+        switch (hintId) {
+            case LineId.HINT_SELLING:
+                return buyerHaggling();
+            case LineId.HINT_GOAL:
+                return dealResult();
+            case LineId.HINT_STALL:
+                return stall();
+            case LineId.HINT_NO_DEAL:
+                return stallWithoutADeal();
+            case LineId.HINT_AUCTION:
+                return secondMorning();
+            default:
+                return haggle();
+        }
+    }
+
+    /** Two sellers walked away from, and nothing bought: the stall opens with its own hint (EF-1). */
+    private static byte[] stallWithoutADeal() {
+        return from(game -> {
+            while (game.haggling()) {
+                walkAway(game);
+                game.haggle().continueToNext(game.turn());
+            }
+        });
+    }
+
+    /** A buyer haggling: the player sells. */
+    private static byte[] buyerHaggling() {
+        Saves saves = new Saves();
+        Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, saves.sink, 42L, 1);
+        for (int step = 0; step < 400; step++) {
+            HaggleView view = game.haggling() ? game.haggle().current().haggle() : null;
+            if (view != null && !view.buying()) {
+                return saves.last;
+            }
+            onward(game);
+        }
+        throw new AssertionError("nobody came to buy");
     }
 
     /** One step of a plain game: every price it can pay or take is taken, and the next customer or day comes. */

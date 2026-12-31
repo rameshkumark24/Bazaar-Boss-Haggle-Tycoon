@@ -91,6 +91,12 @@ public final class FakeGl implements AutoCloseable {
         return new Styles(new Fonts(new FileHandle(folder)), 1, TextSize.forFontScale(1), motion);
     }
 
+    /** Styles in the game's own baked faces, at this text size: a layout breaks its lines where a phone's does. */
+    public static Styles realStyles(TextSize size) {
+        File faces = new File(System.getProperty("repo.root"), "assets/fonts");
+        return new Styles(new Fonts(new FileHandle(faces)), 1, size, new Motion(() -> 1));
+    }
+
     private static String glyph(char c) {
         return "char id=" + (int) c + " x=0 y=0 width=8 height=8 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15\n";
     }

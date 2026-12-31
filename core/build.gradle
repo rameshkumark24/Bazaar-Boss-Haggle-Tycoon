@@ -23,6 +23,9 @@ tasks.named('test') {
     // The tests play with the real content: the pack from content/*.json, and the lines tools:buildContent
     // writes to assets/strings (core.testing.Content).
     dependsOn ':tools:buildContent'
+    // And measure the voices' words in the real faces, laid out by the real screens (VoicedWordsFitTest; Phase 27).
+    dependsOn ':tools:bakeFonts'
+    inputs.dir(rootProject.file('assets/fonts')).withPropertyName('fonts').withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty 'repo.root', rootProject.projectDir.absolutePath
     inputs.dir(rootProject.file('content')).withPropertyName('content').withPathSensitivity(PathSensitivity.RELATIVE)
     // logic's golden replays, which ReplayThroughTheWriterTest plays through the real writer and files.
