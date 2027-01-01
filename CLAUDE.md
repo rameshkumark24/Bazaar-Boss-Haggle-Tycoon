@@ -15,6 +15,7 @@ An offline, single-player Android haggling game, built with libGDX in Java.
   - take the lowest-numbered phase that isn't DONE and whose DEPENDS ON are all DONE
   - follow its contract: plan mode first where it says so; PROGRESS updated during the phase; every DONE WHEN check shown with its evidence
   - update CURRENT STATE at the end, then stop and report
+- **[docs/SECURITY.md](docs/SECURITY.md)** — the threat model, and every audit finding with its status. `/audit` adds to it. The repository is public: say what was wrong and how it's closed, not how to repeat it.
 - **[docs/MONETISATION.md](docs/MONETISATION.md)** — how the game makes money: cosmetic purchases right after G3, ads only past ~3,000 installs a month. Read it before the purchase or ad slices.
 - `docs/IDEA.md`, `docs/RESEARCH.md` and `docs/COMPETITORS.md` are the background they were built from.
 
