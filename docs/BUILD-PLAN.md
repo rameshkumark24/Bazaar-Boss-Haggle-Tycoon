@@ -3608,6 +3608,26 @@ PROGRESS:
   - **The save is byte-identical** (SHA-256 `42935542…88bf`) on N, after the update, and with N+1 open before its first move. The next move was written by versionCode 3.
   - **That save is now `saves/v1.json`,** checked value by value, and loaded and played on by "release 3" in `SaveCodecTest`. The save it replaces had been edited by hand, and three other tests change one thing in it, so it moved to `states/result-showing.json`, outside the folder the guard freezes.
   - **The guard, on the real command:** in the clone, with `formatVersion` lowered, `check :android:bundleRelease` stops: "ReleaseGuard: formatVersion is 0, below v0.1.0-2's 1 … Fix forward: never ship a lower number (OP-1)." On this branch the same command passes.
+- **Item 5, the policy's v2 and the waitlist page's lines.** `site/bazaar-boss/privacy/v2/index.html` is a draft: it says "Draft, not in effect yet" where 30a puts the date, and `privacy/` is still v1. Nothing is published (`shots/p30-policy-v2.png`).
+  - **Each part, and the row of PRD §8.5 it comes from:**
+
+    | The policy's part | §8.5 |
+    |---|---|
+    | The short summary | "SDKs in the app": v1's 28 libraries send nothing. CR15 |
+    | What the game keeps | Game progress; Settings; Launch markers; Crash notes |
+    | Crash notes | Crash notes |
+    | How to delete it | "How long" of those rows and of the deal card's. What stays after Start over: TRD §4.7's row |
+    | Android's backup | Game progress and Settings, "Who else receives it" |
+    | When you share | Deal card image; Share my stats text |
+    | When you email us | Report or support email |
+    | Crash reports from Google | Crash and freeze reports |
+    | Testers | Closed testers' email addresses |
+    | The waitlist on our website | Email address; Preferred voice; the 18-or-older tick; Visitors' IP address |
+    | Your requests | Requests log, and the 7 days of the Email address row |
+    | Children; Changes; Contact; who the developer is | CR15 and CR12: not data |
+  - **New in v2 beyond crash notes:** what a report holds, Start over, the picture waiting to be shared, and the log of requests, which v1 left out.
+  - **The table was made exact first** (change log, 2027-01-01): a backup already made outlives Start over and an uninstall, one launch marker goes with Start over, and so does the picture waiting to be shared. The game itself is unchanged.
+  - **The waitlist page:** its Tanglish and Hinglish lines are the spoken mix, in the game's own spellings, and all three voices say "boss", not "sir" (`shots/p30-waitlist-lines.png`, 15 moments at 360 px).
 
 ## Phase 30a — The store listing and the closed-track release
 
