@@ -54,7 +54,7 @@ It ends with `BUILD SUCCESSFUL`. After that, every build works offline with `--o
 ./gradlew :android:installDebug
 ```
 
-It ends with `Installed on 1 device.` Open **Bazaar Boss (dev)** from the phone's apps. It has its own name and its own save, so it sits beside the real game. Long-press the cash, top right, for the developer menu.
+This installs on every device that's connected, and ends with `Installed on 1 device.` for one. Open **Bazaar Boss (dev)** from the phone's apps. It has its own name and its own save, so it sits beside the real game. Long-press the cash, top right, for the developer menu.
 
 **On the computer,** in a phone-shaped window, for development only:
 
@@ -128,7 +128,7 @@ The full list, with the reason for each, is KNOWN ISSUES in [docs/BUILD-PLAN.md]
 
 - **No real player has finished it yet.** The time to the shop, about 37 minutes, is the simulator's guess (K46).
 - **Slow phones:** it runs at about 60 frames a second on a phone with 7.6 GB of memory, and 30 on an emulator with 2 GB. No phone with a slow chip has run it (K48).
-- **Selling:** the haggle doesn't show what you paid, and the slider can start below it (K54).
+- **The suggested offer can be a loss:** the slider may start above the market price when you buy, or below what you paid when you sell (K54).
 - **Screen readers:** TalkBack can't read the game. It says so once.
 - **Largest text on the smallest phones:** a first-time hint or a storage warning can cover part of a haggle until it's closed (K38, K50).
 - **Android 7.0:** the privacy and terms pages may not open in an old browser (K45), and the small-window card can stay faint in split screen (K44).

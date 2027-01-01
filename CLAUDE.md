@@ -4,13 +4,14 @@ An offline, single-player Android haggling game, built with libGDX in Java.
 
 ## Read first
 
+- **[README.md](README.md)** — for anyone new: what to install, set-up, run, test, a release, and the folders. **[CHANGELOG.md](CHANGELOG.md)** — what each release contains: add to it with every change a player would notice.
 - **[docs/PRD.md](docs/PRD.md)** — the product, and the source of truth. Change the product there first.
 - **[docs/TRD.md](docs/TRD.md)** — how it's built: the stack, the data model, the decision log.
 - **[docs/APP-FLOW.md](docs/APP-FLOW.md)** — how the screens connect: navigation, back, launch routing, and one row per screen.
 - **[docs/DESIGN.md](docs/DESIGN.md)** — how it looks, moves and speaks: the scales, the colour roles, the components, the copy rules, and the §10 visual checklist.
 - **[docs/EDGE-CASES.md](docs/EDGE-CASES.md)** — what can go wrong, ranked, with the slice each case belongs to (§1.1) and verified ways to reproduce it (§7). Before building a slice, handle its cases.
 - **[docs/LLD.md](docs/LLD.md)** — the low-level design: the feature packages and the dependency rule (§1–§2), where every PRD §7 rule lives (§2.4), the interfaces, errors, hot paths, and what tests each slice owes (§7.5). New code follows it; a change to it is a decision.
-- **[docs/BUILD-PLAN.md](docs/BUILD-PLAN.md)** — the 42 phases. **"Build the next phase"** means:
+- **[docs/BUILD-PLAN.md](docs/BUILD-PLAN.md)** — the phases: 42 numbered, and the lettered ones added since. **"Build the next phase"** means:
   - read its CURRENT STATE
   - take the lowest-numbered phase that isn't DONE and whose DEPENDS ON are all DONE
   - follow its contract: plan mode first where it says so; PROGRESS updated during the phase; every DONE WHEN check shown with its evidence
@@ -37,7 +38,9 @@ Every command below was run successfully on the owner's Windows 11 PC: on 2026-1
 
 **Setup, once per machine:**
 - JDK 17 or newer as `java` on PATH (here: Oracle JDK 17.0.11).
-- The Android SDK path in `local.properties` (not in git), e.g. `sdk.dir=C\:\\Users\\Asus\\AppData\\Local\\Android\\Sdk`.
+- The Android SDK path in `local.properties` (not in git). In Git Bash: `echo "sdk.dir=$(cygpath -m "$LOCALAPPDATA/Android/Sdk" | sed 's/:/\\:/')" > local.properties`.
+- Once per clone: `git config core.hooksPath .githooks`, so every push runs the full check first.
+- **The first build of a fresh clone must be online:** `./gradlew check :android:assembleDebug`. `check` alone doesn't download the game's native libraries, and then the push check, which is offline, fails (found 2027-01-02).
 
 ```bash
 SDK="$LOCALAPPDATA/Android/Sdk"          # the Android SDK on this PC

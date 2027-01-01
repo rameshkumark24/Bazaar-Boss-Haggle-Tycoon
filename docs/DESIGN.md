@@ -466,7 +466,7 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 | The app icon (*Phase 30*): a paper price tag with a dark ₹, under the stall's striped awning, on `surface`. No marigold: that's for actions (§2.3). The launch screen's background is `surface` too | Shapes in code: `docs/design/app_icon.py` draws it once, from `palette.json`, and writes the adaptive icon, its one-colour layer for themed icons, the PNGs for Android 7 and the 512 px store icon (`docs/design/app-icon-512.png`). Change the drawing there, never the files | Owner's own; the ₹ is Roboto's, SIL OFL 1.1 | — |
 | Website share image (`og.png`) | Rendered from `site/og-card.html`, made by the owner | Owner's own | — |
 | Website fonts | The phone's own UI font (no external loads, to keep the page's "loads nothing from other sites" promise) | — | — |
-| Website favicon | A brass coin (`scene-brass`) drawn as an inline SVG in `site/bazaar-boss/index.html`. Fixed in the source on 2026-11-26 (it was marigold, against §2.3 rule 1); the live page changes at its next publish (KNOWN ISSUES K4) | Owner's own | — |
+| Website favicon | A brass coin (`scene-brass`) drawn as an inline SVG in `site/bazaar-boss/index.html`. Fixed in the source on 2026-11-26 (it was marigold, against §2.3 rule 1), and live since 2027-01-01 (KNOWN ISSUES K4) | Owner's own | — |
 
 ---
 
