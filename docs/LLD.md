@@ -796,10 +796,10 @@ Maestro would script these taps; it waits for your yes (TRD §1.3).
 1. Raise `versionCode`. If the save format changed, capture `saves/v<n>.json` from a release build: the build fails without it.
 2. `./gradlew check :android:bundleRelease`. It needs the upload key, which is yours. It first adds any new ID to `content/ids-ever-shipped.txt`, and stops until you've committed that (*Phase 30*).
 3. Update from the last release on the emulator: play a day on it, install this build over it, and see the same day (SV-1).
-4. Tag the commit `v<versionName>-<versionCode>`, exactly: a tag that looks like a version but isn't in that form stops every later build. The next build is compared with it. Keep the build's `mapping.txt` with its number.
+4. Tag the commit `v<versionName>-<versionCode>`, exactly: a tag that looks like a version but isn't in that form stops every later build. The next build is compared with it. Keep the bundle and its `mapping.txt` in `releases/<versionName>-<versionCode>/`, which isn't in git: a crash note from that build can't be read without that file (*Phase 30a*).
 5. Install the **release** build on the emulator and run the screen sweep: R8 only acts on release builds (SV-1).
 6. Upload: internal, then closed, then production, staged.
-7. The release checklist (IDEA H4-17).
+7. The release checklist (IDEA H4-17): `docs/store/release-checklist.md` (*Phase 30a*).
 
 ---
 

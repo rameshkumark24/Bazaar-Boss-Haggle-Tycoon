@@ -175,27 +175,6 @@ def vector(paths, note):
             '    android:viewportWidth="108"\n    android:viewportHeight="108">\n' + body + '</vector>\n')
 
 
-used = sorted({BACKGROUND, *(s.role for s in DRAWING)})
-write(os.path.join(RES, 'values', 'icon_colors.xml'),
-      '<?xml version="1.0" encoding="utf-8"?>\n' + NOTE +
-      '<!-- palette.json\'s roles, for the icon and the launch screen; IconColoursTest holds them to it. -->\n<resources>\n' +
-      ''.join('    <color name="%s">%s</color>\n' % (r.replace('-', '_'), PALETTE[r]) for r in used) + '</resources>\n')
-write(os.path.join(RES, 'drawable', 'ic_launcher_foreground.xml'),
-      vector([(colour(s.role), None, s.path()) for s in DRAWING], ''))
-# One colour, which the launcher chooses: the red stripes stay, the paper ones are gaps, and the sign is cut out of the tag.
-cut = Shape(None, [moved(tag()), moved(hole())] + SIGN)
-write(os.path.join(RES, 'drawable', 'ic_launcher_monochrome.xml'),
-      vector([('#FFFFFFFF', None, s.path()) for s in DRAWING if s.role == RED] + [('#FFFFFFFF', 'evenOdd', cut.path())],
-             '<!-- A launcher with themed icons (Android 13 and newer) colours this itself, so its white is never seen. -->\n'))
-write(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml'),
-      '<?xml version="1.0" encoding="utf-8"?>\n' + NOTE +
-      '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-      '    <background android:drawable="%s" />\n'
-      '    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n'
-      '    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
-      '</adaptive-icon>\n' % colour(BACKGROUND))
-
-
 def picture(size, window=72.0):
     """The middle of the grid, size x size, drawn four times as large and brought down."""
     big, origin = size * 4, (GRID - window) / 2
@@ -217,13 +196,38 @@ def save(image, path):
     print(os.path.relpath(path, REPO).replace('\\', '/'))
 
 
-save(picture(512), os.path.join(REPO, 'docs', 'design', 'app-icon-512.png'))
-for density, px in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
-    # Android 7 shows the picture as it is: a rounded square, with the space around it that its neighbours have.
-    side = round(px * 42 / 48)
-    mask = Image.new('L', (side * 4, side * 4), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, side * 4 - 1, side * 4 - 1], radius=side * 4 * 0.2, fill=255)
-    icon = Image.new('RGBA', (px, px), (0, 0, 0, 0))
-    at = (px - side) // 2
-    icon.paste(picture(side), (at, at), mask.resize((side, side), Image.LANCZOS))
-    save(icon, os.path.join(RES, 'mipmap-' + density, 'ic_launcher.png'))
+def main():
+    used = sorted({BACKGROUND, *(s.role for s in DRAWING)})
+    write(os.path.join(RES, 'values', 'icon_colors.xml'),
+          '<?xml version="1.0" encoding="utf-8"?>\n' + NOTE +
+          '<!-- palette.json\'s roles, for the icon and the launch screen; IconColoursTest holds them to it. -->\n<resources>\n' +
+          ''.join('    <color name="%s">%s</color>\n' % (r.replace('-', '_'), PALETTE[r]) for r in used) + '</resources>\n')
+    write(os.path.join(RES, 'drawable', 'ic_launcher_foreground.xml'),
+          vector([(colour(s.role), None, s.path()) for s in DRAWING], ''))
+    # One colour, which the launcher chooses: the red stripes stay, the paper ones are gaps, and the sign is cut out of the tag.
+    cut = Shape(None, [moved(tag()), moved(hole())] + SIGN)
+    write(os.path.join(RES, 'drawable', 'ic_launcher_monochrome.xml'),
+          vector([('#FFFFFFFF', None, s.path()) for s in DRAWING if s.role == RED] + [('#FFFFFFFF', 'evenOdd', cut.path())],
+                 '<!-- A launcher with themed icons (Android 13 and newer) colours this itself, so its white is never seen. -->\n'))
+    write(os.path.join(RES, 'mipmap-anydpi-v26', 'ic_launcher.xml'),
+          '<?xml version="1.0" encoding="utf-8"?>\n' + NOTE +
+          '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+          '    <background android:drawable="%s" />\n'
+          '    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n'
+          '    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
+          '</adaptive-icon>\n' % colour(BACKGROUND))
+
+    save(picture(512), os.path.join(REPO, 'docs', 'design', 'app-icon-512.png'))
+    for density, px in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+        # Android 7 shows the picture as it is: a rounded square, with the space around it that its neighbours have.
+        side = round(px * 42 / 48)
+        mask = Image.new('L', (side * 4, side * 4), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, side * 4 - 1, side * 4 - 1], radius=side * 4 * 0.2, fill=255)
+        icon = Image.new('RGBA', (px, px), (0, 0, 0, 0))
+        at = (px - side) // 2
+        icon.paste(picture(side), (at, at), mask.resize((side, side), Image.LANCZOS))
+        save(icon, os.path.join(RES, 'mipmap-' + density, 'ic_launcher.png'))
+
+
+if __name__ == '__main__':
+    main()
