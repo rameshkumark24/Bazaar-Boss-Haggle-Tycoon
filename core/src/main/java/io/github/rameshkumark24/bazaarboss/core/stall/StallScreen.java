@@ -142,6 +142,8 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         }
         showPanel(next);
         applyControls();
+        // An item taken off display, on a short screen's scrolled-down page: the next tap there mustn't meet a customer.
+        keepScroll();
         invalidate();
     }
 

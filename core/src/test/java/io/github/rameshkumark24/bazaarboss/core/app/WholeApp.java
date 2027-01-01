@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.persist.PreferencesSettings;
@@ -148,6 +149,20 @@ final class WholeApp implements AutoCloseable {
         for (int frame = 0; frame < 4; frame++) {
             stage.draw();
         }
+    }
+
+    /** The screen's middle, dragged to its end by the player. Needs {@link #size} first. */
+    void scrollToTheEnd() {
+        for (Actor child : ((Group) screen()).getChildren()) {
+            if (child instanceof ScrollPane) {
+                ScrollPane middle = (ScrollPane) child;
+                middle.setScrollY(middle.getMaxY());
+                middle.updateVisualScroll();
+                stage.draw();
+                return;
+            }
+        }
+        throw new AssertionError("nothing scrolls on " + top());
     }
 
     /** Every word on the screen the player sees, in no order: its labels, and its buttons by name. */
