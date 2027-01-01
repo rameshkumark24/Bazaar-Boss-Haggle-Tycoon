@@ -33,12 +33,12 @@ The last line turns on the check that runs before every push.
 Tell the build where the Android SDK is. In Git Bash, with the SDK where Android Studio puts it:
 
 ```bash
-echo "sdk.dir=$(cygpath -m "$LOCALAPPDATA/Android/Sdk")" > local.properties
+echo "sdk.dir=$(cygpath -m "$LOCALAPPDATA/Android/Sdk" | sed 's/:/\\:/')" > local.properties
 ```
 
-On macOS or Linux, write the line yourself: `sdk.dir=/path/to/the/sdk`. This file is never committed.
+It should now hold a line like `sdk.dir=C\:/Users/you/AppData/Local/Android/Sdk`. The backslash before the colon matters: Android Lint refuses the file without it. On macOS or Linux, write the line yourself: `sdk.dir=/path/to/the/sdk`. This file is never committed.
 
-**Make the first build while you're online.** It downloads the libraries, about 630 MB, and takes about five minutes:
+**Make the first build while you're online.** It downloads the libraries, which take about 650 MB on disk, and needs about five minutes:
 
 ```bash
 ./gradlew check :android:assembleDebug
