@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by docs/design/app_icon.py: change the drawing there. -->
+<!-- palette.json's roles, for the icon and the launch screen; IconColoursTest holds them to it. -->
+<resources>
+    <color name="scene_awning">#dd6d45</color>
+    <color name="scene_ink">#192230</color>
+    <color name="scene_paper">#f1e7d2</color>
+    <color name="surface">#101b2b</color>
+</resources>

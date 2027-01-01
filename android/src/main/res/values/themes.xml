@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Until the game's first frame, Android shows only the window's background: the game's own surface (DESIGN §2.3). -->
+    <style name="Theme.BazaarBoss" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+    </style>
+</resources>

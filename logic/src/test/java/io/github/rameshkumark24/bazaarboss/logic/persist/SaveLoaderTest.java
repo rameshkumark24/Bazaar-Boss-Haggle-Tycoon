@@ -77,7 +77,7 @@ class SaveLoaderTest {
      */
     @Test
     void aSaveWhoseReservationsDontHold_isUnreadable() throws Exception {
-        String json = Saves.json(SaveCodecTest.v1Fixture());
+        String json = Saves.json(SaveCodecTest.resultShowing());
         assertTrue(json.contains("\"reservedByVisit\":60"), "the fixture's buyer holds item 58");
         assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json), 1).kind());
         assertEquals(LoadOutcome.Kind.LOADED, load(Saves.withJson(json.replace("\"wantsItemId\":58", "\"wantsItemId\":99")
@@ -97,12 +97,12 @@ class SaveLoaderTest {
     /**
      * After the day's last customer, a result shows with nobody waiting and nobody to come, and Continue ends the
      * day (DR40; K7 resolved in Phase 14). With no result either, the stall would be trading with nobody to serve,
-     * and the day would never end: that can't load. The v1 fixture's waiting buyer, finished and holding nothing,
+     * and the day would never end: that can't load. That save's waiting buyer, finished and holding nothing,
      * with the rest of its day's plan emptied, makes the first.
      */
     @Test
     void theDaysLastResult_loads_andContinueEndsTheDay_butAStallWithNobodyToServe_isUnreadable() throws Exception {
-        String json = Saves.json(SaveCodecTest.v1Fixture());
+        String json = Saves.json(SaveCodecTest.resultShowing());
         String last = json.replace("\"status\":\"waiting\"", "\"status\":\"done\"")
                 .replace("\"reservedByVisit\":60", "\"reservedByVisit\":null")
                 .replace("\"toCome\":[\"walk_in_seller\",\"busy_shopper\"]", "\"toCome\":[]");

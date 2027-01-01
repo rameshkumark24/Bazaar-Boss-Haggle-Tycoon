@@ -97,3 +97,20 @@ tasks.register('buildContent', JavaExec) {
     outputs.dir(rootProject.file('assets/strings')).withPropertyName('strings')
     outputs.dir(rootProject.file('assets/licences')).withPropertyName('licences')
 }
+
+// Writes down every ID a save from this build could hold (EDGE-CASES BR-4), and stops until the file is committed.
+// bundleRelease runs it first. It changes content/, so whatever reads content/ in the same build waits for it. Git's
+// answer isn't a file Gradle can watch, so it always runs.
+def recordShippedIds = tasks.register('recordShippedIds', JavaExec) {
+    group = 'build'
+    description = 'Adds this build\'s IDs to content/ids-ever-shipped.txt, and checks that it is committed (BR-4).'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.rameshkumark24.bazaarboss.tools.release.RecordShippedIds'
+    defaultCharacterEncoding = 'UTF-8'
+    args = [rootProject.projectDir.absolutePath]
+}
+['validateContent', 'buildContent', 'test'].each { reader ->
+    tasks.named(reader) {
+        mustRunAfter recordShippedIds
+    }
+}

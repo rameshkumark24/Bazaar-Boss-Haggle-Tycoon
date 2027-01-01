@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
-/** Line IDs are permanent (TRD §4.2): well formed, used once, known, resolved, and never removed once shipped. */
+/** Line IDs are permanent (TRD §4.2): well formed, used once, known and resolved. */
 class IdRulesTest {
 
     @Test
@@ -62,17 +62,6 @@ class IdRulesTest {
     void everyLineTheCodeAndThePackAskForPasses() {
         passes(release(sources("mood_firm.m,Firm,Uruthi,Adiyal,12,Mood", "mood_firm.f,Firm,Uruthi,Adiyal,12,Mood")
                 .withCodeLineIds(Arrays.asList("mood_firm", "item_lamp", "customer_seller", "verdict_buy"))));
-    }
-
-    @Test
-    void anIdThatShippedAndIsGoneFails() {
-        fails(release(sources().withShipped("# shipped in 1.0\nitem_lamp\nitem_kettle\nlamp\n")),
-                "ids-ever-shipped.txt, item_kettle", "has shipped and is gone", "BR-4");
-    }
-
-    @Test
-    void everyIdThatShippedStillHerePasses() {
-        passes(release(sources().withShipped("# shipped in 1.0\nitem_lamp\nlamp\nemotional_seller\nseller\nverdict_buy.f\n")));
     }
 
     @Test

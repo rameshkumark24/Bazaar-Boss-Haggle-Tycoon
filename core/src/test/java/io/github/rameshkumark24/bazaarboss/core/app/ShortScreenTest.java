@@ -147,6 +147,29 @@ class ShortScreenTest {
         assertTrue(app.heightOf(counter) > app.heightOf(customers), "and under it where there's room");
     }
 
+    /**
+     * At XL text on a 316 dp phone the counter is down the page. The stall redrawn at a tap there mustn't pull the page
+     * up, or the next tap in the same place lands on a customer (Phase 30a). In the game's own faces, whose lines wrap.
+     */
+    @Test
+    void takingAnItemOffDisplay_leavesThePageWhereThePlayerScrolledIt() {
+        app.close();
+        app = new WholeApp(new File(folder, "xl"), TextSize.XL);
+        app.holding(Saves.stall()).launch();
+        app.size(316, 703);
+        app.scrollToTheEnd();
+        float counter = app.heightOf(Strings.text(UiLine.DISPLAY));
+
+        app.tap(Strings.text(UiLine.SLOT_TAKE_OFF));
+        app.size(316, 703);
+        // A page pulled up eases to its new place.
+        app.time(1);
+        app.size(316, 703);
+
+        assertTrue(app.words().contains(Strings.text(UiLine.SLOT_PUT_ON)), "it came off: " + app.words());
+        assertEquals(counter, app.heightOf(Strings.text(UiLine.DISPLAY)), 0.5f, "the counter hasn't moved");
+    }
+
     private void saysTheSameOnAShortScreen(byte[] save) {
         app.holding(save).launch();
         app.size(411, 914);

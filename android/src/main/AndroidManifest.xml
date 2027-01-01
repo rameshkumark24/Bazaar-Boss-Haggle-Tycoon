@@ -17,6 +17,7 @@
       while the game catches back, never libGDX's, which asks for no frame (TRD TD-35, PRD F15).
       dataExtractionRules (Android 12+) and fullBackupContent (11 and older): backups carry the save, its two
       backups and the settings, and nothing else (PRD CR16; TRD §4.7, flag 2).
+      icon: drawn by docs/design/app_icon.py (DESIGN §8). theme: the dark blue a launch opens on.
       Older Androids ignore what they don't know, which is intended (lint: UnusedAttribute).
     -->
     <application
@@ -25,8 +26,9 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:theme="@style/Theme.BazaarBoss"
         tools:ignore="UnusedAttribute">
 
         <!--

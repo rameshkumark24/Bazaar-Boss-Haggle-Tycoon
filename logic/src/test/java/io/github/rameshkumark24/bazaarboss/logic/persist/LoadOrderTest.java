@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * The load in order (TRD §4.10): the save, then bak1, then bak2. A newer one at any step blocks with nothing
  * moved (SV-7); a file that fails is set aside in broken/ only once a later one loads, or all have failed; a
  * launch that died while loading tries the save once more, then starts from the next file (SV-6, K36). Two saves told
- * apart by cash: the v1 fixture holds ₹70, the rich save ₹2,220.
+ * apart by cash: the poor one holds ₹70, the rich save ₹2,220.
  */
 class LoadOrderTest {
 
@@ -32,7 +32,7 @@ class LoadOrderTest {
 
     @Test
     void aGoodSave_loads_andTheMarkerNamesIt() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich());
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, poor()).put(Slot.BAK1, rich());
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind());
         assertEquals(70, outcome.state().player().cash());
@@ -42,7 +42,7 @@ class LoadOrderTest {
 
     @Test
     void aDamagedSave_restoresBak1_withItsTime_andTheDamagedOneIsKept() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(v1())).put(Slot.BAK1, rich())
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(poor())).put(Slot.BAK1, rich())
                 .writtenAt(Slot.BAK1, BAK_TIME);
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
@@ -56,8 +56,8 @@ class LoadOrderTest {
 
     @Test
     void aDamagedSaveAndBak1_restoreBak2() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(v1())).put(Slot.BAK1, damaged(rich()))
-                .put(Slot.BAK2, v1());
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(poor())).put(Slot.BAK1, damaged(rich()))
+                .put(Slot.BAK2, poor());
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
         assertEquals(Slot.BAK2, outcome.restoredFrom());
@@ -74,8 +74,8 @@ class LoadOrderTest {
 
     @Test
     void allThreeDamaged_isUnreadable_andAllGoToBroken() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(v1())).put(Slot.BAK1, damaged(rich()))
-                .put(Slot.BAK2, damaged(v1()));
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(poor())).put(Slot.BAK1, damaged(rich()))
+                .put(Slot.BAK2, damaged(poor()));
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind());
         assertEquals(Arrays.asList(Slot.GAME, Slot.BAK1, Slot.BAK2), files.broken());
@@ -87,7 +87,7 @@ class LoadOrderTest {
     @Test
     void aNewerSave_blocks_withNothingMovedOrChanged() throws IOException {
         byte[] newer = rich();
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, newer).put(Slot.BAK1, v1());
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, newer).put(Slot.BAK1, poor());
         LoadOutcome outcome = new SaveLoader().load(files, Saves.pack(), 0);
         assertEquals(LoadOutcome.Kind.NEWER_SAVE, outcome.kind());
         assertArrayEquals(newer, files.bytes(Slot.GAME));
@@ -97,11 +97,11 @@ class LoadOrderTest {
     /** TRD §4.10 step 4: a newer backup met after a damaged save blocks too, and the damaged save stays put. */
     @Test
     void aNewerBackupAfterADamagedSave_blocks_withNothingMoved() throws IOException {
-        byte[] damaged = damaged(v1());
+        byte[] damaged = damaged(poor());
         String newerJson = Saves.json(rich()).replace("\"formatVersion\":" + SaveFormat.CURRENT,
                 "\"formatVersion\":" + (SaveFormat.CURRENT + 1));
         MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged).put(Slot.BAK1, Saves.withJson(newerJson))
-                .put(Slot.BAK2, v1());
+                .put(Slot.BAK2, poor());
         assertEquals(LoadOutcome.Kind.NEWER_SAVE, load(files).kind());
         assertArrayEquals(damaged, files.bytes(Slot.GAME));
         assertEquals(Collections.emptyList(), files.broken());
@@ -110,7 +110,7 @@ class LoadOrderTest {
     /** K36: a kill while loading looks like a crash, and a good save must not be lost for one. */
     @Test
     void aLaunchThatDiedLoadingTheSave_triesItAgain() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich()).diedLoading("game");
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, poor()).put(Slot.BAK1, rich()).diedLoading("game");
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.LOADED, outcome.kind(), outcome.toString());
         assertEquals(70, outcome.state().player().cash());
@@ -121,7 +121,7 @@ class LoadOrderTest {
     /** SV-6: the second launch in a row died loading it, so this one starts from bak1, and the save is kept aside. */
     @Test
     void twoLaunchesThatDiedLoadingTheSave_startFromBak1() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich())
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, poor()).put(Slot.BAK1, rich())
                 .diedLoading("game-again");
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.RESTORED_FROM_BACKUP, outcome.kind(), outcome.toString());
@@ -133,7 +133,7 @@ class LoadOrderTest {
 
     @Test
     void aLaunchThatDiedLoadingBak1_startsFromBak2() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.BAK1, rich()).put(Slot.BAK2, v1())
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.BAK1, rich()).put(Slot.BAK2, poor())
                 .diedLoading("bak1");
         LoadOutcome outcome = load(files);
         assertEquals(Slot.BAK2, outcome.restoredFrom());
@@ -142,7 +142,8 @@ class LoadOrderTest {
 
     @Test
     void aLaunchThatDiedLoadingBak2_hasNothingLeft() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, rich()).put(Slot.BAK2, v1())
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, poor()).put(Slot.BAK1, rich())
+                .put(Slot.BAK2, poor())
                 .diedLoading("bak2");
         LoadOutcome outcome = load(files);
         assertEquals(LoadOutcome.Kind.UNREADABLE, outcome.kind());
@@ -152,7 +153,8 @@ class LoadOrderTest {
     /** The worst case, every load a crash and bak1 the same save: bak2 opens on the fourth launch, never later. */
     @Test
     void aSaveThatAlwaysCrashes_reachesBak2OnTheFourthLaunch() throws IOException {
-        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, v1()).put(Slot.BAK1, v1()).put(Slot.BAK2, rich());
+        MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, poor()).put(Slot.BAK1, poor())
+                .put(Slot.BAK2, rich());
         for (int launch = 1; launch <= 4; launch++) {
             // Each launch dies after its load: the marker it wrote is what the next one finds.
             load(files);
@@ -163,7 +165,7 @@ class LoadOrderTest {
     /** A backup that needed a repair is still a restored backup: the card is what the player must see. */
     @Test
     void aBackupThatNeedsARepair_isRestored_repaired() throws IOException {
-        String json = Saves.json(v1()).replace("\"reservedByVisit\":60", "\"reservedByVisit\":null");
+        String json = Saves.json(poor()).replace("\"reservedByVisit\":60", "\"reservedByVisit\":null");
         MemorySaveFiles files = new MemorySaveFiles().put(Slot.GAME, damaged(rich()))
                 .put(Slot.BAK1, Saves.withJson(json));
         LoadOutcome outcome = load(files);
@@ -174,7 +176,7 @@ class LoadOrderTest {
 
     @Test
     void aLoadedSave_hasNoRestoreDetails() throws IOException {
-        LoadOutcome outcome = load(new MemorySaveFiles().put(Slot.GAME, v1()));
+        LoadOutcome outcome = load(new MemorySaveFiles().put(Slot.GAME, poor()));
         assertNull(outcome.restoredFrom());
         assertNull(outcome.problem());
     }
@@ -183,8 +185,8 @@ class LoadOrderTest {
         return new SaveLoader().load(files, Saves.pack(), Saves.VERSION_CODE);
     }
 
-    private static byte[] v1() throws IOException {
-        return SaveCodecTest.v1Fixture();
+    private static byte[] poor() throws IOException {
+        return SaveCodecTest.resultShowing();
     }
 
     private static byte[] rich() {

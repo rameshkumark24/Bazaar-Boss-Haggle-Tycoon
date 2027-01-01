@@ -93,8 +93,8 @@ public final class ContentValidator {
         if (csv != null) {
             // A file that can't be read has no rows: every reference would fail, and say nothing new.
             IdRules.checkReferences(rows, IdRules.wanted(parsed, sources.codeLineIds), problems);
-            IdRules.checkShipped(TextFiles.entries(sources.idsEverShipped), rows, parsed, problems);
         }
+        ShippedIds.check(TextFiles.entries(sources.idsEverShipped), parsed, sources.codeLineIds, problems);
         VoiceRules.check(rows, mode, problems);
         GenderRules.check(rows, problems);
         Placeholders.check(rows, fills(rows), problems);

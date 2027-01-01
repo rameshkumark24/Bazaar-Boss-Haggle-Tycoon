@@ -23,6 +23,12 @@ bazaarboss-upload.properties*
 # Screenshots taken while checking a build
 /shots/
 
+# Each upload to Play, with the mapping.txt that reads its crash notes (LLD §8). On the owner's PC only.
+/releases/
+
+# Python's own cache, beside docs/design's scripts
+__pycache__/
+
 # Baked by tools at build time from content/ and the fonts; never edited or committed (LLD §1.2)
 /assets/*
 !/assets/.gitkeep
