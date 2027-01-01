@@ -45,7 +45,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 
 | Kind | Count | What |
 |---|---|---|
-| Build phases | 23 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31*). They match the Business verdict's 17 build slices, split finer |
+| Build phases | 24 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01*). They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
 | Refactor phases | 8 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), Phase 19a, from doc check 8 (2026-12-22), Phase 20b, from doc check 9 (2026-12-23), and Phase 22a, from doc check 10 (2026-12-24): code health, never fixed in passing inside a feature phase |
@@ -66,7 +66,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
 | **M2** — every v1 feature | 13–29a, with 13a, 15a, 17a, 19a, 20a, 20b, 22a and 23a | **About 38**, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14); it includes 13a, 15a and 17a | — | Every v1 screen and feature, on the phone |
-| **M3** — ready for strangers | 30–32 | **5** (3 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
+| **M3** — ready for strangers | 30–32, with 30a | **5** (4 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
 **v1 is about 31 build sessions**, against the Business verdict's 34 (17 slices × 2). The spikes add about 5; finer phases absorb the review sessions. At ~2.5 sessions a week (5 hours), that's about **12–13 weeks of building, plus about 4 weeks of waiting** (the test, G1, the closed test and the review). CURRENT STATE tracks sessions against these numbers. **A milestone that slips by half is a signal to re-plan, not to push.**
@@ -3552,49 +3552,85 @@ PROGRESS:
 
 # M3 — Ready for strangers
 
-## Phase 30 — The release build and the store listing
+## Phase 30 — Safe releases, the app icon and the privacy text
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (2027-01-01)
 
-GOAL: A release build that passes every v1 acceptance criterion, with a listing that tells the truth, has gone to Play's closed track for review.
+*Split in two by the owner (2027-01-01), with its plan: this half needs nobody's read, so it starts now. The listing, the full sweep, Play's forms and the upload are Phase 30a, after the Hinglish read (CR18). No check is dropped: this phase keeps checks 1–3, and 30a has the old 4–8.*
+
+GOAL: An update can't lose a player's saved game, the app has its own icon, and the privacy policy that names crash notes is written and read by the owner.
 
 BUILD:
 - **Release rules:**
-  - the build refuses a `formatVersion` or `contentVersion` lower than the last release tag's (OP-1)
+  - the build refuses a versionCode, `formatVersion` or `contentVersion` lower than the last release tag's (OP-1)
+  - a save fixture that shipped never changes (TRD §6.3)
   - the `ids-ever-shipped.txt` baseline, which `bundleRelease` keeps up to date (BR-4)
-  - tags: `v<versionName>-<versionCode>`
-  - versionCode 2 or more: Play already holds 1, Phase 7's upload; the G1 build is 1 too (Phase 11; written down by doc check 3)
-  - the format's fixture, `saves/v1.json`
+  - tags: `v<versionName>-<versionCode>`; none is made in this phase
+  - the format's fixture, `saves/v1.json`, written by a real release build
 - **The two-release save test:** release N saves a day; release N+1, one unrelated change later, must load it (SV-1).
-- **The app icon,** drawn as shapes in code. It clears the `MissingApplicationIcon` warning.
-- **The store listing:**
-  - the title (≤ 30 characters), the short and full descriptions (CR7: no "no ads", "earn", "win cash", "approved", "registered" or "#1")
-  - screenshots from the release build, taken with `adb`; the feature graphic
-- **Keep each upload's `android/build/outputs/mapping/release/mapping.txt`** with its version number (*added by Phase 25, 2026-12-30*): a crash note a player sends from a release build has R8's short names, and only that build's file turns them back.
-- **The release checklist** (IDEA H4-17): the merged manifest's permissions, Data safety and PRD §8.5 agree; the privacy policy is current. *Added by Phase 25's plan (the owner, 2026-12-30):* publish a policy version that names crash notes, which v1 doesn't, **before the next upload to Play**. It's written from PRD §8.5 as it then stands, and becomes `/privacy/v2/` (*doc check 12*).
-- The closed-track release is submitted.
+- **The app icon,** drawn as shapes in code. It clears the `MissingApplicationIcon` warning. With it, the launch screen's background becomes `surface`.
+- **The privacy policy's v2,** which names crash notes: written from PRD §8.5 and nothing else, and read by the owner. Published in 30a. The waitlist page's sample lines, rewritten to F13's rule, go live with it.
 
-OUT OF SCOPE: Paid promotion; extra countries (CR10); a review prompt (later).
+OUT OF SCOPE: Uploading, publishing or tagging anything; the store listing; the closed-test build's version number (Phase 30a).
 
-EDGE CASES: SV-1, BR-4, OP-1, ST-2, ST-4, ST-5.
+EDGE CASES: SV-1, BR-4, OP-1, ST-4.
 
-TESTS: CODE: the version guard; `ids-ever-shipped`. INTEGRATION: the two-release save test; the release APK's permissions. USER: every screen and state on the **release** build.
+TESTS: CODE: the version guard; `ids-ever-shipped`; the icon's colours. INTEGRATION: the two-release save test; the release APK's permissions. USER: the icon and the launch screen on Android 7, 9 and 16.
 
-READS: TRD §1.3 (Ship), §6, §10 (shipping safely); PRD CR7, CR9, CR13–CR18, F20; RESEARCH §3; DESIGN §8 (store assets), §10; IDEA H4-17; EDGE-CASES SV-1, BR-4, OP-1, ST-2, ST-4, ST-5.
+READS: TRD §1.3 (Ship), §6; PRD CR11, CR13–CR16, F13, F19, §8.5; DESIGN §2.3, §8; EDGE-CASES SV-1, BR-4, OP-1.
 
 DONE WHEN:
 1. CODE — `./gradlew check :android:bundleRelease` passes, and lowering `formatVersion` makes the build fail → both outputs.
 2. INTEGRATION — release N saves a day; release N+1 loads it on the same emulator → screenshots before and after.
 3. INTEGRATION — `aapt2 dump permissions` on the release APK lists `VIBRATE` and AndroidX's own permission, nothing else → the output.
-4. USER — every v1 screen and state, on the release build, at M and XL, in both navigation modes → `shots/p30-*`; all 16 answers yes.
-5. PRODUCT — every v1 criterion, F1–F20, re-checked on the release build → a table in PROGRESS.
-6. PRODUCT — the listing's draft and the release checklist → screenshots of both.
-7. PRODUCT — the closed-track release is submitted → a screenshot of Play Console's status.
-8. PRODUCT — *Moved here from Phase 7 by the owner (2026-12-10):* Play Console shows the privacy URL, Data safety "No data collected or shared", the ad ID set to "No", the content rating (with the questionnaire answered again now the auction exists, Q16) and target audience 18+, a screenshot of each. A build installed from Play on the owner's phone, and its Settings → Privacy policy opening the live page there, screenshots from the phone.
+4. USER — *new with the split:* the icon and the launch screen show correctly on Android 7, 9 and 16, and the owner is happy with the picture → screenshots, and the owner's word.
+5. PRODUCT — *new with the split:* every sentence of the policy's v2 comes from a row of PRD §8.5, and the owner has read it → the trace in PROGRESS, and the owner's word.
+
+ASK FIRST IF: A check from an earlier phase fails on the release build; the data table and what the build does disagree.
+
+DEPENDS ON: Phases 25, 29 and 29a; Phase 7.
+
+PLAN MODE: Yes: the save format and the signing key.
+
+PROGRESS:
+- **The plan, approved by the owner (2027-01-01).** In order: the release guard; the permanent names; the icon; the two-release test; the policy's text and the waitlist page's lines; the docs. Nothing is uploaded, published or tagged. Two extras came with it: the launch screen's dark blue background, and the waitlist page's sample lines.
+
+## Phase 30a — The store listing and the closed-track release
+
+STATUS: NOT STARTED
+
+*Split from Phase 30 by the owner (2027-01-01). Its checks 1–5 were Phase 30's 4–8, so an older mention of "Phase 30's DONE WHEN 8" means check 5 here.*
+
+GOAL: A release build that passes every v1 acceptance criterion, with a listing that tells the truth, has gone to Play's closed track for review.
+
+BUILD:
+- **The closed-test build:** versionCode 2 or more, because Play already holds 1, Phase 7's upload; the G1 build is 1 too (Phase 11; written down by doc check 3). Its tag is the first one Phase 30's guard compares with.
+- **The store listing:**
+  - the title (≤ 30 characters), the short and full descriptions (CR7: no "no ads", "earn", "win cash", "approved", "registered" or "#1")
+  - screenshots from the release build, taken with `adb`; the feature graphic; the 512 px icon from Phase 30
+- **Keep each upload's `android/build/outputs/mapping/release/mapping.txt`** with its version number (*added by Phase 25, 2026-12-30*): a crash note a player sends from a release build has R8's short names, and only that build's file turns them back.
+- **The release checklist** (IDEA H4-17): the merged manifest's permissions, Data safety and PRD §8.5 agree; the privacy policy is current. *Added by Phase 25's plan (the owner, 2026-12-30):* publish the policy that names crash notes, `/privacy/v2/`, **before the next upload to Play**, with that day's date. The waitlist page's new lines and K4's colours go live at the same publish.
+- The closed-track release is submitted.
+
+OUT OF SCOPE: Paid promotion; extra countries (CR10); a review prompt (later).
+
+EDGE CASES: ST-2, ST-4, ST-5.
+
+TESTS: USER: every screen and state on the **release** build.
+
+READS: TRD §1.3 (Ship), §6, §10 (shipping safely); PRD CR7, CR9, CR13–CR18, F20; RESEARCH §3; DESIGN §8 (store assets), §10; IDEA H4-17; EDGE-CASES ST-2, ST-4, ST-5.
+
+DONE WHEN:
+1. USER — every v1 screen and state, on the release build, at M and XL, in both navigation modes → `shots/p30-*`; all 16 answers yes.
+2. PRODUCT — every v1 criterion, F1–F20, re-checked on the release build → a table in PROGRESS.
+3. PRODUCT — the listing's draft and the release checklist → screenshots of both.
+4. PRODUCT — the closed-track release is submitted → a screenshot of Play Console's status.
+5. PRODUCT — *Moved here from Phase 7 by the owner (2026-12-10):* Play Console shows the privacy URL, Data safety "No data collected or shared", the ad ID set to "No", the content rating (with the questionnaire answered again now the auction exists, Q16) and target audience 18+, a screenshot of each. A build installed from Play on the owner's phone, and its Settings → Privacy policy opening the live page there, screenshots from the phone.
+6. CODE — Phase 30's checks 1 and 3 again, on the exact build that is uploaded → both outputs.
 
 ASK FIRST IF: The rating questionnaire, Data safety or target audience don't fit (Q16); Play rejects anything; a check from earlier phases fails on the release build.
 
-DEPENDS ON: Phases 25, 27, 29 and 29a; Phase 7.
+DEPENDS ON: Phase 30; Phase 27 (the Hinglish read, CR18); Phase 7.
 
 PLAN MODE: Yes: the data forms and the signing key.
 
@@ -3631,7 +3667,7 @@ DONE WHEN:
 
 ASK FIRST IF: Opted-in testers drop below 12; G2 fails. Its rule: fix the top reason testers stopped, retest once, or stop.
 
-DEPENDS ON: Phase 30; Phase 2 (the testers).
+DEPENDS ON: Phase 30a; Phase 2 (the testers).
 
 PLAN MODE: No: fixes are small, each with a test. Plan mode applies again if a fix touches the save or data.
 
@@ -4022,7 +4058,7 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2027-01-01: G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed (PR #36). Phase 19, the kanakku, the goal and the tier-up, is DONE and in `main` (PR #37), and so are its code review's four fixes (PR #39). Doc check 8 is done, accepted by the owner and in `main` (PR #38). Phase 19a, its small refactor with one fix, is DONE and in `main` (PR #40). Phase 20, low cash, the loan and the simulator, is DONE and in `main` (PR #41). The pace to the shop is fixed (K31), and Phase 20a, Today's special, welcome back and regulars, is DONE; both are in `main` (PR #42). Doc check 9 is done, accepted by the owner and in `main` (PR #43). Phase 20b, its small refactor, is DONE and in `main` (PR #44). Phase 21, sharing, and Phase 22, first launch and Settings, are DONE and in `main` (PRs #45 and #46). Doc check 10 is done and in `main` (PR #47). Phase 22a, its small refactor, is DONE and in `main` (PR #48). Phase 23, sound, vibration, back and resume, is DONE: its first half is in `main` (PR #49), and the sounds, the stall's mute and K36's fix came after, in PR #50. Phase 23a, small screens, XL text and animations off, is DONE and in `main` (PRs #51 and #52). Its code review's one finding is fixed (K39), and doc check 11 is done; both are in `main` (PRs #53 and #54). Phase 24, the spike on hand-offs and backups, is DONE and in `main` (PR #55). Phase 25, reports, crash notes, Start over and the backup rules, is DONE and in `main` (PR #56). Phase 26, the haggle's lines in three voices, is DONE (PRs #57, #62 and #63). Phase 27, everyone else's lines, is built and in `main` (PR #58); its last check, the Hinglish native read, waits for the owner. Phase 28, the spike on Android 7.0, is DONE and in `main` (PR #59): the game installs and plays there. Doc check 12 is done. Phase 29, the tuning, and Phase 29a, the speed checks, are DONE and in `main` (PRs #61 and #64). Doc check 13 is done. The waitlist test is skipped, by the owner's decision.**
+**Updated 2027-01-01 (Phase 30 begun): G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed (PR #36). Phase 19, the kanakku, the goal and the tier-up, is DONE and in `main` (PR #37), and so are its code review's four fixes (PR #39). Doc check 8 is done, accepted by the owner and in `main` (PR #38). Phase 19a, its small refactor with one fix, is DONE and in `main` (PR #40). Phase 20, low cash, the loan and the simulator, is DONE and in `main` (PR #41). The pace to the shop is fixed (K31), and Phase 20a, Today's special, welcome back and regulars, is DONE; both are in `main` (PR #42). Doc check 9 is done, accepted by the owner and in `main` (PR #43). Phase 20b, its small refactor, is DONE and in `main` (PR #44). Phase 21, sharing, and Phase 22, first launch and Settings, are DONE and in `main` (PRs #45 and #46). Doc check 10 is done and in `main` (PR #47). Phase 22a, its small refactor, is DONE and in `main` (PR #48). Phase 23, sound, vibration, back and resume, is DONE: its first half is in `main` (PR #49), and the sounds, the stall's mute and K36's fix came after, in PR #50. Phase 23a, small screens, XL text and animations off, is DONE and in `main` (PRs #51 and #52). Its code review's one finding is fixed (K39), and doc check 11 is done; both are in `main` (PRs #53 and #54). Phase 24, the spike on hand-offs and backups, is DONE and in `main` (PR #55). Phase 25, reports, crash notes, Start over and the backup rules, is DONE and in `main` (PR #56). Phase 26, the haggle's lines in three voices, is DONE (PRs #57, #62 and #63). Phase 27, everyone else's lines, is built and in `main` (PR #58); its last check, the Hinglish native read, waits for the owner. Phase 28, the spike on Android 7.0, is DONE and in `main` (PR #59): the game installs and plays there. Doc check 12 is done. Phase 29, the tuning, and Phase 29a, the speed checks, are DONE and in `main` (PRs #61 and #64). Doc check 13 is done and in `main` (PR #65). Phase 30 is split by the owner, and its first half, safe releases, is in progress. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -4205,10 +4241,10 @@ PROGRESS:
   - **Written down for the first time:** how to time whole frames, and how to try a save on the owner's phone without touching their game (EDGE-CASES §7). Both lived only in a session's own files; K48 will need the first.
   - **The data table and the assets table** need nothing. Since doc check 12 no shipped Java changed: only words, one tuning number, the simulator and tests.
   - **Code health:** no refactor phase. No new repeats and no method newly past 50 lines; OSV lists no known vulnerability for any of the 28 shipped libraries.
-  - **Proposed, for the owner to decide:** split Phase 30. What needs nobody's read could start now: the release rules, the two-release save test, the app icon, and the text of the privacy policy's v2. Everything after it waits for the Hinglish read (CR18) and would be Phase 30a: the listing, every screen and every criterion on the release build, Play's forms, and the closed track.
-- **Now:** Phase 27 waits for one thing: the owner's word that a Hindi speaker has read the Hinglish, and that what came back is in the game (CR18). Phase 30 waits for it, unless the owner splits it as proposed. The dev build with both rewrites is on the owner's phone.
+  - **Proposed, for the owner to decide:** split Phase 30. What needs nobody's read could start now: the release rules, the two-release save test, the app icon, and the text of the privacy policy's v2. Everything after it waits for the Hinglish read (CR18) and would be Phase 30a: the listing, every screen and every criterion on the release build, Play's forms, and the closed track. **Decided by the owner (2027-01-01), as proposed.**
+- **Now:** Phase 30, safe releases, the app icon and the privacy text, is IN PROGRESS. Phase 27 waits for one thing: the owner's word that a Hindi speaker has read the Hinglish, and that what came back is in the game (CR18). Phase 30a waits for both. The dev build with both rewrites is on the owner's phone.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
-- **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30.
+- **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30a.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
 - **Decided for Phase 9 (the owner, 2026-12-06), all as recommended:** the con artist's stand-in habit until Inspect; the collector buys and sells; bohni is the stall's own first sale; new lines in all three voices. **After the tournament:** a bot loses to a personality when another makes at least 5% of the item's worth more there (PRD DR11); the tough bargainer not punishing creeping in money goes to the haggle lab (K13).
 - **On the phone, for Phase 9:** buy a lamp, then sell it to the next buyer (the first sale of the day says "Bohni, boss!"); tap "Last price?" buying and selling, and see it grey out; walk away until someone calls you back, then walk away again; lowball the antique collector (drag the slider to ₹1) and read the Lesson's reputation line; sell with +25% and +10%; try XL text with "Display size" at its largest (K14).
@@ -4245,12 +4281,12 @@ PROGRESS:
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
 | M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
 | M2 (Phases 13–29a, with 13a, 15a, 17a, 19a, 20a, 20b, 22a and 23a) | About 38, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses); Phase 13a: under half a session; Phase 14: about 2, a rough count from its commits (2026-12-14 evening into 12-15; *not recorded at the time, added by doc check 6*); Phase 15: about 4, a rough count (2026-12-15 to 2026-12-19, across several usage-limit pauses); Phase 15a: about 1.5, a rough count (2026-12-19 to 2026-12-22, across usage-limit pauses and the owner's decision on item 5); Phase 16: about 0.5 (2026-12-22); Phase 17: about 2.5, a rough count (2026-12-22, one long session); Phase 17a: about 0.5, a rough count (2026-12-22); Phase 18: about 2, a rough count (2026-12-22, across several usage-limit pauses); Phase 19: about 1.5, a rough count, with Phase 18's review fix (2026-12-22); Phase 19a: about 0.5, a rough count (2026-12-22); Phase 20: about 2, a rough count (2026-12-22, across a usage-limit pause); Phase 20a: about 1.5, a rough count, with K31's fix (2026-12-23); Phase 20b: about 0.5, a rough count (2026-12-23) | About 22.5 for 14 of M2's 22 phases, with 20b: an even share of 38 is about 24, so M2 is on its estimate. With 20a: about 22 for 13, against about 22.5 (*counted again by doc check 9: it said 20 phases, from before 19a and 20a*). With 20: about 20.5 for 12. With 19a: about 18.5 for 11. At doc check 8: about 18 for 10 of the 20. At doc check 7: about 14 for 7 of M2's 19 phases (with 15a), whose even share of 24 is about 8.8: about 1.6 times the estimate. At that pace M2 lands near 38, past the 36 at which a milestone has slipped by half, the plan's signal to re-plan (doc check 6 counted 1.8 times, near 40). The counts are rough, and Phases 13 and 15 were among M2's largest. *The owner, 2026-12-19:* no re-plan yet; re-check at the next doc check, after 15a, 16 and 17. **Re-checked by doc check 7 (2026-12-22):** still about 1.6 times. Counting what's left phase by phase, at what each kind has cost so far, gives about 24 more, so about 38 again. The calendar hasn't slipped the same way: these 14 sessions took nine days (2026-12-14 to 12-22), against the plan's 2.5 sessions a week. *The owner, 2026-12-22:* M2 is about 38 sessions, 17a's one included, and keeps its scope; v1 is then about 70, not 56. **Re-checked by doc check 8 (2026-12-22):** on the estimate, about 18 for half of M2's phases, so no re-plan. Phase 19a adds about one session, kept inside the 38 as 17a's was; Phase 20a adds none, since it's half of Phase 20. **Re-checked by doc check 9 (2026-12-23):** on the estimate, so no re-plan. Phase 20b adds about one, kept inside the 38 as the others were. Phase 21: about one. Phase 22: about 1.5, a rough count, so about 25 for 16 of the 22, against an even share of about 27.5. **Re-checked by doc check 10 (2026-12-24):** on the estimate, so no re-plan. Phase 22a makes 23 phases, and adds about half a session, kept inside the 38. Phase 22a: about half a session, a rough count (2026-12-24 into 12-25, across a usage-limit pause), so about 25.5 for 17 of the 23, against an even share of about 28. Phase 23a, split from 23, makes 24. Phase 23: about 2, a rough count (2026-12-25 to 12-30, across usage-limit pauses), so about 27.5 for 18 of the 24, against an even share of about 28.5. Phase 23a: about 1.5, a rough count (2026-12-30, across a usage-limit pause), so about 29 for 19 of the 24, against an even share of about 30. **Re-checked by doc check 11 (2026-12-30):** on the estimate, so no re-plan. M2 has 25 phases, not 24 (17, and eight with a letter), so an even share of 38 for 19 is about 29. Phase 24: about 1, a rough count (2026-12-30), so about 30 for 20 of the 25, against an even share of about 30. Phases 25 to 27: about 1.5, 1 and 1, rough counts (2026-12-30 and 12-31; *the first two not recorded at the time*), so about 33.5 for 23 of the 25 built, against an even share of about 35. Phase 28: about half a session (2026-12-31), so about 34 for 24 of the 25, against an even share of about 36.5. **Re-checked by doc check 12 (2026-12-31):** on the estimate, so no re-plan. The owner then split Phase 29, so M2 has 26 phases. Phase 29: about 1, a rough count (2026-12-31, across a usage-limit pause), so about 35 for 25 of the 26, against an even share of about 36.5. Both voices' rewrite and Phase 29a: about 1 together, a rough count (2027-01-01), so about 36 for all 26, against 38. **Re-checked by doc check 13 (2027-01-01):** M2 ends on its estimate, with only Phase 27's read left |
-| M3 (Phases 30–32) | 5 | 0 | — |
+| M3 (Phases 30–32, with 30a) | 5 | 0 | Phase 30 has begun (2027-01-01) |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
 **Open questions that stop a phase until they're decided:**
 - Q2, the reader (Phases 2, 26, 27)
-- Q16 (Phase 30): half answered in Phase 7
+- Q16 (Phase 30a): half answered in Phase 7
 - Q3 (Phase 31)
 - Q18 (Phase 36)
 - Q17 (Phase 41)
