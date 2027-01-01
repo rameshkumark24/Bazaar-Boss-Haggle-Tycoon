@@ -28,6 +28,7 @@ h2{font-size:20px;line-height:26px;font-weight:500;margin:0 0 12px}
 p{margin:0 0 12px;overflow-wrap:anywhere}
 ul{margin:0 0 12px;padding-left:24px}
 li{margin:0 0 8px}
+li b{font-weight:500}
 .summary{background:var(--surface-raised);border-radius:8px;padding:16px;margin:0 0 24px}
 .summary p:last-child{margin:0}
 footer{padding:32px 0 48px;font-size:13px;line-height:20px;color:var(--text-muted);border-top:1px solid var(--divider)}
@@ -52,7 +53,7 @@ footer a{color:var(--text-muted)}
 
 <header>
   <div class="wrap">
-    <p class="meta-line">Bazaar Boss: Haggle Tycoon · Version 1 · Effective 9 December 2026</p>
+    <p class="meta-line">Bazaar Boss: Haggle Tycoon · Version 2 · Effective 1 January 2027</p>
     <h1>Privacy Policy</h1>
     <p class="lede">Bazaar Boss: Haggle Tycoon is a free haggling game for Android, made by Rameshkumar Kannan, an independent developer in India. This page says what the game and its website keep about you. In short: the game collects no personal data.</p>
   </div>
@@ -66,10 +67,27 @@ footer a{color:var(--text-muted)}
   <section>
     <h2>What the game keeps, on your phone</h2>
     <ul>
-      <li>Your game progress: cash, stock, reputation, the day you’ve reached, and your play statistics.</li>
-      <li>Your settings, such as the voice, sound, vibration and text size.</li>
+      <li><b>Your game progress:</b> cash, stock, deals, reputation, the day you’ve reached and your play statistics. The game also keeps two backup copies, and a copy of any save it couldn’t read.</li>
+      <li><b>Your settings:</b> the voice, sound, vibration and text size.</li>
+      <li><b>Crash notes,</b> if the game has crashed. The next part explains them.</li>
+      <li><b>A few markers</b> that help the game recover if it stops while loading, or greet you on a new phone. They say nothing about you.</li>
     </ul>
-    <p>They’re saved on your phone so you can carry on where you stopped. Nobody else receives them. Uninstalling the game deletes them.</p>
+    <p>They’re kept so you can carry on where you stopped, and so a problem can be fixed. Nobody else receives them, unless you send them or Android backs them up, as described below.</p>
+  </section>
+
+  <section>
+    <h2>Crash notes</h2>
+    <p>If the game crashes, it writes a short note on your phone: the time, the version numbers of the game, its save and Android, and the technical details of the error. The note has no ID in it, and it doesn’t name your phone’s model.</p>
+    <p>The game keeps the last three notes. Android never backs them up. A note leaves your phone only inside a report you send us, and only if you ticked it.</p>
+  </section>
+
+  <section>
+    <h2>How to delete it</h2>
+    <ul>
+      <li><b>Start over,</b> in the game’s Settings, deletes your game progress with its copies, your crash notes, any picture waiting to be shared and your settings. Only an empty settings file and one marker stay, with nothing about you in them.</li>
+      <li><b>Uninstalling the game</b> deletes everything it kept on the phone.</li>
+    </ul>
+    <p>Neither one deletes a copy that Android has already made in your own Google Drive.</p>
   </section>
 
   <section>
@@ -79,17 +97,26 @@ footer a{color:var(--text-muted)}
 
   <section>
     <h2>When you share</h2>
-    <p>Where the game lets you share something, such as a deal you made or your play statistics, it goes only where you send it, through Android’s share menu. The game doesn’t keep a copy of where it went.</p>
+    <p>Where the game lets you share something, such as a deal you made or your play statistics, it goes only where you send it, through Android’s share menu. The picture of a deal waits in the game’s own folder on your phone, and the game deletes it the first time you open the game more than an hour later, or when you start over.</p>
   </section>
 
   <section>
     <h2>When you email us</h2>
-    <p>If you write to us, or use the game’s Report a problem, which opens your own email app, we receive your email address, your message and anything you chose to include, such as the game’s version number and your Android version. We use them only to reply and to fix problems. They’re kept in Gmail, which Google runs, for 12 months after your last message, then deleted.</p>
+    <p>The game’s Report a problem opens your own email app. The game shows you the whole message first, and nothing is sent until you send it there. The message holds:</p>
+    <ul>
+      <li>the reason you picked</li>
+      <li>the version numbers of the game, its save and Android</li>
+      <li>the line, if you’re reporting something a character said</li>
+      <li>what was wrong with the save, if you lost progress</li>
+      <li>a crash note, only if you ticked it</li>
+      <li>whatever you write yourself</li>
+    </ul>
+    <p>When you send a report, or write to us in any other way, we receive your email address and your message. We use them only to reply and to fix problems. They’re kept in Gmail, which Google runs, for 12 months after your last message, then deleted.</p>
   </section>
 
   <section>
     <h2>Crash reports from Google</h2>
-    <p>If you’ve allowed your phone to share usage and diagnostics with Google, Google may collect crash reports through Android and show them to us in Google Play Console. That’s Google’s own collection, under Google’s terms. The game itself sends nothing.</p>
+    <p>These are separate from the game’s own crash notes. If you’ve allowed your phone to share usage and diagnostics with Google, Google may collect crash reports through Android and show them to us in Google Play Console. That’s Google’s own collection, under Google’s terms. The game itself sends nothing.</p>
   </section>
 
   <section>
@@ -111,11 +138,13 @@ footer a{color:var(--text-muted)}
   <section>
     <h2>Your requests</h2>
     <p>To ask what we hold about you, or to have it deleted, email us at the address below. We remove what you ask within 7 days.</p>
+    <p>We keep a short record of each request: your email address, what you asked, when, and what we did. It’s in a private Google Sheet, to show that we kept this promise, and it’s deleted 12 months after the request is closed.</p>
   </section>
 
   <section>
     <h2>Changes to this policy</h2>
-    <p>If the game or this policy changes, the new policy gets a new version number and date, and the game’s update notes on Google Play say so. Every version stays online at its own address. This one, version 1, is at rameshkumark24.github.io/bazaar-boss/privacy/v1/, and the latest is always at rameshkumark24.github.io/bazaar-boss/privacy/.</p>
+    <p>Version 2 adds the game’s crash notes, what a report holds, Start over, the picture that waits while you share it, and the record we keep of requests. The game still collects no personal data.</p>
+    <p>If the game or this policy changes, the new policy gets a new version number and date, and the game’s update notes on Google Play say so. Every version stays online at its own address. This one, version 2, is at rameshkumark24.github.io/bazaar-boss/privacy/v2/, version 1 is at rameshkumark24.github.io/bazaar-boss/privacy/v1/, and the latest is always at rameshkumark24.github.io/bazaar-boss/privacy/.</p>
   </section>
 
   <section>
