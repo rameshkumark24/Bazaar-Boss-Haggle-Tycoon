@@ -14,10 +14,12 @@ import io.github.rameshkumark24.bazaarboss.logic.game.GameState;
 import io.github.rameshkumark24.bazaarboss.logic.game.OwedResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Offer;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitStatus;
 import io.github.rameshkumark24.bazaarboss.logic.records.RegularMemory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItem;
+import io.github.rameshkumark24.bazaarboss.logic.testing.MemorySaveFiles;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
 import io.github.rameshkumark24.bazaarboss.logic.testing.RecordingSink;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Saves;
@@ -30,10 +32,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The save codec (TRD §4.5; SV-1): an exact round trip, literal keys read strictly, and a damaged file refused
- * before it's parsed. The v1 fixture began as a real save (Phase 12a) and changes in place as v1 gains a field:
- * Phase 14's {@code toCome}; Phase 15's {@code giveawayClueId} in place of {@code fake}, each deal's
- * {@code knownFake}, and the kind its haggles found. Until the first closed test (Phase 30), the build that adds a
- * field makes it again (TRD §4.5); from then, every later build must read each released one.
+ * before it's parsed.
+ *
+ * <p>Two saves on disk. {@code saves/v1.json} is format v1's fixture: what a release build wrote on an emulator,
+ * copied byte for byte (Phase 30). Once that format has shipped, the release guard stops a build that changes it,
+ * and every later build must read it (TRD §6.3). {@code states/result-showing.json} is for the tests that need a
+ * save at that moment, and may be edited.
  */
 class SaveCodecTest {
 
@@ -70,15 +74,125 @@ class SaveCodecTest {
     }
 
     /**
-     * The v1 fixture, value by value: a real save from this build, written with a deal's result still showing and
+     * The v1 fixture, value by value (SV-1): day 2, in the middle of a haggle. Day 1 sold the lamp to the first buyer
+     * and bought a fake whose two clues were both looked at; day 2 won a lot of three and bought a bedspread whose
+     * giveaway nobody has seen. Written back, it's the same bytes.
+     */
+    @Test
+    void theV1FixtureStillReads_valueByValue() throws Exception {
+        byte[] fixture = v1Fixture();
+        GameState state = codec.decode(fixture);
+        Invariants.check(state, Saves.pack().tuning().stall());
+        assertEquals(2, state.writtenBy());
+        assertEquals(1, state.contentVersion());
+        assertEquals(1_798_801_425_217L, state.createdAtUtcMs());
+        assertEquals(24, state.nextId());
+        assertEquals(-2_292_329_284_192_627_071L, state.rng().s0());
+        assertEquals(6_829_770_889_852_517_261L, state.rng().s1());
+        assertEquals(480, state.player().cash());
+        assertEquals(55, state.player().reputation());
+        assertEquals("stall", state.player().tierId());
+        assertEquals(2, state.player().dayNumber());
+        assertEquals(1_600 + 80, state.player().goalProgress(), "the gift, and the lamp's profit");
+        assertTrue(state.player().periyappaGiftGiven());
+        assertEquals("8 copper_tumblers 2 copper_wear [copper_wear, copper_weight] 540 1 1 20; "
+                + "10 stone_mortar 5 null [] 310 1 2 null; 14 carrom_board 5 null [] 672 2 0 null; "
+                + "15 painted_dolls 3 null [] 376 2 3 null; 16 spinning_top 5 null [] 202 2 null null; "
+                + "21 printed_bedspread 3 cloth_marks [] 500 2 null null; ", items(state));
+        assertEquals("17 walk_in_seller null SELLS null 2700 5080 0/4 -50 LEFT; "
+                + "18 shrewd_trader regular_trader SELLS null 420 525 4/5 0 DONE; "
+                + "19 antique_collector regular_collector SELLS null 795 1340 2/5 -5 HAGGLING; "
+                + "20 busy_shopper null BUYS 8 425 390 1/1 10 WAITING; "
+                + "23 smooth_talker null SELLS null 645 1590 6/6 30 WAITING; ", visits(state));
+        assertEquals(Arrays.asList("glass_marks"), state.day().visits().get(2).brings().cluesSeen());
+        assertEquals("copper_weight", state.day().visits().get(4).brings().giveawayClueId());
+        assertEquals(19, state.day().haggle().visitId());
+        assertEquals(1, state.day().haggle().round());
+        assertFalse(state.day().haggle().lastPriceUsed());
+        StringBuilder offers = new StringBuilder();
+        for (Offer offer : state.day().haggle().offers()) {
+            offers.append(offer.by()).append(' ').append(offer.price()).append(' ').append(offer.moodAfter())
+                    .append(' ').append(offer.reasonId()).append("; ");
+        }
+        assertEquals("CUSTOMER 1340 10 reason_opening; PLAYER 480 -5 reason_insult; "
+                + "CUSTOMER 1160 -5 reason_counter; ", offers.toString());
+        assertEquals(1, state.day().deals().size());
+        DealRecord bought = state.day().deals().get(0);
+        assertEquals(22, bought.seq());
+        assertEquals(500, bought.price());
+        assertNull(bought.profit());
+        assertEquals(640, bought.marketPrice());
+        assertFalse(bought.unknownFake(), "only a sale can pass on a fake nobody found");
+        DealRecord best = state.records().bestDealEver();
+        assertEquals(Long.valueOf(80), best.profit());
+        assertEquals(530, best.price());
+        assertEquals(450, best.costBasis());
+        assertEquals(Arrays.asList("brass_lamp", "carrom_board", "copper_tumblers", "hanging_lamp", "painted_dolls",
+                "printed_bedspread", "silk_saree", "spinning_top", "stone_mortar"), state.records().discovered());
+        assertTrue(state.records().regular("regular_shopper").theyBought());
+        assertEquals(500, state.records().regular("regular_trader").price());
+        assertEquals(20_819, state.records().maxEpochDaySeen());
+        assertEquals(8, state.stats().haggles());
+        assertEquals(5, state.stats().deals());
+        assertEquals(1, state.stats().gameDaysFinished());
+        assertEquals(337_740, state.stats().playTimeMs());
+        assertNull(state.stats().playTimeToShopMs());
+        assertEquals(Arrays.asList("hint_buying", "hint_goal", "hint_inspect", "hint_patience", "hint_selling",
+                "hint_stall"), state.hintsSeen());
+        assertFalse(state.day().bohniDone());
+        assertTrue(state.day().toCome().isEmpty());
+        assertTrue(state.owed().isEmpty());
+        assertArrayEquals(fixture, codec.encode(state));
+    }
+
+    /** What an update does (SV-1): the next release loads the fixture with nothing to repair, and plays on. */
+    @Test
+    void theNextReleaseLoadsTheV1Fixture_andPlaysOn() throws Exception {
+        LoadOutcome outcome = new SaveLoader().load(new MemorySaveFiles().put(SaveFiles.Slot.GAME, v1Fixture()),
+                Saves.pack(), 3);
+        assertEquals(LoadOutcome.Kind.LOADED, outcome.kind(), outcome.toString());
+        RecordingSink sink = new RecordingSink();
+        Game game = Game.resume(outcome, Saves.pack(), sink, 3);
+        game.haggle().walkAway(game.turn());
+        GameState after = codec.decode(sink.last());
+        assertEquals(3, after.writtenBy());
+        assertEquals(480, after.player().cash());
+        assertEquals(OwedResult.Kind.LESSON, after.owed().get(0).kind());
+    }
+
+    private static String items(GameState state) {
+        StringBuilder out = new StringBuilder();
+        for (OwnedItem item : state.godown().items()) {
+            out.append(item.id()).append(' ').append(item.itemDefId()).append(' ').append(item.condition())
+                    .append(' ').append(item.giveawayClueId()).append(' ').append(item.cluesSeen()).append(' ')
+                    .append(item.paid()).append(' ').append(item.acquiredDay()).append(' ').append(item.displaySlot())
+                    .append(' ').append(item.reservedByVisit()).append("; ");
+        }
+        return out.toString();
+    }
+
+    private static String visits(GameState state) {
+        StringBuilder out = new StringBuilder();
+        for (Visit visit : state.day().visits()) {
+            out.append(visit.id()).append(' ').append(visit.customerTypeId()).append(' ').append(visit.regularId())
+                    .append(' ').append(visit.direction()).append(' ').append(visit.wantsItemId()).append(' ')
+                    .append(visit.walkAway()).append(' ').append(visit.openingPrice()).append(' ')
+                    .append(visit.patience()).append('/').append(visit.patienceMax()).append(' ').append(visit.mood())
+                    .append(' ').append(visit.status()).append("; ");
+        }
+        return out.toString();
+    }
+
+    /**
+     * A second save, value by value, written with a deal's result still showing and
      * the next customer, a buyer, already waiting and holding the item they want. Its deals carry their market
      * prices, none of a found-out fake; Periyappa's head start is given, the goal holds the gift and the one sale at
      * a profit, the four hints are seen, and the lamp is the one kind found. A starter lot waits, put off once, and two
      * regulars remember their last deals (Phase 20a). Written back, it's the same bytes.
      */
     @Test
-    void theV1FixtureStillReads_valueByValue() throws Exception {
-        byte[] fixture = v1Fixture();
+    void aSaveWithAResultShowing_reads_valueByValue() throws Exception {
+        byte[] fixture = resultShowing();
         GameState state = codec.decode(fixture);
         Invariants.check(state, Saves.pack().tuning().stall());
         assertEquals(1, state.writtenBy());
@@ -283,9 +397,13 @@ class SaveCodecTest {
         return assertThrows(SaveFormatException.class, () -> codec.decode(document));
     }
 
-    /** The v1 fixture: a real save from this build, a deal's result showing and a buyer waiting with their item. */
-    static byte[] v1Fixture() throws IOException {
+    private static byte[] v1Fixture() throws IOException {
         return resource("/saves/v1.json");
+    }
+
+    /** A deal's result showing and a buyer waiting with their item: the save other tests change one thing in. */
+    static byte[] resultShowing() throws IOException {
+        return resource("/states/result-showing.json");
     }
 
     private static byte[] resource(String name) throws IOException {

@@ -3603,6 +3603,11 @@ PROGRESS:
 - **Item 3, the icon and the launch screen** (PRD F20; `docs/design/app_icon.py`): a paper price tag with a dark ₹ under the stall's striped awning, on the dark blue. The script draws it once, from `palette.json` and our own Roboto's ₹, and writes Android's files and the 512 px store icon; they're committed, so a build needs no Python. `IconColoursTest` fails on a colour the palette doesn't have. The launch window is the same dark blue (`Theme.BazaarBoss`), where it was Android's grey.
   - **Seen on the release build, emulators only:** Android 7.0, 9 and 16, the icon and the launch on each, and the circle, the square and the themed shape on 16 (`shots/p30-icon-android*.png`, `shots/p30-launch-android*.png`).
   - Lint says "No issues found": K1 is resolved.
+- **Item 4, the two-release test** (SV-1), in the throwaway clone with real signed release builds: N (versionCode 2) and N+1 (versionCode 3, one line of text changed), on a 2 GB Android 9 emulator of my own.
+  - **Played on N:** all of day 1 (five customers, a Lesson, a fake bought on purpose), then day 2's auction, its bag and three customers, stopping in the middle of a haggle. Then N+1 was installed over it: the same haggle, day 2, ₹480, reputation 55, six items in the godown (`shots/p30-update-1-before.png`, `-2-after.png`; `-3-settings.png` shows 0.1.1 (3)).
+  - **The save is byte-identical** (SHA-256 `42935542…88bf`) on N, after the update, and with N+1 open before its first move. The next move was written by versionCode 3.
+  - **That save is now `saves/v1.json`,** checked value by value, and loaded and played on by "release 3" in `SaveCodecTest`. The save it replaces had been edited by hand, and three other tests change one thing in it, so it moved to `states/result-showing.json`, outside the folder the guard freezes.
+  - **The guard, on the real command:** in the clone, with `formatVersion` lowered, `check :android:bundleRelease` stops: "ReleaseGuard: formatVersion is 0, below v0.1.0-2's 1 … Fix forward: never ship a lower number (OP-1)." On this branch the same command passes.
 
 ## Phase 30a — The store listing and the closed-track release
 
