@@ -41,14 +41,14 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
   - **Phase 12** (G1): failure means reworking the haggle at most twice, then stopping.
   - **Phase 31** (G2) and **Phase 33** (G3) decide what follows.
 
-**Size: v1 genuinely needs 32 phases, not about 12.**
+**Size: v1 genuinely needs 32 phases, not about 12.** *(The first count. With the splits and refactors since, v1 has 47, as the table adds up.)*
 
 | Kind | Count | What |
 |---|---|---|
-| Build phases | 24 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01*). They match the Business verdict's 17 build slices, split finer |
+| Build phases | 26 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01; 24 until the final check, 2027-01-02, which added Phase 30b and counted Phase 12a, left out until then*). They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
-| Refactor phases | 8 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), Phase 19a, from doc check 8 (2026-12-22), Phase 20b, from doc check 9 (2026-12-23), and Phase 22a, from doc check 10 (2026-12-24): code health, never fixed in passing inside a feature phase |
+| Refactor phases | 9 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), Phase 19a, from doc check 8 (2026-12-22), Phase 20b, from doc check 9 (2026-12-23), Phase 22a, from doc check 10 (2026-12-24), and Phase 30c, from the final check (2027-01-02): code health, never fixed in passing inside a feature phase |
 
 **What could be cut without breaking the product, in order:**
 1. ~~**The deal card** (half of Phase 21): the PRD names it the first cut (F12)~~: built (*doc check 10*).
@@ -229,7 +229,7 @@ PROGRESS:
 - **Decided by the owner (2026-12-14):**
   - **Item 2, the requests log:** made by the agent at the owner's request, a private Google Sheet in the owner's Drive named "Bazaar Boss requests log", with the four columns Date in · Request · Acknowledged · Done. Not shared with anyone. A row goes in only when someone asks; it's deleted 12 months after Done (CR12).
   - **Item 7, the rest:** "download what's needed". gdx-tools isn't needed (the font baker writes its own files, TRD), so no. The Android 7 (API 24) emulator image: yes, for Phase 28. Sounds: yes, CC0 packs or jsfxr, for Phase 23. Each download is still named, with its source and size, when its phase starts.
-- **Left:** item 5 (each closed tester's Android version and Google account, and the Hinglish read). Phases 27, 30 and 31 need them. Item 6, the borrowed phone, isn't needed any more (the owner, 2027-01-01).
+- **Left:** item 5's testers (each one's Android version and Google account). Phase 31 needs them. The Hinglish read is done (the owner, 2027-01-01). Item 6, the borrowed phone, isn't needed any more (the owner, 2027-01-01).
 
 ---
 
@@ -3834,6 +3834,78 @@ PROGRESS:
   - **Not run again:** the sweep of every screen (DONE WHEN 1), which was on 0.1.0. No screen's code has changed since.
   - **The tag `v0.1.1-3`** is on `9256a4c`. `v0.1.0-2` stays where it is.
 
+---
+
+## Phase 30b — A first offer that isn't a loss; then the next release
+
+STATUS: NOT STARTED
+
+GOAL: A first-time player can see whether an offer makes a profit, and the offer the game suggests never loses against what the item is worth, buying or selling (*added by the final check, 2027-01-02: K54*).
+
+BUILD:
+- **The PRD first, with the owner's yes** (F2, and DESIGN's haggle screen): while you sell, the haggle shows what you paid for the item, beside its market price. Only the player sees it: no customer ever learns it (F3).
+- **The slider's first price when selling** is the higher of two: 25% above the customer's price, as now, and the item's market price. It stays inside the slider's range. With one patience left it still starts at the customer's own price, as now.
+- **The slider's first price when buying** is the lower of two: 25% below the seller's price, as now, and the market price. The same exception holds for one patience.
+- **The owner's own list,** from playing 0.1.1 as a first-time player. Each request joins this contract, with the owner's yes, before it's built.
+- **Release 0.1.2 (versionCode 4),** in place of 0.1.1 as the file to upload: LLD §8's steps and `docs/store/release-checklist.md`.
+
+OUT OF SCOPE: customers' limits, patience and prices; the quick buttons; anything from the owner's list that changes the save.
+
+EDGE CASES: HE-1, DV-2, DV-6.
+
+TESTS: CODE: where the slider starts, buying and selling, for each personality and with one patience left; what you paid shows only when selling; the golden replays and the simulator's reports unchanged. USER: the selling haggle at M, and at XL on 316 dp.
+
+READS: PRD F2, F3; DESIGN §6; APP-FLOW screen 3; `core.haggle.HaggleFlow.startingOffer`, `HaggleMiddle`; `logic.haggle.HaggleView`.
+
+DONE WHEN:
+1. CODE — `./gradlew check sim:run` passes, and `git diff --stat sim/reports` is empty → the output.
+2. CODE — over whole simulated games, the slider never starts below the market price while selling, nor above it while buying, unless one patience is left → the test.
+3. USER — buying and selling on the emulator at M, and at XL on 316 dp: what you paid (selling), the market price and the suggested price are all readable → screenshots, with DESIGN §10's 16 answers.
+4. PRODUCT — the owner buys and sells something on their phone and can say, before tapping Offer, whether it's a good price → the owner's words.
+5. CODE — LLD §8's release steps pass for 0.1.2 → the output, and the update test over 0.1.1.
+
+ASK FIRST IF: a request changes a rule, a price, the save or the player's data; or the tag, which is a new release.
+
+DEPENDS ON: Phase 30a's Parts A and B (done). Not its Play Console steps, which upload this phase's build.
+
+PLAN MODE: No: it's small, but the PRD changes first.
+
+PROGRESS:
+
+---
+
+## Phase 30c — Refactor: the final check's findings
+
+STATUS: NOT STARTED
+
+GOAL: Nothing in the code that nobody uses, and a clone that builds on macOS and Linux as it does on Windows. Nothing a player sees changes (*added by the final check, 2027-01-02*).
+
+BUILD:
+- **Delete 15 methods nothing calls,** not even a test: `ItemFlow.shown`, `AuctionView.status`, `ContentPack.category`, `LongestFills.rival`, `HabitTable.firstMove`, `HaggleLab.Run.typeId` and `habitId`, `HaggleStep.goal`, `itemDefId` on `StallStep.Item`, `StallStep.Waiting`, `DealResult`, `InspectView` and `OwnedItemView`, `Wallet.maxAffordable`, `Display.slotCount`. And then any field only they read.
+- **Mark `gradlew` executable in git** (`git update-index --chmod=+x gradlew`), and take `chmod +x gradlew` out of the README. Today a clone on macOS or Linux can't run `./gradlew`.
+
+OUT OF SCOPE: the 43 methods only tests call, most of them how a test sees what a screen shows; the four build-tool methods a little over 50 lines; the views' repeated getters (LLD §5 says why).
+
+EDGE CASES: None.
+
+TESTS: CODE: every existing test passes with its expected values unchanged, the golden replays among them.
+
+READS: LLD §1, §5; the classes in this phase's BUILD.
+
+DONE WHEN:
+1. CODE — `./gradlew check sim:run` passes, and `git diff --stat sim/reports` is empty → the output.
+2. CODE — a search finds none of the 15, and `git ls-files -s gradlew` shows mode 100755 → the output.
+
+ASK FIRST IF: a golden replay's hash moves.
+
+DEPENDS ON: None. It's safest after Phase 30b, whose screen uses the same classes.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+---
+
 ## Phase 31 — The closed test: 14 days, then G2
 
 STATUS: NOT STARTED
@@ -4256,7 +4328,31 @@ PROGRESS:
 
 ## CURRENT STATE
 
-**Updated 2027-01-01 (Phase 30a begun): G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed (PR #36). Phase 19, the kanakku, the goal and the tier-up, is DONE and in `main` (PR #37), and so are its code review's four fixes (PR #39). Doc check 8 is done, accepted by the owner and in `main` (PR #38). Phase 19a, its small refactor with one fix, is DONE and in `main` (PR #40). Phase 20, low cash, the loan and the simulator, is DONE and in `main` (PR #41). The pace to the shop is fixed (K31), and Phase 20a, Today's special, welcome back and regulars, is DONE; both are in `main` (PR #42). Doc check 9 is done, accepted by the owner and in `main` (PR #43). Phase 20b, its small refactor, is DONE and in `main` (PR #44). Phase 21, sharing, and Phase 22, first launch and Settings, are DONE and in `main` (PRs #45 and #46). Doc check 10 is done and in `main` (PR #47). Phase 22a, its small refactor, is DONE and in `main` (PR #48). Phase 23, sound, vibration, back and resume, is DONE: its first half is in `main` (PR #49), and the sounds, the stall's mute and K36's fix came after, in PR #50. Phase 23a, small screens, XL text and animations off, is DONE and in `main` (PRs #51 and #52). Its code review's one finding is fixed (K39), and doc check 11 is done; both are in `main` (PRs #53 and #54). Phase 24, the spike on hand-offs and backups, is DONE and in `main` (PR #55). Phase 25, reports, crash notes, Start over and the backup rules, is DONE and in `main` (PR #56). Phase 26, the haggle's lines in three voices, is DONE (PRs #57, #62 and #63). Phase 27, everyone else's lines, is built and in `main` (PR #58); its last check, the Hinglish native read, waits for the owner. Phase 28, the spike on Android 7.0, is DONE and in `main` (PR #59): the game installs and plays there. Doc check 12 is done. Phase 29, the tuning, and Phase 29a, the speed checks, are DONE and in `main` (PRs #61 and #64). Doc check 13 is done and in `main` (PR #65). Phase 30 is split by the owner, and its first half, safe releases, is in progress. The waitlist test is skipped, by the owner's decision.**
+### Now (2027-01-02, after the final check)
+
+- **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
+- **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
+- **Open phases:**
+  - **Phase 30b,** NOT STARTED: a first offer that isn't a loss (K54), the owner's improvements, and release 0.1.2. It's next, and needs the owner's yes, because the PRD changes.
+  - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.
+  - **Phase 30a,** IN PROGRESS: only the owner's Play Console steps are left (`docs/store/release-checklist.md`, Part 2), with 30b's build.
+  - **Phase 2,** IN PROGRESS: only the closed testers' Android versions and Google accounts are left.
+  - **Phase 31,** the 14-day closed test, follows.
+- **For the owner:** the rest of SECURITY §2.4, and Q21 (the repository's licence).
+
+**The final check's verdict (2027-01-02;** the evidence is in FINAL CHECK, below**):**
+
+- **Could someone who has never seen this build, run, test and change it from README.md and docs/ alone? YES, on Windows.** The README was followed word for word in a clean copy. On macOS and Linux it's not verified.
+- **Ready for the quality check? NO.** What stands in the way, in order:
+  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet.
+  2. Phase 30c: the unused methods and `gradlew`.
+  3. Then this check runs again, this time with the owner's phone connected.
+
+### The record until 2027-01-01
+
+What follows is the history, as it was written at the time. Each phase's PROGRESS has the detail.
+
+**As of 2027-01-01 (Phase 30a begun): G1 is played, and didn't pass: 0 of 5 kept playing (PRD §12.3). The owner chose one rework of the haggle, Phase 12a, then M2 without a second G1. Phases 12 and 12a are DONE and in `main` (PRs #21 and #23). The owner played the rework fresh on the phone: "feels clear now, not random". M2 has begun: Phase 13, saves that survive anything, is DONE and in `main` (PR #24). Doc check 5 is done, accepted by the owner and in `main` (PR #25). Phase 13a, its small refactor, is DONE and in `main` (PR #26). Phase 14, the stall and the day, is DONE and in `main` (PR #27). Phase 15, items, clues and Inspect, is DONE and in `main` (PR #28). Doc check 6 is done, accepted by the owner and in `main` (PR #29): it added Phase 15a, a small refactor before the auction. Phases 15a and 16 are DONE and in `main` (PRs #30, #31). Phase 17, the auction, is DONE and in `main` (PR #32). Doc check 7 is done, accepted by the owner and in `main` (PR #33). Phase 17a, its small refactor with one bug fix, is DONE and in `main` (PR #34). Phase 18, the Reveal, Sort and the godown, is DONE and in `main` (PR #35); its code review's one finding is fixed (PR #36). Phase 19, the kanakku, the goal and the tier-up, is DONE and in `main` (PR #37), and so are its code review's four fixes (PR #39). Doc check 8 is done, accepted by the owner and in `main` (PR #38). Phase 19a, its small refactor with one fix, is DONE and in `main` (PR #40). Phase 20, low cash, the loan and the simulator, is DONE and in `main` (PR #41). The pace to the shop is fixed (K31), and Phase 20a, Today's special, welcome back and regulars, is DONE; both are in `main` (PR #42). Doc check 9 is done, accepted by the owner and in `main` (PR #43). Phase 20b, its small refactor, is DONE and in `main` (PR #44). Phase 21, sharing, and Phase 22, first launch and Settings, are DONE and in `main` (PRs #45 and #46). Doc check 10 is done and in `main` (PR #47). Phase 22a, its small refactor, is DONE and in `main` (PR #48). Phase 23, sound, vibration, back and resume, is DONE: its first half is in `main` (PR #49), and the sounds, the stall's mute and K36's fix came after, in PR #50. Phase 23a, small screens, XL text and animations off, is DONE and in `main` (PRs #51 and #52). Its code review's one finding is fixed (K39), and doc check 11 is done; both are in `main` (PRs #53 and #54). Phase 24, the spike on hand-offs and backups, is DONE and in `main` (PR #55). Phase 25, reports, crash notes, Start over and the backup rules, is DONE and in `main` (PR #56). Phase 26, the haggle's lines in three voices, is DONE (PRs #57, #62 and #63). Phase 27, everyone else's lines, is built and in `main` (PR #58); its last check, the Hinglish native read, waits for the owner. Phase 28, the spike on Android 7.0, is DONE and in `main` (PR #59): the game installs and plays there. Doc check 12 is done. Phase 29, the tuning, and Phase 29a, the speed checks, are DONE and in `main` (PRs #61 and #64). Doc check 13 is done and in `main` (PR #65). Phase 30 is split by the owner, and its first half, safe releases, is in progress. The waitlist test is skipped, by the owner's decision.**
 
 - **Phase 13, saves that survive anything** (its PROGRESS has the detail): a save that can be repaired is repaired (SV-3); the load tries the save, then `bak1`, then `bak2`, behind a loading marker, so a crash while loading starts from the next copy (SV-6); all three damaged go to `broken/` and a new game starts; a newer save blocks, untouched (SV-7); the backups rotate at load when the save changed (SV-8; at each day end from Phase 14); four launch cards (Backup restored, New game started, Welcome back after a restore, and the newer-save block with Update on Play and Write to us); a full phone keeps the last good save and says so. Proved on the emulator only. Two fixes from the XL screenshots: a card's title wraps, and the error banner scrolls with the middle.
 - **Phase 12a, the haggle rework** (its PROGRESS has the detail): what an item is worth, in words and rupees, before the player offers; who's here and who's next; a deal against the market price; the goal bar; first-time hints, once each; walk-away prices with a spread, and customers who can walk when played carelessly (DR11a); a one-patience customer's slider next to their price; five plain items beside the lamp.
@@ -4441,7 +4537,7 @@ PROGRESS:
   - **Code health:** no refactor phase. No new repeats and no method newly past 50 lines; OSV lists no known vulnerability for any of the 28 shipped libraries.
   - **Proposed, for the owner to decide:** split Phase 30. What needs nobody's read could start now: the release rules, the two-release save test, the app icon, and the text of the privacy policy's v2. Everything after it waits for the Hinglish read (CR18) and would be Phase 30a: the listing, every screen and every criterion on the release build, Play's forms, and the closed track. **Decided by the owner (2027-01-01), as proposed.**
 - **Phase 27, the rest of the dialogue, is DONE** (2027-01-01), on the owner's word about the Hinglish. **Phase 30, safe releases, the app icon and the privacy text, is DONE** (2027-01-01): the owner is happy with the icon and with the policy's draft. Nothing is uploaded, published or tagged yet.
-- **Now:** Phase 30a, the store listing and the closed-test release, is IN PROGRESS. Parts A and B are done (2027-01-01) and in `main` (PRs #66 and #67): the release 0.1.0 (versionCode 2) is built, tagged `v0.1.0-2` and waiting in `releases/0.1.0-2/`; the privacy policy's version 2 and the waitlist page are live. New: K49, fixed, and K50. **The first security audit is done** (docs/SECURITY.md; PR #69), and the file to upload is now 0.1.1 (versionCode 3), tagged `v0.1.1-3`, in `releases/0.1.1-3/`. New: K51 to K53, accepted by the owner. **Waiting for the owner:** the account checks in SECURITY §2.4, and Part C, in Play Console (`docs/store/release-checklist.md`, Part 2), with a screenshot of each form and of the closed track's status (DONE WHEN 4 and 5). Then Phase 31, the closed test.
+- **On 2027-01-01:** Phase 30a, the store listing and the closed-test release, is IN PROGRESS. Parts A and B are done (2027-01-01) and in `main` (PRs #66 and #67): the release 0.1.0 (versionCode 2) is built, tagged `v0.1.0-2` and waiting in `releases/0.1.0-2/`; the privacy policy's version 2 and the waitlist page are live. New: K49, fixed, and K50. **The first security audit is done** (docs/SECURITY.md; PR #69), and the file to upload is now 0.1.1 (versionCode 3), tagged `v0.1.1-3`, in `releases/0.1.1-3/`. New: K51 to K53, accepted by the owner. **Waiting for the owner:** the account checks in SECURITY §2.4, and Part C, in Play Console (`docs/store/release-checklist.md`, Part 2), with a screenshot of each form and of the closed track's status (DONE WHEN 4 and 5). Then Phase 31, the closed test.
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30a.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
@@ -4488,6 +4584,71 @@ PROGRESS:
 - Q3 (Phase 31)
 - Q18 (Phase 36)
 - Q17 (Phase 41)
+
+---
+
+## FINAL CHECK — 2027-01-02
+
+The finished app read and run as one system, on branch `final-check`. Each claim says how it's known: **RAN** (a command or the app, its result seen), **READ** (in the code), or **NOT VERIFIED**. The verdict is in CURRENT STATE.
+
+### What was checked
+
+| Check | Result | How it's known |
+|---|---|---|
+| A clone from GitHub builds with nothing of the owner's but the Android SDK's path | **PASS** | RAN, in an empty folder with an empty Gradle home. Without the SDK's path it stops with Gradle's own clear message |
+| Compile with warnings as errors, Android Lint, the content and release guards | **PASS** | RAN: `./gradlew check` → `BUILD SUCCESSFUL` in 3 m 22 s, downloads included |
+| Every test, three times over | **PASS, none flaky** | RAN: 1,243 tests each time, 0 failed, 0 skipped. With this check's eight new ones: 1,251 (`logic` 575, `core` 396, `tools` 265, `sim` 15) |
+| A release build | **PASS** | RAN: unsigned in the clean copy, as it should be there. The signed one is Phase 30a's |
+| The core loop on the release app 0.1.1 (3), from a first launch | **PASS** | RAN on the Android 16 emulator: a buy, a sale with the game killed in the middle, a day closed, an auction won, the sack sorted, the stall open again. Every rupee added up and nothing crashed (`shots/fc-01` to `fc-25`) |
+| Modules and dependencies point the right way; no rule outside `logic` | **PASS** | RAN: `DependencyRulesTest`. READ |
+| No TODO, commented-out code, test account, key or placeholder text | **PASS** | RAN: searches. The only web addresses are Play's listing and our two pages |
+| Every line of text and every sound is used | **PASS** | RAN: all 656 IDs and 9 sounds |
+| Every feature in PRD §3 and §4 has code a player can reach | **PASS** | READ, and each was seen on the release build in Phase 30a. The table below |
+| No code without a feature | **FAIL, small** | RAN: 15 methods nothing calls; deleted in a throwaway copy, everything still compiled. Phase 30c |
+| Shipped libraries: 28, credited, no known vulnerability | **PASS** | RAN: `CreditsGuard`; OSV on 2027-01-01. Build-only libraries: K53 |
+| The README, followed word for word in a second clean copy | **PASS** on the second try. The first found a fault in the README: the line that names the Android SDK was refused by Android Lint. Fixed, then followed again from a new clone with nothing downloaded: set-up, first build (6 m 48 s), every test, the offline push check, the simulator, the desktop window, and the release build all worked first time. The developer build was installed with `adb`, not `installDebug`, because that command installs on every connected device and one wasn't ours. `assembleRelease` came out signed: the owner's key is found in their home folder, outside the clone | RAN |
+| On the owner's phone, as a first-time player | **NOT VERIFIED** | The phone wasn't connected. To do it: plug it in, allow USB debugging, and install `releases/0.1.1-3/android-release.apk` |
+| Installed from Google Play | **NOT VERIFIED** | Nothing is uploaded yet: Phase 30a, Part C |
+| macOS and Linux | **NOT VERIFIED** | No such computer here. `gradlew` isn't marked executable in git, so a clone there needs `chmod +x gradlew`: Phase 30c |
+| Real players | **NOT VERIFIED** | Phase 31 |
+
+### Where each feature lives
+
+| Feature | Rules (`logic`) | Screen (`core`) | How a player gets there |
+|---|---|---|---|
+| F1 First launch | `NewGame` | `VoicePickerScreen`, `LaunchRouter` | The first launch |
+| F2 The haggle | `HaggleRules`, `HaggleCommands` | `HaggleScreen`, `HagglePanel` | Tap a customer on the stall |
+| F3 Customers | `Personality`, `Regulars` | `FaceKit` | Every haggle |
+| F4 Items, Inspect, fakes | `StockCommands`, `InspectView` | `InspectScreen`, `ItemKit` | Haggle → Inspect |
+| F5 Auction, Reveal | `AuctionCommands`, `RevealCommands` | `AuctionScreen`, `RevealScreen`, `SortScreen` | The morning stall → the auction |
+| F6 The day, the stall | `StallCommands`, `DayPlanner` | `StallScreen` | The hub of the game |
+| F7 Growth | `GoalView`, `DayCommands` | `KanakkuScreen` | The goal bar; the day's end |
+| F8 Reputation | `Reputation` | `HaggleScreen`, `KanakkuScreen` | The results; the stall |
+| F9 The godown | `Godown`, `StockCommands` | `GodownScreen`, `ItemScreen` | The stall → the godown |
+| F10 The kanakku | `KanakkuView`, `DayCommands` | `KanakkuScreen` | Close the stall |
+| F11 The floor | `PlayerCommands` | `LowCashCards` | Going broke |
+| F12 The deal card | `RecordsCommands` | `Sharing`, `DealCardPicture` | A sale at a profit → Share deal |
+| F13 Voices, text, numbers | `IndianNumberFormat` | `Strings`, `SettingsCards` | Settings → Voice, Text size |
+| F14 Sound, vibration | — | `GameSounds`, `Cues` | The stall's sound button; Settings |
+| F15 Saves, resume, back | `SaveCodec`, `SaveLoader` | `SaveWriter`, `Launch`, `BackDispatcher` | Always on |
+| F16 Settings | — | `SettingsScreen` | The gear; Pause |
+| F17 Start over | `NewGame` | `StartOver`, `StartOverCards` | Settings |
+| F18 Share my stats | `Stats`, `StatsText` | `ShareCards` | Settings |
+| F19 Reports, crash notes | — | `Reporting`, `LineReports`, `CrashNotes` | Settings; hold a spoken line |
+| F20 Offline, small, light | — | `ManifestGuard` (in `tools`), `RenderOnDemand` | Always on |
+
+The code no player meets is all meant: the dev menu and the haggle lab (debug builds only), the desktop window, the simulator and the build tools.
+
+### What no automated test proves
+
+- **Acceptance criteria:** all 108 have a row in Phase 30a's PROGRESS. Most name the test. These rest on something else:
+  - on captures and a person's eye: F1 AC3 and AC4, F9 AC2, F12 AC2, F13 AC5, F14 AC1, F20 AC5
+  - on a native reader: F13 AC4
+  - on a measurement, in Phase 29a: F20 AC3
+  - on Google Play, once it's uploaded: F20 AC2 and AC4
+  - on the closed test's players: F7 AC5
+- **Rules (PRD §7):** every rule that's built has a test that names it. DR24's tests hold its words (the banned ones, and "boss", never "sir"): that no personality is tied to a community rests on the owner's and the native reader's read. DR30–DR35 and DR37–DR39 are ads, purchases and notifications, which aren't built (Phases 34–42).
+- **The three gaps that would have hurt most now have tests:** money, lost work and other people's data (LLD §7.5). None found a bug in the game. Each was first shown to fail: one extra rupee planted in a scrap sale, and one extra roll of the dice planted in resuming, were both caught.
 
 ---
 
@@ -4550,6 +4711,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K51 | An edited save with a correct checksum can crash the game (SECURITY S-4) | Low | The security audit (2027-01-01) | Only the player, or someone holding their unlocked phone, can place one, and a good backup opens after at most three failed launches. Accepted by the owner (2027-01-01) | A save that the game itself wrote does this |
 | K52 | On older Androids, an app allowed to draw over others can hide the game while taps reach it (SECURITY S-5) | Low | The security audit (2027-01-01), on Android 7.0; Android 16 drops those taps | Refusing such taps would break the game for players who use a screen dimmer, and there's nothing of value to tap. Accepted by the owner (2027-01-01) | Purchases: a tap could then cost money |
 | K53 | Libraries used only to build the game have published vulnerabilities, 12 of the 143 looked up, and Gradle doesn't check downloads against pinned checksums (SECURITY S-6) | Low | The security audit (2027-01-01) | None ships in the app. Accepted by the owner (2027-01-01) | The next update of the Android build tools |
+| K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: Phase 30b fixes it before the upload, with the owner's yes | Phase 30b |
 
 ---
 
@@ -4560,7 +4722,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | Feature | Criteria → phase |
 |---|---|
 | F1 First launch, voice picker | AC1–AC5 → 22 |
-| F2 The haggle | AC1–AC5, AC10 (buying) → 6 · AC6–AC10 (both directions), AC8 → 9 · AC2 (face) → 11 |
+| F2 The haggle | AC1–AC5, AC10 (buying) → 6 · AC6–AC10 (both directions), AC8 → 9 · AC2 (face) → 11 · AC11–AC13 → 12a |
 | F3 Customers | AC1 → 9 (simulator) · AC2 → 20a · AC3 → 11 · AC4 → 26 |
 | F4 Items, inspection, fakes | AC1–AC4 → 15 |
 | F5 Auction, reveal | AC1–AC5, AC7, AC8 → 17 · AC6, AC9, AC10 → 18 |

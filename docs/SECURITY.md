@@ -54,7 +54,7 @@ Everything built so far, attacked on the signed release build, 0.1.0 (2), and th
 | S-4 | **An edited save with a correct checksum can crash the game** (K51). Only the player, or someone holding their unlocked phone, can place one. With a good backup, the game recovered after at most three failed launches | Low | ACCEPTED (the owner, 2027-01-01): it's the player's own game, and the backup brings it back |
 | S-5 | **On older Androids, an app allowed to draw over others can hide the game while taps reach it** (K52). Confirmed on Android 7.0. Android 16 drops those taps | Low | ACCEPTED (the owner, 2027-01-01): refusing those taps would break the game for players who use a screen dimmer, and nothing of value can be tapped. Look again before purchases |
 | S-6 | **Libraries used only to build the game have published vulnerabilities** (K53): 12 of the 143 looked up. None ships in the app. Gradle doesn't check downloaded libraries against pinned checksums either | Low | ACCEPTED (the owner, 2027-01-01): none reaches a player. Look again at the next update of the build tools |
-| S-7 | **The owner's accounts are the most valuable target,** and the contact address, also used for commits, is public | High if it happened; not testable here | OPEN, for the owner (§2.4) |
+| S-7 | **The owner's accounts are the most valuable target,** and the contact address, also used for commits, is public | High if it happened; not testable here | OPEN, in part: the owner says 2-step verification is on (2027-01-02, and 2026-12-07 in Phase 2). The rest of §2.4 isn't reported yet |
 
 ### 2.2 The fixes, and the attacks run again
 
@@ -91,7 +91,7 @@ The first fix for S-2 stopped only the first cause. Running the attack again sho
 
 ### 2.4 For the owner to look up
 
-1. Google and GitHub accounts: 2-step verification on, with a passkey if possible. The same for the recovery email's account.
+1. ~~Google and GitHub accounts: 2-step verification on~~ (the owner, 2027-01-02), with a passkey if possible. The same for the recovery email's account.
 2. Play Console → Users and permissions: nobody else listed.
 3. The waitlist form: "View results summary" off, and its sheet shared with nobody.
 4. GitHub: a rule on `main` that blocks force pushes and deletion.

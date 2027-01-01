@@ -8,7 +8,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * F13 AC1's broken placeholder and over-length line, with CL-2's longest fill; and CR2's banned words, matched
- * as whole words with a reviewed allowlist (CL-4).
+ * as whole words with a reviewed allowlist (CL-4). The banned words are also the part of DR24 that a test can
+ * hold; a person's read holds the rest.
  */
 class PlaceholderAndWordRulesTest {
 

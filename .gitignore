@@ -7,6 +7,7 @@ local.properties
 
 # IDE files. VS Code's Java tooling compiles into each module's bin/ folder.
 .idea/
+.vscode/
 *.iml
 .kotlin/
 bin/
@@ -15,10 +16,19 @@ bin/
 .settings/
 .factorypath
 
+# Settings with values. The build needs none (README); .env.example holds only names.
+.env
+.env.*
+!.env.example
+
 # Signing keys never go in git (PRD CR11, TRD §11)
 *.jks
 *.keystore
 bazaarboss-upload.properties*
+
+# Logs and crash dumps
+*.log
+*.hprof
 
 # Screenshots taken while checking a build
 /shots/
