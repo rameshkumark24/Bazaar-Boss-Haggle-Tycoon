@@ -27,7 +27,7 @@ public final class ContentSources {
     final String never;
     final String notInMenus;
     final String allowed;
-    /** content/ids-ever-shipped.txt; null until the first release writes it (BR-4, Phase 30). */
+    /** content/ids-ever-shipped.txt (BR-4; {@link ShippedIds}); null when there is none. */
     final String idsEverShipped;
     final Set<Integer> font;
     final List<String> codeLineIds;
@@ -54,7 +54,7 @@ public final class ContentSources {
     /** content/ as it is in the repository, with the baked font and logic's line IDs. */
     public static ContentSources fromDir(Path content) throws IOException {
         Path banned = content.resolve("banned");
-        Path shipped = content.resolve("ids-ever-shipped.txt");
+        Path shipped = content.resolve(ShippedIds.FILE);
         return new ContentSources(Files.readAllBytes(content.resolve(StringTable.FILE)), text(content.resolve("items.json")),
                 text(content.resolve("customers.json")), text(content.resolve("rivals.json")),
                 text(content.resolve("teasers.json")), text(content.resolve("specials.json")),

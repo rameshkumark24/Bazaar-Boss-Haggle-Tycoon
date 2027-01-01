@@ -11,3 +11,5 @@
 /logic/src/test/resources/saves/* -text
 # The simulator writes its reports with LF, so a checkout has them the same way: git then sees no change that isn't one.
 /sim/reports/*.csv text eol=lf
+# recordShippedIds writes its list with LF, and compares it byte for byte.
+/content/ids-ever-shipped.txt text eol=lf

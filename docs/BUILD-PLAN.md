@@ -3594,6 +3594,12 @@ PLAN MODE: Yes: the save format and the signing key.
 
 PROGRESS:
 - **The plan, approved by the owner (2027-01-01).** In order: the release guard; the permanent names; the icon; the two-release test; the policy's text and the waitlist page's lines; the docs. Nothing is uploaded, published or tagged. Two extras came with it: the launch screen's dark blue background, and the waitlist page's sample lines.
+- **Item 1, the release guard** (OP-1; `tools.release`): `:android:checkRelease` compares this build with the release tag that has the highest versionCode, in `check` and before every release build. It stops a lower versionCode, save format or content version, and a shipped save fixture that changed or went. `:android:checkReleaseBundle`, before `bundleRelease`, also wants a versionCode no other release has used. A tag that looks like a version but isn't `v<versionName>-<versionCode>` stops the build too: passed over, it would leave the build compared with an older release. With no tag yet, it says so and passes.
+- **Item 2, the permanent names** (BR-4; `content.ShippedIds`): `content/ids-ever-shipped.txt` holds 123 IDs, every one a save from this build could name: 40 items, 26 clues, 5 customer types, 3 regulars, 2 rivals, 11 teasers and 36 of the code's own lines. `:tools:recordShippedIds` runs before `bundleRelease`, only ever adds, and stops until the file is committed.
+  - **An entry is a kind and an ID** ("item wall_clock"): five of Today's specials share an item's ID, so Phase 8's bare IDs would have hidden a removed item.
+  - **Narrower than the plan said:** specials aren't listed, because no save names one; nor are categories and personalities. Dialogue isn't either: an offer saves its moment (`reason_opening`), not the words, so lines can still be added, changed or dropped.
+  - A test reads every save fixture and fails on any word it can't place, so a new kind of ID in the save can't be forgotten.
+- **Shown on the real build,** in a throwaway clone with its own tags: each stop, and each let through once put right. `formatVersion` 1 after a release with 2 stopped `bundleRelease`: "formatVersion is 1, below v0.2.0-3's 2 … Fix forward: never ship a lower number (OP-1)."
 
 ## Phase 30a — The store listing and the closed-track release
 

@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** The repository, as the guards read it: the modules settings.gradle includes, and their Java files. */
-final class Repo {
+public final class Repo {
 
     private static final Pattern INCLUDED = Pattern.compile("'([\\w-]+)'");
 
@@ -24,7 +24,7 @@ final class Repo {
     }
 
     /** The repository's root, which tools/build.gradle passes in. */
-    static Path root() {
+    public static Path root() {
         String root = System.getProperty("repo.root");
         if (root == null) {
             throw new IllegalStateException("repo.root isn't set: run the guards through Gradle (tools/build.gradle)");

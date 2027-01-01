@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 /**
  * Line IDs are permanent (TRD §4.2): each is well formed, used once, in a family the validator knows, and
- * every ID the code or the pack asks for has its row. An ID that has shipped never goes away (§6, BR-4).
+ * every ID the code or the pack asks for has its row. {@link ShippedIds} keeps the ones a save can hold (§6, BR-4).
  */
 final class IdRules {
 
@@ -118,36 +118,6 @@ final class IdRules {
                 }
             } else if (!ids.contains(id)) {
                 problems.error(entry.getValue(), "asks for the line " + id + ", which strings.csv doesn’t have.");
-            }
-        }
-    }
-
-    /** Every ID in content/ids-ever-shipped.txt is still here: a save that holds one must load (BR-4). */
-    static void checkShipped(List<String> shipped, List<StringRow> rows, ContentPack pack, Problems problems) {
-        if (shipped.isEmpty() || pack == null) {
-            return;
-        }
-        Set<String> present = ids(rows);
-        for (CategoryDef category : pack.categories()) {
-            present.add(category.id());
-        }
-        for (ItemDef item : pack.items()) {
-            present.add(item.id());
-        }
-        for (ClueDef clue : pack.clues()) {
-            present.add(clue.id());
-        }
-        for (PersonalityDef personality : pack.personalities()) {
-            present.add(personality.id());
-        }
-        for (CustomerTypeDef type : pack.customerTypes()) {
-            present.add(type.id());
-        }
-        for (String id : shipped) {
-            if (!present.contains(id)) {
-                problems.error("ids-ever-shipped.txt, " + id, "has shipped and is gone from content. A save that"
-                        + " holds it couldn’t load (BR-4): put it back. Retire it by leaving it unused, never by"
-                        + " removing it.");
             }
         }
     }
