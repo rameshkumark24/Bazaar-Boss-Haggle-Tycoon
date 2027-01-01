@@ -51,9 +51,9 @@ Everything built so far, attacked on the signed release build, 0.1.0 (2), and th
 | S-1 | **Another app could show its own page where the player expects the game.** The launcher had Android's default task affinity, which any app can name as its own. Confirmed on Android 7.0 and 9. Android 16 already blocks it | Medium | FIXED |
 | S-2 | **Another app could crash the game by opening it in unusual ways.** Two causes: `BazaarBossGame.resume()` ran before the game was made, and Android tripped over data attached to the request that opened the game. Confirmed on Android 7.0, 9 and 16. No save was harmed | Low | FIXED |
 | S-3 | **A settings file with a value of the wrong type stopped every launch** (K40). Nothing in the game writes one | Low | FIXED |
-| S-4 | **An edited save with a correct checksum can crash the game** (K51). Only the player, or someone holding their unlocked phone, can place one. With a good backup, the game recovered after at most three failed launches | Low | OPEN, recommended to accept |
-| S-5 | **On older Androids, an app allowed to draw over others can hide the game while taps reach it** (K52). Confirmed on Android 7.0. Android 16 drops those taps | Low | OPEN, recommended to accept |
-| S-6 | **Libraries used only to build the game have published vulnerabilities** (K53): 12 of the 143 looked up. None ships in the app. Gradle doesn't check downloaded libraries against pinned checksums either | Low | OPEN |
+| S-4 | **An edited save with a correct checksum can crash the game** (K51). Only the player, or someone holding their unlocked phone, can place one. With a good backup, the game recovered after at most three failed launches | Low | ACCEPTED (the owner, 2027-01-01): it's the player's own game, and the backup brings it back |
+| S-5 | **On older Androids, an app allowed to draw over others can hide the game while taps reach it** (K52). Confirmed on Android 7.0. Android 16 drops those taps | Low | ACCEPTED (the owner, 2027-01-01): refusing those taps would break the game for players who use a screen dimmer, and nothing of value can be tapped. Look again before purchases |
+| S-6 | **Libraries used only to build the game have published vulnerabilities** (K53): 12 of the 143 looked up. None ships in the app. Gradle doesn't check downloaded libraries against pinned checksums either | Low | ACCEPTED (the owner, 2027-01-01): none reaches a player. Look again at the next update of the build tools |
 | S-7 | **The owner's accounts are the most valuable target,** and the contact address, also used for commits, is public | High if it happened; not testable here | OPEN, for the owner (§2.4) |
 
 ### 2.2 The fixes, and the attacks run again
@@ -66,7 +66,7 @@ Everything built so far, attacked on the signed release build, 0.1.0 (2), and th
 
 The first fix for S-2 stopped only the first cause. Running the attack again showed the second.
 
-**These fixes aren't in the 0.1.0 (2) upload file.** They need a new build with versionCode 3.
+**These fixes are in 0.1.1 (versionCode 3),** tagged `v0.1.1-3` the same day. 0.1.0 (2) lacks them, and isn't to be uploaded.
 
 ### 2.3 Checked
 

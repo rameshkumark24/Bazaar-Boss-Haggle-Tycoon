@@ -2,7 +2,9 @@
 
 For every upload to Google Play (IDEA H4-17; TRD §10). Part 1 is read from the build, never from memory. Part 2 needs the owner's login.
 
-**This release:** 0.1.0 (versionCode 2), the first closed test. Part 1 was run on 2027-01-01 on the exact file to upload: `releases/0.1.0-2/android-release.aab`, on the owner's PC, tagged `v0.1.0-2`.
+**This release:** 0.1.1 (versionCode 3), the first closed test. Part 1 was run on 2027-01-01 on the exact file to upload: `releases/0.1.1-3/android-release.aab`, on the owner's PC, tagged `v0.1.1-3`.
+
+**Don't upload 0.1.0 (versionCode 2).** It was built and tagged but lacks the security fixes (SECURITY S-1 to S-3). Its folder stays on the PC as a record.
 
 ## 1. The build, the forms and the data table agree
 
@@ -35,7 +37,7 @@ Play moves its menus now and then. If a name isn't there, search for it at the t
 **First, the install from Play**
 
 1. On your phone, uninstall the old **Bazaar Boss** (not "Bazaar Boss (dev)"). Play signs the game with Google's key, so it can't replace that one. Its saved game goes with it.
-2. **Test and release → Testing → Internal testing → Create new release.** Upload `releases/0.1.0-2/android-release.aab`. The release notes are `release-notes.txt`.
+2. **Test and release → Testing → Internal testing → Create new release.** Upload `releases/0.1.1-3/android-release.aab`. The release notes are `release-notes.txt`.
 3. Install it on your phone from the internal test's link. Open Settings → Privacy policy: the page should say "Version 2".
 4. **App bundle explorer** → this version: the permissions are the two above, and there's no 16 KB warning.
 
