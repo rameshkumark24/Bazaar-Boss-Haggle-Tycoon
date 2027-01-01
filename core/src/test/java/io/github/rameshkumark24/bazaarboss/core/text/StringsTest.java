@@ -49,7 +49,7 @@ class StringsTest {
         // The game's own words are English in every voice (F13).
         assertEquals("Walk away", Strings.text(UiLine.WALK_AWAY));
         Content.useVoice(Voice.TANGLISH);
-        assertEquals("₹380-ku kuduthiruppaanga.", Strings.price(LineId.VERDICT_BUY + ".f", 380));
+        assertEquals("₹380-ke kuduthirupaanga.", Strings.price(LineId.VERDICT_BUY + ".f", 380));
     }
 
     @Test
