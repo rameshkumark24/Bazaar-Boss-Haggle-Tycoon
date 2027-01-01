@@ -2,7 +2,7 @@
 
 For every upload to Google Play (IDEA H4-17; TRD §10). Part 1 is read from the build, never from memory. Part 2 needs the owner's login.
 
-**This release:** 0.1.0 (versionCode 2), the first closed test. Filled in 2027-01-01 from the release build; Part 1 is run again on the exact bundle that is uploaded.
+**This release:** 0.1.0 (versionCode 2), the first closed test. Part 1 was run on 2027-01-01 on the exact file to upload: `releases/0.1.0-2/android-release.aab`, on the owner's PC, tagged `v0.1.0-2`.
 
 ## 1. The build, the forms and the data table agree
 
@@ -20,7 +20,7 @@ For every upload to Google Play (IDEA H4-17; TRD §10). Part 1 is read from the 
 | 16 KB pages | `zipalign -c -P 16` passes every `libgdx.so` | No warning in the App bundle explorer | CR9, ST-4 |
 | Oldest Android | 7.0 (API 24) | — | F20 AC6 |
 | Privacy policy | Settings opens `rameshkumark24.github.io/bazaar-boss/privacy/` | The same address | CR15 |
-| The policy's text | Version 2 names crash notes. **It goes live before the upload** | — | CR15 |
+| The policy's text | Version 2 names crash notes. Live since 2027-01-01, before the upload | — | CR15 |
 
 **Release blockers (PRD CR18):**
 
@@ -35,7 +35,7 @@ Play moves its menus now and then. If a name isn't there, search for it at the t
 **First, the install from Play**
 
 1. On your phone, uninstall the old **Bazaar Boss** (not "Bazaar Boss (dev)"). Play signs the game with Google's key, so it can't replace that one. Its saved game goes with it.
-2. **Test and release → Testing → Internal testing → Create new release.** Upload `android-release.aab`. The release notes are `release-notes.txt`.
+2. **Test and release → Testing → Internal testing → Create new release.** Upload `releases/0.1.0-2/android-release.aab`. The release notes are `release-notes.txt`.
 3. Install it on your phone from the internal test's link. Open Settings → Privacy policy: the page should say "Version 2".
 4. **App bundle explorer** → this version: the permissions are the two above, and there's no 16 KB warning.
 
