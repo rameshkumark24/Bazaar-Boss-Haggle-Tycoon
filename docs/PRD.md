@@ -189,7 +189,7 @@ Each feature lists four things:
    - how the price compares with the market price: "₹140 below market" when buying, "₹90 above market" when selling (*Phase 12a*)
    - who comes next (*Phase 12a*)
 6. Given I tap "Last price?", then the customer names a firm price I can accept with one tap, and the button greys out for the rest of this haggle [A].
-7. Given I tap Walk away, then the haggle ends. The customer may call me back once with a better price ("Okay okay, vaanga!" / "Achha theek hai, aao!"). If they don't, they're gone for the day.
+7. Given I tap Walk away, then the haggle ends. The customer may call me back once with a better price ("Okay okay, vaanga!" / "Okay okay, aao!"). If they don't, they're gone for the day.
 8. Given a haggle ends in a walk-away (mine or theirs), then a "Lesson: …" line says what went wrong, without the walk-away price [A]. *Phase 12a:* when their patience runs out on my first offer or an insult, it says to start nearer their price; when it runs out while I creep or keep moving, it says bigger moves close a deal sooner.
 9. Given each of the five personalities in the haggle lab, then each reacts visibly to the habit it punishes (F3).
 10. Given I tap a quick button (−10% or −25% when buying, +10% or +25% when selling), then that offer is made at once, with no second tap [A]. It's better for me than the price on the table by at least one bazaar step; a button that can't manage that is greyed out.
@@ -663,7 +663,7 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 **Acceptance**
 1. Given airplane mode from install onward, then every v1 feature works exactly the same.
 2. Given the release build in Play Console's App bundle explorer, then the only device permission listed is vibration. The only other entry allowed is the app's own `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds for its internal receivers and which grants no access to anything (TRD TD-24).
-3. Given a 2–3 GB RAM phone, then the haggle, the auction and the reveal run without visible stutter [A — needs a test phone, Q13].
+3. Given a 2–3 GB RAM phone, then the haggle, the auction and the reveal run without visible stutter [A — measured on a 2 GB emulator and the owner's phone, not on a cheap one; the closed test asks, Q13].
 4. Given the Play listing, then the download size is about 50 MB or less.
 5. Given I turn the phone sideways, then the game stays in portrait.
 6. Given Android 7.0 (API 24) or later, then the game installs and plays.
@@ -1603,3 +1603,4 @@ How each part is measured:
 | 2026-12-31 | **Q9, §12.2: a new game starts with ₹3,000, not ₹2,500** (Phase 29). In the simulator the shop comes after about 37 minutes, not 42: the middle of F7's 30–45, not its edge. Check 3's prediction is written down in §12.2. No other number and no rule changes; a game already started keeps its cash |
 | 2027-01-01 | **F13: what Tanglish is.** The owner read the Tanglish and said it wasn't Tanglish: it was written Tamil in English letters. F13 now says what it must be, and every Tanglish line is rewritten to it. No rule, no price and no English or Hinglish line changes |
 | 2027-01-01 | **F13: the Hinglish, rewritten to the same rule,** on the owner's yes: 184 lines. The owner says the new Tanglish sounds right. No rule, no price and no English line changes. The Hinglish native read (Q2, CR4) is still to come |
+| 2027-01-01 | Doc check 13 (after Phases 26, 29 and 29a). No product change. **F2 AC7:** its Hinglish example is the line the game says now. **F20 AC3, Q13:** no cheap phone is borrowed, by the owner's decision; the 2 GB emulator and the owner's phone stand in, and the closed test asks players with cheap phones. No new field, permission, library or web view |
