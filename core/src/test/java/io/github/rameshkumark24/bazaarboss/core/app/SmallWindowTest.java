@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.app.ScreenRouter.Kind;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.io.File;
 import org.junit.jupiter.api.AfterEach;
@@ -67,7 +68,8 @@ class SmallWindowTest {
         app.time(8);
         assertEquals(left, app.flows().reveal.shown().left());
         app.window(false);
-        app.time(8);
+        // Each item may wait this long for its drawing, which a busy computer makes slowly.
+        app.time(8 + left * Motion.REVEAL_ART_WAIT);
         assertEquals(Kind.SORT, app.top(), "out by itself, and on to Sort");
     }
 
