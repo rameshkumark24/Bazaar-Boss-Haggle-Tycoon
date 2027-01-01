@@ -3600,6 +3600,9 @@ PROGRESS:
   - **Narrower than the plan said:** specials aren't listed, because no save names one; nor are categories and personalities. Dialogue isn't either: an offer saves its moment (`reason_opening`), not the words, so lines can still be added, changed or dropped.
   - A test reads every save fixture and fails on any word it can't place, so a new kind of ID in the save can't be forgotten.
 - **Shown on the real build,** in a throwaway clone with its own tags: each stop, and each let through once put right. `formatVersion` 1 after a release with 2 stopped `bundleRelease`: "formatVersion is 1, below v0.2.0-3's 2 … Fix forward: never ship a lower number (OP-1)."
+- **Item 3, the icon and the launch screen** (PRD F20; `docs/design/app_icon.py`): a paper price tag with a dark ₹ under the stall's striped awning, on the dark blue. The script draws it once, from `palette.json` and our own Roboto's ₹, and writes Android's files and the 512 px store icon; they're committed, so a build needs no Python. `IconColoursTest` fails on a colour the palette doesn't have. The launch window is the same dark blue (`Theme.BazaarBoss`), where it was Android's grey.
+  - **Seen on the release build, emulators only:** Android 7.0, 9 and 16, the icon and the launch on each, and the circle, the square and the themed shape on 16 (`shots/p30-icon-android*.png`, `shots/p30-launch-android*.png`).
+  - Lint says "No issues found": K1 is resolved.
 
 ## Phase 30a — The store listing and the closed-track release
 
@@ -4305,7 +4308,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 
 | # | Issue | Severity | Found in | Why we live with it | Revisit when |
 |---|---|---|---|---|---|
-| K1 | Android Lint warns `MissingApplicationIcon` | Low | The empty project (2026-11-24); listed in CLAUDE.md | The app icon comes with the art, drawn as shapes in code | Phase 30 adds the icon and clears it |
+| K1 | ~~Android Lint warns `MissingApplicationIcon`~~ **Resolved in Phase 30 (2027-01-01):** the game has its icon, and lint finds no issues | — | The empty project (2026-11-24) | — | — |
 | K2 | `android/build.gradle`'s natives task copies only the **first** natives jar for each ABI. A second native library would be dropped silently and crash at runtime | Low, latent | Phase 3 (2026-11-25) | libGDX is the only native library, since FreeType stays at build time (TD-36) | A second native library is added: collect every natives jar for the ABI with `findAll`, then copy them in **one** `fs.sync` (`jars.each { from archives.zipTree(it) }`). One `fs.sync` per jar deletes the earlier jars' `.so` files (shown in the code review, 2026-11-25) |
 | K3 | libGDX 1.14.2's own back callback (Android 13+) asks for no frame, so back stalls when drawing on demand | Medium, worked around | Phase 4 (2026-11-25) | The launcher's own callback routes back instead (TD-35) | A libGDX release asks for a frame in its callback; then the workaround can go |
 | K4 | ~~The waitlist page fills two coins with marigold (`accent`)~~ **Fixed in the source 2026-11-26, on the owner's word:** the favicon is `scene-brass` (#cda448, a coin drawn as illustration) and the demo's top-bar coin is `text-muted` (#b6becb, an icon, DESIGN §2.5). Only the Join button is marigold now | Low | The code review (2026-11-25) | The live page keeps the old colours until it's published again | The page's next publish, which needs the owner's word |

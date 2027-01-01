@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same, and Android 12's launch screen, which puts the app icon on it. -->
+    <style name="Theme.BazaarBoss" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowSplashScreenBackground">@color/surface</item>
+    </style>
+</resources>
