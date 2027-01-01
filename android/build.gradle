@@ -38,9 +38,9 @@ android {
         applicationId = 'io.github.rameshkumark24.bazaarboss'
         minSdk = 24       // Android 7.0 (PRD F20)
         targetSdk = 36    // Play's requirement since 31 Aug 2026 (TRD [T10])
-        // +1 for every upload to Play, never reused; Play holds 1 (Phase 7). 1.0.0 is the public launch.
-        versionCode = 2
-        versionName = '0.1.0'
+        // +1 for every upload to Play, never reused; Play holds 1 (Phase 7), and 2 was tagged. 1.0.0 is the public launch.
+        versionCode = 3
+        versionName = '0.1.1'
     }
 
     compileOptions {
