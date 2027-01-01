@@ -488,7 +488,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 ### F13 · Voices, text and numbers
 **Does:**
 - Characters speak in the chosen voice — English, Tanglish or Hinglish — all in Latin script. So does the game when it talks to the player rather than labelling something: hints, Lessons, reputation, teasers, Today's special and the welcome back (*Phase 27*).
-- **Tanglish and Hinglish are spoken, mixed speech:** the English words people use in a shop (price, last price, profit, loss) stay English. Written Tamil or Hindi in English letters isn't either one (*2027-01-01, the owner's read; the Hinglish is still to be checked against this*).
+- **Tanglish and Hinglish are spoken, mixed speech:** the English words people use in a shop (price, last price, profit, loss) stay English. Written Tamil or Hindi in English letters isn't either one (*2027-01-01, the owner's read of the Tanglish; the Hinglish was rewritten to the same rule, and still gets its native read, Q2*).
 - Menus and Settings are plain English in every voice.
 - Bazaar words (kanakku, godown) are the same in all voices [A — the Hinglish reader may ask for changes, Q2].
 - Numbers use Indian grouping and lakh/crore short forms, and ₹ appears with a stylised coin icon.
@@ -1602,3 +1602,4 @@ How each part is measured:
 | 2026-12-31 | Doc check 12 (after Phases 24 to 28). No product change; the text now says what's built. **F17:** Start over also deletes the crash notes and any shared card still waiting, and opens the voice picker at once; the 86 kB the owner accepted stands beside its criterion. **The data table:** the report email's row names everything a report can hold. **The privacy policy:** v2 is the version that names crash notes (Phase 30); the ads' version, called v2 until now, takes the next free number (CR25). No new library, permission or web view |
 | 2026-12-31 | **Q9, §12.2: a new game starts with ₹3,000, not ₹2,500** (Phase 29). In the simulator the shop comes after about 37 minutes, not 42: the middle of F7's 30–45, not its edge. Check 3's prediction is written down in §12.2. No other number and no rule changes; a game already started keeps its cash |
 | 2027-01-01 | **F13: what Tanglish is.** The owner read the Tanglish and said it wasn't Tanglish: it was written Tamil in English letters. F13 now says what it must be, and every Tanglish line is rewritten to it. No rule, no price and no English or Hinglish line changes |
+| 2027-01-01 | **F13: the Hinglish, rewritten to the same rule,** on the owner's yes: 184 lines. The owner says the new Tanglish sounds right. No rule, no price and no English line changes. The Hinglish native read (Q2, CR4) is still to come |

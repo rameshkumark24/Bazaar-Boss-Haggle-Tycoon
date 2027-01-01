@@ -534,6 +534,7 @@ The other first-run cases are SV-9 (settings without a save) and EF-2 (§4).
 - **Measured in Phase 6 (2026-12-01):** the haggle slice takes about 4 s from the tap to the first screen in the debug build on the emulator, and the art drawn in code is the biggest part (BUILD-PLAN K6; TRD TD-40). Phase 10 measures it on `LowEnd_A9`, and Phase 29a the release build on the phone.
 - **Measured in Phase 10 (2026-12-06) on `LowEnd_A9`,** from the launch intent to the first frame, 5 runs each: 1.4–3.1 s in the debug build; 1.0–1.55 s in a build that isn't debuggable, as first installed; 0.96–1.10 s once compiled. The fonts are now the biggest part (98–223 ms), then the screen with its face. The emulator runs on the PC's CPU, so Phase 29a's phone is the real test (LLD U12).
 - **Measured in Phase 12 (2026-12-13) on the owner's phone** (a vivo V2307, Android 15, 8 GB): the signed release build's first cold launch took 1.03 s (`am start -W`, `TotalTime: 1028`). That isn't the cheap phone: Phase 29a still measures it there.
+- **Measured in Phase 29a (2027-01-01):** 1.49–1.67 s in the debug build on the owner's phone (9 cold starts), and 1.11–1.94 s in the signed release on `LowEnd_A9`, which has 2 GB (12 cold starts).
 - **Unhandled:** the first offer misses F1 AC3's 30 seconds, and text goes blank on some older phones.
 - **Should:** measure start-up at every slice, load only the chosen voice (the three font atlases serve every text-size step, TRD TD-36), and keep atlases at 2,048 px or less.
 - **Fix in:** `core`, `tools` (the font baker).
