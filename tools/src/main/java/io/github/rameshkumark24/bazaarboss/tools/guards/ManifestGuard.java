@@ -115,7 +115,8 @@ public final class ManifestGuard {
     }
 
     /**
-     * The settings TRD §4.11 holds that the manifest has today: one game per task (LC-1), back through the
+     * The settings TRD §4.11 holds that the manifest has today: one game per task (LC-1), in a task no other app can
+     * join (SECURITY S-1), back through the
      * launcher's own callback on Android 13+ (TD-35), the portrait lock kept on large screens, which Android 16
      * does only for games (TRD §11), backups on, by the rules in both files (TRD §4.7, flag 2), and no debuggable
      * release (a release's build type is "release").
@@ -161,9 +162,15 @@ public final class ManifestGuard {
         }
         if (launcher == null) {
             problems.add("has no " + LAUNCHER);
-        } else if (!"singleTask".equals(android(launcher, "launchMode"))) {
+            return problems;
+        }
+        if (!"singleTask".equals(android(launcher, "launchMode"))) {
             problems.add("launches the launcher without launchMode=\"singleTask\", so a second copy of the game"
                     + " could write the save beside the first (LC-1; TRD TD-28, §4.11)");
+        }
+        if (!launcher.hasAttributeNS(ANDROID_NS, "taskAffinity") || !android(launcher, "taskAffinity").isEmpty()) {
+            problems.add("gives the launcher a task affinity: it needs taskAffinity=\"\", or another app's page could"
+                    + " open in place of the game when its icon is tapped (SECURITY S-1; TRD §4.11)");
         }
         return problems;
     }

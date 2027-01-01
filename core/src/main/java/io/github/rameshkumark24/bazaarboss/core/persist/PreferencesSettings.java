@@ -3,11 +3,13 @@ package io.github.rameshkumark24.bazaarboss.core.persist;
 import com.badlogic.gdx.Preferences;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import java.util.Map;
 
 /**
  * The settings in libGDX's Preferences, which are Android's SharedPreferences (TRD §4.6): a small file beside the save,
  * backed up with it (H1-10). The voice and the text size are kept by their fixed ids, never by an enum's name (DV-1);
- * an id this build doesn't know, from a newer one, is as good as none. On Android a save is written behind the frame.
+ * an id this build doesn't know, from a newer one, is as good as none, and so is a value of the wrong type: Android
+ * throws for one, which would stop every launch (K40). On Android a save is written behind the frame.
  */
 public final class PreferencesSettings implements SettingsStore {
 
@@ -30,12 +32,23 @@ public final class PreferencesSettings implements SettingsStore {
     @Override
     public Settings load() {
         Settings fresh = Settings.FRESH;
-        Voice voice = Voice.fromId(preferences.getString(VOICE, ""));
+        Map<String, ?> kept = preferences.get();
+        Voice voice = Voice.fromId(id(kept, VOICE));
         return new Settings(voice == null ? fresh.voice() : voice,
-                voice != null && preferences.getBoolean(VOICE_CHOSEN, fresh.voiceChosen()),
-                preferences.getBoolean(SOUND_ON, fresh.soundOn()),
-                preferences.getBoolean(VIBRATION_ON, fresh.vibrationOn()),
-                TextSize.fromId(preferences.getString(TEXT_SIZE, "")));
+                voice != null && flag(kept, VOICE_CHOSEN, fresh.voiceChosen()),
+                flag(kept, SOUND_ON, fresh.soundOn()),
+                flag(kept, VIBRATION_ON, fresh.vibrationOn()),
+                TextSize.fromId(id(kept, TEXT_SIZE)));
+    }
+
+    private static String id(Map<String, ?> kept, String key) {
+        Object value = kept.get(key);
+        return value instanceof String ? (String) value : "";
+    }
+
+    private static boolean flag(Map<String, ?> kept, String key, boolean fresh) {
+        Object value = kept.get(key);
+        return value instanceof Boolean ? (Boolean) value : fresh;
     }
 
     @Override

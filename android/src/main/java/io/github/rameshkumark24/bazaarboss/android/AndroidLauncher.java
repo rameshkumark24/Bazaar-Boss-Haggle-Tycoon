@@ -24,6 +24,7 @@ public class AndroidLauncher extends AndroidApplication {
     @Override
     @SuppressWarnings("deprecation") // FLAG_FULLSCREEN, which libGDX sets and this clears
     protected void onCreate(Bundle savedInstanceState) {
+        dropExtras(getIntent());
         super.onCreate(savedInstanceState);
         // Release builds log nothing (TRD §10): only a debuggable build logs, and the merged-manifest guard
         // refuses a debuggable release. Set before initialize(), so libGDX's own start-up lines go too.
@@ -73,6 +74,16 @@ public class AndroidLauncher extends AndroidApplication {
         super.onConfigurationChanged(newConfig);
         if (platform != null) {
             platform.configChanged();
+        }
+    }
+
+    /**
+     * Any app can open the game and attach what it likes. Android reads that again as the launcher closes, and an
+     * object of a class the game doesn't have crashes it there (SECURITY S-2). The game needs none of it.
+     */
+    private static void dropExtras(Intent intent) {
+        if (intent != null) {
+            intent.replaceExtras(DevToolsHook.extras(intent));
         }
     }
 

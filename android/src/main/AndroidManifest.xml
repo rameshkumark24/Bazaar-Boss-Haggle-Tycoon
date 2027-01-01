@@ -34,6 +34,8 @@
         <!--
           Portrait only is a PRD decision (F20); appCategory="game" keeps it on large screens.
           singleTask: one game per process (TRD TD-28, LC-1); the launcher also closes a second copy.
+          taskAffinity="": no task is this game's by name, so another app can't put its page where the player
+          expects the game (SECURITY S-1).
           configChanges: font size, display size, dark mode and language become a redraw, not a rebuild
           (LC-2). Switching the navigation mode still rebuilds, so a rebuild must stay safe anyway.
         -->
@@ -43,6 +45,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
+            android:taskAffinity=""
             tools:ignore="LockedOrientationActivity,DiscouragedApi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
