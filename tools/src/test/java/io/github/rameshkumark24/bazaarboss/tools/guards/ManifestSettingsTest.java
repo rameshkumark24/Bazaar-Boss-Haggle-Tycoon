@@ -16,7 +16,7 @@ class ManifestSettingsTest {
     private static final String LAUNCHER = "io.github.rameshkumark24.bazaarboss.android.AndroidLauncher";
     private static final String GAME = "android:appCategory=\"game\"";
     private static final String BACK = "android:enableOnBackInvokedCallback=\"true\"";
-    private static final String SINGLE_TASK = "android:launchMode=\"singleTask\"";
+    private static final String SINGLE_TASK = "android:launchMode=\"singleTask\" android:taskAffinity=\"\"";
     private static final String ALLOW = "android:allowBackup=\"true\"";
     private static final String NEW_RULES = "android:dataExtractionRules=\"@xml/data_extraction_rules\"";
     private static final String OLD_RULES = "android:fullBackupContent=\"@xml/backup_rules\"";
@@ -33,6 +33,15 @@ class ManifestSettingsTest {
         assertProblem(check("debug", BACKUPS + " " + GAME + " " + BACK, ""), "without launchMode=\"singleTask\"");
         assertProblem(check("release", BACKUPS + " " + GAME + " " + BACK, "android:launchMode=\"singleTop\""),
                 "without launchMode=\"singleTask\"");
+    }
+
+    /** With no affinity named, Android gives it the package's name, which any app can claim for a page of its own. */
+    @Test
+    void aLauncherWhoseTaskAnotherAppCanJoinIsRefused() throws IOException {
+        String rest = BACKUPS + " " + GAME + " " + BACK;
+        assertProblem(check("release", rest, "android:launchMode=\"singleTask\""), "needs taskAffinity=\"\"");
+        assertProblem(check("debug", rest, "android:launchMode=\"singleTask\" android:taskAffinity=\"com.example\""),
+                "needs taskAffinity=\"\"");
     }
 
     @Test

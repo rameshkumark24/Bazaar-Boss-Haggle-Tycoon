@@ -80,6 +80,21 @@ class PreferencesSettingsTest {
         assertNull(settings.textSize());
     }
 
+    /** K40: Android throws where a value isn't the type asked for, and every launch would stop there. */
+    @Test
+    void aSettingOfTheWrongType_isAsGoodAsNone_andTheRestAreKept() {
+        file.putBoolean("voice", true).putString("voiceChosen", "yes").putString("soundOn", "no")
+                .putBoolean("vibrationOn", false).putInteger("textSize", 3).flush();
+        Settings settings = reload();
+        assertEquals(Voice.ENGLISH, settings.voice());
+        assertFalse(settings.voiceChosen());
+        assertTrue(settings.soundOn());
+        assertFalse(settings.vibrationOn(), "a good one is kept");
+        assertNull(settings.textSize());
+        save(settings.withVoice(Voice.TANGLISH));
+        assertEquals(Voice.TANGLISH, reload().voice(), "the next choice writes over the bad ones");
+    }
+
     private void save(Settings settings) {
         new PreferencesSettings(file).save(settings);
     }

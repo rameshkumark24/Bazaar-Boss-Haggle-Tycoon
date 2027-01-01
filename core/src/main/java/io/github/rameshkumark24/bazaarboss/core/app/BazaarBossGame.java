@@ -178,15 +178,22 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
     }
 
+    /** libGDX passes this on even before {@link #create}, to a game left and come back to as it opens (SECURITY S-2). */
     @Override
     public void resume() {
+        if (launch == null) {
+            return;
+        }
         launch.backOnScreen();
         Gdx.graphics.requestRendering();
     }
 
-    /** The writer is the process's and outlives this game (TD-28); everything else goes. */
+    /** The writer is the process's and outlives this game (TD-28); everything else goes, if it was ever made. */
     @Override
     public void dispose() {
+        if (sharing == null) {
+            return;
+        }
         stage.dispose();
         styles.dispose();
         fonts.dispose();
