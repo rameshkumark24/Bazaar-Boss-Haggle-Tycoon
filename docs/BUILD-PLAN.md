@@ -3683,7 +3683,141 @@ PROGRESS:
   - **Decided:** the version is 0.1.0, and 1.0.0 is kept for the public launch. The rating's gambling question is answered No again, with the auction built, after reading Play's wording (PRD Q16). The G1 build leaves the owner's phone before the install from Play, because Play signs with Google's key.
   - **A fault found here:** a small visual or wording one is fixed on this branch, with a test. Anything in the rules, prices, saves or player data stops the phase and is asked.
 - **Read for the plan (Google's help pages, 2027-01-01):** a game needs at least three 9:16 screenshots of 1080 × 1920 or more to be recommended in formats that use screenshots; the feature graphic is 1024 × 500 with no alpha; a new personal account needs 12 testers opted in for 14 days in a row.
-- **Item 0, the docs, and item 1, the version:** done.
+- **Item 0, the docs, and item 1, the version:** done. Settings says 0.1.0 (2), and so does the APK.
+- **Item 2, every screen and state on the release build, done (2027-01-01):** 84 states, each at M and at XL on a 316 dp screen, with the 3-button bar and with gestures (`shots/p30a-<state>-m3`, `-mg`, `-x3`, `-xg`), on the Android 16 emulator. Every capture was looked at.
+  - **How a save got in:** a debuggable build with the same name, version and key put the save in place, then the real release build was installed over it. Cards that need the phone changed were made for real: a full disk, no email app, no browser, no Play, a small window.
+  - **Not captured:** "Couldn't delete everything" (Start over), which a healthy phone can't show. Its tests and Phase 25's captures stand.
+  - **Found and fixed here, K49:** at XL text, taking an item off display made the stall's page jump, so a second tap in the same place opened a customer's haggle. `ShortScreenTest` failed before the fix. The display, Reveal and Inspect screens, and everything captured after them, are from the build with the fix; the rest are from the build before it, which differs only in the stall's scroll position.
+  - **New, K50:** with the phone full, at XL text, the banner leaves the customer's words a scroll away.
+  - **DESIGN §10's 16 answers: all yes.**
+    - 1, 2, 10, 11 (spacing, text sizes, corners, shadows): every screen uses the shared scales and components.
+    - 3 (one marigold): yes. A card that opens over a haggle leaves the haggle's Offer dimmed under the scrim, as accepted in Phases 12 and 13.
+    - 4 to 9 (alignment, mood words, prices, Rozha One, the bars, tap targets): yes, with both kinds of navigation.
+    - 12 (XL on a 316 dp screen): nothing is cut; what doesn't fit scrolls.
+    - 13, 14 (words, banned patterns): yes. `StringsTest` and the validator hold the words.
+    - 15 (still this game with the name covered): yes, by the awning, the counter or the price tag.
+    - 16 (sharp text): yes, at 4× on the smallest and the largest text (`shots/p30a-zoom.png`).
+  - No crash and no "not responding" in Android's own log after all of it.
+- **Item 3, every v1 criterion, re-checked, done (2027-01-01):** 108 rows. 104 hold. **Three wait** for Play or for real players: F7 AC5, F20 AC2 and F20 AC4. One holds as far as it can be tested here: F15 AC5, without a real Google account. The times in F1 AC3 and AC4 are a script's, not a person's. "Seen" is the release build on the emulator; "test" ran in this phase's `check`; "earlier" was proved in the phase it names.
+
+  | Criterion | How | Evidence |
+  |---|---|---|
+  | F1 AC1 | seen, test | Three voices, each with a sample, and mute; nothing else asked (`p30a-picker-*`); `LaunchRouterTest` |
+  | F1 AC2 | seen, test | A voice, then the first seller with the one-line hint, then the stall after the first deal (`p30a-play-1` to `-6`); `LaunchTest` |
+  | F1 AC3 | seen | 18 seconds from the start of the app to the first offer (`p30a-play-3`). A script tapped, with 5 s left to read the voices and 7 s for the seller, so a person's own time is still to be seen (K46) |
+  | F1 AC4 | seen | The deal card with its verdict after 31 seconds, by the same script; no ad, sign-in or permission asked (`p30a-play-5`) |
+  | F1 AC5 | seen, test | The next launch opened on the game, not the picker (`p30a-play-7`); `LaunchRouterTest`, `StartOverTest` |
+  | F2 AC1 | seen, test | A counter, and a line for the mood, after each offer (`p30a-play-3`); `Dr10EveryRoundExplainsItselfTest` |
+  | F2 AC2 | seen, test | Face, mood word, patience, item, condition, market price, the price asked, the offers so far (`p30a-haggle-*`, `p30a-haggle-selling-*`); the last two rounds at XL: `OfferHistoryTest`; no walk-away price: `Dr07HiddenUntilTheDealTest` |
+  | F2 AC3 | test | `Dr02CashNeverBelowZeroTest` (the slider and the chips stop at the cash), `OfferLabelTest` |
+  | F2 AC4 | test | `Dr12PatienceCountsRoundsTest`, `Dr08NoDealPastTheLineTest` |
+  | F2 AC5 | seen, test | Profit or loss, reputation with its reason, the verdict, against the market, who's next (`p30a-deal-*`, `p30a-deal-tall-*`); `CardsTest` |
+  | F2 AC6 | seen, test | A firm price, and the chip greyed (`p30a-play-4`); `Dr13LastPriceOnceTest` |
+  | F2 AC7 | test | `Dr14OneCallBackTest`; seen on the emulator in Phase 10 |
+  | F2 AC8 | seen, test | `p30a-lesson-*`, `p30a-no-deal-hint-*`; `PersonalitiesTest`, `Dr08NoDealPastTheLineTest` |
+  | F2 AC9 | test | `PersonalitiesTest`, `HaggleLabTest`. The lab is in the debug build only |
+  | F2 AC10 | seen, test | −25% and −10% each sent an offer with one tap (`p30a-play-3`, `p30a-play-kill-1`); `QuickButtonsTest` |
+  | F2 AC11 | seen, test | "Shrewd trader, selling to you" (`p30a-haggle-*`); `HaggleWordsTest` |
+  | F2 AC12 | test | `Dr11aCarelessPlayCanLoseTest` (the simulator) |
+  | F2 AC13 | seen, test | `p30a-hint-*`, `p30a-goal-hint-*`; `FirstTimeHintsTest` |
+  | F3 AC1 | test | `Dr11NoHabitWinsTest` (the simulator, 7 bots) |
+  | F3 AC2 | seen, test | A regular greets by the last deal (`p30a-haggle-regular-*`); `F03RegularsRememberTest` |
+  | F3 AC3 | test | `PersonalitiesTest` (five types, women and men), `CustomerChainTest` |
+  | F3 AC4 | test, owner | The validator's words (`PlaceholderAndWordRulesTest`), and the owner's own read (2027-01-01) |
+  | F4 AC1 | seen, test | `p30a-inspect-*`, `p30a-inspect-own-*`; `InspectFlowTest` |
+  | F4 AC2 | test | `Dr21CluesNeverLieTest` |
+  | F4 AC3 | test | `ItemRulesTest` and the validator, on the 40 items |
+  | F4 AC4 | seen, test | "Found N of 40 items" on the stall (`p30a-stall-*`); `InspectTest` |
+  | F5 AC1 | seen, test | The peek, then bidding; Open the stall skips it (`p30a-peek-live-*`, `p30a-morning-*`); `AuctionFlowTest` |
+  | F5 AC2 | seen, test | Who bid, the new price, the countdown (`p30a-bidding-live-*`); `Dr17BidsAreFinalTest`, `He06TheHammersFrameTest` |
+  | F5 AC3 | test | `Dr17BidsAreFinalTest` (never past the cash), `Dr16RivalsSeeWhatThePlayerSeesTest` |
+  | F5 AC4 | seen, test | The winner, the price, both estimates (`p30a-lost-lot-*`, `p30a-won-lot-*`); "No sale": `Dr19EstimatesAfterTheHammerTest` |
+  | F5 AC5 | seen, test | One payment, and one item at a time (`p30a-reveal-live-*`); `RevealCommandsTest`, `AuctionCommandsTest` |
+  | F5 AC6 | seen, test | `p30a-sort-*`, `p30a-sort-marked-*`, `p30a-sort-scrap-*`; `SortTest`, `SortFlowTest` |
+  | F5 AC7 | test | `AuctionCommandsTest`, `Dr18LeavingPaysNothingTest` |
+  | F5 AC8 | seen, test | Reopened at the auction: paused, nobody had bid (`p30a-bidding-*`); `AuctionFlowTest`, `RelaunchTest` |
+  | F5 AC9 | seen, test | The sack and its items, no reels and no flashing (`p30a-reveal-live-*`); `RevealFlowTest` |
+  | F5 AC10 | test | `RevealFlowTest`, `SortFlowTest`, `BackTableTest` |
+  | F6 AC1 | seen, test | `p30a-stall-*`, all seven; mute: `CuesInPlayTest` |
+  | F6 AC2 | seen, test | `p30a-put-on-display-*`; `DisplayTest`, `StallFlowTest` |
+  | F6 AC3 | seen, test | Three waiting, and Close for the day (`p30a-stall-*`); `Dr40TheDaysCustomersTest` |
+  | F6 AC4 | seen, test | Today's special on the stall (`p30a-morning-*`); `Dr26TodaysSpecialTest` |
+  | F6 AC5 | test | `Dr28ReturningIsWelcomedTest` |
+  | F6 AC6 | seen, test | `p30a-starter-lot-*`; `ComeBackFlowTest`, `Dr28ReturningIsWelcomedTest` |
+  | F6 AC7 | test | `StallFlowTest` (the day's last customer brings the evening), `DayCommandsTest` |
+  | F6 AC8 | test | `DisplayTest`, `StallFlowTest` |
+  | F7 AC1 | seen, test | "Shop: ₹1,600 of ₹8,000, Periyappa's gift" (`p30a-stall-*`); `GoalWordsTest` |
+  | F7 AC2 | test | `GoalTest` (only a sale's profit fills the bar) |
+  | F7 AC3 | seen, test | `p30a-tier-up-*`; `GoalTest` (for no cash, once), `KanakkuFlowTest` |
+  | F7 AC4 | seen, test | The goal after the shop is **every item found**, then the best deal; the showroom comes after v1. `GoalTest`, `GoalWordsTest` |
+  | F7 AC5 | **waits** | The closed test. The simulator's prediction is 37 minutes (`F7Ac5PaceTest`, `sim/reports/pace.csv`) |
+  | F8 AC1 | seen, test | "+1 reputation: a fair deal." (`p30a-deal-*`); `Dr22BadFaithCostsReputationTest` |
+  | F8 AC2 | test | `Dr22BadFaithCostsReputationTest` |
+  | F8 AC3 | test | `InspectRulesTest` (a known fake sold above its scrap value is bad faith), `Dr22BadFaithCostsReputationTest` |
+  | F8 AC4 | test | `Dr23ReputationFromTheNextCustomerTest`, `ReputationTest` |
+  | F8 AC5 | test | `Dr23ReputationFromTheNextCustomerTest` |
+  | F9 AC1 | seen, test | `p30a-godown-*`, `p30a-godown-filter-*`, `p30a-godown-sort-*`; `GodownViewTest` |
+  | F9 AC2 | seen | `p30a-godown-empty-*` |
+  | F9 AC3 | seen, test | `p30a-godown-nomatch-*`; `GodownFlowTest` |
+  | F9 AC4 | seen, test | `p30a-godown-item-*`, `p30a-inspect-own-*`, `p30a-scrap-card-*`; `ItemFlowTest` |
+  | F10 AC1 | seen, test | `p30a-kanakku-*`; `Dr29TheDayEndsOnAHighTest` |
+  | F10 AC2 | seen, test | `p30a-kanakku-lesson-*`; `Dr29TheDayEndsOnAHighTest` |
+  | F10 AC3 | test | `Dr27TheTeaserIsAPromiseTest` |
+  | F10 AC4 | seen, test | Upgrade (`p30a-kanakku-goal-*`); `DayCommandsTest` |
+  | F10 AC5 | seen, test | One screen (`p30a-kanakku-*`); `Dr29TheDayEndsOnAHighTest` |
+  | F11 AC1 | seen, test | `p30a-low-cash-*`; `LowCashFlowTest` |
+  | F11 AC2 | seen, test | `p30a-loan-terms-*`, `p30a-loan-taken-*`, `p30a-deal-loan-*`; `Dr03PeriyappasLoanTest` |
+  | F11 AC3 | test | `Dr04AlwaysAWayForwardTest`, `LowCashFlowTest` |
+  | F11 AC4 | test | `F11Ac4NoDeadEndTest`: no dead end in 12,800 market days |
+  | F11 AC5 | seen, test | `p30a-periyappa-*`; `LowCashFlowTest` |
+  | F12 AC1 | seen, test | Android's chooser with the card (`p30a-share-deal-*`); `SharingTest` |
+  | F12 AC2 | seen | Back from the chooser: the result again, and nothing sent (`p30a-share-cancelled-*`) |
+  | F12 AC3 | seen, test | The card in the chooser; `SharingTest` (only the picture, and no ID) |
+  | F13 AC1 | test | The validator on this build's content, 828 lines: 0 errors, 0 warnings; `EveryVoiceHasEveryLineTest` |
+  | F13 AC2 | test | `IndianNumberFormatTest` |
+  | F13 AC3 | seen, test | The haggle at XL on a 316 dp screen (`p30a-haggle*-x*`); `HintsFitTest`, `SpeechFitsTest` |
+  | F13 AC4 | owner | A native speaker has read the Hinglish and wants no changes (the owner's word, 2027-01-01) |
+  | F13 AC5 | seen | No banknote in any capture: money is the coin icon and figures |
+  | F14 AC1 | seen | `p30a-picker-*` |
+  | F14 AC2 | seen, test | Muted, closed, reopened: still muted (`p30a-play-muted-1`, `-2`); `CuesInPlayTest`, `PlayerSettingsTest` |
+  | F14 AC3 | test | `CuesTest`, `PlayerSettingsTest`; felt on the emulator's vibrator log in Phase 23 |
+  | F14 AC4 | seen, test | All nine are CC0, and listed (`p30a-credits-*`); `SoundFilesTest`, `LicencesTest` |
+  | F15 AC1 | seen, test | Force-stopped mid-haggle and reopened: the same round (`p30a-play-kill-1`, `-2`); `RelaunchTest` |
+  | F15 AC2 | test | `SaveWriterKillPointTest` (a kill at each step of a save), `GameTest` |
+  | F15 AC3 | seen, test | `p30a-restored-*`; `LoadFromDiskTest` |
+  | F15 AC4 | seen, test | `p30a-storage-full-*`; `SaveWriterTest`, `BannerColumnTest` |
+  | F15 AC5 | earlier | Backed up on one emulator and restored on another, files identical (Phase 25). A real Google account and two phones aren't tested (LLD U13); `BackupRulesTest` holds the rules |
+  | F15 AC6 | seen, test | Leave, pause, one step back, with both navigations (`p30a-leave-*`, `p30a-pause-*`); `BackTableTest` |
+  | F15 AC7 | seen, test | `p30a-newer-save-*`; `LoadFromDiskTest` (every file hashes the same after) |
+  | F15 AC8 | seen, test | Reopened at each: `p30a-deal-*`, `p30a-won-lot-*`, `p30a-lesson-*`, `p30a-tier-up-*`; `RelaunchTest` |
+  | F16 AC1 | seen, test | The gear on the stall, and Settings on the pause card (`p30a-pause-*`, `p30a-settings-*`); `BackTableTest` |
+  | F16 AC2 | seen, test | The live page opened in Chrome (`p30a-play-privacy-2`): version 1 until release day; `SettingsRowsTest` |
+  | F16 AC3 | seen, test | `p30a-credits-*`; `CreditsTest`, and `checkCredits` counts 28 libraries |
+  | F16 AC4 | seen, test | "0.1.0 (2)" and save version 1 (`p30a-settings-end-*`); `SettingsRowsTest` |
+  | F17 AC1 | seen, test | `p30a-startover-1-*`, `p30a-startover-2-*`; `StartOverTest` |
+  | F17 AC2 | seen, test | Done on the release build: the picker, with no save, crash note or setting left (`p30a-play-startover`); `StartOverWipeTest`. The size is Phase 25's, accepted by the owner |
+  | F18 AC1 | seen, test | `p30a-stats-*`, then the chooser (`p30a-play-stats-sheet`); `SharingTest` |
+  | F18 AC2 | seen, test | The text in `p30a-stats-*`; `ShareStatsTest` (no IDs) |
+  | F18 AC3 | test | `ShareStatsTest` (a new install shows zeros), `StatsTextTest` |
+  | F19 AC1 | seen, test | Three reasons (`p30a-report-reasons-*`); `ReportingTest` |
+  | F19 AC2 | seen, test | The whole message first (`p30a-report-message-*`); `ReportingTest` |
+  | F19 AC3 | seen, test | `p30a-report-note-*`, left out until ticked; `ReportTest` |
+  | F19 AC4 | seen, test | `p30a-report-line-*`; `ReportThisLineTest` |
+  | F19 AC5 | seen, test | `p30a-no-email-*`; `ReportingTest` |
+  | F20 AC1 | seen | Installed, opened and played with airplane mode on (`p30a-play-*`), and the APK has no internet permission |
+  | F20 AC2 | **waits** | Play's App bundle explorer, at the upload. The APK itself lists only those two (`docs/store/release-checklist.md`) |
+  | F20 AC3 | earlier | Phase 29a: the haggle, the auction and the Reveal at 17 ms a frame on the owner's phone and 33.3 ms on a 2 GB emulator. A slow chip: K48, the closed test asks |
+  | F20 AC4 | **waits** | Play's own figure, after the upload. The bundle is 2.1 MB and the APK 1.9 MB |
+  | F20 AC5 | seen | Turned sideways with auto-rotate on: still portrait, while Android's own Settings turned (`p30a-play-sideways`, `p30a-play-other-sideways`) |
+  | F20 AC6 | earlier | Phase 28, on Android 7.0: a whole day, the release build, 64-bit and 32-bit; `Android7ApiGuardTest` |
+
+- **Item 4, the listing, done (2027-01-01):** `docs/store/` has the text as the owner approved it, the 512 px icon, the feature graphic, and six 1080 × 1920 screenshots from the release build: the haggle, a deal, Inspect, the auction, the stall and the day's accounts. `docs/design/store_assets.py` makes them and replaces `store_interim.py`. `StoreListingTest` holds the lengths, the sizes, CR7's words and the numbers the text claims. Photographed: `shots/p30a-listing.png`.
+- **Item 5, the release checklist, done (2027-01-01):** `docs/store/release-checklist.md`. Part 1 is read from the build; Part 2 is the owner's list for Play Console. Photographed: `shots/p30a-checklist.png`.
+- **DONE WHEN, so far:**
+  - 1: **PASS.** Item 2. The captures are `shots/p30a-*`, not `p30-*`, which were Phase 30's.
+  - 2: **PASS, but for the three rows that wait.** Item 3.
+  - 3: **PASS.** `shots/p30a-listing.png` and `shots/p30a-checklist.png`.
+  - 4, 5 and 6: **NOT YET.** They need release day (Parts B and C). A rehearsal of 6, on this branch: `./gradlew check :android:bundleRelease` passed, 1,240 tests and 0 failures, the bundle signed with the upload key (2,173,912 bytes).
 
 ## Phase 31 — The closed test: 14 days, then G2
 
@@ -4292,7 +4426,7 @@ PROGRESS:
   - **Code health:** no refactor phase. No new repeats and no method newly past 50 lines; OSV lists no known vulnerability for any of the 28 shipped libraries.
   - **Proposed, for the owner to decide:** split Phase 30. What needs nobody's read could start now: the release rules, the two-release save test, the app icon, and the text of the privacy policy's v2. Everything after it waits for the Hinglish read (CR18) and would be Phase 30a: the listing, every screen and every criterion on the release build, Play's forms, and the closed track. **Decided by the owner (2027-01-01), as proposed.**
 - **Phase 27, the rest of the dialogue, is DONE** (2027-01-01), on the owner's word about the Hinglish. **Phase 30, safe releases, the app icon and the privacy text, is DONE** (2027-01-01): the owner is happy with the icon and with the policy's draft. Nothing is uploaded, published or tagged yet.
-- **Now:** Phase 30a, the store listing and the closed-test release, is IN PROGRESS. Its Part A needs nobody; Parts B and C are release day, with the owner.
+- **Now:** Phase 30a, the store listing and the closed-test release, is IN PROGRESS. Part A is done (2027-01-01): every screen and every criterion on the release build, the listing and the checklist. New: K49, fixed, and K50. **Waiting for the owner:** merge Phase 30's pull request (#66), then this phase's; then release day, about an hour together (Parts B and C).
 - **M2's first re-plan, accepted by the owner (2026-12-14; the second is above, under doc check 7):** M1 ran at about 1.4 times its estimate (about 22 sessions against 16, before 12a), so M2 is about 24 sessions, not 17 (Milestones). Its scope stays, except what Phase 12a pulls forward: 4–5 plain items from Phase 15, the first hints from Phase 22 and a goal bar from Phase 19.
 - **The owner:** Google's review of the first internal release. Installing from Play and the forms' screenshots wait for Phase 30a.
 - **Phase 9's decisions, for the owner's review** (in PRD DR13, DR14, DR22, DR23): "Last price?" is firm, costs no patience and is never better than your own last offer; a call-back's chance falls with the patience used; bad faith is the lowball only; reputation changes when a haggle ends and is read only as a customer arrives.
@@ -4331,12 +4465,11 @@ PROGRESS:
 | Before M1 | 0 build sessions; 7 days | 1: the agent made the form and published the page, at the owner's request | Phase 1 closed: the owner skipped the count (2026-12-14) |
 | M1 (Phases 3–12a, with 8a and 11a) | 16, re-estimated 2026-12-02 (was 9) | About 22: Phases 4, 3 and 5, about 5 for Phase 6, 1 for Phase 8, 1 for Phase 8a, about 3 for Phase 9, 1 for Phase 10, about 3 for Phase 7, about 2 for Phase 11, 1 for Phase 11a, and about 2 for Phase 12 | Phases 3–12, 8a and 11a done; G1 didn't pass (0 of 5), and the rework, Phase 12a, is left. About 22 against 16, about 40% over before 12a. M2 is re-estimated to match (Milestones) |
 | M2 (Phases 13–29a, with 13a, 15a, 17a, 19a, 20a, 20b, 22a and 23a) | About 38, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14) | Phase 13: about 3, a rough count (it ran on 2026-12-14 across several usage-limit pauses); Phase 13a: under half a session; Phase 14: about 2, a rough count from its commits (2026-12-14 evening into 12-15; *not recorded at the time, added by doc check 6*); Phase 15: about 4, a rough count (2026-12-15 to 2026-12-19, across several usage-limit pauses); Phase 15a: about 1.5, a rough count (2026-12-19 to 2026-12-22, across usage-limit pauses and the owner's decision on item 5); Phase 16: about 0.5 (2026-12-22); Phase 17: about 2.5, a rough count (2026-12-22, one long session); Phase 17a: about 0.5, a rough count (2026-12-22); Phase 18: about 2, a rough count (2026-12-22, across several usage-limit pauses); Phase 19: about 1.5, a rough count, with Phase 18's review fix (2026-12-22); Phase 19a: about 0.5, a rough count (2026-12-22); Phase 20: about 2, a rough count (2026-12-22, across a usage-limit pause); Phase 20a: about 1.5, a rough count, with K31's fix (2026-12-23); Phase 20b: about 0.5, a rough count (2026-12-23) | About 22.5 for 14 of M2's 22 phases, with 20b: an even share of 38 is about 24, so M2 is on its estimate. With 20a: about 22 for 13, against about 22.5 (*counted again by doc check 9: it said 20 phases, from before 19a and 20a*). With 20: about 20.5 for 12. With 19a: about 18.5 for 11. At doc check 8: about 18 for 10 of the 20. At doc check 7: about 14 for 7 of M2's 19 phases (with 15a), whose even share of 24 is about 8.8: about 1.6 times the estimate. At that pace M2 lands near 38, past the 36 at which a milestone has slipped by half, the plan's signal to re-plan (doc check 6 counted 1.8 times, near 40). The counts are rough, and Phases 13 and 15 were among M2's largest. *The owner, 2026-12-19:* no re-plan yet; re-check at the next doc check, after 15a, 16 and 17. **Re-checked by doc check 7 (2026-12-22):** still about 1.6 times. Counting what's left phase by phase, at what each kind has cost so far, gives about 24 more, so about 38 again. The calendar hasn't slipped the same way: these 14 sessions took nine days (2026-12-14 to 12-22), against the plan's 2.5 sessions a week. *The owner, 2026-12-22:* M2 is about 38 sessions, 17a's one included, and keeps its scope; v1 is then about 70, not 56. **Re-checked by doc check 8 (2026-12-22):** on the estimate, about 18 for half of M2's phases, so no re-plan. Phase 19a adds about one session, kept inside the 38 as 17a's was; Phase 20a adds none, since it's half of Phase 20. **Re-checked by doc check 9 (2026-12-23):** on the estimate, so no re-plan. Phase 20b adds about one, kept inside the 38 as the others were. Phase 21: about one. Phase 22: about 1.5, a rough count, so about 25 for 16 of the 22, against an even share of about 27.5. **Re-checked by doc check 10 (2026-12-24):** on the estimate, so no re-plan. Phase 22a makes 23 phases, and adds about half a session, kept inside the 38. Phase 22a: about half a session, a rough count (2026-12-24 into 12-25, across a usage-limit pause), so about 25.5 for 17 of the 23, against an even share of about 28. Phase 23a, split from 23, makes 24. Phase 23: about 2, a rough count (2026-12-25 to 12-30, across usage-limit pauses), so about 27.5 for 18 of the 24, against an even share of about 28.5. Phase 23a: about 1.5, a rough count (2026-12-30, across a usage-limit pause), so about 29 for 19 of the 24, against an even share of about 30. **Re-checked by doc check 11 (2026-12-30):** on the estimate, so no re-plan. M2 has 25 phases, not 24 (17, and eight with a letter), so an even share of 38 for 19 is about 29. Phase 24: about 1, a rough count (2026-12-30), so about 30 for 20 of the 25, against an even share of about 30. Phases 25 to 27: about 1.5, 1 and 1, rough counts (2026-12-30 and 12-31; *the first two not recorded at the time*), so about 33.5 for 23 of the 25 built, against an even share of about 35. Phase 28: about half a session (2026-12-31), so about 34 for 24 of the 25, against an even share of about 36.5. **Re-checked by doc check 12 (2026-12-31):** on the estimate, so no re-plan. The owner then split Phase 29, so M2 has 26 phases. Phase 29: about 1, a rough count (2026-12-31, across a usage-limit pause), so about 35 for 25 of the 26, against an even share of about 36.5. Both voices' rewrite and Phase 29a: about 1 together, a rough count (2027-01-01), so about 36 for all 26, against 38. **Re-checked by doc check 13 (2027-01-01):** M2 ends on its estimate, with only Phase 27's read left |
-| M3 (Phases 30–32, with 30a) | 5 | 0 | Phase 30 has begun (2027-01-01) |
+| M3 (Phases 30–32, with 30a) | 5 | Phase 30: about 1; Phase 30a's Part A: about 2. Rough counts (2027-01-01) | Phase 30 is done; 30a waits for release day |
 | After M3 (33–42) | 4 purchases + 4 ads | 0 | Behind G3 and Q19 |
 
 **Open questions that stop a phase until they're decided:**
-- Q2, the reader (Phases 2, 26, 27)
-- Q16 (Phase 30a): half answered in Phase 7
+- Q16 (Phase 30a): answered No again; the owner reads Play's wording at the upload
 - Q3 (Phase 31)
 - Q18 (Phase 36)
 - Q17 (Phase 41)
@@ -4397,6 +4530,8 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K46 | The 37 minutes rest on guesses for how long a person takes over each step (`sim.PlayTime`): nobody's play has been timed. If people take a third longer, the shop comes after about 50 minutes, outside F7's 30–45 | Medium | Phase 29 (2026-12-31), split from K31 | Only a person can answer it; the game already counts the minutes, near a tap only (MS-4) | Before the closed test: the owner plays a new game to the shop on the phone, then Settings → Share my stats → the play time to the shop. Far from 27–49 minutes, the middle half of the simulated games: change `PlayTime`, and predict again. Otherwise Check 3 |
 | K47 | ~~Some Hinglish lines are bookish, as the Tanglish was: "keemat", "imaandaar sauda", "rasoi", "daraaz", "dheeraj ka phal". Spoken Hinglish keeps more English words~~ **Resolved (2027-01-01):** rewritten to PRD F13's rule | Medium | The Tanglish rewrite (2027-01-01) | The owner spoke of the Tanglish only; the Hinglish hasn't gone to its reader yet | Before the Hindi speaker reads it: rewrite it to PRD F13's rule, if the owner says yes |
 | K48 | No phone with a slow chip has run the game. 2 GB of memory is enough (`LowEnd_A9`), but that emulator borrows the PC's processor, so how smooth the haggle, the auction and the Reveal are on a cheap phone is unknown | Medium | Phase 29a (2027-01-01), which the owner closed without a borrowed phone | The game draws only when something moves, and the owner's phone has room to spare: p95 17 ms against 33 | The closed test (Phase 31): the day-0 message asks for it. If a player says it's slow, measure on that model before changing anything |
+| K49 | ~~With the stall scrolled down (XL text on a small phone), taking an item off display pulled the page up 250 dp, so a second tap in the same place opened a haggle~~ **Resolved in Phase 30a (2027-01-01):** the stall keeps its place when it's redrawn, as the kanakku and the godown already did (`ScreenFrame.keepScroll`); `ShortScreenTest` holds it | Low | Phase 30a's screens at XL (2027-01-01), on the release build. There since Phase 14 | Fixed | – |
+| K50 | With the phone's storage full, at XL text on a 316 dp screen, the "Couldn't save" banner takes the room above the haggle's panel: the customer, their mood and the prices on the buttons show, but their words and the item need a scroll | Low | Phase 30a's screens (2027-01-01; `shots/p30a-storage-full-x3.png`) | It needs a full phone and the largest text together, and the banner goes once a save works | If a tester meets it |
 
 ---
 
