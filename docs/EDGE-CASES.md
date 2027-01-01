@@ -208,6 +208,7 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** string literals fix what's on disk. Renaming a field in code changes nothing there.
 - **Fix in:** `logic` — read with `JsonReader`/`JsonValue`, write with `JsonWriter`, keys as literals; never `Json.fromJson`/`toJson` for the save or the pack. `build` — keep rules for anything still reflected. Tests — every fixture (`saves/vN.json`) compares values, not just "it parsed".
 - **Reproduce:** rename one field of `GameState` and run the fixture test: it must fail. At slice 16, play a day on release build N, install release build N+1 that differs by one unrelated line, and launch: the day must be there.
+- **Proved (Phase 30, 2027-01-01),** with two signed release builds on a 2 GB Android 9 emulator: the same haggle on day 2, and `game.json` byte-identical before the next move. To do it again: build both in a clone outside the project, `adb install` N, play, press Home, take `sha256sum` of `files/save/game.json`, `adb install -r` N+1, open it, and take it again. Reading a release build's files needs `adb root`, which only an emulator without Google Play allows. That save is `saves/v1.json`.
 
 #### SV-2 · A Java API that Android 7 doesn't have — 15 · v1 · 1
 - **Trigger:** code in `logic` or `core` calls `java.nio.file.Files`, `Paths`, `File.toPath()`, `java.time`, `java.util.Base64` or `String.join`. **Verified** in the SDK's `api-versions.xml`: all arrive in API 26. `--release 8` allows them, because they're Java 8, and Android Lint doesn't check plain-Java modules.
@@ -689,7 +690,8 @@ DC-3 (two phones on one account) is in §4.
 - **Should:** `bundleRelease` appends the current IDs to the file itself, and fails if that leaves changes not committed to git.
 - **Fix in:** `build`.
 - **Reproduce:** remove an item that has shipped and run `bundleRelease`: it must fail.
-- **The guard is built (Phase 8, 2026-12-01):** the validator fails when an ID in `content/ids-ever-shipped.txt` is gone from the strings or the pack. The file, and `bundleRelease` appending to it, come at the first release (Phase 30). Fixtures: `IdRulesTest`.
+- **The guard is built (Phase 8, 2026-12-01):** the validator fails when an ID in `content/ids-ever-shipped.txt` is gone from the strings or the pack. Fixtures: `IdRulesTest`, `ShippedIdsTest`.
+- **The list is built (Phase 30, 2027-01-01):** `tools:recordShippedIds` runs before `bundleRelease`, adds what's new, never removes, and stops until the file is committed. An entry names its kind too ("item wall_clock"), because five of Today's specials share an item's ID. A test reads the save fixtures and fails on any word it can't place.
 
 #### BR-5 · A debug build can't sit beside the Play build — 6 · v1 · 1
 - **Trigger:** the owner plays the Play build, then installs a debug build. The signatures differ, so the install fails, and uninstalling wipes the game.
@@ -868,6 +870,7 @@ ST-5 (the pre-launch report) is in §4.
 - **Unhandled:** players who opened the bad version have saves from it. The "rollback" finds a newer save and blocks them with "This save is from a newer version. Update the game to keep playing.", although they already have the newest version there is.
 - **Should:** never ship a lower `formatVersion` or `contentVersion` than a build already released. A rollback is a forward fix that still reads and writes the newest format.
 - **Fix in:** `owner` (the release checklist). `build`: fail if either number is lower than in the last release tag.
+- **Built (Phase 30, 2027-01-01):** `android:checkRelease`, in `check` and before every release build (TRD §4.11). Tried in a clone with its own tags: each lower number, and a changed fixture, stops `bundleRelease`. It compares with a tag, so **every upload to Play needs its tag**, and a clone without tags compares with nothing.
 - **Reproduce:** SV-7's downgrade test.
 
 #### OP-2 · The launch email goes out from the support address — 8 · Owner
