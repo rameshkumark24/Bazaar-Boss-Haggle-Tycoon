@@ -101,7 +101,7 @@ c:\Bazaar Boss Haggle Tycoon\
 │  │                     coming back (Phase 20a): ComeBackCommands (the phone's day, Today's special, the welcome-back lot) · Regulars (who comes back, their first line, every customer's face)
 │  │                     the habits and the lab (Phase 11): Habit · Habits · HabitTable · HabitMatch · HaggleLab · Replay
 │  ├─ persist/           SaveFormat · SaveCodec, over StateWriter and StateReader (the save's keys, written and read) · SaveLoader · SaveFiles · LoadOutcome · Invariants · Repairs · ContentPackReader · JsonFields
-│  │  └─ migrate/        V1ToV2 … one class per step; released steps are never edited (*none yet: format 1 until the closed-test build, Phase 30a*)
+│  │  └─ migrate/        V1ToV2 … one class per step; released steps are never edited (*none yet: format 1, frozen since `v0.1.0-2`*)
 │  ├─ shop/              (purchases) Catalogue · Entitlements · BillingPort
 │  └─ ads/               (M4) AdGate · AdCap · RewardNonce · Consent · AdPort
 ├─ logic/src/test/       mirrors main · rules/Dr08…Test.java
