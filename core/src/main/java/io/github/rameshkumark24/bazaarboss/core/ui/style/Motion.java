@@ -53,6 +53,15 @@ public final class Motion {
     /** Delete my game rests, greyed, for this long after its card comes: a double tap deletes nothing (F17). */
     public static final float DELETE_RESTS = 1f;
 
+    /** Deepu, the genie, moves for this long after it says something new, then rests (DESIGN §4; Phase 30d; DV-5)... */
+    public static final float GENIE_STIR = 2.4f;
+    /** ...settling over the last of it... */
+    public static final float GENIE_SETTLE = 0.5f;
+    /** ...one bob in this time, this many dp up and down, its smoke a step further in this. */
+    public static final float GENIE_BOB_EVERY = 1.2f;
+    public static final float GENIE_BOB = 3;
+    public static final float GENIE_SWAY_STEP = 0.1f;
+
     public static final Interpolation IN = Interpolation.pow2Out;
     public static final Interpolation OUT = Interpolation.smooth;
 

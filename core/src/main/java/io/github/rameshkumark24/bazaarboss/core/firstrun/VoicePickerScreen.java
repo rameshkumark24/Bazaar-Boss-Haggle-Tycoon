@@ -23,13 +23,18 @@ import java.util.function.Function;
 /**
  * The voice picker, the first launch's one screen (APP-FLOW row 1; PRD F1 AC1; DESIGN §2.7, "The voice picker"; Phase
  * 22): the awning and the counter the whole game has, with the three voices on it, each saying its own sample, and one
- * tap on any starts the first haggle. Three equal choices, so nothing is marigold. The panel says the choice can be
- * changed, and has the mute control. There's no game yet, so back leaves the app (APP-FLOW §1.7).
+ * tap on any starts the first haggle. Over them Deepu, the genie, says who it is (F22; Phase 30d). Three equal choices,
+ * so nothing is marigold. The panel says the choice can be changed, and has the mute control. There's no game yet, so
+ * back leaves the app (APP-FLOW §1.7).
  */
 public final class VoicePickerScreen extends ScreenFrame implements ScreenRouter.Screen {
 
     private final PlayerSettings settings;
     private final GameButton mute;
+    private final Table middle = new Table();
+    private final Scenery.Counter counter;
+    /** Whether the middle is laid out for a short screen; null before its first layout. */
+    private Boolean tight;
 
     /**
      * @param sample a voice's own sample line
@@ -44,20 +49,36 @@ public final class VoicePickerScreen extends ScreenFrame implements ScreenRouter
             voices.add(new VoiceTile(styles, Strings.choice(voice.id()), sample.apply(voice), preselected(voice),
                     () -> onVoice.accept(voice))).growX().pad(Space.S4).row();
         }
-        Scenery.Counter counter = new Scenery.Counter(styles);
+        counter = new Scenery.Counter(styles);
         counter.add(voices).growX();
-        Table middle = new Table();
-        middle.top().left();
-        middle.add(new Scenery.Awning(styles)).growX().row();
-        middle.add(line(UiLine.VOICE_TITLE, Type.TITLE)).growX().padTop(Space.S16).row();
-        middle.add(line(UiLine.VOICE_BODY, Type.BODY)).growX().padTop(Space.S4).row();
-        middle.add(counter).growX().padTop(Space.S16).padBottom(Space.S16).row();
+        fit(false, false);
         middle(middle);
 
         mute = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "").onTap(this::toggleSound);
         showSound();
         panel.add(line(UiLine.VOICE_ANY_TIME, Type.BODY)).growX().row();
         panel.add(new ActionRow(true).button(mute)).growX().padTop(Space.S16);
+    }
+
+    /** On a short screen the genie is small, and its words stand in for the line under the title (Phase 30d). */
+    @Override
+    protected void fit(boolean nowTight, boolean narrow) {
+        if (tight != null && tight == nowTight) {
+            return;
+        }
+        tight = nowTight;
+        middle.clearChildren();
+        middle.top().left();
+        middle.add(new Scenery.Awning(styles)).growX().row();
+        boolean genie = styles.genie != null;
+        if (genie) {
+            middle.add(new GenieHello(styles, nowTight)).growX().padTop(nowTight ? Space.S8 : Space.S16).row();
+        }
+        middle.add(line(UiLine.VOICE_TITLE, Type.TITLE)).growX().padTop(genie && nowTight ? Space.S8 : Space.S16).row();
+        if (!genie || !nowTight) {
+            middle.add(line(UiLine.VOICE_BODY, Type.BODY)).growX().padTop(Space.S4).row();
+        }
+        middle.add(counter).growX().padTop(genie && nowTight ? Space.S8 : Space.S16).padBottom(Space.S16).row();
     }
 
     /** Only one the player picked before is shown as chosen: settings can be there without a save (SV-9). */

@@ -6,12 +6,15 @@ import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieSays;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -64,7 +67,7 @@ final class Cards {
         card.voiced(deal.verdictLineId(), Strings.price(deal.verdictLineId(), deal.verdictPrice()), Palette.TEXT_MUTED)
                 .line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
         next(card, step);
-        hint(styles, card, step.hintId());
+        last(styles, card, step.hintId(), GenieWords.deal(deal));
         if (deal.shareable()) {
             GameButton share = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.SHARE_DEAL))
                     .onTap(onShare);
@@ -75,13 +78,24 @@ final class Cards {
     }
 
     /**
-     * A first-time hint on a result card: a body line with the info icon, above the card's button, a group of
+     * A result card's last group: what the genie makes of it, or the first-time hint in its place, which the genie says
+     * (F22; Phase 30d). With the genie off there's only the hint, if one is due.
+     */
+    private static void last(Styles styles, ModalCard card, String hintId, GenieSays says) {
+        if (styles.genie != null) {
+            GenieRow row = hintId == null ? new GenieRow(styles, says) : new GenieRow(styles, hintId);
+            row.padTop(Space.S8);
+            card.content(row);
+        } else if (hintId != null) {
+            hint(styles, card, hintId);
+        }
+    }
+
+    /**
+     * A first-time hint on a result card, without the genie: a body line with the info icon, above the card's button, a group of
      * its own (DESIGN §2.7, row 10). Continue dismisses it with the card, so the card keeps one action.
      */
     private static void hint(Styles styles, ModalCard card, String hintId) {
-        if (hintId == null) {
-            return;
-        }
         Table row = new Table();
         row.add(new DfLabel(styles, String.valueOf(Icons.INFO), Type.ICON, Palette.TEXT)).top().padRight(Space.GAP);
         DfLabel words = new DfLabel(styles, Strings.text(hintId), Type.BODY, Palette.TEXT).voiced(hintId);
@@ -145,7 +159,7 @@ final class Cards {
         card.voiced(lessonId, Strings.text(lessonId), Palette.TEXT);
         reputation(card, step.walkedAway().reputationDelta(), step.walkedAway().reputationReasonId());
         next(card, step);
-        hint(styles, card, step.hintId());
+        last(styles, card, step.hintId(), GenieWords.noDeal(step.walkedAway()));
         return finish(styles, card, UiLine.CONTINUE, onContinue);
     }
 

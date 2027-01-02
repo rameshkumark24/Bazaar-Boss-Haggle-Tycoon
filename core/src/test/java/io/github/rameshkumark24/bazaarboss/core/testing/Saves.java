@@ -22,8 +22,8 @@ public final class Saves {
 
     /** Every first-time hint, as a save lists the ones dismissed. */
     public static final List<String> HINTS = Collections.unmodifiableList(Arrays.asList(LineId.HINT_AUCTION,
-            LineId.HINT_BUYING, LineId.HINT_GOAL, LineId.HINT_INSPECT, LineId.HINT_NO_DEAL, LineId.HINT_PATIENCE,
-            LineId.HINT_SELLING, LineId.HINT_STALL));
+            LineId.HINT_BUYING, LineId.HINT_DAY_DONE, LineId.HINT_GOAL, LineId.HINT_INSPECT, LineId.HINT_LAST_PRICE,
+            LineId.HINT_NO_DEAL, LineId.HINT_OFFER, LineId.HINT_PATIENCE, LineId.HINT_SELLING, LineId.HINT_STALL));
 
     private byte[] last;
     private final SaveSink sink = (seq, document) -> last = document;
@@ -228,9 +228,29 @@ public final class Saves {
                 return stallWithoutADeal();
             case LineId.HINT_AUCTION:
                 return secondMorning();
+            case LineId.HINT_OFFER:
+                return firstHaggle();
+            case LineId.HINT_LAST_PRICE:
+                return firstOfferMade();
+            case LineId.HINT_DAY_DONE:
+                return evening();
             default:
                 return haggle();
         }
+    }
+
+    /** The first haggle, an offer made and nothing agreed (F22). */
+    public static byte[] firstOfferMade() {
+        return from(game -> game.haggle().quick(game.turn(), game.haggle().current().haggle().quick().get(0)));
+    }
+
+    /** The stall once the kanakku is done with, "Start Day 2" on its panel. */
+    public static byte[] evening() {
+        return from(game -> {
+            toTheStall(game);
+            game.stall().closeForTheDay(game.turn());
+            game.day().close(game.turn());
+        });
     }
 
     /** Two sellers walked away from, and nothing bought: the stall opens with its own hint (EF-1). */

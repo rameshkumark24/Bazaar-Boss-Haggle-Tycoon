@@ -516,7 +516,7 @@ The simulator must predict the phone (Check 3, DR11), so the logic gives the sam
 
 | Store | Where | Fields | Backed up? |
 |---|---|---|---|
-| Settings | libGDX Preferences `bb-settings` → Android SharedPreferences [T27] | *Built in Phase 22* (`core.persist.PreferencesSettings`). `voice` enum en/tanglish/hinglish · `voiceChosen` bool · `soundOn` bool · `vibrationOn` bool · `textSize` enum s/m/l/xl, or none to follow Android's font scale (DESIGN §2.2) | **Yes** (H1-10) |
+| Settings | libGDX Preferences `bb-settings` → Android SharedPreferences [T27] | *Built in Phase 22* (`core.persist.PreferencesSettings`). `voice` enum en/tanglish/hinglish · `voiceChosen` bool · `soundOn` bool · `vibrationOn` bool · `genieOn` bool, true when it isn't there (*Phase 30d*) · `textSize` enum s/m/l/xl, or none to follow Android's font scale (DESIGN §2.2) | **Yes** (H1-10) |
 | Crash notes | `files/crash/crash-1…3.txt` | Time (UTC ms), versionCode, save formatVersion, Android SDK level, stack trace ≤ 16 KB. No IDs, no device model | **No** |
 | Share cache | `cache/share/deal-card-<ms>.png`, named after the moment it's shared, so no name is ever used again (HO-4; *doc check 9: it was one fixed name; built in Phase 21*) | The deal cards shared in the last hour | No — Android never backs up the cache folder [T12] |
 | *M4:* compliance | Preferences `bb-compliance` | `ageStatus` enum unknown/adult/minor · `ageAskedAtUtcMs` long or null · `consent` enum allowed/declined/withdrawn, or null · `consentAtUtcMs` long or null · `noticeVersion` int or null · `minorRecheckAtUtcMs` long or null · `adsShownToday` int · `adsCountEpochDay` long · `maxEpochDaySeen` long | **Never** (H1-10, H4-13) |

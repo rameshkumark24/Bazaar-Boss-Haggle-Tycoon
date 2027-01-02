@@ -12,6 +12,9 @@
 # (Phase 29), so every hash changed. Day 1's moves and customers are as they were; a richer player
 # meets others after it, so days 2 and 3 were played afresh with the same kinds of moves. If a rule
 # or a number changes on purpose, the hashes change: record it again, and say why in the commit.
+# And 2027-01-02 (Phase 30d): the first haggle has hints on making an offer and on "Last price?", and the one on
+# patience waits for an offer, so the save's list of hints seen, and with it every hash, changed. Only "Got it" lines
+# were added, where a hint now shows; every other move is as it was, and is still taken.
 seed 12
 # day 1: a new game opens trading, with the walk-in seller first
 # customer 1: walk_in_seller sells brass_lamp
@@ -20,19 +23,21 @@ got-it
 inspect
 last-price
 accept
-hash d39d2a59
+hash e018eec2
 continue
 serve 2
 # customer 2: busy_shopper buys brass_lamp
 got-it
+got-it
 quick 10
-hash 567cf631
+hash b3a84cfa
 continue
 serve 3
 # customer 3: shrewd_trader sells carrom_board
+got-it
 walk
 accept
-hash aba5a6df
+hash dd282c53
 continue
 serve 1
 # customer 4: shrewd_trader sells painted_dolls
@@ -40,7 +45,7 @@ inspect
 inspect
 offer 335
 accept
-hash 7c98121b
+hash 82e46968
 continue
 serve 2
 # customer 5: smooth_talker sells carrom_board
@@ -50,12 +55,12 @@ inspect
 offer 930
 walk
 accept
-hash 589dbc79
+hash 2513e47c
 continue
 serve 2
 # customer 6: antique_collector sells gramophone
 walk
-hash 02b722ee
+hash 08e84e0e
 continue
 serve 1
 # customer 7: smooth_talker sells painted_dolls
@@ -63,47 +68,47 @@ inspect
 inspect
 # found out: a fake
 walk
-hash caa96a82
+hash 932ba7bd
 continue
-hash 2c267a9b
+hash 233eaccf
 next-day
 # day 2
-hash 39438c30
+hash 22f82f26
 take-off 0
-hash 67570833
+hash fb7d9d0f
 put-on 0 1
-hash 39438c30
+hash 22f82f26
 open
 serve 2
 # customer 8: smooth_talker sells spinning_top
 inspect
 # found out: a fake
 walk
-hash ea5103c3
+hash d002d832
 continue
 serve 3
 # customer 9: busy_shopper buys carrom_board
 quick 10
-hash c07759a7
+hash 5ecc18a8
 continue
 serve 3
 # customer 10: walk_in_seller sells door_knocker
 last-price
 walk
 walk
-hash 2ab054fd
+hash 4247040b
 continue
 serve 3
 # customer 11: smooth_talker sells butter_churn
 walk
 walk
-hash 6f0637c7
+hash dcec022a
 continue
 serve 3
 # customer 12: smooth_talker sells brass_kettle
 walk
 walk
-hash f127d6ac
+hash a1835caf
 continue
 serve 2
 # customer 13: shrewd_trader sells coffee_filter
@@ -111,32 +116,32 @@ inspect
 inspect
 quick -10
 accept
-hash e25a1f0d
+hash 10639ed9
 continue
 close
-hash 8f5ff759
+hash bf2da72d
 next-day
 # day 3
-hash f9a1da32
+hash 7b9a762b
 open
 serve 1
 # customer 14: walk_in_seller sells silk_saree
 walk
 walk
-hash f423cd1f
+hash 88438b69
 continue
 serve 1
 # customer 15: busy_shopper buys brass_lamp
 last-price
 accept
-hash de795096
+hash bf640be1
 continue
 serve 1
 # customer 16: shrewd_trader sells cushion_cover
 offer 200
 offer 230
 accept
-hash 59e40a31
+hash 41b474e2
 continue
 serve 1
 # customer 17: smooth_talker sells brass_lamp
@@ -144,11 +149,11 @@ inspect
 inspect
 # found out: a fake
 walk
-hash 26ccc84c
+hash 70dcf274
 continue
 serve 1
 # customer 18: busy_shopper buys painted_dolls
 walk
-hash e24d4a51
+hash 793207d7
 continue
-hash c901c230
+hash d12ee0ca

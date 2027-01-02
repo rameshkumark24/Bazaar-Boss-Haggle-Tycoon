@@ -28,11 +28,22 @@ public final class Hints {
     public static final String NO_DEAL = LineId.HINT_NO_DEAL;
     /** The first morning: what the kabadi auction is (F5; Phase 22). */
     public static final String AUCTION = LineId.HINT_AUCTION;
+    /** The first haggle, before an offer: how to make one (F22; Phase 30d). */
+    public static final String OFFER = LineId.HINT_OFFER;
+    /** The first haggle, after an offer: the firm price (F22; Phase 30d). */
+    public static final String LAST_PRICE = LineId.HINT_LAST_PRICE;
+    /** The first evening: the tour is over, and the days go on (F22; Phase 30d). */
+    public static final String DAY_DONE = LineId.HINT_DAY_DONE;
 
     /** Where the player is, which decides the hints that can show. */
     public enum Moment {
-        /** Haggling, buying from a seller, before the first deal: the first haggle teaches haggling, not fakes. */
-        BUYING(Hints.BUYING, PATIENCE),
+        /**
+         * Haggling, buying from a seller, before the first deal and before an offer: the first haggle teaches haggling,
+         * not fakes, and each thing as it's needed (Phase 30d).
+         */
+        BUYING(Hints.BUYING, OFFER),
+        /** The same, once the player has made an offer: what it cost, and a way to end it. */
+        BUYING_OFFERED(Hints.BUYING, PATIENCE, LAST_PRICE),
         /** Haggling, buying from a seller, once there's been a deal: a seller may bring a fake now. */
         BUYING_AGAIN(Hints.BUYING, PATIENCE, INSPECT),
         /** Haggling, selling to a buyer. */
@@ -46,7 +57,9 @@ public final class Hints {
         /** At the stall, customers waiting, with no deal yet. */
         STALL_WITHOUT_A_DEAL(NO_DEAL),
         /** At the stall in the morning, the auction still to come. */
-        MORNING(AUCTION);
+        MORNING(AUCTION),
+        /** At the stall in the evening, the day's accounts seen. */
+        EVENING(DAY_DONE);
 
         private final List<String> hints;
 

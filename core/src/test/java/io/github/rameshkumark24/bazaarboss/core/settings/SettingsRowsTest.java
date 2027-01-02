@@ -30,8 +30,8 @@ class SettingsRowsTest {
         for (SettingsRows.Row row : rows(Settings.FRESH, TextSize.M)) {
             titles.add(row.title);
         }
-        assertEquals(Arrays.asList("Voice", "Sound", "Vibration", "Text size", "Privacy policy", "Terms",
-                "Credits & licences", "App version", "Save version", "Share my stats", "Report a problem",
+        assertEquals(Arrays.asList("Voice", "Sound", "Vibration", "Deepu the genie", "Text size", "Privacy policy",
+                "Terms", "Credits & licences", "App version", "Save version", "Share my stats", "Report a problem",
                 "Start over"), titles);
     }
 
@@ -40,10 +40,13 @@ class SettingsRowsTest {
     void eachSettingShowsItsValue() {
         assertEquals("On. Tap to mute.", row("Sound", Settings.FRESH, TextSize.M).caption);
         assertEquals("On. Tap to turn off.", row("Vibration", Settings.FRESH, TextSize.M).caption);
-        Settings changed = Settings.FRESH.withVoice(Voice.HINGLISH).withSound(false).withVibration(false);
+        Settings changed = Settings.FRESH.withVoice(Voice.HINGLISH).withSound(false).withVibration(false)
+                .withGenie(false);
         assertEquals("Hinglish. Tap to change.", row("Voice", changed, TextSize.M).caption);
         assertEquals("Off. Tap to turn on.", row("Sound", changed, TextSize.M).caption);
         assertEquals("Off. Tap to turn on.", row("Vibration", changed, TextSize.M).caption);
+        assertEquals("On. Tap to turn off.", row("Deepu the genie", Settings.FRESH, TextSize.M).caption);
+        assertEquals("Off. Tap to turn on.", row("Deepu the genie", changed, TextSize.M).caption);
         assertEquals("Extra large. Tap to change.", row("Text size", changed, TextSize.XL).caption);
     }
 
@@ -52,6 +55,7 @@ class SettingsRowsTest {
         assertEquals(SettingsRows.Tap.VOICE, row("Voice", Settings.FRESH, TextSize.M).tap);
         assertEquals(SettingsRows.Tap.SOUND, row("Sound", Settings.FRESH, TextSize.M).tap);
         assertEquals(SettingsRows.Tap.VIBRATION, row("Vibration", Settings.FRESH, TextSize.M).tap);
+        assertEquals(SettingsRows.Tap.GENIE, row("Deepu the genie", Settings.FRESH, TextSize.M).tap);
         assertEquals(SettingsRows.Tap.TEXT_SIZE, row("Text size", Settings.FRESH, TextSize.M).tap);
         assertEquals(SettingsRows.Tap.CREDITS, row("Credits & licences", Settings.FRESH, TextSize.M).tap);
     }

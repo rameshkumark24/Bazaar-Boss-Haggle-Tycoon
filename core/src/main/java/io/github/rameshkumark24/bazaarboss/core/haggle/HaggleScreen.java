@@ -12,11 +12,13 @@ import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieTips;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -80,7 +82,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         content = new HaggleMiddle(styles, flow, platform);
         middle(content);
 
-        controls = new HagglePanel(styles, flow, steps, panel);
+        controls = new HagglePanel(styles, flow, steps, panel, this::showTips);
         flow.attach(this);
     }
 
@@ -224,8 +226,20 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         boolean open = view != null && !modals.isShowing();
         pause.setDisabled(!open);
         controls.rest(open);
+        controls.showGenie(hintShown != null, !open);
         // Opening Inspect is free, so it stays open to the player with every clue found: they can read them again.
         content.inspectButton().setDisabled(!open);
+    }
+
+    /** A tap on the genie (F22): what it says now, and the hints again. Nothing in the haggle moves meanwhile. */
+    private void showTips() {
+        if (view != null && !modals.isShowing()) {
+            modals.show(GenieTips.card(styles, controls.says(), GenieWords.tips(view), () -> {
+                modals.hide();
+                applyControls();
+            }));
+            applyControls();
+        }
     }
 
     private List<GameButton> buttons() {

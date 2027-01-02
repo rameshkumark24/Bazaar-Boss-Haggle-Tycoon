@@ -31,5 +31,7 @@
   "scene-glass": "#acdcdb",
   "scene-indigo": "#7284cc",
   "scene-green": "#5dad70",
+  "genie": "#6adcc4",
+  "genie-shade": "#35ada2",
   "shadow": "#000000"
 }

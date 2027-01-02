@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieCorner;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.MoodFace;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
@@ -21,6 +22,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +47,8 @@ final class AuctionMiddle extends Table {
     private Actor error;
     private boolean tight;
     private final List<RivalTile> rivals = new ArrayList<>();
+    /** Deepu, at the rivals' right (F22; Phase 30d); null while it's turned off. No tap: the time is running. */
+    private final GenieCorner genie;
     private final DfLabel lotLine;
     private final Table lotItems = new Table();
     private final PriceTag priceTag;
@@ -71,6 +75,8 @@ final class AuctionMiddle extends Table {
             rivals.add(tile);
             faces.add(tile).top().left().padRight(i == 0 ? Space.S24 : 0);
         }
+        genie = styles.genie == null ? null : new GenieCorner(styles, null);
+        faces.add(genie).grow().padLeft(Space.S16);
         lotLine = label("", Type.LABEL, Palette.TEXT);
         lotItems.top().left();
         // The price on the bazaar's price tag (component 4; DESIGN §10, 15), and the countdown on its row, so at XL
@@ -113,7 +119,7 @@ final class AuctionMiddle extends Table {
         showError(error);
         add(title).growX().left().row();
         if (!tight) {
-            add(faces).left().padTop(Space.S16).row();
+            add(faces).growX().padTop(Space.S16).row();
         }
         float between = tight ? Space.S16 : Space.BETWEEN;
         add(lotLine).growX().left().padTop(tight ? Space.S8 : Space.BETWEEN).row();
@@ -124,7 +130,7 @@ final class AuctionMiddle extends Table {
         // Under the price and the time, so the longest line moves neither (Phase 27).
         add(saidLine).growX().left().padTop(Space.S16).row();
         if (tight) {
-            add(faces).left().padTop(between).padBottom(Space.S16).row();
+            add(faces).growX().padTop(between).padBottom(Space.S16).row();
         }
     }
 
@@ -151,6 +157,9 @@ final class AuctionMiddle extends Table {
         for (int i = 0; i < rivals.size() && i < view.rivals().size(); i++) {
             rivals.get(i).show(view.rivals().get(i));
         }
+        if (genie != null) {
+            genie.show(GenieWords.auction(view));
+        }
         showLot(view);
         priceTag.setVisible(true);
         bar.setVisible(true);
@@ -162,6 +171,13 @@ final class AuctionMiddle extends Table {
         secondShown = -1;
         clock(view.peekRemainingMs(), view.countdownMs());
         invalidateHierarchy();
+    }
+
+    /** One genie at a time: this one waits while a card has it, or covers the auction. */
+    void showGenie(boolean here) {
+        if (genie != null) {
+            genie.setVisible(here);
+        }
     }
 
     /** The time left, every frame: the peek's or the countdown's. Text changes from what was made once. */

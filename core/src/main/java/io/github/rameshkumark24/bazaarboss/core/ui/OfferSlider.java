@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -15,6 +16,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Drawables;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
@@ -41,15 +43,24 @@ public final class OfferSlider extends Table {
     private final GameButton less;
     private final GameButton more;
     private final Track track;
+    /** What stands at the right of "Your offer": the genie (Phase 30d), or null. It asks for no room of its own. */
+    private final Actor beside;
     private OfferRange range;
     private long value;
     private boolean enabled = true;
     private boolean tight;
+    private boolean spoken;
     private boolean dragging;
     private Listener listener;
 
     public OfferSlider(Styles styles) {
+        this(styles, null);
+    }
+
+    /** @param beside what fills the corner at the right of "Your offer" and its price, or null */
+    public OfferSlider(Styles styles, Actor beside) {
         this.styles = styles;
+        this.beside = beside;
         caption = new DfLabel(styles, Strings.text(UiLine.YOUR_OFFER), Type.CAPTION, Palette.TEXT_MUTED);
         valueLabel = new DfLabel(styles, "", Type.PRICE, Palette.TEXT);
         less = GameButton.icon(styles, Icons.REMOVE, Strings.text(UiLine.LOWER_OFFER)).onTap(() -> nudge(false));
@@ -68,17 +79,38 @@ public final class OfferSlider extends Table {
         }
     }
 
+    /**
+     * Whether the genie is at the right now. On a short screen "Your offer" then goes, and its words have that room: the
+     * button below names the same price. At XL they wouldn't fit even so, and the label stays (BUILD-PLAN K55).
+     */
+    public void setSpokenBeside(boolean spoken) {
+        if (spoken != this.spoken) {
+            this.spoken = spoken;
+            build();
+            invalidateHierarchy();
+        }
+    }
+
+    private boolean labelled() {
+        return !spoken || styles.textSize == TextSize.XL;
+    }
+
     private void build() {
         clearChildren();
+        Table words = new Table();
         if (tight) {
-            Table line = new Table();
-            line.add(caption).padRight(Space.S8);
-            line.add(valueLabel);
-            add(line).colspan(3).left().row();
+            if (labelled()) {
+                words.add(caption).padRight(Space.S8);
+            }
+            words.add(valueLabel);
         } else {
-            add(caption).colspan(3).left().row();
-            add(valueLabel).colspan(3).left().padBottom(Space.S4).row();
+            words.add(caption).left().row();
+            words.add(valueLabel).left().padBottom(Space.S4);
         }
+        Table head = new Table();
+        head.add(words).left();
+        head.add(beside).grow().padLeft(Space.GAP);
+        add(head).colspan(3).growX().row();
         add(less).size(TARGET);
         add(track).expandX().fillX().height(TARGET).padLeft(Space.GAP).padRight(Space.GAP);
         add(more).size(TARGET);

@@ -90,6 +90,9 @@ ROLES = {
     "scene-glass":           (0.86, 0.050, 195),
     "scene-indigo":          (0.63, 0.110, 272),
     "scene-green":           (0.68, 0.120, 150),
+    # The genie (Phase 30d): lamp smoke, a green teal, so nothing like the well-known blue one (CR4)
+    "genie":                 (0.82, 0.110, 178),
+    "genie-shade":           (0.68, 0.105, 186),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -111,6 +114,9 @@ ITEM_MATERIALS = ["scene-brass", "scene-paper", "scene-awning", "scene-copper", 
                   "scene-glass", "scene-indigo", "scene-green"]
 PAIRS += [(m, "surface-tonal", 3.0) for m in ITEM_MATERIALS] + [("scene-ink", m, 3.0) for m in ITEM_MATERIALS]
 PAIRS += [("scene-steel", "scene-dark", 3.0), ("scene-brass", "scene-dark", 3.0)]
+# The genie floats with no disc, on the page, the panel, a card or a banner; its features are ink (Phase 30d)
+PAIRS += [(part, on, 3.0) for part in ["genie", "genie-shade"] for on in ["surface", "surface-raised", "surface-tonal"]]
+PAIRS += [("scene-ink", "genie", 4.5)]
 
 fitted = {}
 for role, (L, C, h) in ROLES.items():

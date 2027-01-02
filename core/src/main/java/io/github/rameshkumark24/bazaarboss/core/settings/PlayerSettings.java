@@ -27,7 +27,7 @@ public final class PlayerSettings {
         speak.accept(now.voice());
     }
 
-    /** What a new text size, or another voice from Settings, does: every open screen is made again (DV-7). */
+    /** What a new text size, another voice from Settings, or the genie's switch does: every open screen is made again (DV-7). */
     public void onNewLook(Runnable action) {
         onNewLook = action;
     }
@@ -69,6 +69,12 @@ public final class PlayerSettings {
     /** Vibration on or off (F14). */
     public void setVibration(boolean on) {
         change(now.withVibration(on));
+    }
+
+    /** Deepu, the genie, on or off (F22): every open screen is made again, with it or without. */
+    public void setGenie(boolean on) {
+        change(now.withGenie(on));
+        onNewLook.run();
     }
 
     public void chooseTextSize(TextSize size) {

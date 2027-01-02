@@ -83,10 +83,15 @@ final class Steps {
                 pack.personality(type.personalityId()), item, inspect,
                 VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()),
                 pack.steps(), cash, pack.tuning().godownFull(state.godown().items().size()));
-        HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
-                hint(!view.buying() ? Hints.Moment.SELLING
-                        : state.stats().anyDeal() ? Hints.Moment.BUYING_AGAIN : Hints.Moment.BUYING));
-        return HaggleStep.ofHaggle(shared, view);
+        return HaggleStep.ofHaggle(new HaggleStep.Shared(now, cash, goal, haggleHint(view, open)), view);
+    }
+
+    /** The open haggle's hint. "Last price?" is explained only while it can still be tapped: it's once a haggle (DR13). */
+    private String haggleHint(HaggleView view, Haggle open) {
+        String hint = hint(!view.buying() ? Hints.Moment.SELLING
+                : state.stats().anyDeal() ? Hints.Moment.BUYING_AGAIN
+                : open.lastPlayerOffer() >= 0 ? Hints.Moment.BUYING_OFFERED : Hints.Moment.BUYING);
+        return Hints.LAST_PRICE.equals(hint) && !view.lastPriceAvailable() ? null : hint;
     }
 
     /** The player's one next goal (F7): the shop, then every item found, then the best deal. */
@@ -112,6 +117,9 @@ final class Steps {
         }
         if (day.phase() == DayPhase.TRADING && !day.waiting().isEmpty()) {
             return hint(state.stats().anyDeal() ? Hints.Moment.STALL : Hints.Moment.STALL_WITHOUT_A_DEAL);
+        }
+        if (day.phase() == DayPhase.EVENING && !game.kanakkuOpen()) {
+            return hint(Hints.Moment.EVENING);
         }
         return null;
     }

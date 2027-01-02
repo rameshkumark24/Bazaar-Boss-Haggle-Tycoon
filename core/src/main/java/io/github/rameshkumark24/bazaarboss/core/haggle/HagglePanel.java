@@ -8,10 +8,13 @@ import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieCorner;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferRange;
 import io.github.rameshkumark24.bazaarboss.core.ui.OfferSlider;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieSays;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 import java.util.ArrayList;
@@ -37,16 +40,23 @@ final class HagglePanel {
     private final GameButton offer;
     private final Cell<OfferSlider> sliderRow;
     private final Cell<ActionRow> actionsRow;
+    /** Deepu, beside the offer, saying what it makes of it (F22; Phase 30d); null while it's turned off. */
+    private final GenieCorner genie;
     private HaggleView view;
 
-    /** @param panel the screen's bottom panel, which this fills */
-    HagglePanel(Styles styles, HaggleFlow flow, BazaarSteps steps, Table panel) {
+    /**
+     * @param panel the screen's bottom panel, which this fills
+     * @param onGenie a tap on the genie: its tips
+     */
+    HagglePanel(Styles styles, HaggleFlow flow, BazaarSteps steps, Table panel, Runnable onGenie) {
         this.styles = styles;
         this.flow = flow;
         this.steps = steps;
-        slider = new OfferSlider(styles).onChange(value -> {
+        genie = styles.genie == null ? null : new GenieCorner(styles, onGenie);
+        slider = new OfferSlider(styles, genie).onChange(value -> {
             flow.choose(value);
             showOfferLabel();
+            genieSays();
         });
         walk = GameButton.labelled(styles, GameButton.Kind.TEXT, Strings.text(UiLine.WALK_AWAY));
         accept = GameButton.labelled(styles, GameButton.Kind.SECONDARY, "");
@@ -92,6 +102,26 @@ final class HagglePanel {
         }
         accept.setText(Strings.price(UiLine.ACCEPT, haggle.priceOnTable()));
         showOfferLabel();
+        genieSays();
+    }
+
+    /** What the genie makes of the haggle and the price on the slider, as it moves (F22). */
+    GenieSays says() {
+        return GenieWords.haggle(view, slider.isEnabled() ? slider.value() : 0);
+    }
+
+    private void genieSays() {
+        if (genie != null && view != null) {
+            genie.show(says());
+        }
+    }
+
+    /** One genie at a time: this one waits while a hint or a card has it. Behind a card nothing moves for that. */
+    void showGenie(boolean hint, boolean card) {
+        if (genie != null) {
+            genie.setVisible(!hint && !card);
+            slider.setSpokenBeside(!hint);
+        }
     }
 
     /** What can be tapped: nothing while a card is up or no haggle is open. */

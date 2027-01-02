@@ -140,6 +140,7 @@ Each feature lists four things:
 - If two walk-in sellers leave without a deal, the stall opens anyway, with one hint. The first seller's price always fits within the starting cash. *As built (Phase 22):* the second seller comes the moment the first one's Lesson is dismissed: a walk-in seller too, with a different item, also genuine.
 - Hints are one line each. There's no tutorial to sit through. *Phase 12a* built the haggle's first hints (F2). *Phase 22* added the stall's, the first morning's auction's, and Inspect's, which waits until there's been a deal: the first haggle teaches haggling, not fakes.
 - The first hint also says **"All ₹ here is game money."** [A] *Why:* in India, a new player may otherwise read prices as real money (CR1; APP-FLOW.md §4).
+- **Deepu, a genie, is the guide** (F22; *the owner, 2027-01-02, Phase 30d*). He says hello on the voice picker and speaks every hint. Three hints are new: making an offer, "Last price?", and what to do once the day is done. It's still not a tutorial to sit through: one line at a time, where it's needed, and every button works while it shows.
 
 **Acceptance**
 1. Given a fresh install, when I open the game, then the first screen is the voice picker: three voices, each with a sample line, and a mute control. Nothing asks for a name, sign-in, email, age or permission, and no ad appears.
@@ -562,6 +563,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 - voice: another one changes every line on the open screens at once, the current one too (*Phase 22*)
 - sound and mute
 - vibration
+- Deepu the genie, on or off (F22; *Phase 30d*)
 - text size
 - the privacy policy (opens in the browser)
 - credits & licences
@@ -706,6 +708,44 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 - appear during a haggle, an auction or the kanakku
 - mention the shop more than once
 - take payment any way but Google Play (CR29)
+
+---
+
+### F22 · Deepu, the genie
+*Asked for by the owner on 2027-01-02, after playing: "an animated character like genie as assistant and gave first time tutorial over the game … and that attractive genie gives live reactions on our play". Built in Phase 30d.*
+
+**Does:**
+- **Deepu is the genie of an old brass lamp,** drawn and animated in code. The player is his boss.
+- **He teaches the first time.** He says hello on the voice picker, then speaks each hint (F1, F2) where it's needed: how to offer, patience, "Last price?" (only while it can still be tapped), Inspect, the goal, the stall, the auction, and what to do once the day is done.
+- **He reacts to the play as it happens,** in one short line with a pose to match:
+  - **the haggle** — where to start; a good price on the table; an offer that hurt; patience running out; a last price; a fake the player has found. **While the slider is on a price that loses against the market, he says so** before the player taps Offer
+  - **the result** — a deal at their limit, a good buy, a good sale, a loss, a deal that was no better than the market, a customer who left
+  - **the auction** — who leads, and when the next bid is more than the player has
+  - **the stall** — what there is to do now
+  - **the day's accounts, and the tier-up**
+- **A tap on him opens "Deepu's tips":** the hints for where the player is, to read again at any time. At an auction he takes no tap, because the clock is running.
+- **Settings → Deepu the genie** turns him off. The hints still show, as plain notes.
+
+**Acceptance**
+1. Given a fresh install, then Deepu says who he is on the first screen, and every hint until the end of the first day comes from him.
+2. Given any hint or reaction, then every button still works while it shows, and nothing waits for him to finish.
+3. Given the slider is above the market price while I buy, or below it while I sell, then he warns me before I offer. The warning goes as soon as the price doesn't lose.
+4. Given any screen, then there is never more than one Deepu on it.
+5. Given I tap him in a haggle or at the stall, then his tips open, and closing them changes nothing in the game.
+6. Given I turn him off in Settings, then he's gone from every screen at once, stays gone after a relaunch, and the hints still show.
+7. Given Android's "Remove animations" is on, then he never moves. Given it's off, then he moves for about two and a half seconds after something changes, then rests (DV-5).
+
+**When it fails:** a drawing not made yet leaves his words alone; the customer's face and the item are always drawn before him. Where there's no room for his words, he shows without them, and a tap on him opens them. On the smallest phones at XL text the stall has no room for him at all (K55).
+
+**Does not:**
+- know anything the player can't see: never a customer's limit (DR7), a fake the player hasn't found, or what a rival thinks a lot is worth (DR19)
+- ask for a bid, praise spending, or hurry the player (CR2)
+- cheer a deal that lost money
+- block a tap, pause the game or need a "Next"
+- save anything but his own on-off setting, and which hints have been read, as before
+- belong to any religion, region, caste or community (CR4)
+
+*He isn't one of the hired assistants that may come after G3 (§5): he does no work in the shop.*
 
 ---
 
@@ -1291,7 +1331,7 @@ This is the live copy. The copy in IDEA.md → Hardening H3 is frozen as of 2026
 | Game progress: cash, stock (each item's clues found so far), reputation, day (each deal with the item's market price as it was made, and whether it was a fake the player had found out; the morning's auction: its lot, the bids, and the rivals' budgets and estimates, *Phase 17*; a won lot's items as they come out of the bag, *Phase 18*; in the evening, the finished day's deals and which fakes their buyers found out, and tomorrow's teaser, *Phase 19*; whether a cheap-seller day is on or set for tomorrow, *Phase 20*; a welcome-back lot waiting to be taken, *Phase 20a*), Periyappa's loan and what each sale paid back of it (*Phase 20*), stats, when this game began (its faces are drawn from that number too, *Phase 20a; named by doc check 9*), the kinds of item found (*Phase 15*), the goal bar's progress, the hints already dismissed, each regular's last deal (the item, its price, which way it went, and whether it was a fake), and the calendar days of the last special claimed and the latest date seen (*Phase 20a*) | Play and resume | The phone, plus 2 local backups, and any copy that couldn't be read, kept in `broken/` for a report (*Phase 13*) | Android Auto Backup copies it to the player's own Google Drive; we can't read it | On the phone, until Start over or uninstall. A backup already made outlives both: it's the player's, in their Drive | The game needs it | No — it stays on the device |
 | Launch markers: whether a load was under way, and whether it was the save's second try (*Phase 23*); and whether this install has seen its save (*Phase 13*) | Recover from a crash while loading (SV-6); greet a save restored onto a new phone, once | The phone only; the one that says this install has seen its save, in a folder Android never backs up | Nobody | The load's: until that load ends, or Start over. The install's: until uninstall | Contract | No: nothing about the player |
 | Crash notes: the last three, each with the time, the app's, the save's and Android's version numbers, and the error's stack trace. No IDs, and no phone model (*Phase 25*) | Let a player who writes to us send what went wrong (F19) | The phone only; Android never backs them up. One leaves only inside a report the player sends, once they've ticked it | Nobody | Until three newer ones, Start over or uninstall | Contract | No: on the phone |
-| Settings: voice, and whether one was ever chosen; sound, vibration, text size (*Phase 22*) | Play and resume | The phone | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
+| Settings: voice, and whether one was ever chosen; sound, vibration, text size (*Phase 22*); whether the genie shows (*Phase 30d*) | Play and resume | The phone | Android Auto Backup copies it to the player's own Google Drive; we can't read it | Until Start over or uninstall | The game needs it | No — it stays on the device |
 | Deal card image; Share my stats text | The player chooses to share | Leaves only through Android's share sheet. The image waits in the app's cache, and goes at the first launch more than an hour later (*Phase 21*), or at Start over (*Phase 25*) | Whoever the player sends it to | Not ours | The player's own action | No — user-initiated |
 | Report or support email: the sender's address and what they write; the reason they picked; the app's, the save's and Android's versions; the line, if they reported one; what the load found wrong, if they lost progress; and a crash note, only if they ticked it. They read all of it before it goes (*Phase 25; spelled out by doc check 12*) | Reply and fix | The contact mailbox: the owner's own Gmail (CR12) | Google (Gmail) | 12 months after the last message | Sent voluntarily for that purpose (DPDP s.7(a)) | No — sent from the player's own email app |
 | Closed testers' email addresses | Run the closed test | Play Console's tester list | Google | Removed after the production launch | They agreed to test | — |
@@ -1610,3 +1650,4 @@ How each part is measured:
 | 2027-01-01 | Phase 30a's plan, approved by the owner. No rule, no price and no saved field changes. **CR7:** the store listing is written, in `docs/store/`; a test holds its text to CR7, CR2 and the game's own numbers. **CR18, F13 AC4:** a native speaker has read the Hinglish, on the owner's word. **Q16:** the rating's gambling question is answered again at the closed test's upload, and the answer is No. **The save format freezes** at the tag `v0.1.0-2` |
 | 2027-01-01 | The closed test's release, 0.1.0 (versionCode 2), is built and tagged `v0.1.0-2` (Phase 30a). **CR15:** the privacy policy's version 2 is live, effective that day; version 1 keeps its address. **The save format is frozen at 1:** from this tag, every change to a save needs a migration |
 | 2027-01-02 | The final check (BUILD-PLAN, FINAL CHECK). No rule changes. §8.5 says the live privacy policy is version 2. New: Q21, whether the public repository should have a licence. **Waiting for the owner's yes:** F2, to show what you paid while you sell, and never to suggest an offer that loses against the market price, buying or selling (K54, Phase 30b) |
+| 2027-01-02 | **F22, Deepu the genie,** asked for by the owner that day and built in Phase 30d: a guide who speaks the hints and reacts to the play. **F1:** he's the guide, and there are three new hints; it still isn't a tutorial to sit through. **F16:** a switch for him. **§8.5:** the settings row gains that switch; it stays on the phone. The privacy policy names the settings one by one, so its next version names this one too, before or with the release that has him (CR15). No rule, no price and no saved game field changes. **Still waiting for the owner's yes:** K54's change to F2 |

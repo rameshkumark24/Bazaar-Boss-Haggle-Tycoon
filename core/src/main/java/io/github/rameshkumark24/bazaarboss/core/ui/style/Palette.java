@@ -41,6 +41,8 @@ public final class Palette {
     public static final Color SCENE_GLASS = rgb(0xacdcdb); // scene-glass
     public static final Color SCENE_INDIGO = rgb(0x7284cc); // scene-indigo
     public static final Color SCENE_GREEN = rgb(0x5dad70); // scene-green
+    public static final Color GENIE = rgb(0x6adcc4); // genie
+    public static final Color GENIE_SHADE = rgb(0x35ada2); // genie-shade
     public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {

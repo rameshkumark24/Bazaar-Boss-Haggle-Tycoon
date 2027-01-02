@@ -326,6 +326,12 @@ public final class UiLine {
     public static final String VIBRATION = "ui_vibration";
     public static final String SOUND_ON = "ui_sound_on";
     public static final String VIBRATION_ON = "ui_vibration_on";
+    /** Settings' row for Deepu, the genie, and its caption while it's on (F22; Phase 30d). */
+    public static final String GENIE = "ui_genie";
+    public static final String GENIE_ON = "ui_genie_on";
+    /** The card a tap on the genie opens, and that card's last line (F22). */
+    public static final String GENIE_TIPS = "ui_genie_tips";
+    public static final String GENIE_OFF_IN_SETTINGS = "ui_genie_off_in_settings";
     public static final String TURNED_OFF = "ui_turned_off";
     public static final String CREDITS = "ui_credits";
     public static final String CREDITS_ABOUT = "ui_credits_about";

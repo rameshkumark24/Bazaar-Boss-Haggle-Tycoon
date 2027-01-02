@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoodsRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
@@ -19,6 +20,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.day.KanakkuView;
 import io.github.rameshkumark24.bazaarboss.logic.game.DayStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
 /**
@@ -30,6 +32,8 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 final class KanakkuMiddle extends Table {
     private final Styles styles;
     private final PlatformServices platform;
+    /** What the genie makes of the day (F22; Phase 30d); null while it's turned off. */
+    private GenieRow genie;
 
     KanakkuMiddle(Styles styles, PlatformServices platform) {
         this.styles = styles;
@@ -111,6 +115,17 @@ final class KanakkuMiddle extends Table {
         part(goal, Space.S8);
         if (step.canUpgrade()) {
             part(text(Strings.text(UiLine.UPGRADE_READY), Type.BODY, Palette.TEXT), Space.S8);
+        }
+        if (styles.genie != null) {
+            genie = new GenieRow(styles, GenieWords.dayEnd(step));
+            part(genie, Space.S12);
+        }
+    }
+
+    /** One genie at a time: this one waits while the tier-up card has it. */
+    void showGenie(boolean here) {
+        if (genie != null) {
+            genie.setVisible(here);
         }
     }
 

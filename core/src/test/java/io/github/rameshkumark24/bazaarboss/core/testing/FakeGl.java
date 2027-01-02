@@ -24,6 +24,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 
 /**
@@ -31,6 +32,9 @@ import javax.imageio.ImageIO;
  * nothing, and each frame asked for is counted. What a component looks like still takes the emulator (LLD §7.6).
  */
 public final class FakeGl implements AutoCloseable {
+
+    /** The genie is on, as in a new game, and its drawings never come back: it takes its room and says its words. */
+    private static final Consumer<Runnable> NO_DRAWINGS = task -> { };
 
     private final Application appBefore = Gdx.app;
     private final Files filesBefore = Gdx.files;
@@ -88,11 +92,17 @@ public final class FakeGl implements AutoCloseable {
             java.nio.file.Files.write(new File(folder, face.atlas + ".fnt").toPath(),
                     font.getBytes(StandardCharsets.UTF_8));
         }
-        return new Styles(new Fonts(new FileHandle(folder)), 1, TextSize.forFontScale(1), motion);
+        return new Styles(new Fonts(new FileHandle(folder)), 1, TextSize.forFontScale(1), motion, NO_DRAWINGS);
     }
 
     /** Styles in the game's own baked faces, at this text size: a layout breaks its lines where a phone's does. */
     public static Styles realStyles(TextSize size) {
+        File faces = new File(System.getProperty("repo.root"), "assets/fonts");
+        return new Styles(new Fonts(new FileHandle(faces)), 1, size, new Motion(() -> 1), NO_DRAWINGS);
+    }
+
+    /** The same with the genie turned off in Settings (F22). */
+    public static Styles withoutGenie(TextSize size) {
         File faces = new File(System.getProperty("repo.root"), "assets/fonts");
         return new Styles(new Fonts(new FileHandle(faces)), 1, size, new Motion(() -> 1));
     }

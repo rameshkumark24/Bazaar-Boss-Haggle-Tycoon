@@ -41,11 +41,11 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
   - **Phase 12** (G1): failure means reworking the haggle at most twice, then stopping.
   - **Phase 31** (G2) and **Phase 33** (G3) decide what follows.
 
-**Size: v1 genuinely needs 32 phases, not about 12.** *(The first count. With the splits and refactors since, v1 has 47, as the table adds up.)*
+**Size: v1 genuinely needs 32 phases, not about 12.** *(The first count. With the splits and refactors since, v1 has 48, as the table adds up.)*
 
 | Kind | Count | What |
 |---|---|---|
-| Build phases | 26 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01; 24 until the final check, 2027-01-02, which added Phase 30b and counted Phase 12a, left out until then*). They match the Business verdict's 17 build slices, split finer |
+| Build phases | 27 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01; 24 until the final check, 2027-01-02, which added Phase 30b and counted Phase 12a, left out until then; 26 until the owner asked for Phase 30d, the same day*). They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
 | Refactor phases | 9 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), Phase 19a, from doc check 8 (2026-12-22), Phase 20b, from doc check 9 (2026-12-23), Phase 22a, from doc check 10 (2026-12-24), and Phase 30c, from the final check (2027-01-02): code health, never fixed in passing inside a feature phase |
@@ -66,7 +66,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
 | **M2** — every v1 feature | 13–29a, with 13a, 15a, 17a, 19a, 20a, 20b, 22a and 23a | **About 38**, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14); it includes 13a, 15a and 17a | — | Every v1 screen and feature, on the phone |
-| **M3** — ready for strangers | 30–32, with 30a | **5** (4 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
+| **M3** — ready for strangers | 30–32, with 30a, 30b, 30c and 30d | **8** (7 phases, plus fixes during the test; 5 until 30b to 30d, 2027-01-02) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
 **v1 is about 31 build sessions**, against the Business verdict's 34 (17 slices × 2). The spikes add about 5; finer phases absorb the review sessions. At ~2.5 sessions a week (5 hours), that's about **12–13 weeks of building, plus about 4 weeks of waiting** (the test, G1, the closed test and the review). CURRENT STATE tracks sessions against these numbers. **A milestone that slips by half is a signal to re-plan, not to push.**
@@ -3848,6 +3848,7 @@ BUILD:
 - **The slider's first price when buying** is the lower of two: 25% below the seller's price, as now, and the market price. The same exception holds for one patience.
 - **The owner's own list,** from playing 0.1.1 as a first-time player. Each request joins this contract, with the owner's yes, before it's built.
 - **Release 0.1.2 (versionCode 4),** in place of 0.1.1 as the file to upload: LLD §8's steps and `docs/store/release-checklist.md`.
+- **The privacy policy's next version,** because it names each setting and Phase 30d added one: whether the genie shows. Written from PRD §8.5, and published with the owner's yes before that release (CR15).
 
 OUT OF SCOPE: customers' limits, patience and prices; the quick buttons; anything from the owner's list that changes the save.
 
@@ -3903,6 +3904,79 @@ DEPENDS ON: None. It's safest after Phase 30b, whose screen uses the same classe
 PLAN MODE: No.
 
 PROGRESS:
+
+---
+
+
+## Phase 30d — Deepu, the genie: a guide the first time, and live reactions
+
+STATUS: IN PROGRESS
+
+GOAL: An animated genie teaches a new player where each thing is needed, and reacts to the play as it happens (*the owner, 2027-01-02, after playing: "an animated character like genie as assistant and gave first time tutorial over the game will help; and that attractive genie gives live reactions on our play will create good engageing; build this now"*).
+
+BUILD:
+- **The PRD first:** F22, and what it changes in F1, F16 and §8.5. DESIGN's component 15, its two colours and the one exception to "nothing else moves".
+- **The drawing,** in code: six poses and his smoke (`core.art.GenieArt`).
+- **What he says,** from the views alone: `logic.game.GenieWords`. Every line in three voices.
+- **Where he shows:** the voice picker, every hint, the haggle, the results, the auction, the stall, the kanakku and the tier-up. One at a time.
+- **Three new hints:** making an offer, "Last price?", and the day done.
+- **His tips,** at a tap; his switch in Settings.
+
+OUT OF SCOPE: any rule, price or saved game field; K54's change to the slider, which is Phase 30b's; a voice or sound of his own; the store's pictures; a release.
+
+EDGE CASES: DV-2, DV-5, DV-6, DV-7, DV-8, LC-5.
+
+TESTS: CODE: what he says at each moment, and never about a fake nobody has found; one genie at a time in every place with words; his switch kept, and nothing of him when it's off; he stops asking for frames; every line in every voice, and each fits at XL on 316 dp; the golden replays. USER: every place he shows, at M and at XL on 316 dp, and with animations off.
+
+READS: PRD F1, F2, F13, F22, CR2, CR4, DR7, DR19; DESIGN §2.3, §2.7, §4, §10; APP-FLOW §1.8, §2.1.
+
+DONE WHEN (*proposed with the build, for the owner to confirm or change*):
+1. CODE — `./gradlew check` passes, with the new tests, and `git diff --stat sim/reports` is empty → the output.
+2. CODE — what he says uses only what's on the screen: over a hundred games, a fake nobody has found is never mentioned → the test.
+3. USER — every place he shows, on the emulator at M, and at XL on 316 dp, with no control covered and no word cut → screenshots, with DESIGN §10's 16 answers.
+4. USER — with "Remove animations" on he doesn't move, and with him turned off he's nowhere → screenshots.
+5. PRODUCT — the owner plays a first day on their phone with him and says whether he helps, and whether they like him → the owner's words.
+6. PRODUCT — the new Tanglish read by the owner, and the new Hinglish by a Hindi speaker (CR18) → their words.
+
+ASK FIRST IF: he'd need a saved field, a new permission or library, or a change to a rule.
+
+DEPENDS ON: None. Phase 30b's release takes him to the testers.
+
+PLAN MODE: No: the owner asked for it to be built at once.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30d-genie`, cut from `main` at `fa14705`. **Built the same day.** Open: checks 5 and 6, which are the owner's.
+- **Built:**
+  - **The figure** (`core.art.GenieArt`, `core.ui.Genie`): six poses over eight steps of smoke, all drawn in code. His body and smoke fade in as one; he stirs for 2.4 s when he has something new to say, then asks for no more frames
+  - **His words** (`logic.game.GenieWords`): one line and one mood for each moment, from the views the screens already had, so he can't know more than the player. 54 new rows in `content/strings.csv`, each in three voices
+  - **His places:** the voice picker, where he comes out of his lamp; every hint; a corner in the haggle, the auction and the stall; a row on the deal, no-deal and lot cards, the kanakku and the tier-up
+  - **Three new hints:** how to make an offer, "Last price?" (only while it can be tapped), and the day done
+  - **Deepu's tips,** at a tap in the haggle and at the stall; **Settings → Deepu the genie** turns him off, and the hints go back to plain notes
+  - **The drawing order** (`ArtWorker`): faces, items and deal cards first, the genie last, so he never delays a customer's face on a slow phone
+- **No new** permission, library, download, rule, price or saved game field. His switch is one more setting, in PRD §8.5's table.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check` | **PASS** | `BUILD SUCCESSFUL`: 1,282 tests, 0 failed, 0 skipped (`logic` 587, `core` 415, `tools` 265, `sim` 15); content 886 lines, 0 errors, 0 warnings; `git diff --stat sim/reports` is empty. Both golden replays were recorded again, because the new hints are steps in a game; their 49 hashes are the same on the Android 16 emulator |
+| 2. Only what's on the screen | **PASS** | `GenieWordsTest > aFakeNobodyHasFound_isNeverSpokenOf`, over a hundred games |
+| 3. Every place, at M and at XL on 316 dp | **PASS** | 31 captures at M, five of them on smaller screens, and 12 at XL (`shots/p30d-*`), the 16 answers below. What the smallest phone leaves out is K55 |
+| 4. Animations off, and turned off | **PASS** | With "Remove animations" on, his corner is the same pixel for pixel in three captures (`p30d-still-1`, `-2`); with it off, 2,600–3,000 pixels change (`p30d-moving-1`, `-2`). Turned off, he's nowhere (`p30d-settings-off`, `p30d-off-stall`, `p30d-off-deal`) |
+| 5. The owner plays a first day with him | **OPEN** | The owner's words |
+| 6. The Tanglish and the Hinglish are read | **OPEN** | The sheets are `shots/reading/… part 3.xlsx`, 54 lines each |
+
+- **Speed:** the same slider drags on `LowEnd_A9` (Android 9, 2 GB): a p95 of 15.7 ms with him off and 12.9 ms with him on, over 300 frames each (CPU only, K18). So he costs nothing that can be measured there. At rest the app uses no CPU. Not measured on a real phone.
+- **DESIGN §10's 16 answers,** for the screens he was added to: **yes to all.** What needed a look:
+  - 3: he's never marigold; the one marigold element is still the primary action
+  - 7: his words are in Roboto. Rozha One stays with the customers
+  - 9: the corner he's tapped in is at least 48 dp
+  - 12: at XL on 316 dp his figure stands without words in a haggle, and the cards scroll; nothing is cut or covered
+  - 13: his exclamation marks are dialogue
+  - 16: `p30d-zoom`, his words and his outline are sharp
+- **Found and fixed on the way:** on a short screen, which a 360 × 800 dp phone with a notch and three navigation buttons can be, 47 of his 60 haggle lines had no room, the warning about a losing price among them. There "Your offer" now gives him its room while he's in the panel, and a test measures every line in every voice (`GenieCornerFitsTest`, `p30d-short-haggle`, `p30d-short-warning`); he was drawn before the customer's face on a slow phone; his smoke showed with no body, then showed solid while his body was still fading in; the "Last price?" hint showed after it was used; at XL on a small phone his greeting pushed the voices off the first screen.
+- **Tested on emulators only** (Android 16 and 9), not on the owner's phone. After the last changes, his fade and his room on a short screen, a first haggle was played again from the voice picker to the deal, with no crash.
+- **For the next release** (Phase 30b): the privacy policy names each setting, so its next version names this one.
 
 ---
 
@@ -4333,6 +4407,7 @@ PROGRESS:
 - **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
+  - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
   - **Phase 30b,** NOT STARTED: a first offer that isn't a loss (K54), the owner's improvements, and release 0.1.2. It's next, and needs the owner's yes, because the PRD changes.
   - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.
   - **Phase 30a,** IN PROGRESS: only the owner's Play Console steps are left (`docs/store/release-checklist.md`, Part 2), with 30b's build.
@@ -4344,7 +4419,7 @@ PROGRESS:
 
 - **Could someone who has never seen this build, run, test and change it from README.md and docs/ alone? YES, on Windows.** The README was followed word for word in a clean copy. On macOS and Linux it's not verified.
 - **Ready for the quality check? NO.** What stands in the way, in order:
-  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet.
+  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet. *Since Phase 30d the genie warns about such a price, but the game still suggests it.*
   2. Phase 30c: the unused methods and `gradlew`.
   3. Then this check runs again, this time with the owner's phone connected.
 
@@ -4712,6 +4787,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K52 | On older Androids, an app allowed to draw over others can hide the game while taps reach it (SECURITY S-5) | Low | The security audit (2027-01-01), on Android 7.0; Android 16 drops those taps | Refusing such taps would break the game for players who use a screen dimmer, and there's nothing of value to tap. Accepted by the owner (2027-01-01) | Purchases: a tap could then cost money |
 | K53 | Libraries used only to build the game have published vulnerabilities, 12 of the 143 looked up, and Gradle doesn't check downloads against pinned checksums (SECURITY S-6) | Low | The security audit (2027-01-01) | None ships in the app. Accepted by the owner (2027-01-01) | The next update of the Android build tools |
 | K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: Phase 30b fixes it before the upload, with the owner's yes | Phase 30b |
+| K55 | With the largest text on a small phone, Deepu has little room. At XL on a screen 360 dp wide or less, he shows in a haggle with no words, so his warning about a losing price is only his worried look until he's tapped; at L on a short screen about a third of his lines are left out, and beside a price of four digits the warning too; and at XL on 316 dp the stall doesn't show him at all | Low | Phase 30d's screens at XL (2027-01-02), and `GenieCornerFitsTest` | It needs large text and a small screen together. The market price is still on the screen in words, and the hints all show | If a tester with such a phone loses money without knowing why; Phase 30b may fix the cause (K54) |
 
 ---
 

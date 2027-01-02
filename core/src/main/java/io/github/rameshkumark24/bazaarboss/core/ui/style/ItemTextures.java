@@ -29,19 +29,26 @@ public final class ItemTextures implements Disposable {
 
     private final float density;
     private final Executor drawOn;
+    /** For what can wait until nothing else does: the genie (Phase 30d). */
+    private final Executor drawWhenIdle;
     private final Map<Key, TextureRegion> drawn = new HashMap<>();
     private final Map<Key, List<Ready>> waiting = new HashMap<>();
     private final List<Texture> textures = new ArrayList<>();
     private boolean disposed;
 
     public ItemTextures(float density) {
-        this(density, ArtWorker.get());
+        this(density, ArtWorker.get(), ArtWorker.whenIdle());
     }
 
     /** With this executor for the drawing: a test's runs it when the test says. */
     ItemTextures(float density, Executor drawOn) {
+        this(density, drawOn, drawOn);
+    }
+
+    private ItemTextures(float density, Executor drawOn, Executor drawWhenIdle) {
         this.density = density;
         this.drawOn = drawOn;
+        this.drawWhenIdle = drawWhenIdle;
     }
 
     /**
@@ -49,6 +56,15 @@ public final class ItemTextures implements Disposable {
      * the render thread, through {@code post}, once it is. Two asking for one drawing share it.
      */
     public TextureRegion item(String artKit, float size, Consumer<Runnable> post, Ready ready) {
+        return drawing(drawOn, artKit, size, post, ready);
+    }
+
+    /** The same for a drawing that lets every customer and item go first. */
+    TextureRegion whenIdle(String artKit, float size, Consumer<Runnable> post, Ready ready) {
+        return drawing(drawWhenIdle, artKit, size, post, ready);
+    }
+
+    private TextureRegion drawing(Executor on, String artKit, float size, Consumer<Runnable> post, Ready ready) {
         Key key = new Key(artKit, Math.round(size * density));
         TextureRegion region = drawn.get(key);
         if (region != null) {
@@ -58,7 +74,7 @@ public final class ItemTextures implements Disposable {
         if (told == null) {
             told = new ArrayList<>();
             waiting.put(key, told);
-            drawOn.execute(() -> {
+            on.execute(() -> {
                 // Plain Java on the worker: the canvas, and the Pixmap's native memory, no GL.
                 Pixmap pixmap = ItemKit.draw(key.artKit, key.pixels).toPixmap();
                 post.accept(() -> arrived(key, pixmap));

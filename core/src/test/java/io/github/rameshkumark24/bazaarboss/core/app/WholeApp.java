@@ -29,6 +29,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.Genie;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -55,6 +56,8 @@ final class WholeApp implements AutoCloseable {
     private final RecordingPlatform phone;
     private final SaveWriter writer;
     private final Styles styles;
+    /** The same with the genie turned off (F22): only an app in the real faces has it. */
+    private final Styles withoutGenie;
     private MapPreferences preferences = new MapPreferences();
     private SettingsStore store;
     private StartOver startOver;
@@ -78,6 +81,7 @@ final class WholeApp implements AutoCloseable {
     WholeApp(File folder, TextSize realFacesAt) {
         try {
             styles = realFacesAt == null ? FakeGl.styles(folder) : FakeGl.realStyles(realFacesAt);
+            withoutGenie = realFacesAt == null ? null : FakeGl.withoutGenie(realFacesAt);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -132,7 +136,7 @@ final class WholeApp implements AutoCloseable {
         layers = new Group();
         stage = new Stage(new ScreenViewport(), FakeGl.batch(() -> { }));
         stage.addActor(layers);
-        screens.build(styles, layers);
+        screens.build(settings.now().genieOn() ? styles : withoutGenie, layers);
     }
 
     /** The window is too small to play in, as half of a split screen is, or big enough again (DV-6). */
@@ -309,6 +313,10 @@ final class WholeApp implements AutoCloseable {
         if (found == null) {
             throw new AssertionError("nothing to tap says “" + says + "” on " + top());
         }
+        tapOn(found);
+    }
+
+    private static void tapOn(Actor found) {
         for (InputEvent.Type type : new InputEvent.Type[] {InputEvent.Type.touchDown, InputEvent.Type.touchUp}) {
             InputEvent event = new InputEvent();
             event.setType(type);
@@ -352,6 +360,37 @@ final class WholeApp implements AutoCloseable {
 
     Styles styles() {
         return styles;
+    }
+
+    /** Every genie the player can see, on the screen and on the card over it (F22). */
+    List<Genie> genies() {
+        List<Genie> genies = new ArrayList<>();
+        find(screen(), genies);
+        if (cardUp()) {
+            find(card(), genies);
+        }
+        return genies;
+    }
+
+    private static void find(Actor actor, List<Genie> genies) {
+        if (actor.isVisible() && actor instanceof Genie) {
+            genies.add((Genie) actor);
+        } else if (actor.isVisible() && actor instanceof Group) {
+            for (Actor child : ((Group) actor).getChildren()) {
+                find(child, genies);
+            }
+        }
+    }
+
+    /** A tap on the one genie there is. False if it takes none. */
+    boolean tapGenie() {
+        Genie genie = genies().get(0);
+        if (!taps(genie)) {
+            return false;
+        }
+        tapOn(genie);
+        settle();
+        return true;
     }
 
     private List<DfLabel> labels() {

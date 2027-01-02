@@ -115,7 +115,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
         WindowSize window = window();
         styles = new Styles(fonts, window.density, settings.textSize(platform.fontScale()),
-                new Motion(platform::animatorScale));
+                new Motion(platform::animatorScale), settings.now().genieOn() ? platform::post : null);
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         app = new WidgetGroup();

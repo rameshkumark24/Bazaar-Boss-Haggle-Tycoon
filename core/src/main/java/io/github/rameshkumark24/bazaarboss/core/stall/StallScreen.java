@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieTips;
 import io.github.rameshkumark24.bazaarboss.core.ui.GoalBar;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
@@ -22,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import java.util.Objects;
@@ -218,6 +220,14 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         flow.cards().help();
     }
 
+    /** A tap on the genie (F22): what it says now, and the hints again. */
+    @Override
+    public void genie() {
+        if (!modals.isShowing()) {
+            showCard(GenieTips.card(styles, GenieWords.stall(step), GenieWords.tips(step), this::hideCard));
+        }
+    }
+
     @Override
     public void special() {
         flow.claimSpecial();
@@ -290,5 +300,6 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
         content.godownButton().setDisabled(!open);
         content.helpButton().setDisabled(!open);
         content.starterLotButton().setDisabled(!open);
+        content.showGenie(open && hint == null);
     }
 }

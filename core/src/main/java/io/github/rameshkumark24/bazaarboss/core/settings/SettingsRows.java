@@ -10,8 +10,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * What v1's Settings lists (PRD F16), in its order: the voice, sound, vibration and the text size, each with its value
- * now (Phase 22); the privacy policy and the terms, each opened in the browser (Phase 7); Credits & licences; the app's
+ * What v1's Settings lists (PRD F16), in its order: the voice, sound, vibration, Deepu the genie (Phase 30d) and the text
+ * size, each with its value now (Phase 22); the privacy policy and the terms, each opened in the browser (Phase 7); Credits & licences; the app's
  * version and the save's (F16 AC4); Share my stats (F18; Phase 21); Report a problem (F19) and Start over (F17; Phase 25). Text and
  * addresses only, so it's tested with no GL.
  */
@@ -32,6 +32,8 @@ public final class SettingsRows {
         SOUND,
         /** And so does vibration. */
         VIBRATION,
+        /** And so does Deepu, the genie (F22). */
+        GENIE,
         /** The text sizes, to choose one. */
         TEXT_SIZE,
         /** Its page opens in the browser. */
@@ -76,6 +78,8 @@ public final class SettingsRows {
                 Strings.text(now.soundOn() ? UiLine.SOUND_ON : UiLine.TURNED_OFF), Tap.SOUND, null));
         rows.add(new Row(Strings.text(UiLine.VIBRATION),
                 Strings.text(now.vibrationOn() ? UiLine.VIBRATION_ON : UiLine.TURNED_OFF), Tap.VIBRATION, null));
+        rows.add(new Row(Strings.text(UiLine.GENIE),
+                Strings.text(now.genieOn() ? UiLine.GENIE_ON : UiLine.TURNED_OFF), Tap.GENIE, null));
         rows.add(new Row(Strings.text(UiLine.TEXT_SIZE), choice(size.id), Tap.TEXT_SIZE, null));
         rows.add(new Row(Strings.text(UiLine.PRIVACY_POLICY), Strings.text(UiLine.OPENS_IN_BROWSER), Tap.PAGE,
                 PRIVACY_URL));

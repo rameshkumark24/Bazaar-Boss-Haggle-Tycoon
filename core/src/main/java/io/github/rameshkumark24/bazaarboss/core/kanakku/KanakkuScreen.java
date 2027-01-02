@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
@@ -22,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.DayStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieMoment;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import io.github.rameshkumark24.bazaarboss.logic.player.TierUpView;
 
@@ -145,6 +147,9 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
             made.line(Strings.fill(Strings.text(UiLine.TIER_UP_GOAL), "total", Long.toString(goal.target())),
                     Type.BODY, Palette.TEXT);
         }
+        if (styles.genie != null) {
+            made.content(new GenieRow(styles, GenieMoment.NEW_SHOP.say(0)));
+        }
         GameButton action = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE));
         action.setName(ModalCard.ACTION);
         action.onTap(() -> flow.dismissTierUp(action));
@@ -154,6 +159,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     /** The controls rest while the card is up, so one marigold button shows at a time (DESIGN §10, 3). */
     private void applyControls() {
         boolean resting = card != null;
+        day.showGenie(!resting);
         gear.setDisabled(resting);
         next.setDisabled(resting);
         later.setDisabled(resting);
