@@ -525,7 +525,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 1. Given the first screen, then a mute control is there.
 2. Given I mute, then all sound stops at once and stays off after a relaunch.
 3. Given vibration is off, then the phone never vibrates for the game.
-4. Given every sound, then it is CC0 or made by the owner (jsfxr), and is listed in Credits wherever a licence asks.
+4. Given every sound, then it is CC0, or made for this game by a script in the repository (*Phase 30f; it said "made by the owner (jsfxr)"*), and is listed in Credits wherever a licence asks.
 
 **When it fails:** nothing to fail.
 
@@ -760,12 +760,12 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 
 **Does:**
 - **The slider shows the deal before it's made.** Its track is green where an offer gains and red where it loses. The line under the price says how much, as the player drags: "₹430 below market" when buying, "+₹125 profit" when selling.
-- **The customer answers.** The price tag swings when their price moves, and the change floats off it. Their face pops when the mood lifts and shakes when it drops. A lost round of patience is seen to go.
+- **The customer answers.** The price tag swings when their price moves, and the change floats off it. Their face pops at an offer they take well and shakes at one they take badly (*Phase 30f; it followed the mood's word, which changes at few offers*). A lost round of patience is seen to go.
 - **Marigolds: 0 to 3 on every deal,** for how well it was bargained. What there was to win is the gap between the market price and the price they'd have gone to. Three is nine tenths of it or more, or within 3% of their own limit. Two is at least half. One is less than that, or a sale at a profit for less than the item is worth. None is a deal that gave something away: bought over the market price, or sold under it at no profit. It's the bargaining that's rated, so an item the player once overpaid for can still be sold for three. Words always say what the number means. They're worked out from the deal's own result, so the save holds nothing new.
 - **Petals fall** behind the card for a deal with two or three marigolds that lost no money, and for the tier-up.
 - **Money moves where you can see it:** the cash counts to its new amount, and the goal's bar fills with what the day brought.
 - **The day's accounts** arrive line by line, and say how many marigolds the day earned out of how many it could.
-- **The sounds** (30f) answer the same moments, each with its own, and the better the bargain the brighter the sound.
+- **The sounds** (30f) answer the same moments, each with its own, and the better the bargain the more of the tune is heard. The slider ticks as it moves, higher the better the price. Each says what the words on screen say, and luck has none of its own.
 - **The lettering** (30g) is a painted signboard's: prices, amounts and titles in the display face.
 - **The colour** (30h) follows the day, from morning gold to lamps at dusk.
 
@@ -1696,3 +1696,4 @@ How each part is measured:
 | 2027-01-02 | **F22, Deepu the genie,** asked for by the owner that day and built in Phase 30d: a guide who speaks the hints and reacts to the play. **F1:** he's the guide, and there are three new hints; it still isn't a tutorial to sit through. **F16:** a switch for him. **§8.5:** the settings row gains that switch; it stays on the phone. The privacy policy names the settings one by one, so its next version names this one too, before or with the release that has him (CR15). No rule, no price and no saved game field changes. **Still waiting for the owner's yes:** K54's change to F2 |
 | 2027-01-02 | **F2, with the owner's yes:** the price the game suggests first is never a loss against the market (AC14), and a sale shows what you paid (AC2). K54, Phase 30b. **For the owner's review:** one exception, found by measuring it: for an item a collector loves, the market price can be a lowball that costs reputation (DR22), so there the game suggests the lowest price that doesn't. Under 1% of haggles. **F12, F22:** Deepu cheers on the shared deal card, unless he's off. No customer's price, limit or patience changes, and no saved field |
 | 2027-01-02 | **Phase 30e begun** (*the owner's words:* "make sure sfx, vfx, and animations make the game; more attractive and engaging"): **F23 added, game feel.** Every choice gets an answer the player can see at once: the slider shows gain and loss as it moves, every deal is rated in marigolds by how much of what there was to win the player won, petals fall for a good bargain, and money counts. It celebrates skill only: never a bid, a lot's contents, a loss or opening the game |
+| 2027-01-02 | **F14, F23, the sounds** (Phase 30f; the owner's "sfx"): 24 instead of nine, fifteen of them made for this game by a script in the repository, so F14's fourth criterion says that now and no longer names jsfxr. **F23:** the customer's face and sound follow how an offer landed, which the line on screen says, not the mood's word, which changes at few offers. A find in a bag and a won lot have no sound of their own: that's luck. No rule, price or saved field changes |

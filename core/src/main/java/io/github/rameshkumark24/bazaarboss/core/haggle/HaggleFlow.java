@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The haggle screen's side of the game: it sends each command with the turn it last showed (IN-1), holds the
@@ -121,41 +122,67 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
         return paused;
     }
 
-    /** The slider moved: nothing is offered until Offer. */
+    /** The slider is at this price: nothing is offered until Offer. */
     public void choose(long offer) {
         chosen = offer;
     }
 
+    /**
+     * The player moved the slider there. It ticks as it goes, higher the better the price is for them; and where the
+     * deal turns, between a gain and a loss, it says so (F23 AC1; Phase 30f). The words beside it say the same.
+     */
+    public void slide(long offer) {
+        long before = chosen;
+        choose(offer);
+        HaggleView haggle = shown == null ? null : shown.haggle();
+        if (haggle == null || before == offer) {
+            return;
+        }
+        boolean loses = haggle.gain(offer) < 0;
+        if (loses != haggle.gain(before) < 0) {
+            cue(loses ? Cue.TURNS_BAD : Cue.TURNS_GOOD);
+        } else {
+            float along = (float) (offer - haggle.offerMin()) / Math.max(1, haggle.offerMax() - haggle.offerMin());
+            slid(haggle.buying() ? 1 - along : along);
+        }
+    }
+
     public void offer(Object tapped) {
         if (canAct()) {
-            submit(game.haggle().offer(shown.turn(), chosen), tapped, Cue.OFFER);
+            submit(game.haggle().offer(shown.turn(), chosen), tapped, HaggleFlow::answer);
         }
     }
 
     /** A quick chip makes its offer at once (F2 AC10). */
     public void quick(HaggleView.Quick chip, Object tapped) {
         if (canAct()) {
-            submit(game.haggle().quick(shown.turn(), chip), tapped, Cue.OFFER);
+            submit(game.haggle().quick(shown.turn(), chip), tapped, HaggleFlow::answer);
         }
     }
 
     /** "Last price?": the customer names a firm price, once a haggle (F2 AC6; DR13). */
     public void lastPrice(Object tapped) {
         if (canAct()) {
-            submit(game.haggle().askLastPrice(shown.turn()), tapped, Cue.OFFER);
+            submit(game.haggle().askLastPrice(shown.turn()), tapped, HaggleFlow::answer);
         }
     }
 
     public void accept(Object tapped) {
         if (canAct()) {
-            submit(game.haggle().accept(shown.turn()), tapped, null);
+            submit(game.haggle().accept(shown.turn()), tapped, now -> null);
         }
     }
 
+    /** If the haggle goes on, they've called the player back with a better price (DR14), which is good to hear. */
     public void walkAway(Object tapped) {
         if (canAct()) {
-            submit(game.haggle().walkAway(shown.turn()), tapped, null);
+            submit(game.haggle().walkAway(shown.turn()), tapped, now -> Cue.PLEASED);
         }
+    }
+
+    /** The player asked the genie for his tips (F22). */
+    public void genieAsked() {
+        cue(Cue.GENIE);
     }
 
     /** The haggle's Inspect: free, so nothing is saved; only "Look closer" costs patience (Q4; Phase 15). */
@@ -172,7 +199,7 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
      */
     public void inspect(Object tapped) {
         if (canAct() && inspecting) {
-            submit(game.haggle().inspect(shown.turn()), tapped, null);
+            submit(game.haggle().inspect(shown.turn()), tapped, now -> Cue.CLUE);
         }
     }
 
@@ -190,7 +217,7 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
     /** "Got it" on the first-time hint showing: it never shows again (F1). On a result, Continue does it. */
     public void dismissHint(Object tapped) {
         if (canAct() && shown.hintId() != null) {
-            submit(game.records().dismissHint(shown.turn(), shown.hintId()), tapped, null);
+            submit(game.records().dismissHint(shown.turn(), shown.hintId()), tapped, now -> null);
         }
     }
 
@@ -272,11 +299,21 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
         return shown != null && !isBusy() && !paused;
     }
 
+    /** How the offer landed, as the line beside their mood says and their face shows. */
+    private static Cue answer(HaggleView now) {
+        switch (now.landed()) {
+            case WELL: return Cue.PLEASED;
+            case BADLY: return Cue.SORE;
+            default: return Cue.OFFER;
+        }
+    }
+
     /** @param goingOn what's heard if the haggle goes on, or null; its end always is, once */
-    private void submit(Outcome<HaggleStep> outcome, Object tapped, Cue goingOn) {
+    private void submit(Outcome<HaggleStep> outcome, Object tapped, Function<HaggleView, Cue> goingOn) {
         if (outcome.isOk()) {
             HaggleStep step = outcome.view();
-            Cue cue = step.deal() != null ? Cue.DEAL : step.walkedAway() != null ? Cue.LEFT : goingOn;
+            Cue cue = step.deal() != null ? Cue.deal(step.deal().marigolds())
+                    : step.walkedAway() != null ? Cue.LEFT : goingOn.apply(step.haggle());
             hold(step.turn(), () -> {
                 show(step);
                 if (cue != null) {

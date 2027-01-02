@@ -15,6 +15,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.FaceTextures;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 
 /**
  * DESIGN §2.7's face (component 5): the customer's own, from the face kit, in their mood. A new customer's faces
@@ -63,12 +64,11 @@ public final class MoodFace extends WidgetGroup {
         fadeTo(drawn == null ? null : drawn[mood.ordinal()], shown != null);
     }
 
-    /** The same customer's mood after what the player just did: the change shows on the face (F23). */
-    public void showAnswer(long seed, boolean woman, String moodWordId) {
-        FaceKit.Mood before = mood;
+    /** The same customer after the player's offer: how it landed shows on the face, even in the same mood (F23). */
+    public void showAnswer(long seed, boolean woman, String moodWordId, HaggleView.Landed landed) {
         show(seed, woman, moodWordId);
-        if (before != null && before != mood && styles.motion.moves()) {
-            lifted = mood.ordinal() < before.ordinal();
+        if (landed != HaggleView.Landed.UNMOVED && styles.motion.moves()) {
+            lifted = landed == HaggleView.Landed.WELL;
             feeling.start(lifted ? Motion.FACE_SWELL_FOR : Motion.FACE_SHAKE_FOR);
         }
     }
@@ -78,7 +78,9 @@ public final class MoodFace extends WidgetGroup {
         super.act(delta);
         if (feeling.running()) {
             feeling.pass(delta);
-            setOrigin(getWidth() / 2, getHeight() / 2);
+            // It swells to the right and down, where there's a gap: it stands in the corner of what scrolls, which would
+            // cut it off above and on its left. A shake turns it about its middle, so its disc stays where it is.
+            setOrigin(lifted ? 0 : getWidth() / 2, lifted ? getHeight() : getHeight() / 2);
             float along = feeling.share();
             setScale(lifted ? 1 + Motion.FACE_SWELL * MathUtils.sin(MathUtils.PI * along) : 1);
             setRotation(lifted ? 0 : Motion.FACE_SHAKE * (1 - along) * MathUtils.sin(3 * MathUtils.PI2 * along));

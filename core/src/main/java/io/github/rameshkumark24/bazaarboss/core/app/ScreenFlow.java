@@ -1,10 +1,10 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
+import io.github.rameshkumark24.bazaarboss.core.audio.Moments;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.TurnRef;
-import java.util.function.Consumer;
 
 /**
  * What every screen's flow does with a save (LLD §5: the haggle's, the stall's and the auction's each wrote it out,
@@ -28,20 +28,25 @@ public abstract class ScreenFlow<D extends ScreenFlow.Display> implements SaveRe
     /** The screen showing this flow; null until the first one attaches. */
     protected D display;
     private final TapGuard guard = new TapGuard(this::showBusy);
-    private Consumer<Cue> cues = cue -> { };
+    private Moments moments = Moments.UNHEARD;
 
     protected ScreenFlow(Game game) {
         this.game = game;
     }
 
     /** Who hears this flow's moments: connected once the flows are made, so what a launch comes back to is silent. */
-    final void onCue(Consumer<Cue> action) {
-        cues = action;
+    final void heardBy(Moments listener) {
+        moments = listener;
     }
 
     /** This happened, and its step shows now. */
     protected final void cue(Cue cue) {
-        cues.accept(cue);
+        moments.happened(cue);
+    }
+
+    /** The player's finger moved a slider, to a price this good for them: 0 the worst on it, 1 the best. */
+    protected final void slid(float good) {
+        moments.slid(good);
     }
 
     /** Whether a step is saving: taps wait, and so does back. */

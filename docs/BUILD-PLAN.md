@@ -4074,13 +4074,14 @@ PROGRESS:
 
 ## Phase 30f — Game feel, 2 of 4: the sounds
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS. Built and checked; the owner's ears are left (DONE WHEN 4)
 
 GOAL: Each thing that happens has its own sound, and a better bargain sounds better, so the game feels good with the sound on and loses nothing with it off (F23, F14; the owner's "sfx").
 
 BUILD:
-- **Our own sounds, made by a script** (`docs/design/sounds.py`), in one musical scale so any two fit together: a plucked string, a small brass bell, wood and drum taps. No download and no licence to credit. The recorded ones from Phase 23 stay for the physical things they're recordings of: cloth, wood, paper.
-- **New moments:** the slider's stops, the mood lifting or dropping, a round of patience lost, each marigold as it opens (one higher than the last), the goal filling, a rare find in Sort, a day opening and closing, Deepu's puff. The tier-up gets a short phrase of its own.
+- **Our own sounds, made by a script** (`docs/design/sounds.py`), in one musical scale so any two fit together: a plucked string, struck china bowls, wood and drum taps (*this said a small brass bell; CR2 allows none*). No download and no licence to credit. The recorded ones from Phase 23 stay for the physical things they're recordings of: cloth, wood, paper.
+- **New moments:** the slider's stops, and where it turns from a gain to a loss; how an offer landed; a clue found; a rival's bid, apart from the player's; the marigolds as they open, each higher than the last; the goal filling; a day opening and closing; Deepu's puff. The tier-up gets a short phrase of its own.
+- **Planned and left out:** *a rare find in Sort*, because what's in a bag is luck, and only skill is celebrated (F23); *a round of patience lost*, because it goes at nearly every offer, and the offer already has a sound.
 - Each is short, soft and never on a loop; no music, and nothing from a casino (CR2). Mute, and the rule for a phone playing its own music, stay as they are.
 
 OUT OF SCOPE: music, voices, and any sound that carries meaning alone (F23 AC9).
@@ -4104,6 +4105,39 @@ DEPENDS ON: Phase 30e.
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30e's commit `6ddc056`.
+- **Built:** everything in BUILD. New: `docs/design/sounds.py`, 15 files in `content/sounds`, `core.audio.Moments`, `HaggleView.landed()`. DESIGN §4 has every moment, what's heard, and the words on screen that say the same. No new saved field, permission, library or download; the app grows by 0.14 MB.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,363 tests, 0 failed, 0 skipped (`logic` 611, `core` 470, `tools` 265, `sim` 17); `sim/reports` and the golden replays unchanged |
+| 2. Every moment once, none while muted, no drag stacks up | **PASS** | `CuesInPlayTest`, `CuesTest`, `GameSoundsTest`; and each one read from Android's own mixer on the Android 16 emulator, known by its file's length (below). The slider ticks at most once in 45 ms, and libGDX plays 16 at a time |
+| 3. Each file in range | **PASS** | `python -I docs/design/sounds.py . --check`: `15 sounds, 0 wrong`; every note within 2 cents of its pitch, every end silent |
+| 4. The owner listens | **OPEN** | — |
+
+- **Heard from the mixer, one moment at a time:**
+
+| Moment | Files that played |
+|---|---|
+| The slider, from a good price to a bad one | `step`, falling in pitch; `loss` once, at the turn |
+| A first offer; "Last price?" | `offer` |
+| A fair second offer | `offer`, `pleased` |
+| A very low offer | `offer`, `sore` |
+| Walking away; the customer calling back | `left`; `pleased`, `offer` |
+| A sale worth three marigolds; back at the stall | `deal`, `marigolds-3`; `goal` |
+| Inspect opening; a look that finds a clue | nothing; `clue` |
+| A rival's bid; the player's; the hammer | `rival-bid`; `bid`; `hammer` |
+| The morning; closing the day; the tier-up | `morning`; `day-end`, `evening`; `tier-up`, `shop` |
+| Deepu's tips | `puff` |
+| Pause; closing the accounts; the next day | nothing |
+| All of them, muted, and after a relaunch | nothing |
+
+- **The face follows the offer now, not the mood's word.** The word changes at few offers, so a fair move seldom had an answer. `HaggleView.landed()` reads the reason the rules gave the offer, which is the line already on screen, and both the face and the sound follow it.
+- **The sounds load after the first screen's drawings.** Loading 24 at once held the first face up by about 2.5 s on the slow emulator (debug build); now it's as fast as with none.
+- **Found on the way, a fault of Phase 30e's:** the face's circle was cut flat above and on its left as it swelled, because it stands in the corner of what scrolls. It now swells to the right and down; `MoodFaceTest` holds it.
+- **Nobody has heard a sound yet.** The emulator has none, and measuring can't say whether they're pleasant.
 
 ---
 

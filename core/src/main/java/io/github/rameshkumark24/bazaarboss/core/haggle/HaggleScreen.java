@@ -29,12 +29,11 @@ import java.util.Objects;
 /**
  * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash (the goal bar is the stall's since Phase
  * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item's drawing
- * with its name, worth and price tag and Inspect (Phase 15),
- * what they say, and the offers so far; then the bottom panel ({@link HagglePanel}): the quick chips and "Last
- * price?", the slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
- * text on a small phone), and the controls stay inside the safe insets: the frame is {@link ScreenFrame}'s. It
- * renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
- * BackDispatcher's (APP-FLOW §1.7).
+ * with its name, worth and price tag and Inspect (Phase 15), what they say, and the offers so far; then the bottom
+ * panel ({@link HagglePanel}): the quick chips and "Last price?", the slider, and Walk away, Accept and Offer, the one
+ * marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay inside the
+ * safe insets: the frame is {@link ScreenFrame}'s. It renders what {@link HaggleFlow} hands it and decides nothing.
+ * Its cards go through the app's {@link ModalQueue}, and what back does is BackDispatcher's (APP-FLOW §1.7).
  */
 public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, ScreenRouter.Screen {
 
@@ -234,6 +233,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
     /** A tap on the genie (F22): what it says now, and the hints again. Nothing in the haggle moves meanwhile. */
     private void showTips() {
         if (view != null && !modals.isShowing()) {
+            flow.genieAsked();
             modals.show(GenieTips.card(styles, controls.says(), GenieWords.tips(view), () -> {
                 modals.hide();
                 applyControls();

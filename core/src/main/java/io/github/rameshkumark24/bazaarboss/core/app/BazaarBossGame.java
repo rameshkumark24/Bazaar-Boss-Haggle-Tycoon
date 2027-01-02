@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.audio.GameSounds;
@@ -22,6 +23,7 @@ import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.ArtWorker;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -80,6 +82,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         sounds = new GameSounds();
         sharing = new Sharing(platform, fonts);
         open();
+        sounds.load(ArtWorker.whenIdle(), platform::post);
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {
             if (!hasFocus) {
@@ -101,7 +104,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         launch = new Launch(platform, writer);
         launch.load();
         screens = new Screens(platform, launch, settings, sharing,
-                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms)), startOver,
+                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms), TimeUtils::millis), startOver,
                 devTools == null ? null : () -> devTools.open(new Dev()));
         rebuild();
     }

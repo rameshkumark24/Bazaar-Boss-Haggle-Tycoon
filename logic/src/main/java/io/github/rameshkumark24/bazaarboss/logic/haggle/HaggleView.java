@@ -54,6 +54,33 @@ public final class HaggleView {
         }
     }
 
+    /**
+     * How the player's last offer landed, as the line beside the customer's mood says it (DR10; PRD F23): "A fair
+     * move. She's listening." What moves or sounds on a screen follows this, so neither tells more than the words do.
+     */
+    public enum Landed {
+        /** Their mood lifted. */
+        WELL,
+        /** No word of a change: a first offer they're weighing, or nothing offered. */
+        UNMOVED,
+        /** It dropped: an insult, a step too small to count, or one round too many for someone in a hurry. */
+        BADLY;
+
+        private static Landed of(String reasonId) {
+            switch (reasonId) {
+                case LineId.REASON_FAIR_MOVE:
+                    return WELL;
+                case LineId.REASON_INSULT:
+                case LineId.REASON_INSULT_LOVED:
+                case LineId.REASON_CREEP:
+                case LineId.REASON_HURRY:
+                    return BADLY;
+                default:
+                    return UNMOVED;
+            }
+        }
+    }
+
     /** A quick-offer chip: "−10%" makes its offer in one tap, or it's greyed out (F2 AC10). */
     public static final class Quick {
         private final int percent;
@@ -357,6 +384,13 @@ public final class HaggleView {
 
     public List<Line> offers() {
         return offers;
+    }
+
+    /** How the offer they've just answered landed: UNMOVED when what they said last answers something else. */
+    public Landed landed() {
+        int answered = offers.size() - 2;
+        return answered >= 0 && offers.get(answered).byPlayer() ? Landed.of(offers.get(answered).reasonId())
+                : Landed.UNMOVED;
     }
 
     public List<Quick> quick() {

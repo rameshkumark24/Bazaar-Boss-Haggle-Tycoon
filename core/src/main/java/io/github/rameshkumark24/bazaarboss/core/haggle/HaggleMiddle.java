@@ -226,7 +226,7 @@ final class HaggleMiddle extends Table {
         boolean answered = before != null && before.lookSeed() == haggle.lookSeed()
                 && haggle.offers().size() > before.offers().size();
         if (answered) {
-            face.showAnswer(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
+            face.showAnswer(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId(), haggle.landed());
         } else {
             face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
         }

@@ -339,9 +339,29 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - **Transitions are Android-style**, never iOS's sideways push. The incoming screen fades in and grows from 0.95 to 1.0 in 220 ms (ease-out); the outgoing one fades out in 150 ms. *Built in Phase 23a* (`core.ui.ScreenLayer`): the new screen takes taps from its first frame, the old one takes none, and a launch's first screen is simply there.
 - **Feedback on touch-down, not release:** the pressed state appears within 100 ms. **No animation ever blocks the next tap.** Every animation can be interrupted.
 - **Haptics on meaningful moments only:** a deal closes, an auction is won, a tier-up. A 20–30 ms pulse, only with the Vibration setting on. Never on ordinary taps.
-- **Sounds on moments, never on taps** (*Phase 23*; PRD F14): an offer answered, a deal, a customer leaving, each bid, the hammer, an item out of the bag, goods going for scrap, the day's end, the tier-up. Short, dry sounds of a shop: wood, cloth, metal, paper. A shop's till, not a casino's: no coin shower, bell or reel (CR2). Pausing, serving, Inspect, the godown and Settings are silent.
-  - **The nine files** are Kenney's "RPG Audio" (CC0), renamed for their moment and pinned in `content/sounds/`: an offer answered (`bookPlace1`), a deal (`metalLatch`), a customer leaving (`footstep01`), a bid (`bookPlace3`), the hammer (`chop`), an item out of the bag (`clothBelt`), scrap (`metalPot3`), the day's end (`bookClose`), the tier-up (`doorOpen_1`). To swap one, replace the file and its pin.
-  - **Their loudness** is evened out in `SoundId`: the files differ by about 20 dB, so each sound has its own volume.
+- **Sounds on moments, never on taps** (*Phase 23*; PRD F14, F23; `core.audio.Cue` is the list). A shop's till, not a casino's: no coin shower, bell or reel (CR2), and no music. Pausing, serving, opening Inspect, the godown and Settings are silent.
+  - **What happened is a thing:** wood, cloth, metal and paper, from Kenney's "RPG Audio" (CC0), nine files renamed for their moment: an offer answered (`bookPlace1`), a deal (`metalLatch`), a customer leaving (`footstep01`), your bid (`bookPlace3`), the hammer (`chop`), an item out of the bag (`clothBelt`), scrap (`metalPot3`), the day's end (`bookClose`), the tier-up (`doorOpen_1`).
+  - **What it means to you is a note** (*Phase 30f*), made for this game by `docs/design/sounds.py`. Four instruments: a plucked string for what goes well, struck china bowls (the jal tarang) for the marigolds, wood and a small drum for prices and for a customer who's put out, and a puff of air for Deepu. All are in one five-note scale, D Mohanam, so any two that overlap sound well together.
+  - **Every sound says what the words say, and never more** (F23 AC9):
+
+    | Moment | Heard | The words that say it |
+    |---|---|---|
+    | The slider moves | A tick, at most 22 a second, higher the better the price is for the player | The price and the line under it |
+    | It crosses between a gain and a loss | A high string, or a low drum | "₹5 below market" turns to "₹5 above market" |
+    | They answer a first offer, or name their last price | Paper | "Weighing your first offer." |
+    | They take an offer well, or call the player back | Paper, and a string that lifts | "A fair move. She's listening." |
+    | They take it badly | Paper, and a drum that drops | "…felt like an insult.", "You barely moved." |
+    | A look finds a clue | Two bowls, the same whatever the clue says | The clue |
+    | A deal with 0, 1, 2 or 3 marigolds | The latch, then 0, 1, 2 or 3 bowls going up, and a string under the third | "A brilliant bargain" |
+    | A rival bids | A wooden knock; yours is the book | Who leads |
+    | A sale fills the goal's bar | A string that slides up | "Shop: ₹2,140 of ₹8,000" |
+    | The stall opens; the day ends | A rising phrase; the book, and a falling one | The stall; the kanakku |
+    | The stall becomes a shop | The door, and the longest phrase, 2.3 s | "Your stall is a shop now" |
+    | Deepu is asked for his tips | A puff | His card |
+  - **Luck has no sound of its own:** every item out of a bag sounds the same, rare or not, and a won lot is the hammer, as a lost one is (F23).
+  - **Their loudness** is evened out in `SoundId`: the files differ by about 20 dB, so each has its own volume. The tick plays at about −29 dB, the everyday ones at −25 to −17, and the deal, the hammer, three marigolds and the tier-up at about −15.
+  - **The four heard all day** (paper, both bids, cloth) vary by a few hundredths in pitch from one time to the next. A note never does.
+  - **To change one of ours,** change the script and run it again: it measures each file's length, loudness, pitch and ends, and pins it. To swap a recorded one, replace the file and its pin.
 - **No keyboard anywhere:** nothing is typed (PRD §5).
 - **Optimistic, but honest:** the pressed state shows instantly. A result appears only after its commit (TRD §3.2), hidden under the customer's reaction, which takes 150–300 ms.
 

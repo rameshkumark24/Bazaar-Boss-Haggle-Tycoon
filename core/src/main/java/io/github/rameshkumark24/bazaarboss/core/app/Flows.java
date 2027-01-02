@@ -3,14 +3,13 @@ package io.github.rameshkumark24.bazaarboss.core.app;
 import io.github.rameshkumark24.bazaarboss.core.auction.AuctionFlow;
 import io.github.rameshkumark24.bazaarboss.core.auction.RevealFlow;
 import io.github.rameshkumark24.bazaarboss.core.auction.SortFlow;
-import io.github.rameshkumark24.bazaarboss.core.audio.Cue;
+import io.github.rameshkumark24.bazaarboss.core.audio.Moments;
 import io.github.rameshkumark24.bazaarboss.core.godown.GodownFlow;
 import io.github.rameshkumark24.bazaarboss.core.godown.ItemFlow;
 import io.github.rameshkumark24.bazaarboss.core.haggle.HaggleFlow;
 import io.github.rameshkumark24.bazaarboss.core.kanakku.KanakkuFlow;
 import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
-import java.util.function.Consumer;
 
 /**
  * Every screen's flow, all sharing the one game, and all told of each save (Phase 19a, out of {@link Launch} and
@@ -46,9 +45,9 @@ final class Flows {
     }
 
     /** Who hears every flow's moments (F14; Phase 23). */
-    void onCue(Consumer<Cue> action) {
+    void heardBy(Moments listener) {
         for (ScreenFlow<?> flow : all) {
-            flow.onCue(action);
+            flow.heardBy(listener);
         }
     }
 }

@@ -69,6 +69,8 @@ final class WholeApp implements AutoCloseable {
     /** What this phone's player has heard and felt since the launch, in order. */
     private final List<SoundId> heard = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
+    /** What the slider's ticks are timed by: each one is long after the last. */
+    private long clock;
     /** How many times whatever was playing was stopped. */
     private int hushed;
 
@@ -136,7 +138,7 @@ final class WholeApp implements AutoCloseable {
         pulses.clear();
         hushed = 0;
         screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0),
-                new Cues(settings, new Ears(), pulses::add), startOver, null);
+                new Cues(settings, new Ears(), pulses::add, () -> clock += 1000), startOver, null);
         rebuild();
     }
 
@@ -235,7 +237,7 @@ final class WholeApp implements AutoCloseable {
         }
     }
 
-    /** Every face, item and figure asked for is drawn and on its screen: none comes later, and fades in, on a slow day. */
+    /** Every face, item and figure asked for is drawn and on its screen: none fades in later, on a slow day. */
     void drawn() {
         for (int i = 0; i < 2; i++) {
             ArtDone.await();
@@ -436,7 +438,7 @@ final class WholeApp implements AutoCloseable {
     /** Writes down every sound, and each time they're all stopped. */
     private final class Ears implements Sfx {
         @Override
-        public void play(SoundId sound) {
+        public void play(SoundId sound, float pitch) {
             heard.add(sound);
         }
 

@@ -54,7 +54,7 @@ final class HagglePanel {
         this.steps = steps;
         genie = styles.genie == null ? null : new GenieCorner(styles, onGenie);
         slider = new OfferSlider(styles, genie).onChange(value -> {
-            flow.choose(value);
+            flow.slide(value);
             showOfferLabel();
             genieSays();
         });

@@ -224,6 +224,7 @@ public final class StallScreen extends ScreenFrame implements StallDisplay, Scre
     @Override
     public void genie() {
         if (!modals.isShowing()) {
+            flow.genieAsked();
             showCard(GenieTips.card(styles, GenieWords.stall(step), GenieWords.tips(step), this::hideCard));
         }
     }

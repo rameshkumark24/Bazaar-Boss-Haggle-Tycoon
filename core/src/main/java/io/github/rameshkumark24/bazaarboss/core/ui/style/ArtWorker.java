@@ -31,7 +31,7 @@ public final class ArtWorker {
     }
 
     /** And this, in its own order, only while nothing asked of {@link #get} is waiting. */
-    static synchronized Executor whenIdle() {
+    public static synchronized Executor whenIdle() {
         get();
         return worker::executeWhenIdle;
     }

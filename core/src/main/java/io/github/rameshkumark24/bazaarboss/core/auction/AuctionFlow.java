@@ -279,7 +279,10 @@ public final class AuctionFlow extends ScreenFlow<AuctionDisplay> {
         }
         boolean first = before.auction().leader() == AuctionView.Leader.NOBODY
                 && now.auction().leader() != AuctionView.Leader.NOBODY;
-        return first || now.auction().price() > before.auction().price() ? Cue.BID : null;
+        if (!first && now.auction().price() <= before.auction().price()) {
+            return null;
+        }
+        return now.auction().leader() == AuctionView.Leader.PLAYER ? Cue.BID : Cue.RIVAL_BID;
     }
 
     private void toStall(StallStep step) {

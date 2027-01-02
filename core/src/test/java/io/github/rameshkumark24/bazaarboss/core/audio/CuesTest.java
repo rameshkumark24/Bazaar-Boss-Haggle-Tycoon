@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,9 @@ import org.junit.jupiter.api.Test;
 class CuesTest {
 
     private final List<Object> heard = new ArrayList<>();
+    private final List<Float> pitches = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
+    private long now;
     private MapPreferences file = new MapPreferences();
     private PlayerSettings settings;
     private Cues cues;
@@ -31,15 +34,16 @@ class CuesTest {
         settings = new PlayerSettings(new PreferencesSettings(file), voice -> { });
         cues = new Cues(settings, new Sfx() {
             @Override
-            public void play(SoundId sound) {
+            public void play(SoundId sound, float pitch) {
                 heard.add(sound);
+                pitches.add(pitch);
             }
 
             @Override
             public void stopAll() {
                 heard.add("stop");
             }
-        }, pulses::add);
+        }, pulses::add, () -> now);
     }
 
     @Test
@@ -64,6 +68,44 @@ class CuesTest {
         assertEquals(Arrays.<Object>asList("stop", SoundId.BID), heard, "sound back on stops nothing");
     }
 
+    /** F23 AC1's sound: however fast the slider's dragged, its ticks leave room for each other, and for the rest. */
+    @Test
+    void theSlider_ticksAtMostEvery45ms_higherTheBetterThePrice() {
+        for (now = 0; now < 1000; now += 5) {
+            cues.slid(now / 1000f);
+        }
+        assertEquals(Collections.nCopies(23, SoundId.STEP), heard);
+        for (int i = 1; i < pitches.size(); i++) {
+            assertTrue(pitches.get(i) > pitches.get(i - 1), "tick " + i);
+        }
+        assertTrue(pitches.get(0) > 0.5f && pitches.get(22) < 2, "within what every phone can play");
+    }
+
+    /** Paper and wood vary a little; a note is always in tune, or two at once would clash. */
+    @Test
+    void onlyTheThingsHeardAllDay_vary() {
+        for (Cue cue : Cue.values()) {
+            for (int i = 0; i < 5; i++) {
+                cues.happened(cue);
+            }
+        }
+        for (int i = 0; i < heard.size(); i++) {
+            SoundId sound = (SoundId) heard.get(i);
+            assertTrue(sound.varies() ? Math.abs(pitches.get(i) - 1) <= 0.05f : pitches.get(i) == 1, sound.toString());
+        }
+        assertEquals(EnumSet.of(SoundId.OFFER, SoundId.BID, SoundId.RIVAL_BID, SoundId.ITEM_OUT),
+                Arrays.stream(SoundId.values()).filter(SoundId::varies)
+                        .collect(Collectors.toCollection(() -> EnumSet.noneOf(SoundId.class))));
+    }
+
+    @Test
+    void aBetterBargain_hasMoreOfTheTune() {
+        assertEquals(Arrays.asList(Cue.DEAL, Cue.DEAL_1, Cue.DEAL_2, Cue.DEAL_3),
+                Arrays.asList(Cue.deal(0), Cue.deal(1), Cue.deal(2), Cue.deal(3)));
+        assertEquals(Collections.singletonList(SoundId.DEAL), Cue.DEAL.sounds(), "a deal that gave something away");
+        assertEquals(Arrays.asList(SoundId.DEAL, SoundId.MARIGOLDS_3), Cue.DEAL_3.sounds());
+    }
+
     /** AC3: the phone never vibrates for the game. */
     @Test
     void vibrationOff_nothingIsFelt_andEverythingIsHeard() {
@@ -72,10 +114,10 @@ class CuesTest {
         launch();
         all();
         assertEquals(Collections.emptyList(), pulses);
-        assertEquals(2 * Cue.values().length, heard.size());
+        assertEquals(2 * Arrays.stream(Cue.values()).mapToInt(cue -> cue.sounds().size()).sum(), heard.size());
     }
 
-    /** DESIGN §4: a deal closes, an auction is won, a tier-up; 20 to 30 ms. */
+    /** DESIGN §4: a deal closes, however good, an auction is won, a tier-up; 20 to 30 ms. */
     @Test
     void onlyThreeMomentsAreFelt() {
         EnumSet<Cue> felt = EnumSet.noneOf(Cue.class);
@@ -84,15 +126,15 @@ class CuesTest {
                 felt.add(cue);
             }
         }
-        assertEquals(EnumSet.of(Cue.DEAL, Cue.LOT_WON, Cue.TIER_UP), felt);
+        assertEquals(EnumSet.of(Cue.DEAL, Cue.DEAL_1, Cue.DEAL_2, Cue.DEAL_3, Cue.LOT_WON, Cue.TIER_UP), felt);
         assertTrue(Cues.PULSE_MS >= 20 && Cues.PULSE_MS <= 30);
     }
 
     @Test
     void everySoundHasItsMoment_andItsOwnFile() {
-        EnumSet<SoundId> used = EnumSet.noneOf(SoundId.class);
+        EnumSet<SoundId> used = EnumSet.of(SoundId.STEP);
         for (Cue cue : Cue.values()) {
-            used.add(cue.sound());
+            used.addAll(cue.sounds());
         }
         assertEquals(EnumSet.allOf(SoundId.class), used);
         assertEquals(SoundId.values().length,
