@@ -67,7 +67,8 @@ final class Fixtures {
             + " \"customersMin\": 5, \"customersMax\": 8, \"waitingAtOnce\": 3}, \"auction\": {\"peekMs\": 10000,"
             + " \"countdownMs\": 5000, \"lotMin\": 3, \"lotMax\": 5, \"peekShown\": 2, \"bidSteps\": [50, 100],"
             + " \"openingBp\": 3300, \"estimateErrorBp\": 2000, \"favouriteBp\": 2500, \"rivalWaitMinMs\": 800,"
-            + " \"rivalWaitMaxMs\": 2500}, \"floor\": {\"brokeBelow\": 500, \"loan\": 1000,"
+            + " \"rivalWaitMaxMs\": 2500, \"smallSack\": {\"openingOfCashBp\": 6000, \"kinds\": 10,"
+            + " \"worthBelow\": 1300, \"rivalsBp\": 6500}}, \"floor\": {\"brokeBelow\": 500, \"loan\": 1000,"
             + " \"repayShareBp\": 2000}, \"comeBack\": {\"welcomeGapDays\": 3, \"starterItems\": 4,"
             + " \"starterPriceBp\": 3000, \"visitorOffBp\": 1500, \"regularEveryDays\": 2}}}";
     static final String NEVER = "# gambling\nbet\njackpot\nloot box\nsatta\nreal money\n";

@@ -365,7 +365,8 @@ Each case: the trigger · what happens if it isn't handled · what should happen
 - **Should:** while the player leads, the bid buttons read "You lead" and do nothing (§5, F-3).
 - **Fix in:** `logic` (`PlaceBid` returns `Rejected` with the reason "leading"), `core`.
 - **Reproduce:** a unit test: `PlaceBid` twice in a row.
-- **Phase 17, done:** `AuctionRules.refusal` answers `LEADING`, and both buttons read "You lead" (`He04ThePlayerCantOutbidThemselvesTest`; `shots/p17-leading-final-m.png`).
+- **Phase 17, done:** `AuctionRules.refusal` answers `LEADING`, and both buttons read "You lead" (`He04ThePlayerCantOutbidThemselvesTest`; `shots/p17-leading-final-m.png`). *Since Phase 30j* the buttons go instead, and the panel says the player is winning.
+- **Phase 30j, a neighbour of it:** "Start bidding" and "Bid" are in the same place, so a second tap would have been a bid, and final. With nobody leading, a bid waits until bidding has been open 0.6 s (`AuctionFlowTest`).
 
 #### HE-5 · A frame stall skips the countdown — 12 · v1 · 8
 - **Trigger:** garbage collection or a texture upload stalls a frame for a second or two on a 2–3 GB phone. The next `AuctionTick` carries `elapsedMs` = 2,000.
@@ -956,7 +957,7 @@ Gaps and conflicts this file found, each with its recommendation. **All applied 
 |---|---|---|---|
 | F-1 | What −10% and −25% apply to when selling | HE-1 | Buying: −10% and −25%, below the seller's price. Selling: +10% and +25%, above the customer's price. No offer can be worse for the player than the other side's current price; that's what Accept is for (F2) |
 | F-2 | Whether scrap profit fills the goal bar; scrap value against walk-away prices | HE-2 | Only haggled sales fill the bar. A seller's walk-away price is never below the item's scrap value plus a margin (F7, DR4) |
-| F-3 | Bidding while already leading | HE-4 | The bid buttons read "You lead" and do nothing until a rival bids (F5, DR17) |
+| F-3 | Bidding while already leading | HE-4 | The bid buttons go, and the panel says they're winning, until a rival bids (F5, DR17; *Phase 30j*) |
 | F-4 | The godown limit against "Back on Sort keeps everything" | HE-8 | A soft limit of 60. At or over it, bidding and buying from sellers say "Godown full". A won lot may push it over, and back on Sort still keeps everything (F5 AC10, F9, Q9) |
 | F-5 | A first haggle that never ends in a deal | EF-1 | After two walk-in sellers leave without a deal, the stall opens anyway, with one hint. The first seller always fits within the starting cash (F1) |
 | F-6 | Loan repayments that round to ₹0 | HE-9 | Each sale repays at least ₹1, or the rest of the loan if that's less (DR3, F11) |

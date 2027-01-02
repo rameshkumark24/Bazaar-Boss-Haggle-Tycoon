@@ -25,6 +25,8 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 - **The first offer the game suggests is no longer a loss.** It starts at the market price or better, buying and selling.
 - **The bazaar has light in it.** The wall behind the stall goes from morning gold, through a clear noon and a red afternoon, to lamps at dusk, as the day's customers come and go.
 - **Customers' words stand on a paper bubble,** and buttons, the stall's slots and the lots stand up from the screen and go down under your finger.
+- **An auction for every purse.** When your cash is short, a small sack of everyday things comes instead of a lot you couldn't bid on. "Start bidding" ends the peek as soon as you've seen enough, and there are no greyed-out buttons: a line tells you why you can't bid, or that you're winning.
+- **An offer at the market price never costs reputation,** whatever a collector thinks of it.
 - **Hand-painted lettering.** Prices, amounts and titles look painted on a shop's board, each letter with its own shade, and the figures no longer shift as a price slides or your cash counts. "Bazaar Boss" hangs as a painted sign on the first screen and on the deal card you share.
 
 ## 0.1.1 (3) — 2027-01-01

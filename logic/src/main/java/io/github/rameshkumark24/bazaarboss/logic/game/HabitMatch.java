@@ -69,15 +69,16 @@ public final class HabitMatch {
      * Plays the visit to its end.
      *
      * @param loved whether the customer loves the item's category (F3)
+     * @param worth the item's market price, which no lowball that costs reputation reaches (DR22)
      * @param callBack the game's randomness, for the call-back's draw (DR14)
      */
-    public static Result play(Habit habit, Visit visit, PersonalityDef personality, boolean loved, BazaarSteps steps,
-            Rng callBack) {
-        return play(habit, visit, personality, loved, steps, callBack, null);
+    public static Result play(Habit habit, Visit visit, PersonalityDef personality, boolean loved, long worth,
+            BazaarSteps steps, Rng callBack) {
+        return play(habit, visit, personality, loved, worth, steps, callBack, null);
     }
 
-    static Result play(Habit habit, Visit visit, PersonalityDef personality, boolean loved, BazaarSteps steps,
-            Rng callBack, Observer observer) {
+    static Result play(Habit habit, Visit visit, PersonalityDef personality, boolean loved, long worth,
+            BazaarSteps steps, Rng callBack, Observer observer) {
         Haggle haggle = VisitFactory.openHaggle(visit);
         for (int move = 1; move <= MAX_MOVES; move++) {
             Habit.Move next = habit.next(new HabitTable(visit, haggle, steps));
@@ -86,10 +87,10 @@ public final class HabitMatch {
                 observer.moved(next, response, visit, haggle);
             }
             if (response.kind() == Response.Kind.DEAL) {
-                return new Result(response.price(), BadFaith.in(visit, haggle), move);
+                return new Result(response.price(), BadFaith.in(visit, haggle, worth, steps), move);
             }
             if (response.kind() == Response.Kind.WALK) {
-                return new Result(-1, BadFaith.in(visit, haggle), move);
+                return new Result(-1, BadFaith.in(visit, haggle, worth, steps), move);
             }
         }
         throw new IllegalStateException(habit.id() + "'s haggle never ended: patience must count rounds (DR12)");

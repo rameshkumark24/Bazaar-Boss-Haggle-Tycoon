@@ -57,8 +57,8 @@ public final class BotTournament {
                     long worth = VisitFactory.worth(item, HabitMatch.condition(item, seed), pack.tuning());
                     for (Habit bot : Habits.ALL) {
                         Visit visit = HabitMatch.customer(pack, type, direction, item, seed);
-                        HabitMatch.Result played = HabitMatch.play(bot, visit, personality, loved, pack.steps(),
-                                HabitMatch.callBack(seed));
+                        HabitMatch.Result played = HabitMatch.play(bot, visit, personality, loved, worth,
+                                pack.steps(), HabitMatch.callBack(seed));
                         int change = played.badFaith() ? reputation.badFaith()
                                 : played.deal() ? reputation.fairDeal() : 0;
                         result.add(bot.id(), personality.id(), direction, worth, played, change);

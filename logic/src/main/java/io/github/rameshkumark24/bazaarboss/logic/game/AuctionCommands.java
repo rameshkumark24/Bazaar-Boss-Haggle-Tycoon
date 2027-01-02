@@ -53,8 +53,21 @@ public final class AuctionCommands {
             return Outcome.rejected(refused);
         }
         long lotSeq = state.takeId();
-        Lot lot = LotFactory.make(game.pack(), state.rng());
+        Lot lot = LotFactory.make(game.pack(), state.player().cash(), state.rng());
         state.day().startAuction(AuctionRules.open(lotSeq, lot, game.pack(), state.rng()));
+        game.commit();
+        return Outcome.ok(step());
+    }
+
+    /** "Start bidding" (F5; Phase 30j): the player has seen enough of the peek, and bidding opens now. */
+    public Outcome<AuctionStep> startBidding(TurnRef turn) {
+        Rejected refused = refuse(turn);
+        if (refused == null) {
+            refused = AuctionRules.startBidding(running(), game.pack(), game.state().rng());
+        }
+        if (refused != null) {
+            return Outcome.rejected(refused);
+        }
         game.commit();
         return Outcome.ok(step());
     }

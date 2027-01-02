@@ -176,6 +176,10 @@ public final class UiLine {
     public static final String LOT_SIZE = "ui_lot_size";
     public static final String LOT_COVERED = "ui_lot_covered";
     public static final String BIDDING_OPENS = "ui_bidding_opens";
+    public static final String START_BIDDING = "ui_start_bidding";
+    public static final String HOLD_THE_LEAD = "ui_hold_the_lead";
+    public static final String PAST_YOUR_CASH = "ui_past_your_cash";
+    public static final String NO_ROOM_FOR_THE_LOT = "ui_no_room_for_the_lot";
     public static final String OPENING_BID = "ui_opening_bid";
     public static final String YOU_LEAD = "ui_you_lead";
     public static final String RIVAL_LEADS = "ui_rival_leads";

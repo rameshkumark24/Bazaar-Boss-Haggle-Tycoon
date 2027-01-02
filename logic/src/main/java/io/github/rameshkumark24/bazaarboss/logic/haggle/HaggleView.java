@@ -180,7 +180,7 @@ public final class HaggleView {
         this.calledBack = visit.calledBack();
         this.lookEndsHaggle = HaggleRules.inspectEndsHaggle(visit.patience());
         this.godownFull = godownFull;
-        this.fairFrom = BadFaith.fairFrom(visit, haggle, personality, goods.loved, steps);
+        this.fairFrom = BadFaith.fairFrom(visit, haggle, personality, goods.loved, marketPrice, steps);
         this.startingOffer = offerMin > offerMax ? 0 : haggle.lastPlayerOffer() >= 0 ? haggle.lastPlayerOffer()
                 : FirstOffer.suggested(visit, haggle.tablePrice(), marketPrice, fairFrom, steps, offerMin, offerMax);
     }

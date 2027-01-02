@@ -24,8 +24,8 @@ class Dr15ALotIsFixedBeforeThePeekTest {
     @Test
     void dr15_theSameDrawsMakeTheSameLot() {
         for (long seed = 1; seed <= 200; seed++) {
-            assertEquals(describe(LotFactory.make(Auctions.PACK, Rng.seeded(seed))),
-                    describe(LotFactory.make(Auctions.PACK, Rng.seeded(seed))), "seed " + seed);
+            assertEquals(describe(LotFactory.make(Auctions.PACK, Auctions.RICH, Rng.seeded(seed))),
+                    describe(LotFactory.make(Auctions.PACK, Auctions.RICH, Rng.seeded(seed))), "seed " + seed);
         }
     }
 
@@ -35,7 +35,7 @@ class Dr15ALotIsFixedBeforeThePeekTest {
         int[] shownAt = new int[tuning.lotMax()];
         int[] sizes = new int[tuning.lotMax() + 1];
         for (long seed = 1; seed <= 3_000; seed++) {
-            Lot lot = LotFactory.make(Auctions.PACK, Rng.seeded(seed));
+            Lot lot = LotFactory.make(Auctions.PACK, Auctions.RICH, Rng.seeded(seed));
             assertTrue(lot.size() >= tuning.lotMin() && lot.size() <= tuning.lotMax(), "seed " + seed);
             assertEquals(tuning.peekShown(), lot.peekIndices().size(), "the peek shows part of the lot, never all");
             sizes[lot.size()]++;

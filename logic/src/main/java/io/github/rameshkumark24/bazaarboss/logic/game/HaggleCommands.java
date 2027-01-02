@@ -214,7 +214,8 @@ public final class HaggleCommands {
             boolean fakeSold = deal && visit.direction() == Direction.BUYS && BadFaith.soldKnownFake(
                     state.godown().item(visit.wantsItemId()).knownFake(), game.steps().itemOf(visit).scrapValue(),
                     response.price());
-            boolean badFaith = fakeSold || BadFaith.in(visit, haggle);
+            boolean badFaith = fakeSold || visit.direction() == Direction.SELLS && BadFaith.in(visit, haggle,
+                    knownWorth(visit), game.pack().steps());
             int change = badFaith || deal
                     ? Reputation.change(state.player(), badFaith ? numbers.badFaith() : numbers.fairDeal()) : 0;
             String reason = change == 0 ? null
@@ -255,13 +256,18 @@ public final class HaggleCommands {
         Check.state(paid, "the price was checked against cash before the round (DR2)");
         int day = state.player().dayNumber();
         boolean knownFake = visit.brings().knownFake();
-        long market = VisitFactory.knownWorth(game.pack().item(visit.itemDefId()), visit.brings().condition(),
-                knownFake, game.pack().tuning());
+        long market = knownWorth(visit);
         OwnedItem item = OwnedItem.bought(state.takeId(), visit.brings(), price, day);
         state.godown().add(item);
         new Display(state.godown(), state.displaySlots(game.pack())).autoDisplay(item.id());
         return new DealRecord(state.takeId(), visit.id(), visit.itemDefId(), Direction.SELLS, price, price, null,
                 change, reason, visit.walkAway(), market, knownFake, false, 0, day);
+    }
+
+    /** What the item this seller brings is worth, as the player knows it: a found-out fake's is its scrap value. */
+    private long knownWorth(Visit seller) {
+        return VisitFactory.knownWorth(game.pack().item(seller.itemDefId()), seller.brings().condition(),
+                seller.brings().knownFake(), game.pack().tuning());
     }
 
     /**

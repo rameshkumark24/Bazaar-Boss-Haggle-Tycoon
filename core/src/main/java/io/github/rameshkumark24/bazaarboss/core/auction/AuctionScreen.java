@@ -32,9 +32,10 @@ import java.util.List;
 /**
  * The morning auction (APP-FLOW row 5; PRD F5; Phase 17): the top bar with Pause and cash; the middle
  * ({@link AuctionMiddle}): the rivals, the lot, the price and the countdown; then the panel with Leave and the bid
- * buttons, the least bid the one marigold button. Each button says why it can't bid: "You lead", "Not enough cash",
- * "Godown full" (DR17, HE-4, HE-8). The frame is {@link ScreenFrame}'s. It renders what {@link AuctionFlow} hands
- * it and decides nothing; while it's up and running it asks for every frame, and each frame moves the clock.
+ * buttons, the least bid the one marigold button. During the peek that button is "Start bidding". Only a button that
+ * works is there (Phase 30j): when the player can't bid, the line above says why, or that they're winning (DR17, HE-4,
+ * HE-8). The frame is {@link ScreenFrame}'s. It renders what {@link AuctionFlow} hands it and decides nothing; while
+ * it's up and running it asks for every frame, and each frame moves the clock.
  */
 public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, ScreenRouter.Screen {
 
@@ -130,7 +131,9 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         AuctionView view = now.auction();
         content.show(view, pauseUp || leaveUp);
         showBids(view);
-        panelLine.setText(view.peeking() ? Strings.text(UiLine.BIDDING_OPENS) : "");
+        boolean leads = view.leader() == AuctionView.Leader.PLAYER;
+        panelLine.setText(panelLine(view));
+        panelLine.setTextColor(leads ? Palette.PROFIT : Palette.TEXT_MUTED);
         applyControls();
         invalidate();
     }
@@ -193,7 +196,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
             int index = bids.size();
             GameButton button = GameButton.labelled(styles, index == 0 ? GameButton.Kind.PRIMARY
                     : GameButton.Kind.SECONDARY, "");
-            button.onTap(() -> flow.bid(index, button));
+            button.onTap(() -> tapped(index, button));
             bids.add(button);
             ActionRow row = new ActionRow(true).button(leave);
             for (int i = bids.size() - 1; i >= 0; i--) {
@@ -204,22 +207,39 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         }
         for (int i = 0; i < bids.size(); i++) {
             AuctionView.Bid bid = view.bids().get(i);
-            bids.get(i).setText(bidLabel(bid));
+            GameButton button = bids.get(i);
+            button.setText(view.peeking() ? Strings.text(UiLine.START_BIDDING) : Strings.price(UiLine.BID, bid.amount()));
+            // Hidden, not gone: nothing else in the row moves while the bidding runs.
+            button.setVisible(works(view, i));
         }
     }
 
-    /** "Bid ₹1,400", or why it can't: "You lead", "Not enough cash", "Godown full" (DR17, HE-4, HE-8). */
-    static String bidLabel(AuctionView.Bid bid) {
-        if (bid.refusal() == Rejected.LEADING) {
-            return Strings.text(UiLine.YOU_LEAD);
+    /** Whether button {@code i} does anything now: a grey button explains nothing, so there's none (Phase 30j). */
+    private static boolean works(AuctionView view, int i) {
+        return view.peeking() ? i == 0 : view.paused() || view.bids().get(i).refusal() == null;
+    }
+
+    private void tapped(int index, GameButton button) {
+        if (step.auction() != null && step.auction().peeking()) {
+            flow.startBidding(button);
+        } else {
+            flow.bid(index, button);
         }
-        if (bid.refusal() == Rejected.OVER_CASH) {
-            return Strings.text(UiLine.NOT_ENOUGH_CASH);
+    }
+
+    /** What the panel says: the peek can end now, the player is winning, or why they can't bid (DR17, HE-4, HE-8). */
+    static String panelLine(AuctionView view) {
+        if (view.peeking()) {
+            return Strings.text(UiLine.BIDDING_OPENS);
         }
-        if (bid.refusal() == Rejected.GODOWN_FULL) {
-            return Strings.text(UiLine.GODOWN_FULL);
+        Rejected why = view.bids().get(0).refusal();
+        if (why == Rejected.LEADING) {
+            return Strings.text(UiLine.HOLD_THE_LEAD);
         }
-        return Strings.price(UiLine.BID, bid.amount());
+        if (why == Rejected.OVER_CASH) {
+            return Strings.text(UiLine.PAST_YOUR_CASH);
+        }
+        return why == Rejected.GODOWN_FULL ? Strings.text(UiLine.NO_ROOM_FOR_THE_LOT) : "";
     }
 
     /** The controls rest while a card is up, so one marigold button shows at a time (DESIGN §10, 3). */
@@ -230,7 +250,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
         pause.setDisabled(!open);
         leave.setDisabled(!open);
         for (int i = 0; i < bids.size(); i++) {
-            bids.get(i).setDisabled(!open || view.bids().get(i).refusal() != null);
+            bids.get(i).setDisabled(!open || !works(view, i) || view.paused());
         }
     }
 

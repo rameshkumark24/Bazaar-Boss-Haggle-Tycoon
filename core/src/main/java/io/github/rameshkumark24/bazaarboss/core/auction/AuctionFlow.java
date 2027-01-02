@@ -20,6 +20,13 @@ import java.util.function.Consumer;
  */
 public final class AuctionFlow extends ScreenFlow<AuctionDisplay> {
 
+    /**
+     * With nobody leading, a bid waits until bidding has been open this long (Phase 30j): "Start bidding" and "Bid"
+     * are in the same place, so a second tap, or one meant for the peek as it ended, would otherwise be a bid, and
+     * bids are final (DR17). It costs the player nothing: a rival takes longer than that to speak.
+     */
+    static final int SETTLE_MS = 600;
+
     private AuctionStep shown;
     /** The Pause card is up. */
     private boolean pauseOpen;
@@ -106,9 +113,19 @@ public final class AuctionFlow extends ScreenFlow<AuctionDisplay> {
         if (isBusy() || !running()) {
             return;
         }
-        AuctionView.Bid bid = shown.auction().bids().get(index);
-        if (bid.refusal() == null) {
+        AuctionView auction = shown.auction();
+        boolean settling = auction.leader() == AuctionView.Leader.NOBODY
+                && auction.countdownFullMs() - game.auction().countdownMs() < SETTLE_MS;
+        AuctionView.Bid bid = auction.bids().get(index);
+        if (bid.refusal() == null && !settling) {
             submit(game.auction().bid(shown.turn(), bid.amount()), tapped);
+        }
+    }
+
+    /** "Start bidding" (F5; Phase 30j): the player has seen enough, and the peek ends now. */
+    public void startBidding(Object tapped) {
+        if (!isBusy() && running() && shown.auction().peeking()) {
+            submit(game.auction().startBidding(shown.turn()), tapped);
         }
     }
 

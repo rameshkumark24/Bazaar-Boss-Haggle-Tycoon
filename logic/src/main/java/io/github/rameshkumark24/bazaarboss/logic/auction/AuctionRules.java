@@ -61,6 +61,9 @@ public final class AuctionRules {
     private static Auction open(long lotSeq, boolean special, Lot lot, ContentPack pack, Rng rng) {
         AuctionTuning tuning = pack.tuning().auction();
         long step = tuning.bidStep(0);
+        // Everyday things aren't worth a dealer's whole morning: they think less of a small sack (Phase 30j).
+        int keen = peekWorth(lot, pack, null) < tuning.smallSack().worthBelow() ? tuning.smallSack().rivalsBp()
+                : Bp.WHOLE;
         List<RivalState> rivals = new ArrayList<>();
         long leastBudget = Long.MAX_VALUE;
         for (RivalDef def : pick(pack.rivals(), rng)) {
@@ -69,13 +72,18 @@ public final class AuctionRules {
             Check.arg(range < Integer.MAX_VALUE, def.id() + ": a budget's range fits a draw");
             long budget = Math.max(step, floorTo(def.budgetMin() + rng.nextInt((int) range + 1), step));
             int error = rng.nextInt(2 * tuning.estimateErrorBp() + 1) - tuning.estimateErrorBp();
-            long estimate = Math.max(step, floorTo(Money.applyBp(peekWorth(lot, pack, def), Bp.WHOLE + error), step));
+            long estimate = Math.max(step, floorTo(Money.applyBp(Money.applyBp(peekWorth(lot, pack, def),
+                    Bp.WHOLE + error), keen), step));
             rivals.add(new RivalState(def.id(), budget, estimate, false));
         }
-        long share = Money.applyBp(peekWorth(lot, pack, null), tuning.openingBp());
-        long opening = Math.max(step, floorTo(Math.min(share, leastBudget), step));
+        long opening = Math.max(step, floorTo(Math.min(openingShare(lot, pack), leastBudget), step));
         return new Auction(lotSeq, special, lot, rivals, opening, opening, Auction.NOBODY, tuning.peekMs(),
                 tuning.countdownMs(), AuctionStatus.PEEK, false);
+    }
+
+    /** Where bidding on this lot opens, before it's held to a rival's budget and the bid steps (DR17). */
+    static long openingShare(Lot lot, ContentPack pack) {
+        return Money.applyBp(peekWorth(lot, pack, null), pack.tuning().auction().openingBp());
     }
 
     /**
@@ -170,10 +178,7 @@ public final class AuctionRules {
                 auction.peekLeft(left);
                 return Tick.NOTHING;
             }
-            auction.peekLeft(0);
-            auction.to(AuctionStatus.BIDDING);
-            auction.countdownLeft(tuning.countdownMs());
-            drawWaits(auction, pack, rng);
+            openBidding(auction, pack, rng);
             return Tick.BIDDING_OPENED;
         }
         for (RivalState rival : auction.rivals()) {
@@ -201,6 +206,25 @@ public final class AuctionRules {
             rival.waitFor(RivalState.NOT_WAITING);
         }
         return Tick.HAMMER;
+    }
+
+    /**
+     * "Start bidding" (F5; Phase 30j): the player has seen enough, and the peek ends now. Nothing else differs: the
+     * same lot, the same rivals, the same opening bid. Refused once bidding is open, and while paused.
+     */
+    public static Rejected startBidding(Auction auction, ContentPack pack, Rng rng) {
+        if (auction.status() != AuctionStatus.PEEK || auction.paused()) {
+            return Rejected.NOT_AVAILABLE;
+        }
+        openBidding(auction, pack, rng);
+        return null;
+    }
+
+    private static void openBidding(Auction auction, ContentPack pack, Rng rng) {
+        auction.peekLeft(0);
+        auction.to(AuctionStatus.BIDDING);
+        auction.countdownLeft(pack.tuning().auction().countdownMs());
+        drawWaits(auction, pack, rng);
     }
 
     /** Paused (F5 AC8; LC-6; HE-11): nothing moves, and no rival bids (DR16), until it resumes. */

@@ -118,11 +118,10 @@ public final class HaggleLab {
         long walkAway = visit.walkAway();
         List<Round> rounds = new ArrayList<>();
         HabitMatch.Result result = HabitMatch.play(Habits.byId(habitId), visit, personality,
-                type.loves(item.categoryId()), pack.steps(), HabitMatch.callBack(seed),
+                type.loves(item.categoryId()), market, pack.steps(), HabitMatch.callBack(seed),
                 (move, response, after, haggle) -> rounds.add(round(move, response, after, haggle, type, personality,
                         item, condition, pack)));
-        return new Run(typeId, personality.id(), habitId, VisitFactory.worth(item, condition, pack.tuning()),
-                walkAway, opening, rounds, result);
+        return new Run(typeId, personality.id(), habitId, market, walkAway, opening, rounds, result);
     }
 
     /**

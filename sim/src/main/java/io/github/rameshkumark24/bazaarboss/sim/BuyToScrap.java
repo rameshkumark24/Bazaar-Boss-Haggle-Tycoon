@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.HabitMatch;
 import io.github.rameshkumark24.bazaarboss.logic.game.Habits;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.stock.ScrapRules;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -71,10 +72,11 @@ final class BuyToScrap {
             for (long seed = 1; seed <= seeds; seed++) {
                 ItemDef item = pack.items().get((int) ((seed - 1) % pack.items().size()));
                 long scrap = ScrapRules.priceOf(item);
+                long worth = VisitFactory.worth(item, HabitMatch.condition(item, seed), pack.tuning());
                 for (int i = 0; i < Habits.ALL.size(); i++) {
                     Visit visit = HabitMatch.customer(pack, type, Direction.SELLS, item, seed);
                     HabitMatch.Result played = HabitMatch.play(Habits.ALL.get(i), visit, personality,
-                            type.loves(item.categoryId()), pack.steps(), HabitMatch.callBack(seed));
+                            type.loves(item.categoryId()), worth, pack.steps(), HabitMatch.callBack(seed));
                     if (played.deal()) {
                         rows.get(i).add(played.price(), scrap);
                     }

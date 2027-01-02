@@ -162,9 +162,7 @@ Each feature lists four things:
 - One negotiation with one customer over one item, in both directions: customers who buy from you, and walk-in sellers who sell to you.
 - The quick buttons make an offer in **one tap** [A], always in the player's favour: when buying, −10% and −25% below the seller's price; when selling, +10% and +25% above the customer's. No offer can be worse for the player than the other side's current price; that's what Accept is for. The slider sets any other price, followed by Offer. "Last price?" asks for a firm price. Or the player walks away.
 - **Your offers only move toward the deal.** When buying, an offer below your own last one isn't allowed, so the slider starts at your last offer, and a quick button that would go below it is greyed out (decided by the owner 2026-12-01, Phase 6). When selling, the mirror: your price only comes down, so the slider starts at your last price, and a quick button that would ask more is greyed out (decided 2026-12-02). *Why:* without it, after two rounds "−10%" offered less than you already had, and annoyed the seller: a one-tap trap.
-- **The offer the game suggests is never a loss against the market** (*Phase 30b; the owner's yes, 2027-01-02; BUILD-PLAN K54*). Before your first offer the slider starts, when buying, at the lower of two prices: 25% under the seller's, and the market price. When selling, at the higher of two: 25% over the customer's, and the market price. Two exceptions:
-  - with patience for one offer left, it starts next to the customer's own price, so Offer straight away never loses them (*Phase 12a*)
-  - it never suggests a lowball that costs reputation: for an item a collector loves, it starts at the lowest price that doesn't (DR22; *for the owner's review*)
+- **The offer the game suggests is never a loss against the market** (*Phase 30b; the owner's yes, 2027-01-02; BUILD-PLAN K54*). Before your first offer the slider starts, when buying, at the lower of two prices: 25% under the seller's, and the market price. When selling, at the higher of two: 25% over the customer's, and the market price. One exception: with patience for one offer left, it starts next to the customer's own price, so Offer straight away never loses them (*Phase 12a*). For an item a collector loves it starts no lower than the lowest price that doesn't cost reputation, which is never above the market price (DR22; *the owner, 2027-01-02; Phase 30j*).
 - The customer:
   - hides a walk-away price
   - shows their mood as a face plus a word
@@ -280,7 +278,9 @@ Each feature lists four things:
 ### F5 · The kabadi auction (lite) and the lot reveal
 **Does:**
 - One auction each in-game morning. On a calendar day whose special is a lot, that lot has its own auction beside it (F6 AC4, §7.6; *doc check 9*).
-- A 10-second peek at part of the lot, then live bidding against 2 rival dealers. Each rival has a budget, a risk appetite and favourite categories. The peek is a look, not an Inspect: it shows each item and its condition, and a fake looks genuine, to the player and the rivals alike (*Phase 17; written here by doc check 7*).
+- A 10-second peek at part of the lot, then live bidding against 2 rival dealers. **"Start bidding" ends the peek as soon as the player has seen enough** (*Phase 30j*). Each rival has a budget, a risk appetite and favourite categories. The peek is a look, not an Inspect: it shows each item and its condition, and a fake looks genuine, to the player and the rivals alike (*Phase 17; written here by doc check 7*).
+- **There's a lot for every purse** (*Phase 30j; the owner's "why can't I buy; options are disabled"; the numbers are for the owner's review*). If the morning's lot would open above 60% of the player's cash, a **small sack** comes instead: three everyday things, which the rivals want less. It's decided before the peek, from the cash in the game alone, and only ever in the player's favour. *Why:* measured over 400 simulated games a style, a new player who takes the prices offered couldn't make the first bid on 35% of mornings on day 2, and 74% on day 9.
+- **No button is greyed out without a reason** (*Phase 30j*). While the player leads, or can't bid, the bid buttons go and a line says why: they're winning, the price is past their cash, or the godown is full.
 - The winner pays. The gunny bag empties itself item by item — tap to speed it up. That's the **Reveal**.
 - Then comes the **Sort** list: every item starts as Keep, and the player picks any junk to scrap. *Why two screens:* a fast tap through the show must never land on Scrap (APP-FLOW.md §4).
 - After every auction, each rival's estimate of the lot is shown.
@@ -300,12 +300,12 @@ Each feature lists four things:
 
 **When it fails:**
 - If the game dies during the reveal, the items already shown are in the godown and the rest are revealed on return.
-- With too little cash to bid, the peek still plays and the bid button says "Not enough cash".
+- With too little cash to bid, the peek still plays, and the panel says the price is past the player's cash and what to do: sell at the stall, and bid again tomorrow.
 
 **Does not:**
 - let rivals see more than the peek
 - change a lot after it's made
-- tie a lot to anything the player spent or watched
+- tie a lot to any real money spent, or to anything watched
 - hold more than one auction a day (a special lot's aside, F6 AC4), or have more than 2 rivals, in v1
 - have rivals bluff
 - run godown-clearance auctions
@@ -529,7 +529,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
 
 **When it fails:** nothing to fail.
 
-**Does not:** play music in v1 [A]; use casino-style sounds — coin showers, jackpot bells, slot reels.
+**Does not:** use casino-style sounds — coin showers, jackpot bells, slot reels.
 
 ### F15 · Saves, resume and the back button
 **Does:**
@@ -793,6 +793,87 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 - cheer a deal that lost money
 - change a price, a rule or a customer
 
+### F24 · A bazaar you can see
+*Asked for by the owner on 2027-01-02, after eight market days on their phone: "this game is full text; rather than visualise and experience", "work on icons more realistic", "color family need an update along with font", "game need more animations for each stage; so it doesn't felt flat". Planned in Phases 30k to 30m and 30q. The details below are Claude's design, for the owner's review.*
+
+**Does:**
+- **People, items, places and Deepu are pictures with real light on them,** rendered by this project's own studio (`docs/design/studio/`), never taken from a photo, another game or a real person.
+- **The haggle is a scene:** the customer stands at your counter with the item on it, and talks in a bubble. Their face, and a word, show their mood. Patience is a row of beads on the counter.
+- **The stall, the auction, the bag and the evening are scenes too:** the queue's faces, the items on the shelves, the rivals raising a hand, the sack opening, the family at home.
+- **Words do less.** A picture says it where it can; the numbers and the buttons sit in one panel below. Every number a decision needs is still there.
+- **A colour family of its own:** deep plum, lamp gold, rani pink and peacock teal, with ivory for what people say.
+- **Lettering people can read:** the characters, the prices and the buttons in one friendly, rounded face. Painted letters are only for the game's name and the chapters' titles.
+
+**Acceptance**
+1. Given any customer, then the same person stands there from hello to result, and after a relaunch.
+2. Given a mood changes, then the face changes with it within 0.3 seconds, and the word is still there (DESIGN §10, 5).
+3. Given each of the 40 kinds of item, then it has a picture of its own, and no two kinds look alike.
+4. Given XL text on the smallest phone, then nothing is cut: the scene gets smaller before any word does.
+5. Given "Remove animations" is on, then every scene is a still picture (DV-8). Given nothing changes for 3 seconds, then no frame is drawn, but for the auction's clock (DV-5).
+6. Given a picture isn't ready or can't be read, then the screen works without it.
+7. Given the release build, then the download is 30 MB or less (F20 AC2 allows 50).
+
+**Does not:** say by a person's look what they're like (F3 AC4); use any mark of a religion, caste or community (CR4); show a real person, brand or place; make a fake look fake (F4).
+
+### F25 · The story: Thatha's shop
+*Asked for by the owner on 2027-01-02: "have animated narrative … level by level", "gta like animations storyline for introduction of the game and each characters", "this game doesnt know where it starting and where it ending", "why total amount 8k". Planned in Phase 30o. Names, lines and order are for the owner's review.*
+
+**Does:**
+- **It starts with a story, 45 seconds at most.** In the lane, one shop has been shut for years. It was your grandfather's. Thatha says nobody in the family can haggle any more. He puts an old brass lamp and a small stall in your hands: "Show me ₹8,000 made by talking, and the key is yours." You rub the lamp, and Deepu comes out.
+- **So the goal means something** (F7): ₹8,000 is Thatha's test. Only haggled profit counts, because talking is what he's testing. Periyappa's ₹1,600 is his word for you, and the key costs no cash.
+- **Chapters, like levels:** 1 "The stall", 2 "The lane knows you", 3 "Festival season", then the key: the shutter goes up. In the shop: 4 "A name above the door", 5 "Thatha's list", every kind of item found. Each opens with a short scene, and brings something new: surprises, then bigger orders, then harder customers.
+- **Everyone gets an entrance.** The first time a character appears, their picture comes in with their name and a line of their own: Murugan, Selvi, the regulars, Periyappa, Amma, Kavya and the rest.
+- **It ends.** With the list complete, the family comes to the shop, and a photograph is taken. Then the stall goes on for as long as the player likes (F11: the game never stops them).
+
+**Acceptance**
+1. Given a fresh install, then the story plays once after the voice is chosen, in that voice, and the first haggle follows.
+2. Given any scene, then a tap shows its next picture, and Skip ends it at once. Nothing in it has to be read to play.
+3. Given a scene was seen, or skipped, then it never plays again by itself. Settings → The story so far plays any of them again.
+4. Given the game is closed during a scene, then it starts again from its first picture, and nothing else is lost.
+5. Given a chapter's amount is reached, then its scene plays at the next quiet moment, never over a haggle, an auction or a result owed (§7.10).
+6. Given a save from before the story, then the player gets one short scene that says where they are, not all of them.
+7. Given "Remove animations" is on, then the scenes are still pictures that change on a tap.
+8. Given the last scene, then the player can go on, and nothing they had is lost.
+
+**Does not:** play a film file or need the internet; block play behind a scene that can't be skipped; change a price or a rule; tie the family to a religion, caste or community (CR4); make anyone feel bad for a loss.
+
+### F26 · The bazaar's surprises
+*Asked for by the owner on 2027-01-02: "runs on same pattern; auction > stall > close > open next day", "need to play unexpected situations to harden the game", "create some family character for the game; and have events". Planned in Phase 30p. The list and its numbers are for the owner's review.*
+
+**Does:**
+- **From the third market day, about every second day brings something nobody planned:** sudden rain, a power cut, a monkey with your brass kettle, an inspector, a film crew, a wedding rush, Murugan's low prices, a big order, a lost child. Some come in the morning, some between two customers, some at closing time.
+- **Each is a scene with two or three choices.** What a choice costs or brings is written on it. Where the answer is a judgement, such as which things rain would ruin, what the player knows decides it, not a dice roll.
+- **Some last:** an order for three brass pieces runs for days; a kindness comes back later.
+- **The family takes part:** Amma, Kavya your younger sister, Periyappa, and Thatha, who says little and sees everything.
+
+**Acceptance**
+1. Given ten market days in a row, then no two days running bring the same surprise, and at least four do bring one.
+2. Given any choice, then its cost or gain is shown before the tap, and the result says the same amount (DR1).
+3. Given a surprise can take money or an item, then it never takes more than the player has, never ends the game, and never leaves them without a way forward (DR4).
+4. Given a surprise, then it waits for the player: no countdown (CR5). Closing the game on it opens on it again.
+5. Given a skill answer, right or wrong, then the scene says why, as the Lesson does.
+6. Given the same save, then the same surprise comes: reopening the game never changes it.
+
+**Does not:** happen because of the real clock, a missed day, or real money; punish a day away; ask for a bribe, a caste or a religious gift; show a child or an animal hurt.
+
+### F27 · Music, and the bazaar's own sound
+*Asked for by the owner on 2027-01-02: "i didnt hear any music; just tap sound". It replaces "Music" in §5's "Later". Planned in Phase 30n.*
+
+**Does:**
+- **Music written for this game,** played by instruments made in code (`docs/design/music.py`): plucked strings, a drone, hand drums and a flute. A tune for the morning, for trading, the auction, the evening and the story.
+- **The bazaar behind it:** voices far off, birds, a cycle bell, rain when it rains.
+- **Each character has a voice of a few soft syllables,** never words.
+- **Settings has Music and Sound apart.** The stall's mute button turns off both.
+
+**Acceptance**
+1. Given music is on, then each part of the day has its own tune, and one fades into the next.
+2. Given the game loses focus, a call comes or another app plays, then the music stops, and the player's own music is never stopped by ours unless ours is on.
+3. Given Music off, then no tune plays and every sound still does; given Sound off, the reverse.
+4. Given the phone is on silent, then it's silent.
+5. Given no sound at all, then the game can be played without missing anything (F14).
+
+**Does not:** use a track anyone else owns; sound like a casino (CR2); speed up to hurry the player, except the auction's own clock.
+
 ---
 
 ## 5. Not in v1
@@ -831,7 +912,6 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 | Cloud save and achievements through Play Games | They would give us each player's Play Games ID | Redo the data table first (§8.5) |
 | Google's in-app review prompt — at most once, after a big win | Not needed for the closed test | After the public release [A] |
 | Voice lines (audio), more languages, regulars' story arcs | Cost and download size | The owner's call, after G3 |
-| Music | v1 has sound effects only [A] | A CC0 track that fits the size budget |
 | Native-script Tamil and Hindi menus | Needs an Indic text renderer; the voices are in Latin script | Q10 |
 | Throw-ins ("add the small lamp and I'll take it") | They need two-item deals on the haggle screen. Bohni, the first sale of the day, is in v1 (F2) | After G1 (Q8, decided 2026-12-01) |
 | In-game seasons shown as Play "Events and offers" cards; Play Pass | Seasons must exist first; Google decides Play Pass | After seasons ship |
@@ -877,10 +957,10 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
   - no lot contents tuned to spending or to ads watched
 - **A different kind of game:**
   - not an idle clicker — no tapping for money
-  - not a story game — no cutscenes
+  - not a story to sit through: every scene is short and can be skipped, and none has to be read to play (F25; *the owner, 2027-01-02. Until then this line said "not a story game — no cutscenes"*)
   - no side businesses (hotels, fishing, factories)
   - no locked tutorials
-  - no live events or limited-time offers
+  - no live events or limited-time offers. The bazaar's surprises (F26) belong to the game's own days, and wait for the player
   - not a live service — content ships only in app updates
 - **Real-world:** no real brands, shops, people, idols, coins or banknotes. Not a guide to real antiques or prices.
 - **For children:** the game is declared 18+, and no ad ever reaches a player under 18.
@@ -994,7 +1074,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR14 · One call-back.** After the player walks away, a customer calls back at most once. A customer who has left doesn't return that day [A]. Later, a rewarded ad can reopen one haggle per customer. *Decided in Phase 9 (2026-12-06):* a call-back puts a better price on the table and the haggle goes on, so a second walk-away is final. Its chance is the personality's own, scaled by the patience they have left, and the rushed buyer never calls back (HE-3) [A].
 
 ### 7.3 Auctions and lots
-- **DR15 · A lot is fixed before the peek** and never changes after it — not with bids, and not with how well the player is doing [A].
+- **DR15 · A lot is fixed before the peek** and never changes after it — not with bids, and not with how well the player is doing [A]. One thing is settled before the peek: a lot that would open above 60% of the player's cash gives way to a small sack of everyday things (F5; *Phase 30j*).
 - **DR16 · Rivals see what the player sees.**
   - A rival sees only the peek, and bids from its own estimate, budget, risk appetite and favourite categories.
   - A rival never sees the hidden contents or the player's cash [A].
@@ -1003,7 +1083,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR17 · Bids are final.**
   - A bid can't be withdrawn.
   - A new bid must beat the current one.
-  - The player can't bid while leading: the bid buttons read "You lead".
+  - The player can't bid while leading: the bid buttons go, and the panel says they're winning (*Phase 30j*).
   - When the countdown ends, the highest bid wins [A for the countdown].
 - **DR18 · Leaving an auction asks first.** Leaving means you don't win, and nothing is paid [A]. For Today's special, the question says what's lost: "Leave? Today's special lot goes to the rivals."
 - **DR19 · After every auction, every rival's estimate is shown** — whether you won or lost.
@@ -1012,7 +1092,7 @@ This section holds the business logic that isn't obvious. Each rule says why whe
 - **DR20 · Fake or genuine is decided when an item is created** and never changes.
 - **DR21 · Clues never lie.** Every fake has at least one clue that gives it away to a player who inspects [A]. Clues are certain, and a fake's giveaway isn't always its first clue; each Inspect tap mid-haggle costs a point of patience, and in the godown it's free (Q4, decided by the owner 2026-12-15).
 - **DR22 · Bad faith costs reputation:**
-  - lowballing a collector on something they love
+  - lowballing a collector on something they love. **An offer at the market price or better never costs reputation,** even when their own price is so high that they take it as an insult (*the owner, 2027-01-02; Phase 30j*)
   - selling a known fake at a genuine price: a fake you've found out (you've seen its giveaway clue), sold for more than its worth, its scrap value. Selling it at or below its worth is fair (*decided by the owner 2026-12-15; built in Phase 15*)
 
   An unknowing sale costs a third of that, −1, when the buyer finds out (Q5, decided by the owner 2026-12-15). *Phase 19, as built:* the buyer finds out by the end of the same day, and only a fake sold for more than its scrap value counts, as for a knowing sale. Buying a fake you've found out, for more than its scrap value, isn't bad faith: DR22 names selling, and the deal card already shows the overpayment in the loss colour, so the purchase counts as a fair deal (+1) like any other (*the owner, 2026-12-19, doc check 6*). *Decided while building Phase 9 (2026-12-06), for the owner's review:* only the lowball counts. Asking a collector far too much for something they love annoys them ("An insult."), but costs no reputation. The change applies when the haggle ends, and shows on the deal result or the Lesson (F8 AC1).
@@ -1703,3 +1783,6 @@ How each part is measured:
 | 2027-01-02 | **F23, F12, the lettering** (Phase 30g; the owner's "i felt fontography need more attraction"): titles, prices and amounts in Rozha One, painted, and the game's name as the shop's sign on the first screen and on the shared deal card. Nothing a screen says changes, and no rule, price or saved field |
 | 2027-01-02 | **F23, the colour** (Phase 30h; the owner's "color grading"): the light behind every screen follows the market day, in four hours that move with its customers, so there's no clock (DR12) and nothing to save (AC10). The customer's words stand on a paper bubble, and buttons on a lip. It says nothing a word doesn't, every text pair holds at its lightest point, and no rule, price or saved field changes |
 | 2027-01-02 | **F23, Accept says what it does** (Phase 30i; the owner's "psychologically attractive to play"): under its price, the button shows what taking it gains or loses (AC11). The slider has shown that since Phase 30e, and Accept was the one way left to lose money without being told. No rule, price or saved field changes |
+| 2027-01-02 | **DR22, F2, with the owner's yes:** an offer at the market price or better never costs reputation, so the game no longer has to suggest paying a collector more than the market. Phase 30j |
+| 2027-01-02 | **F5, DR15, DR17** (*the owner's words:* "why can't i buy; options are disabled"): "Start bidding" ends the peek early; a small sack comes when the lot would open above 60% of the cash; no greyed-out bid button, but a line that says why. **For the owner's review:** the numbers. In the simulator the shop comes after about 40 minutes, not 37 (F7 AC5 holds). Phase 30j |
+| 2027-01-02 | **F24 to F27 added, from the owner's own list after eight market days:** a bazaar you can see, the story of Thatha's shop, the bazaar's surprises with the family, and music. §5 changes with them: music leaves "Later", and "not a story game — no cutscenes" becomes "not a story to sit through". Everything in them that the owner didn't say in so many words is Claude's design, for their review. Phases 30k to 30r |

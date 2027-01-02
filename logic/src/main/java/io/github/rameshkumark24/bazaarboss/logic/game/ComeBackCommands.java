@@ -75,7 +75,8 @@ public final class ComeBackCommands {
         }
         GameState state = game.state();
         long lotSeq = state.takeId();
-        Lot lot = LotFactory.themed(game.pack(), special().lotCategoryId(), state.rng());
+        Lot lot = LotFactory.themed(game.pack(), special().lotCategoryId(), state.player().cash(),
+                state.rng());
         state.day().startAuction(AuctionRules.openSpecial(lotSeq, lot, game.pack(), state.rng()));
         state.records().noteSpecial(today);
         game.commit();

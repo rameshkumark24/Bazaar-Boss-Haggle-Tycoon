@@ -119,12 +119,18 @@ public final class GenieWords {
         if (view.peeking()) {
             return GenieMoment.PEEK.say(0);
         }
+        Rejected why = view.bids().get(0).refusal();
+        if (why == Rejected.GODOWN_FULL) {
+            return GenieMoment.NO_ROOM.say(0);
+        }
+        if (why == Rejected.OVER_CASH) {
+            return GenieMoment.TOO_DEAR.say(view.price() / 50);
+        }
         switch (view.leader()) {
             case PLAYER:
                 return GenieMoment.WE_LEAD.say(0);
             case RIVAL:
-                boolean tooDear = view.bids().get(0).refusal() == Rejected.OVER_CASH;
-                return (tooDear ? GenieMoment.TOO_DEAR : GenieMoment.OUTBID).say(view.price() / 50);
+                return GenieMoment.OUTBID.say(view.price() / 50);
             default:
                 return GenieMoment.NO_BIDS.say(0);
         }

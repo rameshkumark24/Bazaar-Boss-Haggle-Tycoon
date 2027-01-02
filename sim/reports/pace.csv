@@ -1,5 +1,5 @@
 player,games,shops,p25_minutes_to_shop,median_minutes_to_shop,p75_minutes_to_shop,median_shop_day,median_haggles_to_shop
-honest,300,300,26,35,44,13,85
-last-price-first,300,300,26,35,44,12,76
-reader,300,300,32,44,61,13,87
-all,900,900,27,37,49,13,83
+honest,300,300,30,38,46,15,97
+last-price-first,300,300,28,37,43,13,83
+reader,300,300,36,46,58,15,98
+all,900,900,31,40,48,14,91

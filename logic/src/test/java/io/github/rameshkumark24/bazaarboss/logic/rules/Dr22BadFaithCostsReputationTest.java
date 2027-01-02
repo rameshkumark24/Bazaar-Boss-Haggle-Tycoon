@@ -16,7 +16,9 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Side;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Visit;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
 import io.github.rameshkumark24.bazaarboss.logic.player.Reputation;
@@ -43,11 +45,11 @@ class Dr22BadFaithCostsReputationTest {
         Haggle lowballed = Haggles.opened(collector);
         Haggles.respond(collector, lowballed, LOWBALL);
         assertEquals(LineId.REASON_INSULT_LOVED, lowballed.offers().get(1).reasonId());
-        assertTrue(BadFaith.in(collector, lowballed));
+        assertTrue(BadFaith.in(collector, lowballed, worth(collector), Haggles.STEPS));
         Visit again = Haggles.fromSeed(COLLECTOR, Direction.SELLS, 1);
         Haggle fair = Haggles.opened(again);
         Haggles.respond(again, fair, Haggles.STEPS.previous(fair.tablePrice()));
-        assertFalse(BadFaith.in(again, fair));
+        assertFalse(BadFaith.in(again, fair, worth(again), Haggles.STEPS));
     }
 
     @Test
@@ -57,7 +59,34 @@ class Dr22BadFaithCostsReputationTest {
         Haggle haggle = Haggles.opened(seller);
         Haggles.respond(seller, haggle, LOWBALL);
         assertEquals(LineId.REASON_INSULT, haggle.offers().get(1).reasonId());
-        assertFalse(BadFaith.in(seller, haggle));
+        assertFalse(BadFaith.in(seller, haggle, worth(seller), Haggles.STEPS));
+    }
+
+    /**
+     * Phase 30j, on the owner's word: whatever the collector feels about it, an offer at the market price or better
+     * is fair, and never costs reputation. They still take it as an insult, so their patience drops as before.
+     */
+    @Test
+    void dr22_anOfferAtTheMarketPriceOrBetter_neverCostsReputation() {
+        int insultedAtMarket = 0;
+        for (long seed = 1; seed <= 200; seed++) {
+            long market = Side.BUYING.roundForPlayer(Haggles.STEPS,
+                    worth(Haggles.fromSeed(COLLECTOR, Direction.SELLS, seed)));
+            for (long offer : new long[] {market, Haggles.STEPS.next(market), Haggles.STEPS.previous(market)}) {
+                Visit collector = Haggles.fromSeed(COLLECTOR, Direction.SELLS, seed);
+                Haggle haggle = Haggles.opened(collector);
+                if (offer >= haggle.tablePrice()) {
+                    continue;
+                }
+                Haggles.respond(collector, haggle, offer);
+                boolean insulted = haggle.offers().size() > 1
+                        && LineId.REASON_INSULT_LOVED.equals(haggle.offers().get(1).reasonId());
+                assertEquals(insulted && offer < market, BadFaith.in(collector, haggle, worth(collector), Haggles.STEPS),
+                        "seed " + seed + ", offering " + offer + " against a market price of " + market);
+                insultedAtMarket += insulted && offer >= market ? 1 : 0;
+            }
+        }
+        assertTrue(insultedAtMarket > 0, "some collectors ask so much that the market price insults them");
     }
 
     /** DR22 names the lowball: asking a collector far too much for a loved item annoys them, nothing more. */
@@ -67,7 +96,7 @@ class Dr22BadFaithCostsReputationTest {
         Haggle haggle = Haggles.opened(collector);
         Haggles.respond(collector, haggle, Haggles.STEPS.ceil(Money.applyBp(haggle.tablePrice(), 50_000)));
         assertEquals(LineId.REASON_INSULT_LOVED, haggle.offers().get(1).reasonId());
-        assertFalse(BadFaith.in(collector, haggle));
+        assertFalse(BadFaith.in(collector, haggle, worth(collector), Haggles.STEPS));
     }
 
     /** F8 AC1, AC2, through the game: the Lesson says by how much and why, and the meter has dropped. */
@@ -130,6 +159,12 @@ class Dr22BadFaithCostsReputationTest {
         assertEquals(0, deal.reputationDelta());
         assertNull(deal.reputationReasonId());
         assertEquals(Reputation.HIGHEST, Play.state(after).player().reputation());
+    }
+
+    /** The market price of what they brought, in its condition, as the player's screen shows it. */
+    private static long worth(Visit visit) {
+        return visit.brings() == null ? 0 : VisitFactory.worth(Haggles.PACK.item(visit.itemDefId()),
+                visit.brings().condition(), Haggles.PACK.tuning());
     }
 
     /**

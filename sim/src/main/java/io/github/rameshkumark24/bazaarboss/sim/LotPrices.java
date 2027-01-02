@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.auction.Lot;
 import io.github.rameshkumark24.bazaarboss.logic.auction.LotFactory;
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.Bp;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rng;
 import io.github.rameshkumark24.bazaarboss.logic.stock.OfferedItem;
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ final class LotPrices {
         }
         for (long seed = 1; seed <= lots; seed++) {
             Rng rng = Rng.seeded(seed);
-            Lot lot = LotFactory.make(pack, rng);
+            Lot lot = LotFactory.make(pack, Long.MAX_VALUE / Bp.WHOLE, rng);
             long worth = 0;
             for (OfferedItem item : lot.items()) {
                 worth += VisitFactory.worth(pack.item(item.itemDefId()), item.condition(), pack.tuning());

@@ -11,6 +11,7 @@ import io.github.rameshkumark24.bazaarboss.core.stall.StallFlow;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.Mornings;
+import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionView;
 import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
@@ -54,6 +55,23 @@ class AuctionFlowTest {
             saves.committed(lastCommit());
         }
         assertFalse(display.rendered.auction().peeking(), "bidding opened");
+    }
+
+    /** F5, Phase 30j: the player ends the peek, and the tap that did it can't also be a bid, which would be final. */
+    @Test
+    void startBidding_endsThePeek_andASecondTapInTheSamePlaceIsNotABid() {
+        atTheAuction();
+        auction.startBidding(null);
+        saves.committed(lastCommit());
+        assertFalse(display.rendered.auction().peeking());
+        auction.bid(0, null);
+        assertEquals(AuctionView.Leader.NOBODY, game.auction().current().auction().leader(), "a tap that came too soon");
+        while (game.auction().countdownMs() > display.rendered.auction().countdownFullMs() - AuctionFlow.SETTLE_MS) {
+            auction.frame(0.1f);
+        }
+        auction.bid(0, null);
+        saves.committed(lastCommit());
+        assertEquals(AuctionView.Leader.PLAYER, display.rendered.auction().leader());
     }
 
     @Test

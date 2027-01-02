@@ -102,7 +102,7 @@ interface Haggler {
                 ItemDef item = pack.items().get((int) ((seed - 1) % pack.items().size()));
                 long worth = VisitFactory.worth(item, HabitMatch.condition(item, seed), pack.tuning());
                 HabitMatch.Result played = HabitMatch.play(habit, HabitMatch.customer(pack, type, direction, item, seed),
-                        personality, type.loves(item.categoryId()), pack.steps(), HabitMatch.callBack(seed));
+                        personality, type.loves(item.categoryId()), worth, pack.steps(), HabitMatch.callBack(seed));
                 if (played.deal()) {
                     total += (direction == Direction.SELLS ? worth - played.price() : played.price() - worth) * 10_000
                             / worth;

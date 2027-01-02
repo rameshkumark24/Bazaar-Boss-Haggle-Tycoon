@@ -21,6 +21,8 @@ class Dr01EveryRupeeIsAccountedForTest {
 
     private static final int SEEDS = 3;
     private static final int DAYS = 30;
+    /** Too little for any deal, every third day: Periyappa's loan, and its repayment, are tried too. */
+    private static final long LEFT = 100;
 
     @Test
     void dr01_everyTapOfWholeDays_movesCashByExactlyWhatItsScreenSaid() {
@@ -30,7 +32,12 @@ class Dr01EveryRupeeIsAccountedForTest {
             for (long seed = 1; seed <= SEEDS; seed++) {
                 RecordingSink sink = new RecordingSink();
                 WholeDays play = new WholeDays(seed, habit, sink);
+                int poorFrom = 3;
                 while (play.days() < DAYS) {
+                    if (play.days() == poorFrom && play.game().atStall() && !play.game().revealing()) {
+                        play.emptyThePurse(LEFT);
+                        poorFrom += 3;
+                    }
                     play.tap();
                     assertEquals(play.cash(), Play.state(sink).player().cash(),
                             habit.id() + ", seed " + seed + ", " + play.last());

@@ -30,7 +30,7 @@ class Dr16RivalsSeeWhatThePlayerSeesTest {
     @Test
     void dr16_aRivalsEstimate_readsOnlyThePeek_neverTheHiddenItems() {
         for (long seed = 1; seed <= 100; seed++) {
-            Lot lot = LotFactory.make(Auctions.PACK, Rng.seeded(seed));
+            Lot lot = LotFactory.make(Auctions.PACK, Auctions.RICH, Rng.seeded(seed));
             Lot other = hiddenItemsSwapped(lot, seed);
             Auction one = AuctionRules.open(1, lot, Auctions.PACK, Rng.seeded(seed * 7));
             Auction two = AuctionRules.open(1, other, Auctions.PACK, Rng.seeded(seed * 7));

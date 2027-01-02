@@ -19,6 +19,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.Rarity;
 import io.github.rameshkumark24.bazaarboss.logic.content.RegularDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ReputationTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.RivalDef;
+import io.github.rameshkumark24.bazaarboss.logic.content.SmallSackTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.SpecialDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.StallTuning;
 import io.github.rameshkumark24.bazaarboss.logic.content.TeaserDef;
@@ -338,7 +339,9 @@ public final class ContentPackReader {
         JsonFields goal = JsonFields.of(tuning.object("goal"), "tuning.goal", "shopTarget", "giftHeadStartBp");
         JsonFields auction = JsonFields.of(tuning.object("auction"), "tuning.auction", "peekMs", "countdownMs",
                 "lotMin", "lotMax", "peekShown", "bidSteps", "openingBp", "estimateErrorBp", "favouriteBp",
-                "rivalWaitMinMs", "rivalWaitMaxMs");
+                "rivalWaitMinMs", "rivalWaitMaxMs", "smallSack");
+        JsonFields smallSack = JsonFields.of(auction.object("smallSack"), "tuning.auction.smallSack",
+                "openingOfCashBp", "kinds", "worthBelow", "rivalsBp");
         int[] bidStepInts = ints(auction.array("bidSteps"), "auction.bidSteps");
         long[] bidSteps = new long[bidStepInts.length];
         for (int i = 0; i < bidSteps.length; i++) {
@@ -362,7 +365,9 @@ public final class ContentPackReader {
                         auction.intValue("lotMin"), auction.intValue("lotMax"), auction.intValue("peekShown"), bidSteps,
                         auction.intValue("openingBp"), auction.intValue("estimateErrorBp"),
                         auction.intValue("favouriteBp"), auction.intValue("rivalWaitMinMs"),
-                        auction.intValue("rivalWaitMaxMs")),
+                        auction.intValue("rivalWaitMaxMs"),
+                        new SmallSackTuning(smallSack.intValue("openingOfCashBp"), smallSack.intValue("kinds"),
+                                smallSack.longValue("worthBelow"), smallSack.intValue("rivalsBp"))),
                 new FloorTuning(floor.longValue("brokeBelow"), floor.longValue("loan"),
                         floor.intValue("repayShareBp")),
                 new ComeBackTuning(comeBack.intValue("welcomeGapDays"), comeBack.intValue("starterItems"),

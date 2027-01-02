@@ -25,8 +25,9 @@ import java.util.Map;
 /**
  * Whole market days through the game's public commands, one {@link #tap} at a time, for the tests that watch every
  * tap: the auction, the bag, the customers, the scrap dealer, Periyappa, the specials, the welcome-back lot, the
- * kanakku and the upgrade. It spends freely, so it goes broke too. Beside each tap it notes what the screen said the
- * tap would do to the cash, which is never worked out from the cash itself.
+ * kanakku and the upgrade. Beside each tap it notes what the screen said the tap would do to the cash, which is never
+ * worked out from the cash itself. It spends freely, but since the small sack (Phase 30j) that alone no longer makes it
+ * broke, so {@link #emptyThePurse} does.
  */
 public final class WholeDays {
 
@@ -100,6 +101,18 @@ public final class WholeDays {
         game = Saves.resume(sink.last(), sink);
         game.comeBack().noteDay(clock);
         return true;
+    }
+
+    /** The game as it would be had the player spent nearly everything: for Periyappa's loan and its repayment (DR3). */
+    public void emptyThePurse(long left) {
+        String json = Saves.json(sink.last());
+        String poor = json.replaceFirst("\"cash\":" + cash + ",", "\"cash\":" + left + ",");
+        if (poor.equals(json) && cash != left) {
+            throw new AssertionError("the save doesn't hold a cash of " + cash);
+        }
+        game = Saves.resume(Saves.withJson(poor), sink);
+        game.comeBack().noteDay(clock);
+        cash = left;
     }
 
     /** The next tap a player could make. */

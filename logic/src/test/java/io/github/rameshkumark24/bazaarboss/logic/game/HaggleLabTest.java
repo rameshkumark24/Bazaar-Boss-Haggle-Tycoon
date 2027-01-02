@@ -9,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.CustomerTypeDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.VisitFactory;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Packs;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,7 +36,9 @@ class HaggleLabTest {
                         HaggleLab.Run run = HaggleLab.play(PACK, type.id(), theySell, item.id(), habit.id(), seed);
                         HabitMatch.Result match = HabitMatch.play(habit, HabitMatch.customer(PACK, type,
                                 theySell ? Direction.SELLS : Direction.BUYS, item, seed),
-                                PACK.personality(type.personalityId()), type.loves(item.categoryId()), PACK.steps(),
+                                PACK.personality(type.personalityId()), type.loves(item.categoryId()), VisitFactory.worth(item,
+                                        HabitMatch.condition(item, seed), PACK.tuning()),
+                                PACK.steps(),
                                 HabitMatch.callBack(seed));
                         String where = type.id() + (theySell ? " selling, " : " buying, ") + habit.id() + ", seed "
                                 + seed;

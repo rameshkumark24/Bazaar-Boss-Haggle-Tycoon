@@ -36,7 +36,13 @@
       "estimateErrorBp": 2000,
       "favouriteBp": 2500,
       "rivalWaitMinMs": 800,
-      "rivalWaitMaxMs": 2500
+      "rivalWaitMaxMs": 2500,
+      "smallSack": {
+        "openingOfCashBp": 6000,
+        "kinds": 8,
+        "worthBelow": 1300,
+        "rivalsBp": 6500
+      }
     },
     "floor": {
       "brokeBelow": 500,

@@ -20,8 +20,8 @@ final class FirstOffer {
      * <ul>
      *   <li>With patience for one offer left, it's the stop nearest the customer's price instead, so Offer straight away
      *       never loses them (Phase 12a).</li>
-     *   <li>It's never a lowball that costs reputation ({@link BadFaith#fairFrom}): a collector's loved item can start
-     *       above the market price for that.</li>
+     *   <li>It's never a lowball that costs reputation ({@link BadFaith#fairFrom}), which an offer at the market price
+     *       never is (DR22; Phase 30j).</li>
      * </ul>
      *
      * @param fairFrom the least an offer can be without costing reputation, or 0

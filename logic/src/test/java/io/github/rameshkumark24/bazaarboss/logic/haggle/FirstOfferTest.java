@@ -32,7 +32,6 @@ class FirstOfferTest {
     @ParameterizedTest
     @MethodSource("everyTypeAndDirection")
     void f2_ac14_itNeverLosesAgainstTheMarket(CustomerTypeDef type, Direction direction) {
-        int guarded = 0;
         for (long seed = 1; seed <= 300; seed++) {
             Visit visit = Haggles.fromSeed(type, direction, seed);
             HaggleView view = view(visit, Haggles.opened(visit), RICH);
@@ -42,18 +41,10 @@ class FirstOfferTest {
             assertTrue(STEPS.isOnGrid(start), where);
             assertTrue(start >= view.offerMin() && start <= view.offerMax(), where);
             assertFalse(view.lowball(start), where);
-            if (visit.patience() <= 1) {
-                continue;
-            }
-            if (view.buying() && start > view.marketPrice()) {
-                assertTrue(view.lowball(STEPS.previous(start)), where + ": higher than it needs to be");
-                guarded++;
-            } else {
-                assertTrue(view.buying() ? start <= view.marketPrice() : start >= view.marketPrice(), where);
-            }
+            // Since Phase 30j a collector's loved item has no exception: the market price never costs reputation.
+            assertTrue(visit.patience() <= 1
+                    || (view.buying() ? start <= view.marketPrice() : start >= view.marketPrice()), where);
         }
-        assertEquals(direction == Direction.SELLS && type.loves(LAMP.categoryId()), guarded > 0,
-                "only a collector's loved item can start above the market price: " + guarded);
     }
 
     /** F2's −25% and +25% stay where they already beat the market. */
@@ -113,7 +104,8 @@ class FirstOfferTest {
                 Haggle haggle = Haggles.opened(again);
                 Haggles.respond(again, haggle, offer);
                 boolean cost = haggle.offers().size() > 1
-                        && LineId.REASON_INSULT_LOVED.equals(haggle.offers().get(1).reasonId());
+                        && LineId.REASON_INSULT_LOVED.equals(haggle.offers().get(1).reasonId())
+                        && offer < Side.BUYING.roundForPlayer(STEPS, view.marketPrice());
                 assertEquals(cost, view.lowball(offer), "seed " + seed + ", offering " + offer);
             }
         }

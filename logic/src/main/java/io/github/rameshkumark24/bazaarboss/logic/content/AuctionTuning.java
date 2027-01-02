@@ -22,15 +22,18 @@ public final class AuctionTuning {
     private final int favouriteBp;
     private final int rivalWaitMinMs;
     private final int rivalWaitMaxMs;
+    private final SmallSackTuning smallSack;
 
     /**
      * @param bidSteps what the bid buttons add to the price, smallest first; a rival raises by the smallest
      * @param openingBp where bidding opens: this share of the lot's worth as the peek shows it
      * @param estimateErrorBp how far either side of the peek's worth a rival's estimate is drawn
      * @param favouriteBp how much more a peeked item of a favourite category is worth to a rival
+     * @param smallSack the sack that comes when the player's cash is short
      */
     public AuctionTuning(int peekMs, int countdownMs, int lotMin, int lotMax, int peekShown, long[] bidSteps,
-            int openingBp, int estimateErrorBp, int favouriteBp, int rivalWaitMinMs, int rivalWaitMaxMs) {
+            int openingBp, int estimateErrorBp, int favouriteBp, int rivalWaitMinMs, int rivalWaitMaxMs,
+            SmallSackTuning smallSack) {
         Check.arg(peekMs >= 1_000 && countdownMs >= 1_000, "the peek and the countdown run at least a second");
         Check.arg(peekShown >= 1 && peekShown < lotMin && lotMin <= lotMax && lotMax <= 12,
                 "a lot holds 2–12 items, its fewest no more than its most, and the peek shows some, never all");
@@ -44,6 +47,7 @@ public final class AuctionTuning {
         Check.arg(favouriteBp >= 0 && favouriteBp <= 10_000, "a favourite adds 0–10,000 bp to a rival's worth");
         Check.arg(rivalWaitMinMs >= 100 && rivalWaitMinMs <= rivalWaitMaxMs && rivalWaitMaxMs < countdownMs,
                 "a rival answers in 100 ms or more, its quickest no slower than its slowest, inside the countdown");
+        Check.arg(smallSack != null, "the auction says what a small sack is");
         this.peekMs = peekMs;
         this.countdownMs = countdownMs;
         this.lotMin = lotMin;
@@ -55,6 +59,7 @@ public final class AuctionTuning {
         this.favouriteBp = favouriteBp;
         this.rivalWaitMinMs = rivalWaitMinMs;
         this.rivalWaitMaxMs = rivalWaitMaxMs;
+        this.smallSack = smallSack;
     }
 
     public int peekMs() {
@@ -105,6 +110,10 @@ public final class AuctionTuning {
 
     public int rivalWaitMaxMs() {
         return rivalWaitMaxMs;
+    }
+
+    public SmallSackTuning smallSack() {
+        return smallSack;
     }
 
     @Override
