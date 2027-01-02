@@ -101,6 +101,7 @@ final class HagglePanel {
             flow.choose(slider.value());
         }
         accept.setText(Strings.price(UiLine.ACCEPT, haggle.priceOnTable()));
+        accept.note(acceptWords(haggle), Cards.colour(haggle.gain(haggle.priceOnTable())));
         showOfferLabel();
         genieSays();
     }
@@ -183,6 +184,22 @@ final class HagglePanel {
             return gain == 0 ? Strings.text(UiLine.OFFER_AT_SCRAP)
                     : Strings.price(gain > 0 ? UiLine.OFFER_BELOW_SCRAP : UiLine.OFFER_ABOVE_SCRAP, Math.abs(gain));
         }
+    }
+
+    /**
+     * What taking the customer's price gains or loses, as the slider says it of an offer, in the few words a button has
+     * room for (F23 AC11; Phase 30i). It's what the result will say: the same rule works out both. A found-out fake is
+     * always too much here: no seller goes down to its scrap value (HE-2).
+     */
+    static String acceptWords(HaggleView haggle) {
+        long gain = haggle.gain(haggle.priceOnTable());
+        if (!haggle.buying()) {
+            return gain == 0 ? Strings.text(UiLine.ACCEPT_NO_PROFIT) : Cards.profitLine(gain);
+        }
+        if (gain == 0) {
+            return Strings.text(UiLine.ACCEPT_AT_MARKET);
+        }
+        return Strings.price(gain > 0 ? UiLine.ACCEPT_SAVED : UiLine.ACCEPT_TOO_MUCH, Math.abs(gain));
     }
 
     private void showOfferLabel() {

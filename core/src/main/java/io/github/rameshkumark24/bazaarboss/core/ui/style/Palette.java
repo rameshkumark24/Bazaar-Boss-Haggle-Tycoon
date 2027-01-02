@@ -21,7 +21,7 @@ public final class Palette {
     public static final Color ACCENT_PRESSED = rgb(0xe1901f); // accent-pressed
     public static final Color ON_ACCENT = rgb(0x101b2b); // on-accent
     public static final Color PROFIT = rgb(0x75d78d); // profit
-    public static final Color LOSS = rgb(0xf9786a); // loss
+    public static final Color LOSS = rgb(0xff8b7d); // loss
     public static final Color SCENE_AWNING = rgb(0xdd6d45); // scene-awning
     public static final Color SCENE_PAPER = rgb(0xf1e7d2); // scene-paper
     public static final Color SCENE_INK = rgb(0x192230); // scene-ink

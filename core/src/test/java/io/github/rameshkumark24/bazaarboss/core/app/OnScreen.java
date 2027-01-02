@@ -21,7 +21,12 @@ final class OnScreen {
             return;
         }
         if (actor instanceof GameButton) {
-            words.add(((GameButton) actor).accessibleName());
+            GameButton button = (GameButton) actor;
+            words.add(button.accessibleName());
+            // The line under its label, where it has one (Phase 30i).
+            if (button.getChildren().size > 1) {
+                read(button.getChildren().get(1), words);
+            }
         } else if (actor instanceof DfLabel) {
             words.add(((DfLabel) actor).getText().toString());
         } else if (actor instanceof Group) {

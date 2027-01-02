@@ -43,12 +43,16 @@ public final class GameButton extends Button {
     /** The label sits in the middle of the face, which is this far over the button's own, or under it once pressed. */
     private static final float LABEL_OFF = Lip.HIGH / 2;
 
+    private final Styles styles;
     private final Kind kind;
     private final Motion motion;
     /** A pressed face, down on its foot, or kept up with "Remove animations"; both null on a button with no face. */
     private final Drawable faceDown;
     private final Drawable faceHeld;
     private final DfLabel label;
+    /** The line under the label, where a button has one: what its tap does to the player's money. */
+    private DfLabel note;
+    private Color noteColor;
     private String accessibleName;
     /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
     private final TapListener tap;
@@ -64,6 +68,7 @@ public final class GameButton extends Button {
 
     private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
         super(style(styles, kind));
+        this.styles = styles;
         this.kind = kind;
         this.motion = styles.motion;
         this.text = text;
@@ -109,6 +114,23 @@ public final class GameButton extends Button {
         if (kind != Kind.ICON && getPadLeft() != side) {
             pad(0, side, 0, side);
             invalidateHierarchy();
+        }
+        return this;
+    }
+
+    /**
+     * A line under the label, in its own colour: on Accept, what that price gains or loses (PRD F23 AC11; DESIGN §2.7,
+     * 1). Both fit in the button's 48 dp at M; with larger text it grows to hold them. It may take 4 dp of the room at
+     * each side of the label: a few small words longer than it then make no button wider, and break no row.
+     */
+    public GameButton note(CharSequence words, Color color) {
+        noteColor = color;
+        if (note == null) {
+            note = new DfLabel(styles, words, Type.CAPTION, color);
+            row();
+            add(note).pad(-Space.S4, -Space.S4, 0, -Space.S4);
+        } else {
+            note.setText(words);
         }
         return this;
     }
@@ -210,6 +232,10 @@ public final class GameButton extends Button {
             setScale(isPressed() ? motion.pressedScale() : 1);
         }
         label.setTextColor(labelColor());
+        if (note != null) {
+            // A colour reads on the button's own face, not on its lighter pressed one.
+            note.setTextColor(isDisabled() || isPressed() ? labelColor() : noteColor);
+        }
         super.draw(batch, parentAlpha);
     }
 
@@ -217,7 +243,12 @@ public final class GameButton extends Button {
 
     @Override
     public float getPrefHeight() {
-        return kind == null ? super.getPrefHeight() : Math.max(kind.height, super.getPrefHeight());
+        if (kind == null) {
+            return super.getPrefHeight();
+        }
+        // Two lines fill a face, so they're kept off its lip and its edges.
+        float aroundTwo = note == null ? 0 : Lip.HIGH + Space.S4;
+        return Math.max(kind.height, super.getPrefHeight() + aroundTwo);
     }
 
     @Override

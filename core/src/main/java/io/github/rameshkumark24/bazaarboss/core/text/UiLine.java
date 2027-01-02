@@ -53,6 +53,11 @@ public final class UiLine {
     public static final String OFFER_BELOW_SCRAP = "ui_offer_below_scrap";
     public static final String OFFER_ABOVE_SCRAP = "ui_offer_above_scrap";
     public static final String OFFER_AT_SCRAP = "ui_offer_at_scrap";
+    /** Under Accept: what taking the customer's price gains or loses (F23 AC11). A sale's is a profit or a loss. */
+    public static final String ACCEPT_TOO_MUCH = "ui_accept_too_much";
+    public static final String ACCEPT_SAVED = "ui_accept_saved";
+    public static final String ACCEPT_AT_MARKET = "ui_accept_at_market";
+    public static final String ACCEPT_NO_PROFIT = "ui_accept_no_profit";
     /** What lifts off a price tag as its price moves the player's way. */
     public static final String PRICE_DOWN = "ui_price_down";
     public static final String PRICE_UP = "ui_price_up";

@@ -5,13 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Lip;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import java.io.File;
 import java.io.IOException;
 import org.junit.jupiter.api.AfterEach;
@@ -137,6 +141,77 @@ class GameButtonTest {
         }
     }
 
+    /** DESIGN §2.7, 1 (Phase 30i): what the tap gains or loses is on the button's face, and goes down with it. */
+    @Test
+    void aLineUnderTheLabel_isInsideTheFace_andGoesDownWithIt() {
+        Styles real = FakeGl.realStyles(TextSize.M);
+        GameButton accept = GameButton.labelled(real, GameButton.Kind.SECONDARY, "Accept ₹945")
+                .note("₹245 too much", Palette.LOSS);
+        assertEquals(48, accept.getPrefHeight(), "two lines at M fit the height it always had");
+        accept.setSize(accept.getPrefWidth(), accept.getPrefHeight());
+        accept.validate();
+        DfLabel label = (DfLabel) accept.getChildren().first();
+        DfLabel note = (DfLabel) accept.getChildren().get(1);
+        float[] standing = drawn(accept, label, note);
+        assertTrue(note.getY() >= Lip.HIGH / 2, "its words end " + note.getY() + " dp up, over the lip");
+        assertTrue(label.getY() + label.getHeight() <= accept.getHeight(), "and start under its top");
+        assertTrue(note.getY() + note.getHeight() <= label.getY() + Space.S4, "4 dp closer than two lines stand");
+        assertEquals(Palette.LOSS, note.textColor());
+
+        fire(accept, InputEvent.Type.touchDown);
+        float[] pressed = drawn(accept, label, note);
+        assertEquals(standing[0] - Lip.HIGH, pressed[0], 0.01f);
+        assertEquals(standing[1] - Lip.HIGH, pressed[1], 0.01f, "both lines go down with the face");
+        assertEquals(Palette.TEXT, note.textColor(), "its colour reads on the face, not on the lighter pressed one");
+        fire(accept, InputEvent.Type.touchUp);
+        sleep(PAST_THE_LOOK_MS);
+
+        accept.setDisabled(true);
+        drawn(accept, label, note);
+        assertEquals(Palette.TEXT_DISABLED, note.textColor());
+        assertEquals(label.textColor(), note.textColor());
+    }
+
+    @Test
+    void withLargerText_theButtonGrowsToHoldBothLines() {
+        Styles real = FakeGl.realStyles(TextSize.XL);
+        GameButton accept = GameButton.labelled(real, GameButton.Kind.SECONDARY, "Accept ₹945");
+        float one = accept.getPrefHeight();
+        accept.note("₹245 too much", Palette.LOSS);
+        assertTrue(accept.getPrefHeight() > one);
+        accept.note("₹30 saved", Palette.PROFIT);
+        assertEquals(2, accept.getChildren().size, "another price changes the words; it adds no line");
+        accept.setSize(accept.getPrefWidth(), accept.getPrefHeight());
+        accept.validate();
+        assertTrue(accept.getChildren().get(1).getY() >= Lip.HIGH / 2);
+    }
+
+    /** A button a few dp wider would break the haggle's row at L text on a 393 dp phone: Offer would go below. */
+    @Test
+    void theLineUnderTheLabel_makesNoButtonWider() {
+        String[][] says = {{"Accept ₹90", "₹45 too much"}, {"Accept ₹90", "Market price"},
+                {"Accept ₹290", "−₹145 loss"}, {"Accept ₹945", "₹245 too much"}, {"Accept ₹1,440", "+₹1,240 profit"},
+                {"Accept ₹8,580", "₹2,580 too much"}, {"Accept ₹17,250", "₹11,250 too much"}};
+        for (TextSize size : TextSize.values()) {
+            Styles real = FakeGl.realStyles(size);
+            for (String[] words : says) {
+                GameButton accept = GameButton.labelled(real, GameButton.Kind.SECONDARY, words[0]);
+                float one = accept.getPrefWidth();
+                assertEquals(one, accept.note(words[1], Palette.LOSS).getPrefWidth(), 0.01f, size + ": " + words[1]);
+            }
+        }
+    }
+
+    /** Where its two lines are as it draws them. */
+    private static float[] drawn(GameButton button, Actor label, Actor note) {
+        float[] at = new float[2];
+        button.draw(FakeGl.batch(() -> {
+            at[0] = label.getY();
+            at[1] = note.getY();
+        }), 1);
+        return at;
+    }
+
     /** Where the label is as the button draws it. */
     private float labelAt() {
         float[] at = {0};
@@ -150,6 +225,10 @@ class GameButtonTest {
     }
 
     private void fire(InputEvent.Type type) {
+        fire(button, type);
+    }
+
+    private static void fire(GameButton button, InputEvent.Type type) {
         InputEvent event = new InputEvent();
         event.setType(type);
         event.setTouchFocus(false);

@@ -12,6 +12,7 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 - **You can see what you paid while you sell,** under the market price.
 - Deepu cheers on the deal card you share.
 - **The offer slider shows gain and loss as it moves:** green and red, with the amount in words, before you offer.
+- **Accept says what it does to your money,** before you tap it: "₹245 too much", "₹30 saved", "+₹125 profit" or "−₹145 loss".
 - **Every deal earns up to three marigolds** for how well you bargained, and the day's accounts add them up. Petals fall for a good bargain, never for luck or a loss.
 - **The bazaar answers you.** The price tag swings when the price moves and shows by how much; the customer's face jumps or shakes; the cash, a deal's profit and the goal bar count up. Android's "Remove animations" turns all the movement off.
 - **Fifteen new sounds, made for this game:** plucked strings, china bowls, wood and a small drum. The slider ticks higher as the price gets better, a good bargain plays more of its tune, and the morning, the evening and your first shop each have a short phrase. Nothing from a casino, no music, and mute still silences everything.

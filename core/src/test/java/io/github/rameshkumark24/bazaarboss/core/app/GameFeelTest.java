@@ -10,6 +10,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -94,6 +95,36 @@ class GameFeelTest {
         app.tap(Strings.text(UiLine.CONTINUE));
         assertFalse(app.cardUp());
         assertEquals(Kind.STALL, app.top());
+    }
+
+    /** F23 AC11: Accept says what its price gains or loses, and the result card shows that same amount. */
+    @Test
+    void whatAcceptSays_isWhatTheResultShows_buyingAndSelling() {
+        app.holding(Saves.firstHaggle()).launch();
+        HaggleView dear = app.flows().haggle.shown().haggle();
+        long over = dear.priceOnTable() - dear.marketPrice();
+        assertTrue(over > 0, "the first seller asks more than the lamp is worth");
+        acceptSays(dear, Strings.price(UiLine.ACCEPT_TOO_MUCH, over));
+        assertTrue(app.cardWords().contains(Strings.price(UiLine.ABOVE_MARKET, over)), app.cardWords().toString());
+
+        app.holding(Saves.haggle()).launch();
+        HaggleView cheap = app.flows().haggle.shown().haggle();
+        long under = cheap.marketPrice() - cheap.priceOnTable();
+        assertTrue(under > 0, "this one asks less than it's worth");
+        acceptSays(cheap, Strings.price(UiLine.ACCEPT_SAVED, under));
+        assertTrue(app.cardWords().contains(Strings.price(UiLine.BELOW_MARKET, under)), app.cardWords().toString());
+
+        app.holding(Saves.sellingWhatCostNothing(false)).launch();
+        HaggleView buyer = app.flows().haggle.shown().haggle();
+        String profit = Strings.profit(buyer.priceOnTable() - buyer.paid());
+        acceptSays(buyer, profit);
+        assertTrue(app.cardWords().contains(profit), app.cardWords().toString());
+    }
+
+    /** The screen says this, and then Accept is tapped. The slider says it of another price, the offer's. */
+    private void acceptSays(HaggleView haggle, String words) {
+        assertTrue(app.words().contains(words), words + " isn't in " + app.words());
+        app.tap(Strings.price(UiLine.ACCEPT, haggle.priceOnTable()));
     }
 
     /** F23 AC3, "Does not": luck isn't dressed up, and a loss isn't cheered. */

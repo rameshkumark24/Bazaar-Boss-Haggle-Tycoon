@@ -94,7 +94,7 @@ final class Cards {
         card.content(amount);
     }
 
-    private static Color colour(long made) {
+    static Color colour(long made) {
         return made > 0 ? Palette.PROFIT : made < 0 ? Palette.LOSS : Palette.TEXT;
     }
 

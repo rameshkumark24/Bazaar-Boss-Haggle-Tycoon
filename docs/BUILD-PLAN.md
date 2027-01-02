@@ -4262,6 +4262,64 @@ PROGRESS:
 
 ---
 
+## Phase 30i — Game feel, one more: Accept says what it does
+
+STATUS: IN PROGRESS
+
+GOAL: No tap in a haggle can lose money without saying so first (F23 AC11; the owner's "psychologically attractive to play").
+
+BUILD:
+- **Under "Accept ₹945", what taking that price gains or loses:** "₹245 too much" or "₹30 saved" while buying, "+₹125 profit" or "−₹145 loss" while selling, in the colours the slider and the result use.
+- The words fit in the button as it is at ordinary text sizes, and no row of buttons breaks because of them.
+
+OUT OF SCOPE: any price, rule or customer; stopping the player from taking a bad price.
+
+EDGE CASES: DV-1, DV-2.
+
+TESTS: CODE: what Accept says against what the result says, over whole games; the button with two lines at each text size. USER: buying and selling, at a gain and at a loss, at M and at XL on a small phone.
+
+READS: PRD F23; DESIGN §2.3, §2.7 (1), §10.
+
+DONE WHEN (*proposed*):
+1. CODE — `./gradlew check` and `python -I docs/design/palette.py` pass → the output.
+2. CODE — over whole simulated days, what Accept says before the tap is what the result says after it → the test.
+3. USER — buying and selling, at a gain, at a loss and of a found-out fake, at M and at XL on 316 dp; the three buttons on one line wherever they were before → screenshots, with DESIGN §10's 16 answers.
+4. PRODUCT — the owner's words.
+
+ASK FIRST IF: the words don't fit without a smaller type size.
+
+DEPENDS ON: Phase 30h.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30h's commit `63524e9`.
+- **Why it was added:** the first real game we could look at (21 minutes, 11 customers, the build before Phase 30b) had bought for ₹900 something worth ₹450, sold at a loss once, never at a profit, and made no deal after day 3. Phase 30b had fixed the price the game suggests. A simulation of beginners then showed one way left to lose without being told, Accept:
+
+| A beginner, 400 games or more of 8 days, from ₹3,000 | Cash and stock after them, median | Their first sale at a profit |
+|---|---|---|
+| Only ever taps Offer, before Phase 30b | ₹1,120 | The 5th customer |
+| Only ever taps Offer, now | ₹4,680 | The 3rd |
+| Takes whatever price they're answered with | ₹1,160 | The 13th |
+| The same, but follows these words | ₹4,085 | The 6th |
+
+  The beginners were throwaway code, not in the repository; the figures are for comparing ways to play, not for predicting a person.
+- **Built:** everything in BUILD. `GameButton.note`, the words in `HagglePanel.acceptWords`, four new lines in English. `loss` is a little lighter, so it reads on a button (DESIGN §2.3). No rule, price, saved field, permission or library changed.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check`, `palette.py` | **PASS** | `BUILD SUCCESSFUL`: 1,411 tests, 0 failed, 0 skipped (`logic` 614, `core` 513, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` exits 0, with two new pairs |
+| 2. What it says is what it does | **PASS** | `F23Ac11AcceptSaysWhatItDoesTest`: 840 days by every habit, each deal's result against what was said before the tap. `AcceptWordsTest`: every kind of words, against the market price and what was paid. `GameFeelTest`: on the real screens, a dear seller, a cheap one and a sale |
+| 3. The screens | **PASS** | `p30i-*`: buying above and below the market, selling at a loss, the con artist, held down, 360 dp wide, 393 dp at large text, and XL on 316 dp; then the three result cards, each with the same amount; and a first haggle played from a fresh start (`p30i-a-haggle-1` to `-4`): "₹280 too much", "₹160", "₹95", and the card's "₹95 above market". `GameButtonTest`: no wider with the second line than without, at any text size |
+| 4. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 5: every amount carries its word. 9: the button is 48 dp high at M as before, and 60 at XL. 12: seen at XL on 316 dp. 16: both lines are crisp at 4×.
+- **Found on the way:** a found-out fake can only ever be "too much" here, since no seller goes down to its scrap value (HE-2), so a fifth line was written and taken out again.
+
+---
+
 ## Phase 31 — The closed test: 14 days, then G2
 
 STATUS: NOT STARTED
@@ -4689,7 +4747,7 @@ PROGRESS:
 - **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
-  - **Phases 30e to 30h,** IN PROGRESS, the owner's second improvement, "make sure sfx, vfx, and animations make the game; more attractive and engaging": the effects (30e), the sounds (30f), the lettering (30g) and the colour (30h) are all built, one at a time. Left: the speed on the owner's phone, and the owner's ears, eyes and words.
+  - **Phases 30e to 30i,** IN PROGRESS, the owner's second improvement, "make sure sfx, vfx, and animations make the game; more attractive and engaging": the effects (30e), the sounds (30f), the lettering (30g), the colour (30h) and what Accept gains or loses (30i) are all built, one at a time. Left: the speed on the owner's phone, and the owner's ears, eyes and words.
   - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
   - **Phase 30b,** IN PROGRESS: a first offer that isn't a loss (K54), what you paid while you sell, and Deepu on the shared card are built, with the owner's yes. Left: the owner's words, and release 0.1.2.
   - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.
@@ -5061,7 +5119,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K43 | ~~At XL text on a 316 dp phone, a long word in a first-time hint breaks in half~~ **Resolved in Phase 27 (2026-12-31):** the hint says "mosamaana" now, and `VoicedWordsFitTest` measures every voiced word against the narrowest place its kind of line shows in; the old word fails it. Was: At XL text on a 316 dp phone, a long word in a first-time hint breaks in half: "avamaanamaan", "a" in the Tanglish patience hint, whose text shares its row with "Got it" | Low | Phase 26's proof (2026-12-30) | It shows once, and can still be read | Phase 27 writes the hints: measure them there as `SpeechFitsTest` does the haggle's lines |
 | K44 | On Android 7.0, in split screen, the "Make the window bigger to play" card can stay faint until the game's half is tapped: Android pauses the half without focus, which stops the card partway through its fade in | Low | Phase 28 (2026-12-31; `shots/p28-49-split.png`, `p28-50-focus.png`). Probably Android 8 and 9 too: from Android 10 both halves stay awake | It can still be read, the game is safely paused, and one tap clears it | **Kept, with the owner's yes (2026-12-31).** A phase that changes the small window: show the card with no fade |
 | K45 | On Android 7.0, the privacy and terms pages don't open in a browser that uses the phone's own certificate list: GitHub's certificate comes from Let's Encrypt, whose root Android trusts only from 7.1.1 | Low | Phase 28 (2026-12-31): the image's browser stayed blank, and its log says "Trust anchor for certification path not found" ([Let's Encrypt](https://letsencrypt.org/docs/certificate-compatibility)) | Only Android 7.0 and 7.1, before 7.1.1. Firefox brings its own list; an updated Chrome probably does too, but that isn't checked. Nothing in the game can fix it | **Kept, with the owner's yes (2026-12-31).** If a tester has Android 7.0: open the page in their Chrome. If it fails there, host the pages somewhere else |
-| K46 | The 37 minutes rest on guesses for how long a person takes over each step (`sim.PlayTime`): nobody's play has been timed. If people take a third longer, the shop comes after about 50 minutes, outside F7's 30–45 | Medium | Phase 29 (2026-12-31), split from K31 | Only a person can answer it; the game already counts the minutes, near a tap only (MS-4) | Before the closed test: the owner plays a new game to the shop on the phone, then Settings → Share my stats → the play time to the shop. Far from 27–49 minutes, the middle half of the simulated games: change `PlayTime`, and predict again. Otherwise Check 3 |
+| K46 | The 37 minutes rest on guesses for how long a person takes over each step (`sim.PlayTime`): nobody has been timed all the way to the shop. If people take a third longer, the shop comes after about 50 minutes, outside F7's 30–45. *The first real game so far (2027-01-02, an older build, a new player's first 8 days): 11 customers in 21 minutes of play, or 1.9 minutes a customer with everything between them. The prediction has 0.45. One short game with every first-time hint in it, so it changes nothing yet, but it points the slow way.* | Medium | Phase 29 (2026-12-31), split from K31 | Only a person can answer it; the game already counts the minutes, near a tap only (MS-4) | Before the closed test: the owner plays a new game to the shop on the phone, then Settings → Share my stats → the play time to the shop. Far from 27–49 minutes, the middle half of the simulated games: change `PlayTime`, and predict again. Otherwise Check 3 |
 | K47 | ~~Some Hinglish lines are bookish, as the Tanglish was: "keemat", "imaandaar sauda", "rasoi", "daraaz", "dheeraj ka phal". Spoken Hinglish keeps more English words~~ **Resolved (2027-01-01):** rewritten to PRD F13's rule | Medium | The Tanglish rewrite (2027-01-01) | The owner spoke of the Tanglish only; the Hinglish hasn't gone to its reader yet | Before the Hindi speaker reads it: rewrite it to PRD F13's rule, if the owner says yes |
 | K48 | No phone with a slow chip has run the game. 2 GB of memory is enough (`LowEnd_A9`), but that emulator borrows the PC's processor, so how smooth the haggle, the auction and the Reveal are on a cheap phone is unknown | Medium | Phase 29a (2027-01-01), which the owner closed without a borrowed phone | The game draws only when something moves, and the owner's phone has room to spare: p95 17 ms against 33 | The closed test (Phase 31): the day-0 message asks for it. If a player says it's slow, measure on that model before changing anything |
 | K49 | ~~With the stall scrolled down (XL text on a small phone), taking an item off display pulled the page up 250 dp, so a second tap in the same place opened a haggle~~ **Resolved in Phase 30a (2027-01-01):** the stall keeps its place when it's redrawn, as the kanakku and the godown already did (`ScreenFrame.keepScroll`); `ShortScreenTest` holds it | Low | Phase 30a's screens at XL (2027-01-01), on the release build. There since Phase 14 | Fixed | – |
@@ -5071,6 +5129,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K53 | Libraries used only to build the game have published vulnerabilities, 12 of the 143 looked up, and Gradle doesn't check downloads against pinned checksums (SECURITY S-6) | Low | The security audit (2027-01-01) | None ships in the app. Accepted by the owner (2027-01-01) | The next update of the Android build tools |
 | K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: fixed in Phase 30b, with the owner's yes. One exception stays, for what a collector loves (its PROGRESS) | Resolved (Phase 30b) |
 | K55 | With the largest text on a small phone, Deepu has little room. At XL on a screen 360 dp wide or less, he shows in a haggle with no words, so his warning about a losing price is only his worried look until he's tapped; at L on a short screen about a third of his lines are left out, and beside a price of four digits the warning too; and at XL on 316 dp the stall doesn't show him at all | Low | Phase 30d's screens at XL (2027-01-02), and `GenieCornerFitsTest` | It needs large text and a small screen together. The market price is still on the screen in words, and the hints all show | If a tester with such a phone loses money without knowing why; Phase 30b may fix the cause (K54) |
+| K56 | Accept said nothing of what it cost. A beginner who takes whatever price they're answered with ends eight simulated days with ₹1,160 of the ₹3,000 they began with, and nothing at the button said a price was over the market price, or under what they paid | Medium | Phase 30h (2027-01-02), from the first real game and a simulation of beginners | We don't: fixed in Phase 30i, which says it under the price | Resolved (Phase 30i) |
 
 ---
 

@@ -71,7 +71,7 @@ ROLES = {
     "accent-pressed":        (0.72, 0.150, 68),
     "on-accent":             (0.22, 0.035, 258),
     "profit":                (0.80, 0.140, 150),
-    "loss":                  (0.72, 0.160, 28),
+    "loss":                  (0.76, 0.160, 28),
     # Scene roles: illustration only, never UI chrome
     "scene-awning":          (0.66, 0.150, 40),
     "scene-paper":           (0.93, 0.030, 85),
@@ -133,6 +133,7 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("text-muted", "surface-tonal-pressed", 4.5),  # a display slot's caption while pressed (Phase 14)
     ("loss", "surface", 4.5),  # a found-out fake's line, on the haggle and Inspect (Phase 15)
     ("profit", "surface", 4.5),  # the day's profit and each deal's, on the kanakku (Phase 19)
+    ("profit", "surface-tonal", 4.5), ("loss", "surface-tonal", 4.5),  # what Accept gains or loses (Phase 30i)
 ]
 # An item stands on a surface-tonal disc, as a face does. Every material but dark reads against it at 3:1,
 # and its ink details against it. A dark item is a near-black body (1.7:1, like the faces' hair) whose
