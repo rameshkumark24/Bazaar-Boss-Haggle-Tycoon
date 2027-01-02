@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Goods;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -80,13 +81,17 @@ final class Steps {
         ItemDef item = itemOf(visit);
         InspectView inspect = inspectOf(visit, item);
         HaggleView view = HaggleView.of(visit, open, Regulars.meeting(state, pack, visit),
-                pack.personality(type.personalityId()), item, inspect,
-                VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()),
+                pack.personality(type.personalityId()), goodsOf(visit, item, inspect, type.loves(item.categoryId())),
                 pack.steps(), cash, pack.tuning().godownFull(state.godown().items().size()));
-        HaggleStep.Shared shared = new HaggleStep.Shared(now, cash, goal,
-                hint(!view.buying() ? Hints.Moment.SELLING
-                        : state.stats().anyDeal() ? Hints.Moment.BUYING_AGAIN : Hints.Moment.BUYING));
-        return HaggleStep.ofHaggle(shared, view);
+        return HaggleStep.ofHaggle(new HaggleStep.Shared(now, cash, goal, haggleHint(view, open)), view);
+    }
+
+    /** The open haggle's hint. "Last price?" is explained only while it can still be tapped: it's once a haggle (DR13). */
+    private String haggleHint(HaggleView view, Haggle open) {
+        String hint = hint(!view.buying() ? Hints.Moment.SELLING
+                : state.stats().anyDeal() ? Hints.Moment.BUYING_AGAIN
+                : open.lastPlayerOffer() >= 0 ? Hints.Moment.BUYING_OFFERED : Hints.Moment.BUYING);
+        return Hints.LAST_PRICE.equals(hint) && !view.lastPriceAvailable() ? null : hint;
     }
 
     /** The player's one next goal (F7): the shop, then every item found, then the best deal. */
@@ -112,6 +117,9 @@ final class Steps {
         }
         if (day.phase() == DayPhase.TRADING && !day.waiting().isEmpty()) {
             return hint(state.stats().anyDeal() ? Hints.Moment.STALL : Hints.Moment.STALL_WITHOUT_A_DEAL);
+        }
+        if (day.phase() == DayPhase.EVENING && !game.kanakkuOpen()) {
+            return hint(Hints.Moment.EVENING);
         }
         return null;
     }
@@ -182,6 +190,14 @@ final class Steps {
     ItemDef itemOf(Visit visit) {
         Long wanted = visit.wantsItemId();
         return pack.item(wanted == null ? visit.itemDefId() : state.godown().item(wanted).itemDefId());
+    }
+
+    /** What's haggled over, as the player knows it: what it cost them too, once it's theirs to sell (Phase 30b). */
+    private Goods goodsOf(Visit visit, ItemDef item, InspectView inspect, boolean loved) {
+        long worth = VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning());
+        Long wanted = visit.wantsItemId();
+        return wanted == null ? Goods.brought(item, inspect, worth, loved)
+                : Goods.owned(item, inspect, worth, state.godown().item(wanted).paid(), loved);
     }
 
     /** What Inspect shows of a visit's item, mid-haggle: each look costs a point of patience (Q4). */

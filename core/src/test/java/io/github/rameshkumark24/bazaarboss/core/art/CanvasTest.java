@@ -38,6 +38,22 @@ class CanvasTest {
         assertEquals(0.75f, canvas.alpha(1, 1), 1e-6);
     }
 
+    /** The light behind the screens is painted so: each pixel asked for once, at its middle, and opaque. */
+    @Test
+    void paint_coversEverything_atEachPixelsMiddle() {
+        Canvas canvas = new Canvas(4, 2).fillWhite(Shapes.roundRect(0, 0, 4, 2, 0), 0.5f);
+        canvas.paint((across, down, out) -> {
+            out[0] = across;
+            out[1] = down;
+            out[2] = 0;
+        });
+        com.badlogic.gdx.graphics.Color pixel = canvas.color(3, 1, new com.badlogic.gdx.graphics.Color());
+        assertEquals(3.5f / 4, pixel.r, 1e-6);
+        assertEquals(1.5f / 2, pixel.g, 1e-6);
+        assertEquals(0, pixel.b, 1e-6, "none of the white that was there");
+        assertEquals(1, pixel.a, 1e-6);
+    }
+
     @Test
     void aHoleIsClear() {
         Shape holed = Shapes.minus(Shapes.roundRect(0, 0, 40, 40, 0), Shapes.circle(20, 20, 6));

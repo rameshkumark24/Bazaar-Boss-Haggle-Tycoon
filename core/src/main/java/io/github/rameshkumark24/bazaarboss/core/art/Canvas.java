@@ -13,6 +13,12 @@ import java.nio.ByteBuffer;
  */
 public final class Canvas {
 
+    /** A colour for each pixel from where it is: for light on a wall, which has no edge to be a {@link Shape}'s. */
+    public interface Paint {
+        /** The colour this share of the way across and down, 0 to 1 from the top left: red, green and blue. */
+        void at(float across, float down, float[] out);
+    }
+
     public final int width;
     public final int height;
     private final float[] red;
@@ -35,6 +41,21 @@ public final class Canvas {
     public Canvas units(float pixels) {
         Check.arg(pixels > 0, "a unit needs some pixels");
         this.pixelsPerUnit = pixels;
+        return this;
+    }
+
+    /** Every pixel opaque, in its own colour: nothing of what was there is left. */
+    public Canvas paint(Paint paint) {
+        float[] color = new float[3];
+        for (int y = 0, i = 0; y < height; y++) {
+            for (int x = 0; x < width; x++, i++) {
+                paint.at((x + 0.5f) / width, (y + 0.5f) / height, color);
+                red[i] = color[0];
+                green[i] = color[1];
+                blue[i] = color[2];
+                alpha[i] = 1;
+            }
+        }
         return this;
     }
 

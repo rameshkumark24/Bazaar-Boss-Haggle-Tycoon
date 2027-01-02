@@ -3,11 +3,14 @@ package io.github.rameshkumark24.bazaarboss.core.auction;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.auction.AuctionResult;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
 /**
@@ -72,6 +75,11 @@ final class AuctionCards {
             card.line(estimateLine(estimate), Type.BODY, Palette.TEXT_MUTED);
         }
         card.line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
+        if (styles.genie != null) {
+            GenieRow genie = new GenieRow(styles, GenieWords.sold(result));
+            genie.padTop(Space.S8);
+            card.content(genie);
+        }
         return finish(styles, card, result.playerWon() ? UiLine.OPEN_SACK : UiLine.CONTINUE, onContinue);
     }
 

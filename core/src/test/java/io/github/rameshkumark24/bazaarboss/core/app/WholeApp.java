@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -28,9 +27,11 @@ import io.github.rameshkumark24.bazaarboss.core.testing.MapPreferences;
 import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
-import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.Genie;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
-import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.ArtDone;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import java.io.File;
@@ -55,6 +56,8 @@ final class WholeApp implements AutoCloseable {
     private final RecordingPlatform phone;
     private final SaveWriter writer;
     private final Styles styles;
+    /** The same with the genie turned off (F22): only an app in the real faces has it. */
+    private final Styles withoutGenie;
     private MapPreferences preferences = new MapPreferences();
     private SettingsStore store;
     private StartOver startOver;
@@ -66,6 +69,8 @@ final class WholeApp implements AutoCloseable {
     /** What this phone's player has heard and felt since the launch, in order. */
     private final List<SoundId> heard = new ArrayList<>();
     private final List<Integer> pulses = new ArrayList<>();
+    /** What the slider's ticks are timed by: each one is long after the last. */
+    private long clock;
     /** How many times whatever was playing was stopped. */
     private int hushed;
 
@@ -76,8 +81,18 @@ final class WholeApp implements AutoCloseable {
 
     /** @param realFacesAt the game's own faces at this text size, for a test that measures words; null: a made-up one */
     WholeApp(File folder, TextSize realFacesAt) {
+        this(folder, realFacesAt, new Motion(() -> 1));
+    }
+
+    /** On a phone with Android's "Remove animations" on (DV-8). */
+    static WholeApp still(File folder) {
+        return new WholeApp(folder, null, new Motion(() -> 0));
+    }
+
+    private WholeApp(File folder, TextSize realFacesAt, Motion motion) {
         try {
-            styles = realFacesAt == null ? FakeGl.styles(folder) : FakeGl.realStyles(realFacesAt);
+            styles = realFacesAt == null ? FakeGl.styles(folder, motion) : FakeGl.realStyles(realFacesAt);
+            withoutGenie = realFacesAt == null ? null : FakeGl.withoutGenie(realFacesAt);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -123,7 +138,7 @@ final class WholeApp implements AutoCloseable {
         pulses.clear();
         hushed = 0;
         screens = new Screens(phone, launch, settings, PlainSharing.on(phone, () -> 0),
-                new Cues(settings, new Ears(), pulses::add), startOver, null);
+                new Cues(settings, new Ears(), pulses::add, () -> clock += 1000), startOver, null);
         rebuild();
     }
 
@@ -132,7 +147,7 @@ final class WholeApp implements AutoCloseable {
         layers = new Group();
         stage = new Stage(new ScreenViewport(), FakeGl.batch(() -> { }));
         stage.addActor(layers);
-        screens.build(styles, layers);
+        screens.build(settings.now().genieOn() ? styles : withoutGenie, layers);
     }
 
     /** The window is too small to play in, as half of a split screen is, or big enough again (DV-6). */
@@ -168,7 +183,7 @@ final class WholeApp implements AutoCloseable {
     /** Every word on the screen the player sees, in no order: its labels, and its buttons by name. */
     List<String> words() {
         List<String> words = new ArrayList<>();
-        read(screen(), words);
+        OnScreen.read(screen(), words);
         Collections.sort(words);
         return words;
     }
@@ -176,28 +191,13 @@ final class WholeApp implements AutoCloseable {
     /** Every word on the card that's up, from the top. */
     List<String> cardWords() {
         List<String> words = new ArrayList<>();
-        read(card(), words);
+        OnScreen.read(card(), words);
         return words;
-    }
-
-    private static void read(Actor actor, List<String> words) {
-        if (!actor.isVisible()) {
-            return;
-        }
-        if (actor instanceof GameButton) {
-            words.add(((GameButton) actor).accessibleName());
-        } else if (actor instanceof DfLabel) {
-            words.add(((DfLabel) actor).getText().toString());
-        } else if (actor instanceof Group) {
-            for (Actor child : ((Group) actor).getChildren()) {
-                read(child, words);
-            }
-        }
     }
 
     /** How far up the screen what says this is, in dp from the bottom. */
     float heightOf(String says) {
-        Actor found = saying(screen(), says);
+        Actor found = OnScreen.saying(screen(), says);
         if (found == null) {
             throw new AssertionError("nothing says “" + says + "” on " + top());
         }
@@ -237,6 +237,14 @@ final class WholeApp implements AutoCloseable {
         }
     }
 
+    /** Every face, item and figure asked for is drawn and on its screen: none fades in later, on a slow day. */
+    void drawn() {
+        for (int i = 0; i < 2; i++) {
+            ArtDone.await();
+            settle();
+        }
+    }
+
     Flows flows() {
         return launch.flows();
     }
@@ -265,6 +273,21 @@ final class WholeApp implements AutoCloseable {
         return gl.exits();
     }
 
+    /** How often anything has asked for another frame: at rest, this stands still (DV-5). */
+    int framesAskedFor() {
+        return gl.framesAskedFor();
+    }
+
+    /** Whether marigold petals are falling behind the card (F23). */
+    boolean petalsFalling() {
+        for (Actor child : cards().getChildren()) {
+            if (child instanceof Petals && ((Petals) child).falling()) {
+                return cards().isVisible();
+            }
+        }
+        return false;
+    }
+
     /** The screen the player sees, under any card. */
     ScreenRouter.Kind top() {
         return ((ScreenRouter.Screen) screen()).kind();
@@ -286,7 +309,7 @@ final class WholeApp implements AutoCloseable {
 
     /** Fails unless this line is on the card that's up. */
     void says(String lineId) {
-        if (!cardUp() || saying(card(), Strings.text(lineId)) == null) {
+        if (!cardUp() || OnScreen.saying(card(), Strings.text(lineId)) == null) {
             throw new AssertionError("no card says “" + Strings.text(lineId) + "” over " + top());
         }
     }
@@ -302,19 +325,14 @@ final class WholeApp implements AutoCloseable {
 
     /** The tap, with what it asked of the disk still to come. */
     void tapAlone(String says) {
-        Actor found = saying(cardUp() ? card() : screen(), says);
-        while (found != null && !taps(found)) {
+        Actor found = OnScreen.saying(cardUp() ? card() : screen(), says);
+        while (found != null && !OnScreen.taps(found)) {
             found = found.getParent();
         }
         if (found == null) {
             throw new AssertionError("nothing to tap says “" + says + "” on " + top());
         }
-        for (InputEvent.Type type : new InputEvent.Type[] {InputEvent.Type.touchDown, InputEvent.Type.touchUp}) {
-            InputEvent event = new InputEvent();
-            event.setType(type);
-            event.setTouchFocus(false);
-            found.fire(event);
-        }
+        OnScreen.tapOn(found);
     }
 
     /** Each voiced line the player can see on the screen or its card: its words, by the ID a report would name. */
@@ -354,23 +372,34 @@ final class WholeApp implements AutoCloseable {
         return styles;
     }
 
-    private List<DfLabel> labels() {
-        List<DfLabel> labels = new ArrayList<>();
-        collect(screen(), labels);
+    /** Every genie the player can see, on the screen and on the card over it (F22). */
+    List<Genie> genies() {
+        List<Genie> genies = new ArrayList<>();
+        OnScreen.find(screen(), genies);
         if (cardUp()) {
-            collect(card(), labels);
+            OnScreen.find(card(), genies);
         }
-        return labels;
+        return genies;
     }
 
-    private static void collect(Actor actor, List<DfLabel> labels) {
-        if (actor instanceof DfLabel) {
-            labels.add((DfLabel) actor);
-        } else if (actor instanceof Group && actor.isVisible()) {
-            for (Actor child : ((Group) actor).getChildren()) {
-                collect(child, labels);
-            }
+    /** A tap on the one genie there is. False if it takes none. */
+    boolean tapGenie() {
+        Genie genie = genies().get(0);
+        if (!OnScreen.taps(genie)) {
+            return false;
         }
+        OnScreen.tapOn(genie);
+        settle();
+        return true;
+    }
+
+    private List<DfLabel> labels() {
+        List<DfLabel> labels = new ArrayList<>();
+        OnScreen.collect(screen(), labels);
+        if (cardUp()) {
+            OnScreen.collect(card(), labels);
+        }
+        return labels;
     }
 
     /**
@@ -378,7 +407,7 @@ final class WholeApp implements AutoCloseable {
      * things are, as a finger does. True if something heard the long press.
      */
     boolean longPress(String says) {
-        Actor on = saying(cardUp() ? card() : screen(), says);
+        Actor on = OnScreen.saying(cardUp() ? card() : screen(), says);
         if (on == null) {
             throw new AssertionError("nothing says “" + says + "” on " + top());
         }
@@ -406,35 +435,10 @@ final class WholeApp implements AutoCloseable {
         return (ModalLayer) layer(1);
     }
 
-    private static boolean taps(Actor actor) {
-        for (EventListener listener : actor.getListeners()) {
-            if (listener instanceof TapListener) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static Actor saying(Actor in, String says) {
-        if (in instanceof GameButton ? ((GameButton) in).accessibleName().equals(says)
-                : in instanceof DfLabel && ((DfLabel) in).getText().toString().equals(says)) {
-            return in;
-        }
-        if (in instanceof Group) {
-            for (Actor child : ((Group) in).getChildren()) {
-                Actor found = saying(child, says);
-                if (found != null) {
-                    return found;
-                }
-            }
-        }
-        return null;
-    }
-
     /** Writes down every sound, and each time they're all stopped. */
     private final class Ears implements Sfx {
         @Override
-        public void play(SoundId sound) {
+        public void play(SoundId sound, float pitch) {
             heard.add(sound);
         }
 

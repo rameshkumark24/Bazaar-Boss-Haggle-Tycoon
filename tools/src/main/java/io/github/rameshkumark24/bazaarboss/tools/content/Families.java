@@ -35,8 +35,9 @@ final class Families {
     /**
      * What one known person says, in every voice: one row each, in that person's own gender, since nobody else ever
      * says it. A rival dealer's lines are named after them, and Periyappa's all begin with their name (Phase 27).
+     * "genie" is Deepu's (Phase 30d).
      */
-    static final Set<String> ONE_SPEAKER = set("dealer", "periyappa");
+    static final Set<String> ONE_SPEAKER = set("dealer", "periyappa", "genie");
     static final Set<String> KNOWN;
 
     static {

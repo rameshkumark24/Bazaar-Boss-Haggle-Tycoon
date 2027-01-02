@@ -196,6 +196,11 @@ public final class Game {
         return records;
     }
 
+    /** The hour the bazaar is in: the light behind every screen (PRD F23). */
+    public TimeOfDay timeOfDay() {
+        return TimeOfDay.of(state.day());
+    }
+
     /**
      * Runs the save codec once, unsaved, while the game loads: cold code made the first tap's save take 30 ms
      * on Android 16, then 7 ms once warm (LLD U5). Nothing changes, and nothing is committed.

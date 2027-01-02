@@ -71,12 +71,52 @@ class FontBakerTest {
         }
     }
 
+    /** Rozha One's own figures run from a narrow 1 to a wide 0; an amount is set in the second ten (Phase 30g). */
+    @Test
+    void rozhasFiguresAreThereTwice_theSecondTimeInCellsOfOneWidth() {
+        FontBaker.Face rozha = face("rozha-one");
+        BitmapFont.BitmapFontData data = read(rozha);
+        assertTrue(data.getGlyph('1').xadvance < data.getGlyph('0').xadvance, "its own figures differ in width");
+        int cell = Math.round(FontBaker.CELL * rozha.base);
+        for (int digit = 0; digit <= 9; digit++) {
+            BitmapFont.Glyph own = data.getGlyph((char) ('0' + digit));
+            BitmapFont.Glyph figure = data.getGlyph((char) (FontBaker.FIGURES + digit));
+            assertEquals(cell, figure.xadvance, "the room " + digit + " takes");
+            assertEquals(cell + 2 * rozha.spread, figure.width, "where a line ending in " + digit + " ends");
+            assertEquals(-rozha.spread, figure.xoffset, "where a line starting with " + digit + " starts");
+            assertEquals(own.height, figure.height, "the same drawing of " + digit);
+            assertEquals(own.yoffset, figure.yoffset, "on the same line: " + digit);
+        }
+    }
+
+    @Test
+    void aFiguresDrawingIsInTheMiddleOfItsCell() throws IOException {
+        FontBaker.Face rozha = face("rozha-one");
+        BitmapFont.BitmapFontData data = read(rozha);
+        BufferedImage atlas = ImageIO.read(baked.resolve("rozha-one.png").toFile());
+        for (int digit = 0; digit <= 9; digit++) {
+            BitmapFont.Glyph figure = data.getGlyph((char) (FontBaker.FIGURES + digit));
+            int left = figure.width;
+            int right = 0;
+            for (int x = 0; x < figure.width; x++) {
+                for (int y = 0; y < figure.height; y++) {
+                    if (atlas.getRaster().getSample(figure.srcX + x, figure.srcY + y, 0) >= 128) {
+                        left = Math.min(left, x);
+                        right = Math.max(right, x);
+                    }
+                }
+            }
+            assertEquals(left, figure.width - 1 - right, 2, "the room left and right of " + digit);
+            assertTrue(left >= rozha.spread, digit + " stays inside its cell");
+        }
+    }
+
     @Test
     void aGlyphsCellIsItsInkPaddedByTheSpread() {
         BitmapFont.BitmapFontData data = read(face("roboto-500"));
         BitmapFont.Glyph minus = data.getGlyph('−');
-        assertTrue(minus.width > 2 * 16 && minus.height > 2 * 16, "the ink plus 16 px of field on each side");
-        assertTrue(data.capHeight > 80 && data.capHeight < 100, "Roboto's caps are about 0.71 em: " + data.capHeight);
+        assertTrue(minus.width > 2 * 8 && minus.height > 2 * 8, "the ink plus 8 px of field on each side");
+        assertTrue(data.capHeight > 40 && data.capHeight < 50, "Roboto's caps are about 0.71 em: " + data.capHeight);
     }
 
     @Test

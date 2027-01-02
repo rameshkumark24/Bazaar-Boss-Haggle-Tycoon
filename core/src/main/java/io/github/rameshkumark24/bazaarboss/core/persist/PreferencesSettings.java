@@ -20,6 +20,7 @@ public final class PreferencesSettings implements SettingsStore {
     static final String VOICE_CHOSEN = "voiceChosen";
     static final String SOUND_ON = "soundOn";
     static final String VIBRATION_ON = "vibrationOn";
+    static final String GENIE_ON = "genieOn";
     static final String TEXT_SIZE = "textSize";
 
     private final Preferences preferences;
@@ -38,6 +39,7 @@ public final class PreferencesSettings implements SettingsStore {
                 voice != null && flag(kept, VOICE_CHOSEN, fresh.voiceChosen()),
                 flag(kept, SOUND_ON, fresh.soundOn()),
                 flag(kept, VIBRATION_ON, fresh.vibrationOn()),
+                flag(kept, GENIE_ON, fresh.genieOn()),
                 TextSize.fromId(id(kept, TEXT_SIZE)));
     }
 
@@ -57,6 +59,7 @@ public final class PreferencesSettings implements SettingsStore {
         preferences.putBoolean(VOICE_CHOSEN, settings.voiceChosen());
         preferences.putBoolean(SOUND_ON, settings.soundOn());
         preferences.putBoolean(VIBRATION_ON, settings.vibrationOn());
+        preferences.putBoolean(GENIE_ON, settings.genieOn());
         if (settings.textSize() == null) {
             preferences.remove(TEXT_SIZE);
         } else {

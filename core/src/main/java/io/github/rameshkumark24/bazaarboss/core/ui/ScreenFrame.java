@@ -47,7 +47,7 @@ public abstract class ScreenFrame extends WidgetGroup {
     protected ScreenFrame(Styles styles) {
         this.styles = styles;
         setFillParent(true);
-        scroll = new ScrollPane(null);
+        scroll = new Middle();
         scroll.setScrollingDisabled(true, false);
         scroll.setOverscroll(false, true);
         scroll.setupOverscroll(Space.S32, 30, 200);
@@ -235,6 +235,21 @@ public abstract class ScreenFrame extends WidgetGroup {
      * from the back gesture. Nothing by default.
      */
     protected void laidOut() {
+    }
+
+    /**
+     * What scrolls is cut off at the bars and the panel, but not at its own sides: the paper behind a line, and a price
+     * tag's shadow, reach into the margin beside it, which is as empty as the wall (Phase 30h).
+     */
+    private static final class Middle extends ScrollPane {
+        Middle() {
+            super(null);
+        }
+
+        @Override
+        public boolean clipBegin(float x, float y, float width, float height) {
+            return super.clipBegin(x - Space.SIDE, y, width + 2 * Space.SIDE, height);
+        }
     }
 
     /** Its height at this width, with any wrapped line laid out at that width first. */

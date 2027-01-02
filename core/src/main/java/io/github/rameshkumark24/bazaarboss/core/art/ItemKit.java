@@ -122,11 +122,15 @@ public final class ItemKit {
 
     /**
      * This item's drawing, as a square this many pixels wide. A kit it doesn't know draws a steel box, never a
-     * crash: content's tests keep every shipped kit known. The gunny bag has kits of its own ({@link SackArt}).
+     * crash: content's tests keep every shipped kit known. The gunny bag and the genie have kits of their own
+     * ({@link SackArt}, {@link GenieArt}).
      */
     public static Canvas draw(String artKit, int pixels) {
         if (SackArt.knows(artKit)) {
             return SackArt.draw(artKit, pixels);
+        }
+        if (GenieArt.knows(artKit)) {
+            return GenieArt.draw(artKit, pixels);
         }
         Silhouette shape = silhouette(artKit);
         Material material = material(artKit);

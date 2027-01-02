@@ -246,6 +246,26 @@ public final class DayState {
     }
 
     /**
+     * How much of today's trade is behind, 0 to 3 quarters: the customers gone, out of those and everyone still to
+     * serve. Whoever is haggling now counts as neither, so somebody unplanned can't take it back (DR26), and the day's
+     * last customer is always met in its last quarter.
+     */
+    public int quartersGone() {
+        int gone = 0;
+        int left = toCome.size();
+        // By index: asked at every frame (TimeOfDay), so no iterator is made.
+        for (int i = 0; i < visits.size(); i++) {
+            VisitStatus status = visits.get(i).status();
+            if (status == VisitStatus.WAITING) {
+                left++;
+            } else if (status != VisitStatus.HAGGLING) {
+                gone++;
+            }
+        }
+        return gone == 0 ? 0 : Math.min(3, 4 * gone / (gone + left));
+    }
+
+    /**
      * A customer is served, and their haggle opens. A waiting customer whose item went is served afresh, as the
      * visit that replaces them, with the same id (HE-7). A special visitor never waits: they're met at once, in the
      * morning too (DR26).

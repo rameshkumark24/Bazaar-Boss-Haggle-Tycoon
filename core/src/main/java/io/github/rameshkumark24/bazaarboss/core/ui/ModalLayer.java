@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -17,12 +18,14 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Surfaces;
  * in 250 ms, from 0.95 scale and transparent, and leaves in 150 ms (DESIGN §4); with "Remove animations" on it only
  * fades, in 100 ms each way (DV-8). A card that takes another's place fades in over it as it fades out, and the scrim
  * stays, so the screen behind never flashes up between them (Phase 23a). While a card is up, a tap behind it goes
- * nowhere. Nothing waits on the motion: the card's buttons work as soon as it starts to appear.
+ * nowhere. Nothing waits on the motion: the card's buttons work as soon as it starts to appear. A card that's good news
+ * may bring marigold petals, which fall behind it, over the scrim, and go with it (F23; Phase 30e).
  */
 public final class ModalLayer extends WidgetGroup {
 
     private final Styles styles;
     private final Scrim scrim;
+    private final Petals petals;
     private ModalCard card;
     /** The card fading out, or null: the last one, or the one another took the place of. */
     private ModalCard leaving;
@@ -34,7 +37,9 @@ public final class ModalLayer extends WidgetGroup {
     public ModalLayer(Styles styles) {
         this.styles = styles;
         scrim = new Scrim(styles);
+        petals = new Petals(styles);
         addActor(scrim);
+        addActor(petals);
         setFillParent(true);
         setVisible(false);
         setTouchable(Touchable.enabled);
@@ -66,6 +71,7 @@ public final class ModalLayer extends WidgetGroup {
         next.setScale(styles.motion.enterScale());
         next.addAction(Actions.parallel(Actions.fadeIn(seconds, Motion.IN),
                 Actions.scaleTo(1, 1, seconds, Motion.IN)));
+        petals.fall(next.takePetals());
         invalidate();
     }
 
@@ -76,7 +82,10 @@ public final class ModalLayer extends WidgetGroup {
             setTouchable(Touchable.disabled);
             scrim.clearActions();
             scrim.addAction(Actions.sequence(Actions.fadeOut(styles.motion.fade(Motion.CARD_OUT), Motion.OUT),
-                    Actions.run(() -> setVisible(false))));
+                    Actions.run(() -> {
+                        setVisible(false);
+                        petals.stop();
+                    })));
         }
         if (after != null) {
             after.run();
@@ -113,6 +122,13 @@ public final class ModalLayer extends WidgetGroup {
         return card != null;
     }
 
+    /** The petals fade with the scrim they fall over, as their card goes. */
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        petals.getColor().a = card == null ? scrim.getColor().a : 1;
+    }
+
     /** Back while a card is up: its safe choice (APP-FLOW §1.7). True if the card took it. */
     public boolean back() {
         if (card == null || card.backAction() == null) {
@@ -125,6 +141,7 @@ public final class ModalLayer extends WidgetGroup {
     @Override
     public void layout() {
         scrim.setBounds(0, 0, getWidth(), getHeight());
+        petals.setBounds(0, 0, getWidth(), getHeight());
         if (card == null) {
             return;
         }

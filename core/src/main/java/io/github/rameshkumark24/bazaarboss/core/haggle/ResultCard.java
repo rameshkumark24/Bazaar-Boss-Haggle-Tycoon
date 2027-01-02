@@ -69,7 +69,7 @@ final class ResultCard {
         DealResult deal = step.deal();
         GameButton itsNext = next;
         GameButton itsShare = share;
-        boolean started = sharing.deal(deal, () -> rest(itsNext, itsShare, false, null), () -> {
+        boolean started = sharing.deal(deal, styles.genie != null, () -> rest(itsNext, itsShare, false, null), () -> {
             if (next == itsNext) {
                 gone();
                 modals.show(ShareCards.failed(styles, UiLine.SHARE_FAILED_DEAL, () -> show(step)));

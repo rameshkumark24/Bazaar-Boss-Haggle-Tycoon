@@ -29,4 +29,22 @@ final class BakedGlyph {
         this.top = top;
         this.advance = advance;
     }
+
+    /**
+     * The same drawing under another codepoint, in the middle of a cell this wide. Its rectangle in the atlas is as wide
+     * as the cell, whatever the drawing's own width: libGDX ends a line where its last rectangle does, so an amount
+     * keeps its width too, and one set from the right stays where it is.
+     */
+    BakedGlyph inCell(int codepoint, int cell, int spread) {
+        int room = cell + 2 * spread - width;
+        if (room < 0) {
+            throw new IllegalArgumentException("U+" + Integer.toHexString(this.codepoint) + " is wider than its cell");
+        }
+        int wide = width + room;
+        byte[] centred = new byte[wide * height];
+        for (int j = 0; j < height; j++) {
+            System.arraycopy(field, j * width, centred, j * wide + room / 2, width);
+        }
+        return new BakedGlyph(codepoint, wide, height, centred, -spread, top, cell);
+    }
 }

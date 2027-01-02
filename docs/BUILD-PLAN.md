@@ -41,11 +41,11 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
   - **Phase 12** (G1): failure means reworking the haggle at most twice, then stopping.
   - **Phase 31** (G2) and **Phase 33** (G3) decide what follows.
 
-**Size: v1 genuinely needs 32 phases, not about 12.** *(The first count. With the splits and refactors since, v1 has 47, as the table adds up.)*
+**Size: v1 genuinely needs 32 phases, not about 12.** *(The first count. With the splits and refactors since, v1 has 52, as the table adds up.)*
 
 | Kind | Count | What |
 |---|---|---|
-| Build phases | 26 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01; 24 until the final check, 2027-01-02, which added Phase 30b and counted Phase 12a, left out until then*). They match the Business verdict's 17 build slices, split finer |
+| Build phases | 31 | About one sitting each (*20 until doc check 8 split Phase 20; 21 until the owner split Phase 23, 2026-12-25; 22 until the owner split Phase 29, 2026-12-31; 23 until the owner split Phase 30, 2027-01-01; 24 until the final check, 2027-01-02, which added Phase 30b and counted Phase 12a, left out until then; 26 until the owner asked for Phase 30d, the same day; 27 until they asked for the game-feel phases, 30e to 30h, the same day*). They match the Business verdict's 17 build slices, split finer |
 | Spikes | 7 | Each answers one or more of LLD's unknowns before the phase that needs it |
 | Owner and waiting phases | 5 | The waitlist test, long-lead setup, G1, the 14-day closed test, the production review |
 | Refactor phases | 9 | Phase 8a, from doc check 2 (2026-12-01), Phase 11a, from doc check 3 (2026-12-10), Phase 13a, from doc check 5 (2026-12-14), Phase 15a, from doc check 6 (2026-12-19), Phase 17a, from doc check 7 (2026-12-22), Phase 19a, from doc check 8 (2026-12-22), Phase 20b, from doc check 9 (2026-12-23), Phase 22a, from doc check 10 (2026-12-24), and Phase 30c, from the final check (2027-01-02): code health, never fixed in passing inside a feature phase |
@@ -66,7 +66,7 @@ The phase-by-phase plan for building the game. Written 2026-11-25 from all seven
 | **Before M1** — the go decision | 1–2 | 0: owner work | 7 days (the waitlist test) | Go, G1 only, or stop |
 | **M1** — the core loop: haggle after haggle, saved; then G1 | 3–12, with 8a, 11a and 12a | **16**, re-estimated 2026-12-02 (was 9) | About a week to run G1 with 5 people | A haggle loop on the phone, judged at G1 |
 | **M2** — every v1 feature | 13–29a, with 13a, 15a, 17a, 19a, 20a, 20b, 22a and 23a | **About 38**, re-estimated 2026-12-22 (was 24, and 17 before 2026-12-14); it includes 13a, 15a and 17a | — | Every v1 screen and feature, on the phone |
-| **M3** — ready for strangers | 30–32, with 30a | **5** (4 phases, plus fixes during the test) | 14 days (closed test) + up to 7 days (production review) | Public in India |
+| **M3** — ready for strangers | 30–32, with 30a, 30b, 30c and 30d | **8** (7 phases, plus fixes during the test; 5 until 30b to 30d, 2027-01-02) | 14 days (closed test) + up to 7 days (production review) | Public in India |
 | After M3 — money, behind gates | 33–42 | 4 for purchases; 4 for ads, only if they ever ship | 30 days (G3); the advisers' answers | Purchases; ads only past ~3,000 installs a month |
 
 **v1 is about 31 build sessions**, against the Business verdict's 34 (17 slices × 2). The spikes add about 5; finer phases absorb the review sessions. At ~2.5 sessions a week (5 hours), that's about **12–13 weeks of building, plus about 4 weeks of waiting** (the test, G1, the closed test and the review). CURRENT STATE tracks sessions against these numbers. **A milestone that slips by half is a signal to re-plan, not to push.**
@@ -3838,7 +3838,7 @@ PROGRESS:
 
 ## Phase 30b — A first offer that isn't a loss; then the next release
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: A first-time player can see whether an offer makes a profit, and the offer the game suggests never loses against what the item is worth, buying or selling (*added by the final check, 2027-01-02: K54*).
 
@@ -3846,8 +3846,10 @@ BUILD:
 - **The PRD first, with the owner's yes** (F2, and DESIGN's haggle screen): while you sell, the haggle shows what you paid for the item, beside its market price. Only the player sees it: no customer ever learns it (F3).
 - **The slider's first price when selling** is the higher of two: 25% above the customer's price, as now, and the item's market price. It stays inside the slider's range. With one patience left it still starts at the customer's own price, as now.
 - **The slider's first price when buying** is the lower of two: 25% below the seller's price, as now, and the market price. The same exception holds for one patience.
+- **Deepu on the shared deal card** (*asked for by the owner, 2027-01-02*): he cheers in its corner, unless he's off in Settings (F12, F22 AC6).
 - **The owner's own list,** from playing 0.1.1 as a first-time player. Each request joins this contract, with the owner's yes, before it's built.
 - **Release 0.1.2 (versionCode 4),** in place of 0.1.1 as the file to upload: LLD §8's steps and `docs/store/release-checklist.md`.
+- **The privacy policy's next version,** because it names each setting and Phase 30d added one: whether the genie shows. Written from PRD §8.5, and published with the owner's yes before that release (CR15).
 
 OUT OF SCOPE: customers' limits, patience and prices; the quick buttons; anything from the owner's list that changes the save.
 
@@ -3871,6 +3873,26 @@ DEPENDS ON: Phase 30a's Parts A and B (done). Not its Play Console steps, which 
 PLAN MODE: No: it's small, but the PRD changes first.
 
 PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30b-first-offer`, cut from Phase 30d's `71bac38`. The owner's yes to K54's change to F2 the same day: "go with phase 30b, add Deepu to the deal card".
+- **Built:**
+  - **The first suggestion** (`haggle.FirstOffer`): the better for the player of the ±25% chip and the market price, inside what they may offer; with one patience left, next to the customer's price
+  - **What you paid** (`haggle.Goods`, `HaggleView.paid()`): "You paid ₹525" under the market price while selling, and nowhere while buying
+  - **Deepu** cheers on the shared card, and warns before a lowball on something a collector loves: "They love this. Too low hurts our name." (one new line, in three voices)
+- **Measured before building** (about 53,000 first offers by careful simulated players): the old suggestion lost against the market in 79% of buys from a smooth talker and in 90% of sales to a shrewd trader; the new one never does. Every deal still closes. Started at the market, a sale to the shrewd trader ends at 0.70–0.84 of the market price instead of 0.66–0.73, and a buy from the smooth talker at 1.23–1.58 of it instead of 2.06–2.19. What it costs: the shrewd trader takes it as an insult in 57% of sales, so the haggle starts a mood lower.
+- **One exception more than the contract's** (*for the owner's yes*): for what a collector loves, mostly brass, they open so high that the market price itself is a lowball that costs 3 points of reputation (DR22). There the game suggests the lowest price that doesn't, about 10% above market. It's under 1% of haggles. **Recommended instead:** a rule that an offer at the market price or better is never a lowball. That changes DR22, so it waits for the owner.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,299 tests, 0 failed, 0 skipped (`logic` 602, `core` 416, `tools` 265, `sim` 16); content 887 lines, 0 errors, 0 warnings; `git diff --stat sim/reports` is empty, and both golden replays are unchanged |
+| 2. Never a loss, over whole games | **PASS, but for the exception above** | `F2Ac14FirstOfferTest`: 16 games of 40 days, every item, customer and regular |
+| 3. Buying and selling, at M and at XL on 316 dp | **PASS** | `p30b-buy-con`, `p30b-sell-collector`, `p30b-sell-tough`, `p30b-sell-rushed`, `p30b-xl-sell`, `p30b-xl-buy`; at XL on 316 dp the item's row takes one swipe (`…-scrolled`), as before. The shared card: `p30b-card` |
+| 4. The owner can say whether it's a good price | **OPEN** | The owner's words |
+| 5. Release 0.1.2 | **OPEN** | Waits for the owner's yes: a tag is a new release, and the privacy policy's next version goes out with it |
+
+- **DESIGN §10's 16 answers** for the haggle and the card: yes to all. 7: the new line is Roboto. 12: at XL nothing is cut or covered.
+- **Tested on the Android 16 emulator only.**
 
 ---
 
@@ -3903,6 +3925,398 @@ DEPENDS ON: None. It's safest after Phase 30b, whose screen uses the same classe
 PLAN MODE: No.
 
 PROGRESS:
+
+---
+
+
+## Phase 30d — Deepu, the genie: a guide the first time, and live reactions
+
+STATUS: IN PROGRESS
+
+GOAL: An animated genie teaches a new player where each thing is needed, and reacts to the play as it happens (*the owner, 2027-01-02, after playing: "an animated character like genie as assistant and gave first time tutorial over the game will help; and that attractive genie gives live reactions on our play will create good engageing; build this now"*).
+
+BUILD:
+- **The PRD first:** F22, and what it changes in F1, F16 and §8.5. DESIGN's component 15, its two colours and the one exception to "nothing else moves".
+- **The drawing,** in code: six poses and his smoke (`core.art.GenieArt`).
+- **What he says,** from the views alone: `logic.game.GenieWords`. Every line in three voices.
+- **Where he shows:** the voice picker, every hint, the haggle, the results, the auction, the stall, the kanakku and the tier-up. One at a time.
+- **Three new hints:** making an offer, "Last price?", and the day done.
+- **His tips,** at a tap; his switch in Settings.
+
+OUT OF SCOPE: any rule, price or saved game field; K54's change to the slider, which is Phase 30b's; a voice or sound of his own; the store's pictures; a release.
+
+EDGE CASES: DV-2, DV-5, DV-6, DV-7, DV-8, LC-5.
+
+TESTS: CODE: what he says at each moment, and never about a fake nobody has found; one genie at a time in every place with words; his switch kept, and nothing of him when it's off; he stops asking for frames; every line in every voice, and each fits at XL on 316 dp; the golden replays. USER: every place he shows, at M and at XL on 316 dp, and with animations off.
+
+READS: PRD F1, F2, F13, F22, CR2, CR4, DR7, DR19; DESIGN §2.3, §2.7, §4, §10; APP-FLOW §1.8, §2.1.
+
+DONE WHEN (*proposed with the build, for the owner to confirm or change*):
+1. CODE — `./gradlew check` passes, with the new tests, and `git diff --stat sim/reports` is empty → the output.
+2. CODE — what he says uses only what's on the screen: over a hundred games, a fake nobody has found is never mentioned → the test.
+3. USER — every place he shows, on the emulator at M, and at XL on 316 dp, with no control covered and no word cut → screenshots, with DESIGN §10's 16 answers.
+4. USER — with "Remove animations" on he doesn't move, and with him turned off he's nowhere → screenshots.
+5. PRODUCT — the owner plays a first day on their phone with him and says whether he helps, and whether they like him → the owner's words.
+6. PRODUCT — the new Tanglish read by the owner, and the new Hinglish by a Hindi speaker (CR18) → their words.
+
+ASK FIRST IF: he'd need a saved field, a new permission or library, or a change to a rule.
+
+DEPENDS ON: None. Phase 30b's release takes him to the testers.
+
+PLAN MODE: No: the owner asked for it to be built at once.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30d-genie`, cut from `main` at `fa14705`. **Built the same day.** Open: checks 5 and 6, which are the owner's.
+- **Built:**
+  - **The figure** (`core.art.GenieArt`, `core.ui.Genie`): six poses over eight steps of smoke, all drawn in code. His body and smoke fade in as one; he stirs for 2.4 s when he has something new to say, then asks for no more frames
+  - **His words** (`logic.game.GenieWords`): one line and one mood for each moment, from the views the screens already had, so he can't know more than the player. 54 new rows in `content/strings.csv`, each in three voices
+  - **His places:** the voice picker, where he comes out of his lamp; every hint; a corner in the haggle, the auction and the stall; a row on the deal, no-deal and lot cards, the kanakku and the tier-up
+  - **Three new hints:** how to make an offer, "Last price?" (only while it can be tapped), and the day done
+  - **Deepu's tips,** at a tap in the haggle and at the stall; **Settings → Deepu the genie** turns him off, and the hints go back to plain notes
+  - **The drawing order** (`ArtWorker`): faces, items and deal cards first, the genie last, so he never delays a customer's face on a slow phone
+- **No new** permission, library, download, rule, price or saved game field. His switch is one more setting, in PRD §8.5's table.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check` | **PASS** | `BUILD SUCCESSFUL`: 1,282 tests, 0 failed, 0 skipped (`logic` 587, `core` 415, `tools` 265, `sim` 15); content 886 lines, 0 errors, 0 warnings; `git diff --stat sim/reports` is empty. Both golden replays were recorded again, because the new hints are steps in a game; their 49 hashes are the same on the Android 16 emulator |
+| 2. Only what's on the screen | **PASS** | `GenieWordsTest > aFakeNobodyHasFound_isNeverSpokenOf`, over a hundred games |
+| 3. Every place, at M and at XL on 316 dp | **PASS** | 31 captures at M, five of them on smaller screens, and 12 at XL (`shots/p30d-*`), the 16 answers below. What the smallest phone leaves out is K55 |
+| 4. Animations off, and turned off | **PASS** | With "Remove animations" on, his corner is the same pixel for pixel in three captures (`p30d-still-1`, `-2`); with it off, 2,600–3,000 pixels change (`p30d-moving-1`, `-2`). Turned off, he's nowhere (`p30d-settings-off`, `p30d-off-stall`, `p30d-off-deal`) |
+| 5. The owner plays a first day with him | **OPEN** | The owner's words |
+| 6. The Tanglish and the Hinglish are read | **OPEN** | The sheets are `shots/reading/… part 3.xlsx`, 54 lines each |
+
+- **Speed:** the same slider drags on `LowEnd_A9` (Android 9, 2 GB): a p95 of 15.7 ms with him off and 12.9 ms with him on, over 300 frames each (CPU only, K18). So he costs nothing that can be measured there. At rest the app uses no CPU. Not measured on a real phone.
+- **DESIGN §10's 16 answers,** for the screens he was added to: **yes to all.** What needed a look:
+  - 3: he's never marigold; the one marigold element is still the primary action
+  - 7: his words are in Roboto. Rozha One stays with the customers
+  - 9: the corner he's tapped in is at least 48 dp
+  - 12: at XL on 316 dp his figure stands without words in a haggle, and the cards scroll; nothing is cut or covered
+  - 13: his exclamation marks are dialogue
+  - 16: `p30d-zoom`, his words and his outline are sharp
+- **Found and fixed on the way:** on a short screen, which a 360 × 800 dp phone with a notch and three navigation buttons can be, 47 of his 60 haggle lines had no room, the warning about a losing price among them. There "Your offer" now gives him its room while he's in the panel, and a test measures every line in every voice (`GenieCornerFitsTest`, `p30d-short-haggle`, `p30d-short-warning`); he was drawn before the customer's face on a slow phone; his smoke showed with no body, then showed solid while his body was still fading in; the "Last price?" hint showed after it was used; at XL on a small phone his greeting pushed the voices off the first screen.
+- **Tested on emulators only** (Android 16 and 9), not on the owner's phone. After the last changes, his fade and his room on a short screen, a first haggle was played again from the voice picker to the deal, with no crash.
+- **For the next release** (Phase 30b): the privacy policy names each setting, so its next version names this one.
+
+---
+
+## Phase 30e — Game feel, 1 of 4: every choice gets an answer
+
+STATUS: IN PROGRESS
+
+GOAL: A player sees at once, and truthfully, what each choice did: before the offer, as the customer answers, when the deal closes and at the day's end (*asked for by the owner, 2027-01-02:* "make sure sfx, vfx, and animations make the game; more attractive and engaging; game should make psychologically to attractive to play … take one by one and build it"; PRD F23).
+
+BUILD:
+- **The PRD and DESIGN first:** F23, and DESIGN §2.3, §2.7 (components 3 to 7, 16, 17) and §4.
+- **The slider:** gain and loss in two colours that meet at the market price (buying) or at what the player paid (selling), with the amount in words under the price.
+- **The customer's answer:** the tag swings and its change lifts off it; the face swells or shakes; a lost round of patience is seen to go; the speech fades in.
+- **Marigolds,** 0 to 3 on every deal, worked out from the result (`logic.haggle.Marigolds`), with words that say what they mean; **petals** behind the card for two or three that lost nothing, and for the tier-up.
+- **Money that counts:** the cash, a deal's profit or gain, and the goal's bar.
+- **The day's accounts** arrive a part at a time, with the day's marigolds; the stall's customers arrive one after another; a breeze runs along the awning.
+
+OUT OF SCOPE: the sounds (30f), the lettering (30g) and the colour (30h); any rule, price or customer; the save. Streaks, daily gifts, reminders, near misses, coin showers: F23's "Does not".
+
+EDGE CASES: DV-2, DV-5, DV-8, IN-1, IN-5, CL-1.
+
+TESTS: CODE: each of F23's nine criteria that a test can check; the reward is measured in the simulator against a player who reads people and ones who don't. USER: every changed screen at M, at XL on 316 dp, and with "Remove animations" on.
+
+READS: PRD F23, F2, F7, F10; DESIGN §2.3, §2.7, §4, §10; LLD §6; EDGE-CASES DV-5, DV-8.
+
+DONE WHEN (*proposed; the owner's message set the goal, not the checks*):
+1. CODE — `./gradlew check sim:run` passes, `git diff --stat sim/reports` is empty and the golden replays are unchanged → the output.
+2. CODE — F23's criteria 1 to 8 → the tests, by name.
+3. CODE — in the simulator, every number of marigolds comes up, and the player who reads people earns the most → the test and its table.
+4. USER — every changed screen at M and at XL on 316 dp, mid-effect and at rest, and with "Remove animations" on → screenshots, with DESIGN §10's 16 answers.
+5. USER — the haggle and a deal's card stay at 30 frames a second or better on the owner's phone → the measurement.
+6. PRODUCT — the owner plays a day on their phone and says what feels good and what doesn't → the owner's words.
+
+ASK FIRST IF: an effect would need a new saved field, a permission or a library, or would celebrate anything F23 says it doesn't.
+
+DEPENDS ON: Phases 30b and 30d (built).
+
+PLAN MODE: No: the owner asked for it to be built now, one part at a time. The PRD and DESIGN change first.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, cut from Phase 30b's `984c26a`.
+- **Built:** everything in BUILD. New: `core.ui.fx` (`Beat`, `CountUp`, `Arriving`, `Petals`, `MarigoldRow`), `core.ui.style.Seen`, `core.art.MarigoldArt`, `logic.haggle.Marigolds`. 13 new lines of interface text, English only as all menus are. No new saved field, permission, library or download.
+- **Marigolds, measured** (`F23Ac2MarigoldsTest`: 4 games of 40 days for each player, careful with money; deals with 0, 1, 2 and 3 marigolds):
+
+| Player | 0 | 1 | 2 | 3 | Average |
+|---|---|---|---|---|---|
+| reads each customer | 2 | 122 | 96 | 101 | **1.92** |
+| asks "Last price?" first | 43 | 285 | 107 | 123 | 1.56 |
+| impatient | 85 | 249 | 66 | 87 | 1.32 |
+| lowballs everyone | 4 | 92 | 1 | 20 | 1.32 (a third of the deals) |
+| offers what it's worth | 50 | 376 | 77 | 0 | 1.05 |
+| creeps up | 66 | 204 | 37 | 5 | 0.94 |
+| splits the difference | 90 | 209 | 55 | 5 | 0.93 |
+| walks away first | 30 | 85 | 9 | 1 | 0.85 |
+
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,349 tests, 0 failed, 0 skipped (`logic` 609, `core` 458, `tools` 265, `sim` 17); `sim/reports` and the golden replays unchanged |
+| 2. F23's criteria 1 to 8 | **PASS** | 1: `OfferSliderTest`. 2: `MarigoldsTest`, `CardsTest`, `MarigoldRowTest`. 3: `PetalsTest`, `ModalLayerTest`, `GameFeelTest`. 4: `GameFeelTest.aTapDuringTheEffects_isNeverLate`, `PetalsTest.aFingerNeverMeetsThem`. 5 and 6: `GameFeelTest`, in every place a game can be opened but the auction. 7: `CountUpTest`. 8: `Dr29TheDayEndsOnAHighTest` |
+| 3. Reading people earns the most | **PASS** | The table above |
+| 4. Every changed screen | **PASS** | `p30e-slider-*`, `p30e-insult-*` (the change lifting off the tag, and two rounds of patience going), `p30e-petals`, `p30e-deal-0` to `-3`, `p30e-stall`, `p30e-kanakku`, `p30e-tier-up`, `p30e-bid`; XL on 316 dp `p30e-xl-*`; 360 × 640 dp `p30e-360-*`; "Remove animations" on, `p30e-off-*`: the deal card is the same, pixel for pixel, from its first capture |
+| 5. 30 frames a second on the owner's phone | **OPEN** | Measured with Phases 30f to 30h, on the last build |
+| 6. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 3: the flowers are drawings. 5: the slider's and the card's amounts carry "profit", "loss", "below market" or "above market". 12: at XL nothing is cut or covered.
+- **With "Remove animations" on** the change doesn't lift off the tag: the new price and the list of offers say it.
+- **Found on the way:** the new tests measured "nothing moves now" while a face was still being drawn on the art thread, so on a busy computer one failed once. They now wait for the drawings (`ArtDone`).
+- **Tested on the Android 16 emulator only.**
+
+---
+
+## Phase 30f — Game feel, 2 of 4: the sounds
+
+STATUS: IN PROGRESS. Built and checked; the owner's ears are left (DONE WHEN 4)
+
+GOAL: Each thing that happens has its own sound, and a better bargain sounds better, so the game feels good with the sound on and loses nothing with it off (F23, F14; the owner's "sfx").
+
+BUILD:
+- **Our own sounds, made by a script** (`docs/design/sounds.py`), in one musical scale so any two fit together: a plucked string, struck china bowls, wood and drum taps (*this said a small brass bell; CR2 allows none*). No download and no licence to credit. The recorded ones from Phase 23 stay for the physical things they're recordings of: cloth, wood, paper.
+- **New moments:** the slider's stops, and where it turns from a gain to a loss; how an offer landed; a clue found; a rival's bid, apart from the player's; the marigolds as they open, each higher than the last; the goal filling; a day opening and closing; Deepu's puff. The tier-up gets a short phrase of its own.
+- **Planned and left out:** *a rare find in Sort*, because what's in a bag is luck, and only skill is celebrated (F23); *a round of patience lost*, because it goes at nearly every offer, and the offer already has a sound.
+- Each is short, soft and never on a loop; no music, and nothing from a casino (CR2). Mute, and the rule for a phone playing its own music, stay as they are.
+
+OUT OF SCOPE: music, voices, and any sound that carries meaning alone (F23 AC9).
+
+EDGE CASES: MS-1, MS-2, MS-4, DV-5.
+
+TESTS: CODE: each moment's cue, and none while muted; the files' pins; the sound's length, loudness, pitch and ends by measurement. USER: each cue seen in Android's mixer.
+
+READS: PRD F14, F23; DESIGN §5 if it speaks of sound; `core.audio`; `content/sounds`.
+
+DONE WHEN (*proposed*):
+1. CODE — `./gradlew check sim:run` passes → the output.
+2. CODE — every new moment plays its own sound once, none while muted, and no slider drag can stack more than the phone can play → the tests.
+3. CODE — each file's length, loudness, pitch and silence at its ends are in range → the script's table.
+4. PRODUCT — the owner listens on their phone and says which ones stay → the owner's words. *I can't hear them: measurement can't say whether they're pleasant.*
+
+ASK FIRST IF: anything has to be downloaded.
+
+DEPENDS ON: Phase 30e.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30e's commit `6ddc056`.
+- **Built:** everything in BUILD. New: `docs/design/sounds.py`, 15 files in `content/sounds`, `core.audio.Moments`, `HaggleView.landed()`. DESIGN §4 has every moment, what's heard, and the words on screen that say the same. No new saved field, permission, library or download; the app grows by 0.14 MB.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,363 tests, 0 failed, 0 skipped (`logic` 611, `core` 470, `tools` 265, `sim` 17); `sim/reports` and the golden replays unchanged |
+| 2. Every moment once, none while muted, no drag stacks up | **PASS** | `CuesInPlayTest`, `CuesTest`, `GameSoundsTest`; and each one read from Android's own mixer on the Android 16 emulator, known by its file's length (below). The slider ticks at most once in 45 ms, and libGDX plays 16 at a time |
+| 3. Each file in range | **PASS** | `python -I docs/design/sounds.py . --check`: `15 sounds, 0 wrong`; every note within 2 cents of its pitch, every end silent |
+| 4. The owner listens | **OPEN** | — |
+
+- **Heard from the mixer, one moment at a time:**
+
+| Moment | Files that played |
+|---|---|
+| The slider, from a good price to a bad one | `step`, falling in pitch; `loss` once, at the turn |
+| A first offer; "Last price?" | `offer` |
+| A fair second offer | `offer`, `pleased` |
+| A very low offer | `offer`, `sore` |
+| Walking away; the customer calling back | `left`; `pleased`, `offer` |
+| A sale worth three marigolds; back at the stall | `deal`, `marigolds-3`; `goal` |
+| Inspect opening; a look that finds a clue | nothing; `clue` |
+| A rival's bid; the player's; the hammer | `rival-bid`; `bid`; `hammer` |
+| The morning; closing the day; the tier-up | `morning`; `day-end`, `evening`; `tier-up`, `shop` |
+| Deepu's tips | `puff` |
+| Pause; closing the accounts; the next day | nothing |
+| All of them, muted, and after a relaunch | nothing |
+
+- **The face follows the offer now, not the mood's word.** The word changes at few offers, so a fair move seldom had an answer. `HaggleView.landed()` reads the reason the rules gave the offer, which is the line already on screen, and both the face and the sound follow it.
+- **The sounds load after the first screen's drawings.** Loading 24 at once held the first face up by about 2.5 s on the slow emulator (debug build); now it's as fast as with none.
+- **Found on the way, a fault of Phase 30e's:** the face's circle was cut flat above and on its left as it swelled, because it stands in the corner of what scrolls. It now swells to the right and down; `MoodFaceTest` holds it.
+- **Nobody has heard a sound yet.** The emulator has none, and measuring can't say whether they're pleasant.
+
+---
+
+## Phase 30g — Game feel, 3 of 4: the lettering
+
+STATUS: IN PROGRESS. Built and checked; the owner's words are left (DONE WHEN 4)
+
+GOAL: The words that matter most, prices, amounts and titles, look hand-painted for a bazaar, and stay as easy to read (F23; the owner's "i felt fontography need more attraction").
+
+BUILD:
+- **DESIGN §2.2 first:** Rozha One, the face of the characters' speech and already in the game, for the prices, the amounts and the titles of cards and screens. Body text and buttons stay in Roboto.
+- **A painted shade** under the big letters, as on a shop's signboard, drawn by the font shader the game already has.
+- **Figures that don't jump** as a price slides or counts: each digit in a cell of its own width.
+- **"Bazaar Boss" as a painted sign** on the first screen and on the shared deal card.
+
+OUT OF SCOPE: a new typeface. One made for it (Baloo 2, free, SIL OFL) is a download, so it waits for the owner's yes.
+
+EDGE CASES: DV-1, DV-2, CL-1, CL-3.
+
+TESTS: CODE: every word still fits (the fit tests of Phases 26 to 30d), figures keep their place, contrast pairs pass. USER: every screen at M, and at XL on 316 dp.
+
+READS: DESIGN §2.2, §2.3, §10; TRD TD-36; `core.text.Fonts`, `core.ui.DfLabel`.
+
+DONE WHEN (*proposed*):
+1. CODE — `./gradlew check` passes, with every fit test → the output.
+2. CODE — a price of any digits keeps its figures in place as it slides → the test.
+3. USER — before and after, side by side, at M and at XL on 316 dp → screenshots, with the zoom test, and DESIGN §10's 16 answers.
+4. PRODUCT — the owner's words.
+
+ASK FIRST IF: a new font is wanted.
+
+DEPENDS ON: Phase 30e.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30f's commit `15be766`.
+- **Built:** everything in BUILD. New: `core.ui.Signboard` (DESIGN component 18), `core.ui.style.Shade`, the styles `amount` and `sign`, and a smaller `price` for short screens. Rozha One has a second set of figures, each in a cell of one width, baked with the rest (TRD TD-41). Two new colours, `sign-shade` and `sign-board`, both in `palette.py` with their pairs. No new typeface, saved field, permission, library or download.
+- **What's painted:** prices, amounts, titles, the mood word and the shop's sign. What a character says isn't: it's the one thing in that face that's read as a sentence.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,380 tests, 0 failed, 0 skipped (`logic` 611, `core` 485, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` passes every pair |
+| 2. Figures keep their place | **PASS** | `DfLabelTest`: every figure is one width and stands where the last one did, from either end; `FontBakerTest`: each is centred in its cell |
+| 3. Before and after | **PASS** | `p30g-before-after-m`, `p30g-before-after-xl` (the largest text on a 316 dp screen), and 35 captures more, `p30g-*`: every changed screen at M and XL, a 360 dp phone and one at 280 dpi. 4× zooms in `p30g-zoom` |
+| 4. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 2, 6 and 7 are new wording for this phase. 9: at XL on 316 dp the deal card's two buttons are 8 dp apart and over 48 dp each (`ActionRowTest`). 12: seven-figure cash fits beside the stall's two buttons (`PurseTest`). 16: the smallest (13 dp at 280 dpi) and the largest (the sign) are crisp.
+- **Found on the way, and fixed here:**
+  - **On a short screen the wider price left Deepu's words no room** (`GenieCornerFitsTest`), so there it's 36 dp, not 42.
+  - **The sign was wider than a 360 dp phone's column.** It now shrinks to what it's given (`SignboardTest`).
+  - **At XL on 316 dp "Share deal" and "Continue" fell onto two lines.** They had fitted by under 1 dp, and a font baked at another size took it. A row a few dp too wide now keeps its line, each button with 12 dp beside its words, not 16 (DESIGN §2.7; `ActionRowTest`).
+- **The sign isn't on the first screen of a phone too short for it:** the three voices and Deepu's words come first there.
+- **Tested on the Android 16 emulator only.**
+
+---
+
+## Phase 30h — Game feel, 4 of 4: the colour
+
+STATUS: IN PROGRESS
+
+GOAL: The bazaar has light in it: the screens go from morning gold to lamps at dusk as the day goes on, and every word is as readable as before (F23; the owner's "color grading").
+
+BUILD:
+- **DESIGN §1, §2.3 and §2.4 first:** the rule against gradients changes from "none" to "only the light behind the scene", with the owner's words beside it.
+- **A backdrop** behind every screen: a soft grade by the time of the market day, a pool of light behind the customer and the goods, and darker edges. It's drawn once per screen size and never moves.
+- **What stands on it:** the customer's words on a paper speech bubble, and buttons with a lower lip, inside the sizes they have now.
+- Every colour from `docs/design/palette.py`, and every text pair checked against the lightest place it can stand on.
+
+OUT OF SCOPE: a light theme; photographs or textures from elsewhere; colour that carries meaning.
+
+EDGE CASES: DV-1, DV-2, DV-5, LC-5.
+
+TESTS: CODE: the palette's pairs, the backdrop's texture redrawn after a lost context, one backdrop a screen. USER: every screen at each time of day.
+
+READS: DESIGN §1, §2.3, §2.4, §6, §10; `docs/design/palette.py`; EDGE-CASES LC-5.
+
+DONE WHEN (*proposed*):
+1. CODE — `./gradlew check` and `python -I docs/design/palette.py` pass → the output.
+2. CODE — every text pair holds at the backdrop's lightest point, at every time of day → the script's table.
+3. USER — before and after, side by side, at each time of day, at M and at XL on 316 dp → screenshots, with DESIGN §10's 16 answers.
+4. USER — no slower on the owner's phone than Phase 30e → the measurement.
+5. PRODUCT — the owner's words.
+
+ASK FIRST IF: readable text would have to give way to a look.
+
+DEPENDS ON: Phase 30g.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30g's commit `b28ae5b`. The docs first: DESIGN §0, §1, §2.3, §2.4, §2.7 and §4, PRD F23 (AC10), and the palette's eleven new roles with 40 new pairs.
+- **The plan:**
+  1. The time of day, from the day's customers (`logic.game.TimeOfDay`): no clock, and nothing saved.
+  2. The light: a small picture drawn off the frame (`core.art.LightArt`), put behind every screen by one actor (`core.ui.Backdrop`) with a grain so no step shows.
+  3. What stands on it: the customer's words on paper, and the lip under a button and a tile. No size changes.
+  4. The tests, then every screen at each time of day, before and after.
+- **Built:** everything in BUILD. New: `logic.game.TimeOfDay`, `core.art.LightArt`, `core.ui.Backdrop`, `core.ui.TapTile`, `core.ui.style.Lip`; eleven colours. No new saved field, permission, library, download or word.
+- **The hour comes from the customers:** the first quarter of the day's customers is morning, then day, afternoon and dusk; the auction is morning, and the day's accounts are dusk. It never goes back within a day (`TimeOfDayTest`: 96 whole days by every habit, tap by tap, each also closed and opened again).
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check`, `palette.py` | **PASS** | `BUILD SUCCESSFUL`: 1,405 tests, 0 failed, 0 skipped (`logic` 613, `core` 508, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` exits 0 |
+| 2. Every text pair at the light's lightest point | **PASS** | `palette.py`'s table, each text role on each hour's `-light`: `text` 10.7:1 or more, `text-muted` 6.4, `profit` 6.8, `loss` 4.51, all over 4.5. `LightArtTest`: no point of any hour's picture is lighter than its `-light` |
+| 3. Before and after, at each time of day | **PASS** | `p30h-before-after-m` and `p30h-before-after-xl` (the largest text on a 316 dp screen): the stall and the haggle as they were, then in the four lights. 38 files more, `p30h-*`: every other screen at M and XL, the owner's phone's size (393 dp), 360 dp at two heights, and a cheap phone's 280 dpi |
+| 4. As fast as Phase 30e on the owner's phone | **OPEN** | — |
+| 5. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 11 is this phase's own wording. 9: a button's lip is inside its 48 or 52 dp, so no target moved or shrank (`GameButtonTest`). 12: seen at XL on 316 dp at each hour. 16: the words on paper and on each light are crisp.
+- **Seen on the emulator as well:**
+  - **The day closing** (`p30h-day-closes`, a recording's frames): the red afternoon turns to lamplight while the accounts arrive.
+  - **A button held down** (`p30h-pressed`): its face goes down onto its lip; with "Remove animations" it stays up in the pressed colour.
+  - **A lost GL context** (LC-5, `p30h-lc5`) and **Android's font size changed mid-game:** the light is there again at once.
+  - **No bands:** between two rows of 4 pixels the wall changes by 0.15 of one step of 255 at the most.
+- **Changed on the way: the customer's words now come right under their face,** before the goods (DESIGN §2.7). The paper's tail points at who speaks, and the goods lay between, so at M it pointed at the Inspect button. The goods had come first because of the goal bar, which has been on the stall since Phase 14. They still do while a hint about them is up: the market price, selling, or Inspect (`ShortScreenTest`).
+- **Found on the way:** the paper was cut off at the words' own edge, because what scrolls was clipped there. It's now clipped at the screen's sides (`ScreenFrameTest`).
+- **Tested on the Android 16 emulator only,** until check 4.
+
+---
+
+## Phase 30i — Game feel, one more: Accept says what it does
+
+STATUS: IN PROGRESS
+
+GOAL: No tap in a haggle can lose money without saying so first (F23 AC11; the owner's "psychologically attractive to play").
+
+BUILD:
+- **Under "Accept ₹945", what taking that price gains or loses:** "₹245 too much" or "₹30 saved" while buying, "+₹125 profit" or "−₹145 loss" while selling, in the colours the slider and the result use.
+- The words fit in the button as it is at ordinary text sizes, and no row of buttons breaks because of them.
+
+OUT OF SCOPE: any price, rule or customer; stopping the player from taking a bad price.
+
+EDGE CASES: DV-1, DV-2.
+
+TESTS: CODE: what Accept says against what the result says, over whole games; the button with two lines at each text size. USER: buying and selling, at a gain and at a loss, at M and at XL on a small phone.
+
+READS: PRD F23; DESIGN §2.3, §2.7 (1), §10.
+
+DONE WHEN (*proposed*):
+1. CODE — `./gradlew check` and `python -I docs/design/palette.py` pass → the output.
+2. CODE — over whole simulated days, what Accept says before the tap is what the result says after it → the test.
+3. USER — buying and selling, at a gain, at a loss and of a found-out fake, at M and at XL on 316 dp; the three buttons on one line wherever they were before → screenshots, with DESIGN §10's 16 answers.
+4. PRODUCT — the owner's words.
+
+ASK FIRST IF: the words don't fit without a smaller type size.
+
+DEPENDS ON: Phase 30h.
+
+PLAN MODE: No.
+
+PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30h's commit `63524e9`.
+- **Why it was added:** the first real game we could look at (21 minutes, 11 customers, the build before Phase 30b) had bought for ₹900 something worth ₹450, sold at a loss once, never at a profit, and made no deal after day 3. Phase 30b had fixed the price the game suggests. A simulation of beginners then showed one way left to lose without being told, Accept:
+
+| A beginner, 400 games or more of 8 days, from ₹3,000 | Cash and stock after them, median | Their first sale at a profit |
+|---|---|---|
+| Only ever taps Offer, before Phase 30b | ₹1,120 | The 5th customer |
+| Only ever taps Offer, now | ₹4,680 | The 3rd |
+| Takes whatever price they're answered with | ₹1,160 | The 13th |
+| The same, but follows these words | ₹4,085 | The 6th |
+
+  The beginners were throwaway code, not in the repository; the figures are for comparing ways to play, not for predicting a person.
+- **Built:** everything in BUILD. `GameButton.note`, the words in `HagglePanel.acceptWords`, four new lines in English. `loss` is a little lighter, so it reads on a button (DESIGN §2.3). No rule, price, saved field, permission or library changed.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check`, `palette.py` | **PASS** | `BUILD SUCCESSFUL`: 1,411 tests, 0 failed, 0 skipped (`logic` 614, `core` 513, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` exits 0, with two new pairs |
+| 2. What it says is what it does | **PASS** | `F23Ac11AcceptSaysWhatItDoesTest`: 840 days by every habit, each deal's result against what was said before the tap. `AcceptWordsTest`: every kind of words, against the market price and what was paid. `GameFeelTest`: on the real screens, a dear seller, a cheap one and a sale |
+| 3. The screens | **PASS** | `p30i-*`: buying above and below the market, selling at a loss, the con artist, held down, 360 dp wide, 393 dp at large text, and XL on 316 dp; then the three result cards, each with the same amount; and a first haggle played from a fresh start (`p30i-a-haggle-1` to `-4`): "₹280 too much", "₹160", "₹95", and the card's "₹95 above market". `GameButtonTest`: no wider with the second line than without, at any text size |
+| 4. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 5: every amount carries its word. 9: the button is 48 dp high at M as before, and 60 at XL. 12: seen at XL on 316 dp. 16: both lines are crisp at 4×.
+- **Found on the way:** a found-out fake can only ever be "too much" here, since no seller goes down to its scrap value (HE-2), so a fifth line was written and taken out again.
 
 ---
 
@@ -4333,7 +4747,9 @@ PROGRESS:
 - **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
-  - **Phase 30b,** NOT STARTED: a first offer that isn't a loss (K54), the owner's improvements, and release 0.1.2. It's next, and needs the owner's yes, because the PRD changes.
+  - **Phases 30e to 30i,** IN PROGRESS, the owner's second improvement, "make sure sfx, vfx, and animations make the game; more attractive and engaging": the effects (30e), the sounds (30f), the lettering (30g), the colour (30h) and what Accept gains or loses (30i) are all built, one at a time. The build with all of them (`c33c219`) is on the owner's phone as "Bazaar Boss (dev)", its saved game kept byte for byte. Nobody has opened it there yet: the phone was locked. Left: the speed on that phone, and the owner's ears, eyes and words.
+  - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
+  - **Phase 30b,** IN PROGRESS: a first offer that isn't a loss (K54), what you paid while you sell, and Deepu on the shared card are built, with the owner's yes. Left: the owner's words, and release 0.1.2.
   - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.
   - **Phase 30a,** IN PROGRESS: only the owner's Play Console steps are left (`docs/store/release-checklist.md`, Part 2), with 30b's build.
   - **Phase 2,** IN PROGRESS: only the closed testers' Android versions and Google accounts are left.
@@ -4344,7 +4760,7 @@ PROGRESS:
 
 - **Could someone who has never seen this build, run, test and change it from README.md and docs/ alone? YES, on Windows.** The README was followed word for word in a clean copy. On macOS and Linux it's not verified.
 - **Ready for the quality check? NO.** What stands in the way, in order:
-  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet.
+  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet. *Since Phase 30d the genie warns about such a price, and since Phase 30b the game no longer suggests it. Release 0.1.2 is left.*
   2. Phase 30c: the unused methods and `gradlew`.
   3. Then this check runs again, this time with the owner's phone connected.
 
@@ -4703,7 +5119,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K43 | ~~At XL text on a 316 dp phone, a long word in a first-time hint breaks in half~~ **Resolved in Phase 27 (2026-12-31):** the hint says "mosamaana" now, and `VoicedWordsFitTest` measures every voiced word against the narrowest place its kind of line shows in; the old word fails it. Was: At XL text on a 316 dp phone, a long word in a first-time hint breaks in half: "avamaanamaan", "a" in the Tanglish patience hint, whose text shares its row with "Got it" | Low | Phase 26's proof (2026-12-30) | It shows once, and can still be read | Phase 27 writes the hints: measure them there as `SpeechFitsTest` does the haggle's lines |
 | K44 | On Android 7.0, in split screen, the "Make the window bigger to play" card can stay faint until the game's half is tapped: Android pauses the half without focus, which stops the card partway through its fade in | Low | Phase 28 (2026-12-31; `shots/p28-49-split.png`, `p28-50-focus.png`). Probably Android 8 and 9 too: from Android 10 both halves stay awake | It can still be read, the game is safely paused, and one tap clears it | **Kept, with the owner's yes (2026-12-31).** A phase that changes the small window: show the card with no fade |
 | K45 | On Android 7.0, the privacy and terms pages don't open in a browser that uses the phone's own certificate list: GitHub's certificate comes from Let's Encrypt, whose root Android trusts only from 7.1.1 | Low | Phase 28 (2026-12-31): the image's browser stayed blank, and its log says "Trust anchor for certification path not found" ([Let's Encrypt](https://letsencrypt.org/docs/certificate-compatibility)) | Only Android 7.0 and 7.1, before 7.1.1. Firefox brings its own list; an updated Chrome probably does too, but that isn't checked. Nothing in the game can fix it | **Kept, with the owner's yes (2026-12-31).** If a tester has Android 7.0: open the page in their Chrome. If it fails there, host the pages somewhere else |
-| K46 | The 37 minutes rest on guesses for how long a person takes over each step (`sim.PlayTime`): nobody's play has been timed. If people take a third longer, the shop comes after about 50 minutes, outside F7's 30–45 | Medium | Phase 29 (2026-12-31), split from K31 | Only a person can answer it; the game already counts the minutes, near a tap only (MS-4) | Before the closed test: the owner plays a new game to the shop on the phone, then Settings → Share my stats → the play time to the shop. Far from 27–49 minutes, the middle half of the simulated games: change `PlayTime`, and predict again. Otherwise Check 3 |
+| K46 | The 37 minutes rest on guesses for how long a person takes over each step (`sim.PlayTime`): nobody has been timed all the way to the shop. If people take a third longer, the shop comes after about 50 minutes, outside F7's 30–45. *The first real game so far (2027-01-02, an older build, a new player's first 8 days): 11 customers in 21 minutes of play, or 1.9 minutes a customer with everything between them. The prediction has 0.45. One short game with every first-time hint in it, so it changes nothing yet, but it points the slow way.* | Medium | Phase 29 (2026-12-31), split from K31 | Only a person can answer it; the game already counts the minutes, near a tap only (MS-4) | Before the closed test: the owner plays a new game to the shop on the phone, then Settings → Share my stats → the play time to the shop. Far from 27–49 minutes, the middle half of the simulated games: change `PlayTime`, and predict again. Otherwise Check 3 |
 | K47 | ~~Some Hinglish lines are bookish, as the Tanglish was: "keemat", "imaandaar sauda", "rasoi", "daraaz", "dheeraj ka phal". Spoken Hinglish keeps more English words~~ **Resolved (2027-01-01):** rewritten to PRD F13's rule | Medium | The Tanglish rewrite (2027-01-01) | The owner spoke of the Tanglish only; the Hinglish hasn't gone to its reader yet | Before the Hindi speaker reads it: rewrite it to PRD F13's rule, if the owner says yes |
 | K48 | No phone with a slow chip has run the game. 2 GB of memory is enough (`LowEnd_A9`), but that emulator borrows the PC's processor, so how smooth the haggle, the auction and the Reveal are on a cheap phone is unknown | Medium | Phase 29a (2027-01-01), which the owner closed without a borrowed phone | The game draws only when something moves, and the owner's phone has room to spare: p95 17 ms against 33 | The closed test (Phase 31): the day-0 message asks for it. If a player says it's slow, measure on that model before changing anything |
 | K49 | ~~With the stall scrolled down (XL text on a small phone), taking an item off display pulled the page up 250 dp, so a second tap in the same place opened a haggle~~ **Resolved in Phase 30a (2027-01-01):** the stall keeps its place when it's redrawn, as the kanakku and the godown already did (`ScreenFrame.keepScroll`); `ShortScreenTest` holds it | Low | Phase 30a's screens at XL (2027-01-01), on the release build. There since Phase 14 | Fixed | – |
@@ -4711,7 +5127,9 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K51 | An edited save with a correct checksum can crash the game (SECURITY S-4) | Low | The security audit (2027-01-01) | Only the player, or someone holding their unlocked phone, can place one, and a good backup opens after at most three failed launches. Accepted by the owner (2027-01-01) | A save that the game itself wrote does this |
 | K52 | On older Androids, an app allowed to draw over others can hide the game while taps reach it (SECURITY S-5) | Low | The security audit (2027-01-01), on Android 7.0; Android 16 drops those taps | Refusing such taps would break the game for players who use a screen dimmer, and there's nothing of value to tap. Accepted by the owner (2027-01-01) | Purchases: a tap could then cost money |
 | K53 | Libraries used only to build the game have published vulnerabilities, 12 of the 143 looked up, and Gradle doesn't check downloads against pinned checksums (SECURITY S-6) | Low | The security audit (2027-01-01) | None ships in the app. Accepted by the owner (2027-01-01) | The next update of the Android build tools |
-| K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: Phase 30b fixes it before the upload, with the owner's yes | Phase 30b |
+| K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: fixed in Phase 30b, with the owner's yes. One exception stays, for what a collector loves (its PROGRESS) | Resolved (Phase 30b) |
+| K55 | With the largest text on a small phone, Deepu has little room. At XL on a screen 360 dp wide or less, he shows in a haggle with no words, so his warning about a losing price is only his worried look until he's tapped; at L on a short screen about a third of his lines are left out, and beside a price of four digits the warning too; and at XL on 316 dp the stall doesn't show him at all | Low | Phase 30d's screens at XL (2027-01-02), and `GenieCornerFitsTest` | It needs large text and a small screen together. The market price is still on the screen in words, and the hints all show | If a tester with such a phone loses money without knowing why; Phase 30b may fix the cause (K54) |
+| K56 | Accept said nothing of what it cost. A beginner who takes whatever price they're answered with ends eight simulated days with ₹1,160 of the ₹3,000 they began with, and nothing at the button said a price was over the market price, or under what they paid | Medium | Phase 30h (2027-01-02), from the first real game and a simulation of beginners | We don't: fixed in Phase 30i, which says it under the price | Resolved (Phase 30i) |
 
 ---
 

@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.rameshkumark24.bazaarboss.core.art.Canvas;
 import io.github.rameshkumark24.bazaarboss.core.art.CanvasTextureData;
+import io.github.rameshkumark24.bazaarboss.core.art.MarigoldArt;
 import io.github.rameshkumark24.bazaarboss.core.art.Shape;
 import io.github.rameshkumark24.bazaarboss.core.art.Shapes;
 import io.github.rameshkumark24.bazaarboss.core.art.TagArt;
@@ -32,6 +33,14 @@ public final class Drawables implements Disposable {
     /** The slider's thumb, and its size while dragged (DESIGN §2.7, component 3). */
     public static final float THUMB = 24;
     public static final float THUMB_DRAGGING = 28;
+    /** A marigold beside a deal's words, its outline's line, and a falling petal (DESIGN §2.7, components 16 and 17). */
+    public static final float FLOWER = 32;
+    static final float FLOWER_OUTLINE = 1.5f;
+    public static final float PETAL = 10;
+    /** The tail of the paper a customer's words are on, and how far in from its left its tip is (component 6). */
+    public static final float TAIL_WIDTH = 16;
+    public static final float TAIL_HEIGHT = 8;
+    public static final float TAIL_TIP = 5;
     /** The shadows' texture density: blurred 12 dp, they hold no detail finer than two dp. */
     public static final float SHADOW_PIXELS_PER_DP = 0.5f;
 
@@ -52,6 +61,11 @@ public final class Drawables implements Disposable {
     private final TextureRegion thumbDragging;
     private final TextureRegion markFilled;
     private final TextureRegion markEmpty;
+    /** Made when the first deal needs them: a launch waits for nothing it doesn't show. */
+    private TextureRegion flower;
+    private TextureRegion flowerOutline;
+    private TextureRegion petal;
+    private TextureRegion tail;
 
     /** @param density screen pixels per dp */
     public Drawables(float density) {
@@ -123,6 +137,38 @@ public final class Drawables implements Disposable {
 
     public Drawable mark(boolean filled, Color color) {
         return tint(filled ? "markFilled" : "markEmpty", filled ? markFilled : markEmpty, color);
+    }
+
+    /** A marigold in its own colours, or, not earned, its outline in white to be tinted (F23; Phase 30e). */
+    public TextureRegion flower(boolean earned) {
+        int pixels = Math.round(FLOWER * density);
+        if (earned && flower == null) {
+            flower = region(() -> MarigoldArt.flower(pixels));
+        } else if (!earned && flowerOutline == null) {
+            flowerOutline = region(() -> MarigoldArt.outline(pixels, FLOWER_OUTLINE * density));
+        }
+        return earned ? flower : flowerOutline;
+    }
+
+    /** One petal, in white to be tinted. */
+    public TextureRegion petal() {
+        if (petal == null) {
+            int pixels = Math.round(PETAL * density);
+            petal = region(() -> MarigoldArt.petal(pixels));
+        }
+        return petal;
+    }
+
+    /** A speech paper's tail, its tip up (DESIGN §2.7, component 6; Phase 30h). */
+    public Drawable tail(Color color) {
+        if (tail == null) {
+            int width = Math.round(TAIL_WIDTH * density);
+            int height = Math.round(TAIL_HEIGHT * density);
+            float tip = TAIL_TIP * density;
+            tail = region(() -> new Canvas(width, height)
+                    .fillWhite(Shapes.polygon(0, height, tip, 0, width, height), 1));
+        }
+        return tint("tail", tail, color);
     }
 
     /** Screen pixels per dp, which every texture here was drawn for. */

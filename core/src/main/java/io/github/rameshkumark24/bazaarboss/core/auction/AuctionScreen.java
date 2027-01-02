@@ -226,6 +226,7 @@ public final class AuctionScreen extends ScreenFrame implements AuctionDisplay, 
     private void applyControls() {
         AuctionView view = step == null ? null : step.auction();
         boolean open = view != null && card == null;
+        content.showGenie(open);
         pause.setDisabled(!open);
         leave.setDisabled(!open);
         for (int i = 0; i < bids.size(); i++) {

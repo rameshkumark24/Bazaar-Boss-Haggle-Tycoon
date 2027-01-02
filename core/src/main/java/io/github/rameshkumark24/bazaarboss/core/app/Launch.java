@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
+import io.github.rameshkumark24.bazaarboss.logic.game.TimeOfDay;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Check;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Clock;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Dates;
@@ -130,6 +131,11 @@ final class Launch {
 
     private Game newGame(SaveSink sink) {
         return Game.newGame(pack, clock, sink, new SecureRandom().nextLong(), platform.versions().versionCode);
+    }
+
+    /** The market day's hour, for the light behind every screen (F23): morning while there's no game. */
+    TimeOfDay timeOfDay() {
+        return game == null ? TimeOfDay.MORNING : game.timeOfDay();
     }
 
     /** The game is back on screen, perhaps days later: the phone's date again (LC-7; Phase 20a). */

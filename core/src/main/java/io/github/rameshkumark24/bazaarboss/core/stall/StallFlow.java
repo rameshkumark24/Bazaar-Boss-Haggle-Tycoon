@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.AuctionStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Outcome;
+import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 
 /**
  * The stall screen's side of the game (PRD F6; Phase 14), as {@code HaggleFlow} is the haggle's: each command goes
@@ -220,19 +221,38 @@ public final class StallFlow extends ScreenFlow<StallDisplay> {
             step = game.stall().current();
         }
         boolean ended = step.evening() && !shown.evening();
+        Cue heard = ended ? Cue.DAY_END : heard(shown, step);
         shown = step;
         cards.choose();
         if (display != null) {
             display.render(step);
             display.showCard(cards.up());
         }
+        if (heard != null) {
+            cue(heard);
+        }
         if (ended) {
-            cue(Cue.DAY_END);
             dayEnded.run();
         }
         if (step.haggling()) {
             toHaggle.run();
         }
+    }
+
+    /** What's new at the stall that a sound marks: it opened for the day, or a sale filled more of the goal's bar. */
+    private static Cue heard(StallStep before, StallStep now) {
+        if (before.morning() && !now.morning() && !now.evening()) {
+            return Cue.DAY_START;
+        }
+        GoalView was = before.goal();
+        GoalView is = now.goal();
+        boolean fills = is.kind() == was.kind() && is.target() == was.target() && is.progress() > was.progress();
+        return fills ? Cue.GOAL : null;
+    }
+
+    /** The player asked the genie for his tips (F22). */
+    public void genieAsked() {
+        cue(Cue.GENIE);
     }
 
     /** The card up has changed, and nothing else: {@link StallCardFlow}. */

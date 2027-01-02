@@ -175,8 +175,22 @@ class SharingTest {
         assertFalse(old.exists());
     }
 
+    /** F12, F22 AC6: Deepu cheers on the card while he's on, and isn't drawn at all while he's off. */
+    @Test
+    void deepuIsOnTheCard_onlyWhileHesOn() {
+        List<Boolean> genies = new ArrayList<>();
+        sharing = PlainSharing.on(phone, () -> nowMs, genies);
+        assertTrue(sharing.deal(sold("brass_lamp", 200, 1_800), true, () -> told.add("done"), () -> { }));
+        phone.frame();
+        nowMs += Sharing.SHEET_OPENS_MS;
+        assertTrue(sharing.deal(sold("brass_lamp", 200, 1_800), false, () -> told.add("done"), () -> { }));
+        phone.frame();
+        assertEquals(Arrays.asList(true, false), genies);
+        assertEquals(Arrays.asList("done", "done"), told);
+    }
+
     private boolean share(DealResult deal) {
-        return sharing.deal(deal, () -> told.add("done"), () -> told.add("failed"));
+        return sharing.deal(deal, true, () -> told.add("done"), () -> told.add("failed"));
     }
 
     private static DealResult sold(String itemId, long cost, long price) {

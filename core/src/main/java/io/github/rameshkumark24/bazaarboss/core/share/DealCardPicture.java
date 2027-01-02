@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.share;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -21,6 +20,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
+import io.github.rameshkumark24.bazaarboss.core.ui.Signboard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -32,9 +32,9 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.IndianNumberFormat;
 
 /**
  * The deal card (PRD F12; DESIGN §2.7): 1080 pixels square, the same from every phone. It holds F12's list and nothing
- * more: the item, what it was bought and sold for, the coin, the game's name and "Game money. No real money.", with no
- * IDs, no links and no banknotes, and never the look of a receipt (AB-1). The stall's awning and paper tag make it this
- * game's. Built from the screens' own components, drawn once off screen, on the render thread.
+ * more: the item, what it was bought and sold for, the coin, the game's name, "Game money. No real money." and Deepu
+ * cheering (Phase 30b), with no IDs, no links and no banknotes, and never the look of a receipt (AB-1). The stall's
+ * awning and paper tag make it this game's. Built from the screens' own components, drawn once off screen, on the render thread.
  */
 final class DealCardPicture implements Sharing.Painter {
 
@@ -44,6 +44,10 @@ final class DealCardPicture implements Sharing.Painter {
     private static final float SIDE = SIDE_PIXELS / DENSITY;
     /** The item's drawing, dp. */
     private static final float ITEM = 96;
+    /** Deepu's, in the corner the words at the foot leave free, and how far he is from its edges, dp. */
+    private static final float GENIE = 104;
+    /** The shop's sign at the foot, beside Deepu, dp. */
+    private static final float SIGN = 208;
     private static final float ARROW = Type.ICON.sizeDp;
 
     private final Fonts fonts;
@@ -58,15 +62,25 @@ final class DealCardPicture implements Sharing.Painter {
     }
 
     @Override
-    public Pixmap paint(DealResult deal, Pixmap item) {
+    public int geniePixels() {
+        return Math.round(GENIE * DENSITY);
+    }
+
+    @Override
+    public Pixmap paint(DealResult deal, Pixmap item, Pixmap genie) {
         // The text size M whatever the player's own: it's the same picture for everyone.
         Styles styles = new Styles(fonts, DENSITY, TextSize.M, new Motion(() -> 0));
-        Texture drawing = new Texture(item);
-        drawing.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        Texture drawing = texture(item);
+        Texture cheer = genie == null ? null : texture(genie);
         SpriteBatch batch = new SpriteBatch(100);
         FrameBuffer canvas = new FrameBuffer(Pixmap.Format.RGBA8888, SIDE_PIXELS, SIDE_PIXELS, false);
         try {
-            Table card = layout(styles, deal, new Image(new TextureRegionDrawable(new TextureRegion(drawing))));
+            Table card = layout(styles, deal, image(drawing));
+            if (cheer != null) {
+                Image cheering = image(cheer);
+                cheering.setBounds(SIDE - Space.S12 - GENIE, Space.S12, GENIE, GENIE);
+                card.addActor(cheering);
+            }
             batch.getProjectionMatrix().setToOrtho2D(0, 0, SIDE, SIDE);
             canvas.begin();
             ScreenUtils.clear(Palette.SURFACE);
@@ -83,8 +97,21 @@ final class DealCardPicture implements Sharing.Painter {
             canvas.dispose();
             batch.dispose();
             drawing.dispose();
+            if (cheer != null) {
+                cheer.dispose();
+            }
             styles.dispose();
         }
+    }
+
+    private static Texture texture(Pixmap drawn) {
+        Texture texture = new Texture(drawn);
+        texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+        return texture;
+    }
+
+    private static Image image(Texture texture) {
+        return new Image(new TextureRegionDrawable(new TextureRegion(texture)));
     }
 
     /** The awning; the item and its name; bought, an arrow, sold; then what the money is, and whose card it is. */
@@ -103,8 +130,7 @@ final class DealCardPicture implements Sharing.Painter {
         money.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.GAP);
         money.add(new DfLabel(styles, Strings.text(UiLine.GAME_MONEY), Type.LABEL, Palette.TEXT));
         card.add(money).left().expandY().bottom().padLeft(Space.S24).row();
-        card.add(new DfLabel(styles, Strings.text(UiLine.GAME_NAME), Type.TITLE, Palette.TEXT)).left()
-                .pad(Space.INSIDE, Space.S24, Space.S24, Space.S24);
+        card.add(new Signboard(styles)).width(SIGN).left().pad(Space.INSIDE, Space.S24, Space.S24, Space.S24);
         card.setBounds(0, 0, SIDE, SIDE);
         // A wrapped name knows its height only once it has its width: the second time settles it.
         card.validate();

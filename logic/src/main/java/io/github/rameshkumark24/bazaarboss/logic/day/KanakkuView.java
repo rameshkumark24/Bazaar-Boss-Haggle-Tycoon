@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.ItemDef;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Marigolds;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -80,6 +81,29 @@ public final class KanakkuView {
         return deals;
     }
 
+    /** What today's sales put in the goal's bar, ₹: each one's profit, and nothing for one without (F7). */
+    public long towardGoal() {
+        long all = 0;
+        for (Deal deal : deals) {
+            all += deal.bought() ? 0 : Math.max(0, deal.profit());
+        }
+        return all;
+    }
+
+    /** The most marigolds the day's deals could have earned: {@link Marigolds#MOST} each. */
+    public int marigoldsMost() {
+        return deals.size() * Marigolds.MOST;
+    }
+
+    /** The day's marigolds, over every deal (PRD F23; Phase 30e). */
+    public int marigolds() {
+        int all = 0;
+        for (Deal deal : deals) {
+            all += deal.marigolds();
+        }
+        return all;
+    }
+
     /** The day's best deal, or null: no sale made a profit. */
     public Deal best() {
         return best;
@@ -146,9 +170,10 @@ public final class KanakkuView {
         private final long cost;
         private final Long profit;
         private final boolean foundOut;
+        private final int marigolds;
 
         private Deal(long seq, String itemLineId, String artKit, boolean bought, long price, long cost, Long profit,
-                boolean foundOut) {
+                boolean foundOut, int marigolds) {
             this.seq = seq;
             this.itemLineId = itemLineId;
             this.artKit = artKit;
@@ -157,12 +182,15 @@ public final class KanakkuView {
             this.cost = cost;
             this.profit = profit;
             this.foundOut = foundOut;
+            this.marigolds = marigolds;
         }
 
         static Deal of(DealRecord deal, ContentPack pack) {
             ItemDef item = pack.item(deal.itemDefId());
-            return new Deal(deal.seq(), item.nameLineId(), item.artKit(), deal.direction() == Direction.SELLS,
-                    deal.price(), deal.costBasis(), deal.profit(), deal.unknownFake());
+            boolean bought = deal.direction() == Direction.SELLS;
+            return new Deal(deal.seq(), item.nameLineId(), item.artKit(), bought, deal.price(), deal.costBasis(),
+                    deal.profit(), deal.unknownFake(),
+                    Marigolds.of(bought, deal.price(), deal.marketPrice(), deal.walkAway(), deal.costBasis()));
         }
 
         /** The item's name, as a line ID. */
@@ -192,6 +220,11 @@ public final class KanakkuView {
         /** A sale's profit, ₹, below 0 at a loss; null when the player bought. */
         public Long profit() {
             return profit;
+        }
+
+        /** How well it was bargained, in marigolds (PRD F23). */
+        public int marigolds() {
+            return marigolds;
         }
 
         /** Whether its buyer found out it was a fake (Q5). */

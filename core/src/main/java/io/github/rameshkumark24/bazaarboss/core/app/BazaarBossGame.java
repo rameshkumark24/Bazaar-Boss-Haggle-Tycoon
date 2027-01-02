@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.WidgetGroup;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.audio.Cues;
 import io.github.rameshkumark24.bazaarboss.core.audio.GameSounds;
@@ -22,6 +23,8 @@ import io.github.rameshkumark24.bazaarboss.core.share.Sharing;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.Backdrop;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.ArtWorker;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -43,6 +46,8 @@ public class BazaarBossGame extends ApplicationAdapter {
     private Fonts fonts;
     private Styles styles;
     private Stage stage;
+    /** The light behind every screen (F23): one for the game, so a rebuild keeps it. */
+    private Backdrop backdrop;
     private PlayerSettings settings;
     private GameSounds sounds;
     private Sharing sharing;
@@ -73,6 +78,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         Gdx.graphics.setContinuousRendering(false);
         fonts = new Fonts(Gdx.files.internal("fonts"));
         stage = new Stage(new ScreenViewport());
+        backdrop = new Backdrop(new Motion(platform::animatorScale), ArtWorker.get(), platform::post);
         Gdx.input.setInputProcessor(new InputMultiplexer(new Taps(), new BackKeys(), stage));
         store = new PreferencesSettings(Gdx.app.getPreferences(PreferencesSettings.NAME));
         writer = SaveWriter.shared(platform.filesDir(), platform.replace(), platform::post);
@@ -80,6 +86,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         sounds = new GameSounds();
         sharing = new Sharing(platform, fonts);
         open();
+        sounds.load(ArtWorker.whenIdle(), platform::post);
         platform.onConfigChange(this::rebuild);
         platform.onFocusChange(hasFocus -> {
             if (!hasFocus) {
@@ -101,7 +108,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         launch = new Launch(platform, writer);
         launch.load();
         screens = new Screens(platform, launch, settings, sharing,
-                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms)), startOver,
+                new Cues(settings, sounds, ms -> Gdx.input.vibrate(ms), TimeUtils::millis), startOver,
                 devTools == null ? null : () -> devTools.open(new Dev()));
         rebuild();
     }
@@ -115,12 +122,13 @@ public class BazaarBossGame extends ApplicationAdapter {
         }
         WindowSize window = window();
         styles = new Styles(fonts, window.density, settings.textSize(platform.fontScale()),
-                new Motion(platform::animatorScale));
+                new Motion(platform::animatorScale), settings.now().genieOn() ? platform::post : null);
         ((ScreenViewport) stage.getViewport()).setUnitsPerPixel(1f / styles.density);
         stage.getViewport().update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         app = new WidgetGroup();
         app.setFillParent(true);
         stage.addActor(app);
+        app.addActor(backdrop);
         screens.build(styles, app);
         screens.window(window.tooSmall);
         Gdx.graphics.requestRendering();
@@ -155,6 +163,7 @@ public class BazaarBossGame extends ApplicationAdapter {
         long started = System.nanoTime();
         screens.setInsets(platform.safeInsets(), styles.density);
         ScreenUtils.clear(Palette.SURFACE);
+        backdrop.show(launch.timeOfDay());
         stage.act(RenderOnDemand.actTime(Gdx.graphics.getDeltaTime()));
         stage.draw();
         launch.firstFrameDrawn();
@@ -195,6 +204,7 @@ public class BazaarBossGame extends ApplicationAdapter {
             return;
         }
         stage.dispose();
+        backdrop.dispose();
         styles.dispose();
         fonts.dispose();
         sounds.dispose();

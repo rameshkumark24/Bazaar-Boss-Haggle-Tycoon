@@ -12,16 +12,22 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.BannerColumn;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieCorner;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Arriving;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Beat;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.day.SpecialView;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -49,6 +55,9 @@ final class StallMiddle extends Table {
 
         /** "Periyappa can help": the ways out when broke (F11 AC5; Phase 20). */
         void help();
+
+        /** The genie: its tips (F22; Phase 30d). */
+        void genie();
 
         /** Today's special, while it can be claimed (F6 AC4; Phase 20a). */
         void special();
@@ -82,6 +91,10 @@ final class StallMiddle extends Table {
     private final Cell<Actor> starterLotRow;
     /** The awning, the day and what the player should know, then the counter's display, then who and what has come. */
     private final Table about = new Table();
+    /** The day, the reputation and what goes with them; the genie stands at their right, where the screen isn't short. */
+    private final Table facts = new Table();
+    private final Table head = new Table();
+    private final GenieCorner genie;
     private final Table display = new Table();
     private final Table callers = new Table();
     private boolean tight;
@@ -90,6 +103,9 @@ final class StallMiddle extends Table {
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
     private final Cell<Actor> nothingRow;
     private final Table waiting = new Table();
+    /** The customers who have just come, one after another, and since when (F23; Phase 30e). */
+    private final List<Long> coming = new ArrayList<>();
+    private final Beat arriving = new Beat();
     /**
      * Today's special right under the counter while it can be claimed; one that can't comes after the customers, and
      * so does any on Day 1, whose hint says to tap a customer (Phase 22).
@@ -123,12 +139,14 @@ final class StallMiddle extends Table {
         counter.add(slots).growX();
 
         about.add(new Scenery.Awning(styles)).growX().row();
-        dayRow = about.add((Actor) null).growX();
-        about.row();
-        about.add(reputation).growX().left().padTop(Space.S4).row();
-        foundRow = row(about);
-        specialTomorrowRow = row(about);
-        loanRow = row(about);
+        dayRow = facts.add((Actor) null).growX();
+        facts.row();
+        facts.add(reputation).growX().left().padTop(Space.S4).row();
+        foundRow = row(facts);
+        specialTomorrowRow = row(facts);
+        loanRow = row(facts);
+        genie = styles.genie == null ? null : new GenieCorner(styles, taps::genie);
+        about.add(head).growX().row();
         starterLotRow = about.add((Actor) null).left();
         about.row();
         helpRow = about.add((Actor) null).left();
@@ -161,6 +179,11 @@ final class StallMiddle extends Table {
         clearChildren();
         dayRow.setActor(tight ? new ActionRow(true).button(day).button(godown) : day)
                 .padTop(tight ? Space.S8 : Space.S16);
+        head.clearChildren();
+        head.add(facts).grow().uniformX();
+        if (genie != null && !tight) {
+            head.add(genie).grow().uniformX().padTop(Space.S16);
+        }
         displayRow.setActor(tight ? displayLine : new ActionRow(true).button(displayLine).button(godown));
         add(banners).growX().row();
         add(about).growX().row();
@@ -198,6 +221,13 @@ final class StallMiddle extends Table {
         return starterLot;
     }
 
+    /** One genie at a time: this one waits while a hint or a card has it. */
+    void showGenie(boolean here) {
+        if (genie != null) {
+            genie.setVisible(here);
+        }
+    }
+
     /** The error banner, the notice and the first-time hint, in that order; any may be null. */
     void showBanners(Actor error, Actor notice, Actor hint) {
         banners.clearChildren();
@@ -222,6 +252,9 @@ final class StallMiddle extends Table {
         }
         showRow(starterLotRow, step.starterLot() != null ? starterLot : null, Space.S12);
         showSpecial(step.special(), step.dayNumber() > 1);
+        if (genie != null) {
+            genie.show(GenieWords.stall(step));
+        }
         slots.show(step);
         boolean empty = step.offDisplay().isEmpty();
         for (StallStep.Slot slot : step.slots()) {
@@ -257,8 +290,31 @@ final class StallMiddle extends Table {
         }
     }
 
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        arriving.pass(delta);
+    }
+
+    /** Who of these came since the stall was last seen: each arrives a little after the one before. */
+    private void notice(List<StallStep.Waiting> line) {
+        if (!arriving.running()) {
+            coming.clear();
+        }
+        int before = coming.size();
+        for (StallStep.Waiting customer : line) {
+            if (styles.seen.firstCall(customer.visitId()) && styles.motion.moves()) {
+                coming.add(customer.visitId());
+            }
+        }
+        if (coming.size() > before) {
+            arriving.start(Arriving.length(coming.size(), Motion.CALLERS_APART));
+        }
+    }
+
     private void showWaiting(List<StallStep.Waiting> line) {
         waiting.clearChildren();
+        notice(line);
         if (line.isEmpty()) {
             return;
         }
@@ -269,8 +325,9 @@ final class StallMiddle extends Table {
             // The item's drawing leads the row (DESIGN §2.7, 11); none when what they wanted has gone (HE-7).
             ItemPicture picture = customer.artKit() == null ? null
                     : new ItemPicture(styles, platform, ItemPicture.ROW).show(customer.artKit());
-            waiting.add(new ListRow(styles, picture, whoLine(customer), caption, () -> taps.waiting(visit))).growX()
-                    .row();
+            ListRow row = new ListRow(styles, picture, whoLine(customer), caption, () -> taps.waiting(visit));
+            int place = coming.indexOf(visit);
+            waiting.add(place < 0 ? row : new Arriving(row, arriving, place * Motion.CALLERS_APART)).growX().row();
         }
     }
 

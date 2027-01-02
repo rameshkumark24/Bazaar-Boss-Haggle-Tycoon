@@ -2,6 +2,7 @@ package io.github.rameshkumark24.bazaarboss.core.share;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
+import io.github.rameshkumark24.bazaarboss.core.art.GenieArt;
 import io.github.rameshkumark24.bazaarboss.core.art.ItemKit;
 import io.github.rameshkumark24.bazaarboss.core.platform.PlatformServices;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
@@ -28,8 +29,11 @@ public final class Sharing {
         /** How large it wants the item's drawing, in pixels a side. */
         int itemPixels();
 
-        /** The card, this item's drawing in it. The caller disposes both. */
-        Pixmap paint(DealResult deal, Pixmap item);
+        /** And Deepu's. */
+        int geniePixels();
+
+        /** The card, with this item's drawing in it, and Deepu's, or null while he's off. The caller disposes them all. */
+        Pixmap paint(DealResult deal, Pixmap item, Pixmap genie);
     }
 
     /** While the sheet comes up, a second tap would open a second one over it. */
@@ -66,20 +70,25 @@ public final class Sharing {
     /**
      * Share deal (F12): draws the card, writes it, and opens the share sheet with it.
      *
+     * @param genie whether Deepu cheers on it: not while he's off in Settings (F22 AC6)
      * @param done runs once, when the drawing is over: the share sheet is about to open, or the share has failed
      * @param failed runs after it if the deal couldn't be shared: nothing was sent
      * @return whether it started: not while another share is on its way
      */
-    public boolean deal(DealResult deal, Runnable done, Runnable failed) {
+    public boolean deal(DealResult deal, boolean genie, Runnable done, Runnable failed) {
         if (busy()) {
             return false;
         }
         drawing = true;
         worker.execute(() -> {
             Pixmap item = ItemKit.draw(deal.artKit(), painter.itemPixels()).toPixmap();
+            Pixmap cheer = genie ? ItemKit.draw(GenieArt.SHARED, painter.geniePixels()).toPixmap() : null;
             platform.post(() -> {
-                Pixmap card = painter.paint(deal, item);
+                Pixmap card = painter.paint(deal, item, cheer);
                 item.dispose();
+                if (cheer != null) {
+                    cheer.dispose();
+                }
                 worker.execute(() -> write(card, dealText(deal), done, failed));
             });
         });

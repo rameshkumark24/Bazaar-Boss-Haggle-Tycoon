@@ -12,11 +12,14 @@ import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.Banner;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieTips;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -27,12 +30,11 @@ import java.util.Objects;
 /**
  * The haggle (APP-FLOW row 3; PRD F2): the top bar with Pause and cash (the goal bar is the stall's since Phase
  * 14); the middle ({@link HaggleMiddle}): any error banner and first-time hint, the customer, the item's drawing
- * with its name, worth and price tag and Inspect (Phase 15),
- * what they say, and the offers so far; then the bottom panel ({@link HagglePanel}): the quick chips and "Last
- * price?", the slider, and Walk away, Accept and Offer, the one marigold button. The middle scrolls when it doesn't fit (XL
- * text on a small phone), and the controls stay inside the safe insets: the frame is {@link ScreenFrame}'s. It
- * renders what {@link HaggleFlow} hands it and decides nothing. Its cards go through the app's {@link ModalQueue}, and what back does is
- * BackDispatcher's (APP-FLOW §1.7).
+ * with its name, worth and price tag and Inspect (Phase 15), what they say, and the offers so far; then the bottom
+ * panel ({@link HagglePanel}): the quick chips and "Last price?", the slider, and Walk away, Accept and Offer, the one
+ * marigold button. The middle scrolls when it doesn't fit (XL text on a small phone), and the controls stay inside the
+ * safe insets: the frame is {@link ScreenFrame}'s. It renders what {@link HaggleFlow} hands it and decides nothing.
+ * Its cards go through the app's {@link ModalQueue}, and what back does is BackDispatcher's (APP-FLOW §1.7).
  */
 public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, ScreenRouter.Screen {
 
@@ -80,7 +82,7 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         content = new HaggleMiddle(styles, flow, platform);
         middle(content);
 
-        controls = new HagglePanel(styles, flow, steps, panel);
+        controls = new HagglePanel(styles, flow, steps, panel, this::showTips);
         flow.attach(this);
     }
 
@@ -189,7 +191,8 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             Banner tapped = hint;
             hint.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(tapped));
         }
-        content.showHint(hint);
+        content.showHint(hint, LineId.HINT_BUYING.equals(hintId) || LineId.HINT_SELLING.equals(hintId)
+                || LineId.HINT_INSPECT.equals(hintId));
         // The hint kept the middle at its top: with it gone, what they said may be under the panel.
         justSaid |= hint == null;
         invalidate();
@@ -224,8 +227,21 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
         boolean open = view != null && !modals.isShowing();
         pause.setDisabled(!open);
         controls.rest(open);
+        controls.showGenie(hintShown != null, !open);
         // Opening Inspect is free, so it stays open to the player with every clue found: they can read them again.
         content.inspectButton().setDisabled(!open);
+    }
+
+    /** A tap on the genie (F22): what it says now, and the hints again. Nothing in the haggle moves meanwhile. */
+    private void showTips() {
+        if (view != null && !modals.isShowing()) {
+            flow.genieAsked();
+            modals.show(GenieTips.card(styles, controls.says(), GenieWords.tips(view), () -> {
+                modals.hide();
+                applyControls();
+            }));
+            applyControls();
+        }
     }
 
     private List<GameButton> buttons() {

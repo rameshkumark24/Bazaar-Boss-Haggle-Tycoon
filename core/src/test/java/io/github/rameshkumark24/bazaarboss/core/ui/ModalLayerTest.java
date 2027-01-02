@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import java.io.File;
@@ -130,6 +131,42 @@ class ModalLayerTest {
         frames(0.3f);
         assertNull(welcome.getParent());
         assertInPlace(third);
+    }
+
+    /** What was earned falls behind the card that says so, over the scrim, once, and is gone within 3 s (F23 AC3, AC4). */
+    @Test
+    void petalsFallBehindTheirCard_once() {
+        ModalCard earned = new ModalCard(styles, "x").petals(Petals.MANY).done();
+        up(earned);
+        assertTrue(petals().falling());
+        assertEquals(1, petals().getZIndex(), "over the scrim, under every card");
+        assertSame(earned, layer.getChildren().peek());
+
+        layer.show(deal);
+        assertFalse(petals().falling(), "the next card earned none");
+        layer.show(earned);
+        assertFalse(petals().falling(), "back again, it has been celebrated");
+
+        layer.show(new ModalCard(styles, "x").petals(Petals.SOME).done());
+        frames(3);
+        assertFalse(petals().falling());
+    }
+
+    @Test
+    void petalsGoWithTheirCard() {
+        up(new ModalCard(styles, "x").petals(Petals.MANY).done());
+        layer.hide(null);
+        frames(0.1f);
+        assertTrue(petals().getColor().a < 1, "they fade with the scrim");
+        frames(0.1f);
+        assertFalse(petals().falling());
+        layer.show(deal);
+        frames(0.05f);
+        assertEquals(1, petals().getColor().a, "ready for the next that earns them");
+    }
+
+    private Petals petals() {
+        return (Petals) layer.getChildren().get(1);
     }
 
     private void up(ModalCard card) {

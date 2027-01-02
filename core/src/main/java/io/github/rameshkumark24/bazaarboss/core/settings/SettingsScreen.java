@@ -123,6 +123,9 @@ public final class SettingsScreen extends WidgetGroup implements ScreenRouter.Sc
                     settings.setVibration(!settings.now().vibrationOn());
                     fill();
                 };
+            case GENIE:
+                // Every open screen is made again, this one on top (DV-7).
+                return () -> settings.setGenie(!settings.now().genieOn());
             case TEXT_SIZE:
                 return () -> modals.show(SettingsCards.textSize(styles, textSize(), this::choose, modals::hide));
             case CREDITS:

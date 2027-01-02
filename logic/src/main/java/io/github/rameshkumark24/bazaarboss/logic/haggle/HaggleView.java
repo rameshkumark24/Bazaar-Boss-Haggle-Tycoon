@@ -54,6 +54,33 @@ public final class HaggleView {
         }
     }
 
+    /**
+     * How the player's last offer landed, as the line beside the customer's mood says it (DR10; PRD F23): "A fair
+     * move. She's listening." What moves or sounds on a screen follows this, so neither tells more than the words do.
+     */
+    public enum Landed {
+        /** Their mood lifted. */
+        WELL,
+        /** No word of a change: a first offer they're weighing, or nothing offered. */
+        UNMOVED,
+        /** It dropped: an insult, a step too small to count, or one round too many for someone in a hurry. */
+        BADLY;
+
+        private static Landed of(String reasonId) {
+            switch (reasonId) {
+                case LineId.REASON_FAIR_MOVE:
+                    return WELL;
+                case LineId.REASON_INSULT:
+                case LineId.REASON_INSULT_LOVED:
+                case LineId.REASON_CREEP:
+                case LineId.REASON_HURRY:
+                    return BADLY;
+                default:
+                    return UNMOVED;
+            }
+        }
+    }
+
     /** A quick-offer chip: "−10%" makes its offer in one tap, or it's greyed out (F2 AC10). */
     public static final class Quick {
         private final int percent;
@@ -109,23 +136,27 @@ public final class HaggleView {
     private final InspectView inspect;
     private final boolean lookEndsHaggle;
     private final boolean godownFull;
+    private final long paid;
+    private final long fairFrom;
+    private final long startingOffer;
 
-    private HaggleView(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality, ItemDef item,
-            InspectView inspect, long marketPrice, int patienceMax, List<Quick> quick,
-            long offerMin, long offerMax, long maxAffordable, boolean godownFull) {
+    private HaggleView(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality, Goods goods,
+            BazaarSteps steps, List<Quick> quick, long offerMin, long offerMax, long maxAffordable,
+            boolean godownFull) {
         this.visitId = visit.id();
         this.side = Side.of(visit.direction());
         this.meeting = meeting;
-        this.itemDefId = item.id();
-        this.itemLineId = item.nameLineId();
-        this.condition = inspect.condition();
-        this.inspect = inspect;
-        this.marketPrice = marketPrice;
+        this.itemDefId = goods.item.id();
+        this.itemLineId = goods.item.nameLineId();
+        this.condition = goods.inspect.condition();
+        this.inspect = goods.inspect;
+        this.marketPrice = goods.marketPrice;
+        this.paid = goods.paid;
         this.priceOnTable = haggle.tablePrice();
         this.mood = visit.mood();
         this.moodWordId = HaggleRules.moodWordId(personality, visit.mood());
         this.patience = visit.patience();
-        this.patienceMax = patienceMax;
+        this.patienceMax = visit.patienceMax();
         List<Line> lines = new ArrayList<>();
         List<String> words = Dialogue.lines(haggle, personality);
         for (int i = 0; i < words.size(); i++) {
@@ -149,6 +180,9 @@ public final class HaggleView {
         this.calledBack = visit.calledBack();
         this.lookEndsHaggle = HaggleRules.inspectEndsHaggle(visit.patience());
         this.godownFull = godownFull;
+        this.fairFrom = BadFaith.fairFrom(visit, haggle, personality, goods.loved, steps);
+        this.startingOffer = offerMin > offerMax ? 0 : haggle.lastPlayerOffer() >= 0 ? haggle.lastPlayerOffer()
+                : FirstOffer.suggested(visit, haggle.tablePrice(), marketPrice, fairFrom, steps, offerMin, offerMax);
     }
 
     /**
@@ -157,29 +191,23 @@ public final class HaggleView {
      */
     public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
             ItemDef item, int condition, long marketPrice, BazaarSteps steps, long cash) {
-        return of(visit, haggle, Meeting.of(type, visit.id()), personality, item, InspectView.of(item, condition, null,
-                Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice, steps, cash, false);
+        return of(visit, haggle, Meeting.of(type, visit.id()), personality, Goods.brought(item, InspectView.of(item,
+                condition, null, Collections.<String>emptyList(), HaggleRules.INSPECT_PATIENCE), marketPrice,
+                type.loves(item.categoryId())), steps, cash, false);
     }
 
     /**
-     * The view of a haggle in progress over this item, as Inspect shows it (its condition and the clues found), at
-     * this market price (its worth in that condition, PRD F2, Phase 12a; a found-out fake's scrap value, Phase 15),
-     * for a player holding this much cash.
+     * The view of a haggle in progress over these goods, with this customer, for a player holding this much cash.
      * Buying, the slider runs from the player's last offer to a step below the table, within their cash, down
-     * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the player's last price, or before their first, to
-     * {@link #FIRST_ASK_MAX_BP} of the table.
+     * to the bazaar grid, so every stop is a price the rules take (K8). Selling, from a step above the table to the
+     * player's last price, or before their first, to {@link #FIRST_ASK_MAX_BP} of the table, and always as far as the
+     * market price (Phase 30b).
      *
+     * @param meeting who it's with: a regular's name, face and what they bring up (F3; Phase 20a)
      * @param godownFull the godown is at its limit: buying, no price can be offered or taken (HE-8)
      */
-    public static HaggleView of(Visit visit, Haggle haggle, CustomerTypeDef type, PersonalityDef personality,
-            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash, boolean godownFull) {
-        return of(visit, haggle, Meeting.of(type, visit.id()), personality, item, inspect, marketPrice, steps, cash,
-                godownFull);
-    }
-
-    /** The same, with who it's with: a regular's name, face and what they bring up (F3; Phase 20a). */
-    public static HaggleView of(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality,
-            ItemDef item, InspectView inspect, long marketPrice, BazaarSteps steps, long cash, boolean godownFull) {
+    public static HaggleView of(Visit visit, Haggle haggle, Meeting meeting, PersonalityDef personality, Goods goods,
+            BazaarSteps steps, long cash, boolean godownFull) {
         boolean noRoom = HaggleRules.refuseBuying(visit, godownFull) != null;
         Side side = Side.of(visit.direction());
         long table = haggle.tablePrice();
@@ -191,15 +219,16 @@ public final class HaggleView {
             offerMax = Math.min(steps.previous(table), steps.floor(cash));
         } else {
             offerMin = steps.next(table);
-            offerMax = last >= 0 ? last : steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP));
+            offerMax = last >= 0 ? last : Math.max(steps.floor(Money.applyBp(table, FIRST_ASK_MAX_BP)),
+                    steps.ceil(goods.marketPrice));
         }
         List<Quick> quick = QuickButtons.of(side, table, last, cash, steps);
         if (noRoom) {
             offerMax = offerMin - 1;
             quick = resting(quick);
         }
-        return new HaggleView(visit, haggle, meeting, personality, item, inspect, marketPrice, visit.patienceMax(),
-                quick, offerMin, offerMax, cash, noRoom);
+        return new HaggleView(visit, haggle, meeting, personality, goods, steps, quick, offerMin, offerMax, cash,
+                noRoom);
     }
 
     /** The chips at their prices, none of them tappable. */
@@ -283,6 +312,27 @@ public final class HaggleView {
     }
 
     /**
+     * What the player paid for the item they're selling, ₹: 0 for a gift (PRD F2; Phase 30b). −1 while they're buying:
+     * there's nothing to say. Only the player's own screen shows it: no customer ever learns it (PRD §7.8).
+     */
+    public long paid() {
+        return paid;
+    }
+
+    /**
+     * The price that neither gains nor loses, ₹ (PRD F23; Phase 30e): buying, what the item is worth; selling, what
+     * the player paid for it. Buying below it, or selling above it, is a gain.
+     */
+    public long evenPrice() {
+        return buying() ? marketPrice : paid;
+    }
+
+    /** What this price would gain the player, ₹, below 0 when it loses: how the offer slider says it (F23). */
+    public long gain(long offer) {
+        return buying() ? Money.subtract(evenPrice(), offer) : Money.subtract(offer, evenPrice());
+    }
+
+    /**
      * Whether the player has found the item a fake (PRD F4): the haggle marks it "Fake", and its market price is
      * its scrap value. Never true before a found clue gives it away.
      */
@@ -336,6 +386,13 @@ public final class HaggleView {
         return offers;
     }
 
+    /** How the offer they've just answered landed: UNMOVED when what they said last answers something else. */
+    public Landed landed() {
+        int answered = offers.size() - 2;
+        return answered >= 0 && offers.get(answered).byPlayer() ? Landed.of(offers.get(answered).reasonId())
+                : Landed.UNMOVED;
+    }
+
     public List<Quick> quick() {
         return quick;
     }
@@ -373,6 +430,23 @@ public final class HaggleView {
      */
     public long offerMax() {
         return offerMax;
+    }
+
+    /**
+     * Where the slider starts (PRD F2): at the player's last price, since it only moves toward the deal; before their
+     * first, at a price that doesn't lose against the market ({@link FirstOffer}; Phase 30b). 0 when no offer is
+     * possible.
+     */
+    public long startingOffer() {
+        return startingOffer;
+    }
+
+    /**
+     * Whether offering this would cost the player reputation (DR22): a lowball, to a collector, on something they love.
+     * The genie says so before it's offered (PRD F22; Phase 30b).
+     */
+    public boolean lowball(long offer) {
+        return offer < fairFrom;
     }
 
     public long maxAffordable() {

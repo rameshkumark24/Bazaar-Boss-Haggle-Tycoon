@@ -12,16 +12,19 @@ import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.ActionRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
+import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
 import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 import io.github.rameshkumark24.bazaarboss.logic.game.DayStep;
+import io.github.rameshkumark24.bazaarboss.logic.game.GenieMoment;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
 import io.github.rameshkumark24.bazaarboss.logic.player.TierUpView;
 
@@ -133,17 +136,20 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     }
 
     /**
-     * The tier-up (F7 AC3; DESIGN §4: plain, the same card as any): what the shop is, and the next goal (Q7). Its
+     * The tier-up (F7 AC3; DESIGN §4: the same card as any, with petals: F23): what the shop is, and the next goal (Q7). Its
      * one button is back's too. The shop link of F21 joins it in Phase 37.
      */
     private ModalCard tierUpCard(TierUpView tierUp) {
-        ModalCard made = new ModalCard(styles, Strings.text(UiLine.TIER_UP))
+        ModalCard made = new ModalCard(styles, Strings.text(UiLine.TIER_UP)).petals(Petals.MANY)
                 .line(Strings.of(UiLine.TIER_UP_SLOTS, tierUp.slotsBefore(), tierUp.slotsNow()), Type.BODY,
                         Palette.TEXT);
         GoalView goal = flow.shown().goal();
         if (goal.kind() == GoalView.Kind.FIND_ALL) {
             made.line(Strings.fill(Strings.text(UiLine.TIER_UP_GOAL), "total", Long.toString(goal.target())),
                     Type.BODY, Palette.TEXT);
+        }
+        if (styles.genie != null) {
+            made.content(new GenieRow(styles, GenieMoment.NEW_SHOP.say(0)));
         }
         GameButton action = GameButton.labelled(styles, GameButton.Kind.PRIMARY, Strings.text(UiLine.CONTINUE));
         action.setName(ModalCard.ACTION);
@@ -154,6 +160,7 @@ public final class KanakkuScreen extends ScreenFrame implements KanakkuDisplay, 
     /** The controls rest while the card is up, so one marigold button shows at a time (DESIGN §10, 3). */
     private void applyControls() {
         boolean resting = card != null;
+        day.showGenie(!resting);
         gear.setDisabled(resting);
         next.setDisabled(resting);
         later.setDisabled(resting);

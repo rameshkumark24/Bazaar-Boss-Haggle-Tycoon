@@ -71,7 +71,7 @@ ROLES = {
     "accent-pressed":        (0.72, 0.150, 68),
     "on-accent":             (0.22, 0.035, 258),
     "profit":                (0.80, 0.140, 150),
-    "loss":                  (0.72, 0.160, 28),
+    "loss":                  (0.76, 0.160, 28),
     # Scene roles: illustration only, never UI chrome
     "scene-awning":          (0.66, 0.150, 40),
     "scene-paper":           (0.93, 0.030, 85),
@@ -90,6 +90,36 @@ ROLES = {
     "scene-glass":           (0.86, 0.050, 195),
     "scene-indigo":          (0.63, 0.110, 272),
     "scene-green":           (0.68, 0.120, 150),
+    # The genie (Phase 30d): lamp smoke, a green teal, so nothing like the well-known blue one (CR4)
+    "genie":                 (0.82, 0.110, 178),
+    "genie-shade":           (0.68, 0.105, 186),
+    # The marigolds a deal earns and their petals (Phase 30e; DESIGN §2.7, components 16 and 17): a drawing's colours,
+    # redder than the accent, so the one marigold-coloured button still stands alone
+    "marigold":              (0.74, 0.180, 58),
+    "marigold-deep":         (0.63, 0.190, 42),
+    "marigold-light":        (0.86, 0.150, 88),
+    # The offer slider's track (Phase 30e; component 3): profit and loss turned down, under the bar that says how much
+    "profit-track":          (0.40, 0.060, 150),
+    "loss-track":            (0.40, 0.080, 28),
+    # Painted lettering (Phase 30g; DESIGN §2.2): the shade under a title or an amount in `text`, and the shop sign's board.
+    # An amount in profit or loss stands on its own track's colour, ink on paper on the awning's, the sign's on marigold-deep
+    "sign-shade":            (0.44, 0.110, 42),
+    "sign-board":            (0.34, 0.070, 255),
+    # The light behind the scene (Phase 30h; DESIGN §2.4): for each time of the market day, the wall where the light
+    # falls and the wall beside it. Every point of it is a mix of these, `surface` and `scene-edge`, so none is lighter
+    # than the time's own light, and a colour that reads there reads everywhere on it
+    "morning-light":         (0.338, 0.080, 69),
+    "morning-wall":          (0.265, 0.045, 62),
+    "day-light":             (0.330, 0.050, 208),
+    "day-wall":              (0.275, 0.045, 232),
+    "afternoon-light":       (0.338, 0.095, 44),
+    "afternoon-wall":        (0.265, 0.060, 32),
+    "dusk-light":            (0.332, 0.075, 64),
+    "dusk-wall":             (0.230, 0.060, 272),
+    "scene-edge":            (0.165, 0.032, 260),
+    # The lip a button or a tile stands on (Phase 30h; DESIGN §2.4): under the marigold face, and under a tonal one
+    "accent-lip":            (0.58, 0.130, 58),
+    "surface-lip":           (0.19, 0.030, 258),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -103,6 +133,7 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("text-muted", "surface-tonal-pressed", 4.5),  # a display slot's caption while pressed (Phase 14)
     ("loss", "surface", 4.5),  # a found-out fake's line, on the haggle and Inspect (Phase 15)
     ("profit", "surface", 4.5),  # the day's profit and each deal's, on the kanakku (Phase 19)
+    ("profit", "surface-tonal", 4.5), ("loss", "surface-tonal", 4.5),  # what Accept gains or loses (Phase 30i)
 ]
 # An item stands on a surface-tonal disc, as a face does. Every material but dark reads against it at 3:1,
 # and its ink details against it. A dark item is a near-black body (1.7:1, like the faces' hair) whose
@@ -111,6 +142,22 @@ ITEM_MATERIALS = ["scene-brass", "scene-paper", "scene-awning", "scene-copper", 
                   "scene-glass", "scene-indigo", "scene-green"]
 PAIRS += [(m, "surface-tonal", 3.0) for m in ITEM_MATERIALS] + [("scene-ink", m, 3.0) for m in ITEM_MATERIALS]
 PAIRS += [("scene-steel", "scene-dark", 3.0), ("scene-brass", "scene-dark", 3.0)]
+# The genie floats with no disc, on the page, the panel, a card or a banner; its features are ink (Phase 30d)
+PAIRS += [(part, on, 3.0) for part in ["genie", "genie-shade"] for on in ["surface", "surface-raised", "surface-tonal"]]
+PAIRS += [("scene-ink", "genie", 4.5)]
+# The marigolds are drawn on a card, the kanakku's page and a tonal banner; the slider's bar on its own track (Phase 30e)
+PAIRS += [(part, on, 3.0) for part in ["marigold", "marigold-deep", "marigold-light"] for on in ["surface", "surface-raised"]]
+PAIRS += [("profit", "profit-track", 3.0), ("loss", "loss-track", 3.0)]
+
+# A painted letter reads apart from its own shade, and the sign's name from its board (Phase 30g)
+PAIRS += [("text", "sign-shade", 4.5), ("scene-ink", "scene-awning", 3.0), ("marigold-light", "sign-board", 4.5)]
+
+# Whatever a screen puts straight on the wall reads at the lightest point of the light, at every time of day (Phase 30h)
+TIMES = ["morning", "day", "afternoon", "dusk"]
+for time in TIMES:
+    PAIRS += [(words, f"{time}-light", 4.5) for words in ["text", "text-muted", "profit", "loss"]]
+    PAIRS += [(part, f"{time}-light", 3.0) for part in ["text-disabled", "marigold", "marigold-deep", "marigold-light",
+                                                         "genie", "genie-shade"]]
 
 fitted = {}
 for role, (L, C, h) in ROLES.items():
@@ -124,6 +171,14 @@ for fg, bg, need in PAIRS:
     r = contrast(fitted[fg], fitted[bg])
     bad += r < need
     print(f"  {fg:15} on {bg:22} {r:5.2f}:1  need {need}  {'ok' if r >= need else 'LOW'}")
+print()
+print("the light behind the scene: each time's own light is the lightest colour mixed into it")
+for time in TIMES:
+    mixed = [f"{time}-light", f"{time}-wall", "surface", "scene-edge"]
+    lightest = max(mixed, key=lambda role: lum(*fitted[role]))
+    bad += lightest != mixed[0]
+    print(f"  {time:10} {' '.join(f'{role} {lum(*fitted[role]):.4f}' for role in mixed)}  "
+          f"{'ok' if lightest == mixed[0] else 'LOW: ' + lightest + ' is lighter'}")
 print()
 print("neutral ramp (hue 258):", " ".join(hexval(L, fit(L, 0.035, 258), 258) for L in [0.98, 0.92, 0.84, 0.72, 0.60, 0.48, 0.38, 0.28, 0.20]))
 print("accent ramp  (hue 72): ", " ".join(hexval(L, fit(L, 0.16, 72), 72) for L in [0.95, 0.88, 0.80, 0.70, 0.60, 0.50, 0.42, 0.34, 0.26]))

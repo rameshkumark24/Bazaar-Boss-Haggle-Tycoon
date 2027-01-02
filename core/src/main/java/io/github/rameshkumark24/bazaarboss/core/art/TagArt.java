@@ -16,7 +16,7 @@ public final class TagArt {
     public static final float NOTCH = 16;
     /** The string's hole, in dp: its radius, and how far in from the tip its centre sits. */
     static final float HOLE = 3;
-    static final float HOLE_IN = 12;
+    public static final float HOLE_IN = 12;
 
     private TagArt() {
     }

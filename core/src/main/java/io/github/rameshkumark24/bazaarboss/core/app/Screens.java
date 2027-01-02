@@ -26,7 +26,6 @@ import io.github.rameshkumark24.bazaarboss.core.ui.ModalLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
-import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import java.util.Collections;
 import java.util.List;
 
@@ -78,7 +77,7 @@ final class Screens {
         flows = launch.flows();
         if (playing()) {
             new ScreenLinks(flows, this).connect();
-            flows.onCue(cues::happened);
+            flows.heardBy(cues);
         }
     }
 

@@ -2,9 +2,11 @@ package io.github.rameshkumark24.bazaarboss.logic.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
 import io.github.rameshkumark24.bazaarboss.logic.testing.Play;
@@ -20,13 +22,48 @@ import org.junit.jupiter.api.Test;
 class FirstTimeHintsTest {
 
     @Test
-    void theFirstHaggle_showsBuying_thenPatience_thenNothing() {
+    void theFirstHaggle_teachesEachThingWhenItMatters() {
         RecordingSink sink = new RecordingSink();
         Game game = Saves.newGame(42, sink);
         assertEquals(Hints.BUYING, game.haggle().current().hintId(), "the walk-in seller comes first (F1)");
-        assertEquals(Hints.PATIENCE, game.records().dismissHint(game.turn(), Hints.BUYING).view().hintId());
-        assertNull(game.records().dismissHint(game.turn(), Hints.PATIENCE).view().hintId());
-        assertEquals(Arrays.asList(Hints.BUYING, Hints.PATIENCE), Play.state(sink).hintsSeen());
+        assertEquals(Hints.OFFER, game.records().dismissHint(game.turn(), Hints.BUYING).view().hintId());
+        assertNull(game.records().dismissHint(game.turn(), Hints.OFFER).view().hintId(), "now the player's turn");
+        HaggleStep offered = offerLow(game);
+        assertEquals(Hints.PATIENCE, offered.hintId(), "patience, once an offer has cost some");
+        assertEquals(Hints.LAST_PRICE, game.records().dismissHint(game.turn(), Hints.PATIENCE).view().hintId());
+        assertNull(game.records().dismissHint(game.turn(), Hints.LAST_PRICE).view().hintId());
+        assertEquals(Arrays.asList(Hints.BUYING, Hints.LAST_PRICE, Hints.OFFER, Hints.PATIENCE),
+                Play.state(sink).hintsSeen());
+    }
+
+    /** A hint never holds the haggle up: an offer made over it is made, and the next hint waits its turn (F1). */
+    @Test
+    void anOfferMadeOverAHint_isMade_andTheHintStillWaits() {
+        Game game = Saves.newGame(42, new RecordingSink());
+        assertEquals(Hints.BUYING, game.haggle().current().hintId());
+        HaggleStep offered = offerLow(game);
+        assertEquals(1, offered.haggle().offers().stream().filter(HaggleView.Line::byPlayer).count());
+        assertEquals(Hints.BUYING, offered.hintId(), "still the first thing to know");
+    }
+
+    /** Phase 30d: a firm price already asked for needs no explaining, and the next seller may still need it. */
+    @Test
+    void lastPrice_isExplainedOnlyWhileItCanBeTapped() {
+        Game game = Saves.newGame(42, new RecordingSink());
+        offerLow(game);
+        game.records().dismissHint(game.turn(), Hints.BUYING);
+        game.records().dismissHint(game.turn(), Hints.PATIENCE);
+        assertEquals(Hints.LAST_PRICE, game.haggle().current().hintId());
+        game.haggle().askLastPrice(game.turn());
+        assertNotNull(game.haggle().current().haggle(), "they named it, and wait");
+        assertNull(game.haggle().current().hintId());
+    }
+
+    /** A tenth under what they ask: low enough to cost patience, and never the end of it. */
+    private static HaggleStep offerLow(Game game) {
+        HaggleView view = game.haggle().current().haggle();
+        HaggleView.Quick chip = view.quick().get(0);
+        return game.haggle().quick(game.turn(), chip).view();
     }
 
     @Test
@@ -39,9 +76,9 @@ class FirstTimeHintsTest {
         int commits = sink.commits();
         assertTrue(game.records().dismissHint(game.turn(), Hints.BUYING).isOk());
         assertEquals(commits + 1, sink.commits(), "one commit: the hint is saved as seen");
-        assertEquals(Rejected.STALE_TURN, game.records().dismissHint(before, Hints.PATIENCE).reason());
+        assertEquals(Rejected.STALE_TURN, game.records().dismissHint(before, Hints.OFFER).reason());
         assertEquals(commits + 1, sink.commits());
-        assertEquals(Hints.PATIENCE, game.haggle().current().hintId());
+        assertEquals(Hints.OFFER, game.haggle().current().hintId());
     }
 
     @Test
@@ -50,7 +87,7 @@ class FirstTimeHintsTest {
         Game game = Saves.newGame(42, sink);
         game.records().dismissHint(game.turn(), Hints.BUYING);
         Game resumed = Saves.resume(sink.last(), new RecordingSink());
-        assertEquals(Hints.PATIENCE, resumed.haggle().current().hintId());
+        assertEquals(Hints.OFFER, resumed.haggle().current().hintId());
     }
 
     @Test
@@ -115,7 +152,7 @@ class FirstTimeHintsTest {
         RecordingSink sink = new RecordingSink();
         Game game = Saves.newGame(42, sink);
         game.records().dismissHint(game.turn(), Hints.BUYING);
-        assertNull(game.records().dismissHint(game.turn(), Hints.PATIENCE).view().hintId(), "nothing on fakes yet");
+        assertNull(game.records().dismissHint(game.turn(), Hints.OFFER).view().hintId(), "nothing on fakes yet");
         Play.accept(game);
         Play.next(game);
         for (int customers = 0; !game.haggle().current().haggle().buying(); customers++) {
@@ -123,7 +160,8 @@ class FirstTimeHintsTest {
             Play.leave(game);
             Play.next(game);
         }
-        assertEquals(Hints.INSPECT, game.haggle().current().hintId());
+        assertEquals(Hints.PATIENCE, game.haggle().current().hintId(), "the first haggle ended before an offer");
+        assertEquals(Hints.INSPECT, game.records().dismissHint(game.turn(), Hints.PATIENCE).view().hintId());
         assertNull(game.records().dismissHint(game.turn(), Hints.INSPECT).view().hintId());
     }
 
@@ -139,7 +177,10 @@ class FirstTimeHintsTest {
         assertEquals(Hints.STALL, Play.leaveToTheStall(game).hintId(), "not dismissed, so it's still there");
         assertNull(game.records().dismissStallHint(game.turn(), Hints.STALL).view().hintId());
         game.stall().closeForTheDay(game.turn());
-        assertNull(game.stall().current().hintId(), "the evening has none");
+        assertNull(game.stall().current().hintId(), "the kanakku is over the stall");
+        game.day().close(game.turn());
+        assertEquals(Hints.DAY_DONE, game.stall().current().hintId(), "the first evening: a day is done (F22)");
+        assertNull(game.records().dismissStallHint(game.turn(), Hints.DAY_DONE).view().hintId());
         StallStep morning = game.stall().startNextDay(game.turn()).view();
         assertEquals(Hints.AUCTION, morning.hintId());
         assertEquals(Hints.AUCTION, Saves.resume(sink.last(), new RecordingSink()).stall().current().hintId());

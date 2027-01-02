@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Lip;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
@@ -16,8 +17,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
 
 /**
  * DESIGN §2.7's Button, and the quick-offer chip, which is a secondary button. Every kind has the same
- * states: pressed on touch-down (its pressed colour and a 0.97 scale), disabled (greyed, ignores taps, keeps
- * its size) and busy (ignores taps while a commit runs; the tapped one says "Saving…" after 400 ms).
+ * states: pressed on touch-down, disabled (greyed, ignores taps, keeps its size) and busy (ignores taps while a commit
+ * runs; the tapped one says "Saving…" after 400 ms). A primary or secondary button's face stands on a lip, and pressed
+ * it goes down onto it (Phase 30h); a text or icon button has no face, so it takes a fill and a 0.97 scale.
  */
 public final class GameButton extends Button {
 
@@ -38,9 +40,19 @@ public final class GameButton extends Button {
         }
     }
 
+    /** The label sits in the middle of the face, which is this far over the button's own, or under it once pressed. */
+    private static final float LABEL_OFF = Lip.HIGH / 2;
+
+    private final Styles styles;
     private final Kind kind;
     private final Motion motion;
+    /** A pressed face, down on its foot, or kept up with "Remove animations"; both null on a button with no face. */
+    private final Drawable faceDown;
+    private final Drawable faceHeld;
     private final DfLabel label;
+    /** The line under the label, where a button has one: what its tap does to the player's money. */
+    private DfLabel note;
+    private Color noteColor;
     private String accessibleName;
     /** The tap, and the pressed look, which asks for the frame that clears it (K24). */
     private final TapListener tap;
@@ -56,6 +68,7 @@ public final class GameButton extends Button {
 
     private GameButton(Styles styles, Kind kind, CharSequence text, Type type, String accessibleName) {
         super(style(styles, kind));
+        this.styles = styles;
         this.kind = kind;
         this.motion = styles.motion;
         this.text = text;
@@ -65,7 +78,10 @@ public final class GameButton extends Button {
         // A text button has no fill to frame: the padding only widens the target, so it gives a row more room.
         float side = kind == Kind.ICON ? 0 : kind == Kind.TEXT ? Space.S12 : Space.S16;
         pad(0, side, 0, side);
-        setTransform(true);
+        faceDown = hasFace(kind) ? getStyle().down : null;
+        faceHeld = hasFace(kind) ? Lip.standing(styles.drawables, pressedFace(kind), foot(kind)) : null;
+        // Only what scales needs a transform of its own, which costs a batch each time it's drawn.
+        setTransform(!hasFace(kind));
         tap = new TapListener(this::tapped);
         addListener(tap);
     }
@@ -98,6 +114,23 @@ public final class GameButton extends Button {
         if (kind != Kind.ICON && getPadLeft() != side) {
             pad(0, side, 0, side);
             invalidateHierarchy();
+        }
+        return this;
+    }
+
+    /**
+     * A line under the label, in its own colour: on Accept, what that price gains or loses (PRD F23 AC11; DESIGN §2.7,
+     * 1). Both fit in the button's 48 dp at M; with larger text it grows to hold them. It may take 4 dp of the room at
+     * each side of the label: a few small words longer than it then make no button wider, and break no row.
+     */
+    public GameButton note(CharSequence words, Color color) {
+        noteColor = color;
+        if (note == null) {
+            note = new DfLabel(styles, words, Type.CAPTION, color);
+            row();
+            add(note).pad(-Space.S4, -Space.S4, 0, -Space.S4);
+        } else {
+            note.setText(words);
         }
         return this;
     }
@@ -191,10 +224,18 @@ public final class GameButton extends Button {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        boolean pressed = isPressed() && !isDisabled();
-        setOrigin(getWidth() / 2, getHeight() / 2);
-        setScale(pressed ? motion.pressedScale() : 1);
+        if (hasFace(kind)) {
+            getStyle().down = motion.moves() ? faceDown : faceHeld;
+            getStyle().pressedOffsetY = motion.moves() ? -LABEL_OFF : LABEL_OFF;
+        } else {
+            setOrigin(getWidth() / 2, getHeight() / 2);
+            setScale(isPressed() ? motion.pressedScale() : 1);
+        }
         label.setTextColor(labelColor());
+        if (note != null) {
+            // A colour reads on the button's own face, not on its lighter pressed one.
+            note.setTextColor(isDisabled() || isPressed() ? labelColor() : noteColor);
+        }
         super.draw(batch, parentAlpha);
     }
 
@@ -202,7 +243,12 @@ public final class GameButton extends Button {
 
     @Override
     public float getPrefHeight() {
-        return kind == null ? super.getPrefHeight() : Math.max(kind.height, super.getPrefHeight());
+        if (kind == null) {
+            return super.getPrefHeight();
+        }
+        // Two lines fill a face, so they're kept off its lip and its edges.
+        float aroundTwo = note == null ? 0 : Lip.HIGH + Space.S4;
+        return Math.max(kind.height, super.getPrefHeight() + aroundTwo);
     }
 
     @Override
@@ -232,26 +278,32 @@ public final class GameButton extends Button {
         }
     }
 
+    private static boolean hasFace(Kind kind) {
+        return kind == Kind.PRIMARY || kind == Kind.SECONDARY;
+    }
+
+    private static Color pressedFace(Kind kind) {
+        return kind == Kind.PRIMARY ? Palette.ACCENT_PRESSED : Palette.SURFACE_TONAL_PRESSED;
+    }
+
+    private static Color foot(Kind kind) {
+        return kind == Kind.PRIMARY ? Palette.ACCENT_LIP : Palette.SURFACE_LIP;
+    }
+
     private static ButtonStyle style(Styles styles, Kind kind) {
         ButtonStyle style = new ButtonStyle();
-        Drawable tonal = styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL);
-        Drawable tonalPressed = styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL_PRESSED);
-        switch (kind) {
-            case PRIMARY:
-                style.up = styles.drawables.rounded(Radius.R8, Palette.ACCENT);
-                style.down = styles.drawables.rounded(Radius.R8, Palette.ACCENT_PRESSED);
-                style.disabled = tonal;
-                break;
-            case SECONDARY:
-                style.up = tonal;
-                style.down = tonalPressed;
-                style.disabled = tonal;
-                break;
-            default:
-                // Text and icon buttons have no fill; pressed, they show a tonal one (DESIGN §3, rule 7).
-                style.down = tonal;
-                break;
+        if (!hasFace(kind)) {
+            // No fill; pressed, they show a tonal one (DESIGN §3, rule 7).
+            style.down = styles.drawables.rounded(Radius.R8, Palette.SURFACE_TONAL);
+            return style;
         }
+        style.up = Lip.standing(styles.drawables, kind == Kind.PRIMARY ? Palette.ACCENT : Palette.SURFACE_TONAL,
+                foot(kind));
+        style.down = Lip.pressed(styles.drawables, pressedFace(kind));
+        style.disabled = Lip.alone(styles.drawables, Palette.SURFACE_TONAL);
+        style.unpressedOffsetY = LABEL_OFF;
+        // libGDX checks and unchecks a button as it's tapped, which means nothing here.
+        style.checkedOffsetY = LABEL_OFF;
         return style;
     }
 }

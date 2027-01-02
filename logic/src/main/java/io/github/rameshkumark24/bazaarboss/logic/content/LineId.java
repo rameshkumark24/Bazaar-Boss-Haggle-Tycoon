@@ -88,6 +88,12 @@ public final class LineId {
     public static final String HINT_AUCTION = "hint_auction";
     /** Buying again after the first deal: what Inspect is for (F4; Phase 22). */
     public static final String HINT_INSPECT = "hint_inspect";
+    /** The first haggle, buying, before an offer: the slider, Offer and the quick buttons (Phase 30d). */
+    public static final String HINT_OFFER = "hint_offer";
+    /** The same haggle, once there's been an offer: what "Last price?" is for (Phase 30d). */
+    public static final String HINT_LAST_PRICE = "hint_last_price";
+    /** The first evening at the stall: a day is done, and what tomorrow brings (Phase 30d). */
+    public static final String HINT_DAY_DONE = "hint_day_done";
 
     // The slice's people and things.
     public static final String CUSTOMER_WALK_IN_SELLER = "customer_walk_in_seller";

@@ -41,6 +41,26 @@ public final class UiLine {
     public static final String QUICK = "ui_quick";
     public static final String CASH = "ui_cash";
     public static final String DEAL_DONE = "ui_deal_done";
+    /** What a deal's marigolds mean, three to none (F23 AC2; Phase 30e). */
+    public static final String MARIGOLDS_3 = "ui_marigolds_3";
+    public static final String MARIGOLDS_2 = "ui_marigolds_2";
+    public static final String MARIGOLDS_1 = "ui_marigolds_1";
+    public static final String MARIGOLDS_1_UNDER = "ui_marigolds_1_under";
+    public static final String MARIGOLDS_0_BOUGHT = "ui_marigolds_0_bought";
+    public static final String MARIGOLDS_0_SOLD = "ui_marigolds_0_sold";
+    /** Under the offer slider: an offer at what the item cost, and a found-out fake's against its scrap value (F23 AC1). */
+    public static final String NO_PROFIT_NO_LOSS = "ui_no_profit_no_loss";
+    public static final String OFFER_BELOW_SCRAP = "ui_offer_below_scrap";
+    public static final String OFFER_ABOVE_SCRAP = "ui_offer_above_scrap";
+    public static final String OFFER_AT_SCRAP = "ui_offer_at_scrap";
+    /** Under Accept: what taking the customer's price gains or loses (F23 AC11). A sale's is a profit or a loss. */
+    public static final String ACCEPT_TOO_MUCH = "ui_accept_too_much";
+    public static final String ACCEPT_SAVED = "ui_accept_saved";
+    public static final String ACCEPT_AT_MARKET = "ui_accept_at_market";
+    public static final String ACCEPT_NO_PROFIT = "ui_accept_no_profit";
+    /** What lifts off a price tag as its price moves the player's way. */
+    public static final String PRICE_DOWN = "ui_price_down";
+    public static final String PRICE_UP = "ui_price_up";
     public static final String YOU_PAID = "ui_you_paid";
     public static final String YOU_SOLD = "ui_you_sold";
     /** "+{price} profit": the word always comes with the colour (DESIGN §2.3). */
@@ -128,6 +148,8 @@ public final class UiLine {
     public static final String DAY_PROFIT = "ui_day_profit";
     public static final String DAY_LOSS = "ui_day_loss";
     public static final String TODAYS_DEALS = "ui_todays_deals";
+    /** The day's marigolds, of three a deal (F23 AC8; Phase 30e). */
+    public static final String MARIGOLDS_TODAY = "ui_marigolds_today";
     public static final String FOUND_OUT = "ui_found_out";
     public static final String BEST_EVER = "ui_best_ever";
     public static final String BEST_EVER_TODAY = "ui_best_ever_today";
@@ -326,6 +348,12 @@ public final class UiLine {
     public static final String VIBRATION = "ui_vibration";
     public static final String SOUND_ON = "ui_sound_on";
     public static final String VIBRATION_ON = "ui_vibration_on";
+    /** Settings' row for Deepu, the genie, and its caption while it's on (F22; Phase 30d). */
+    public static final String GENIE = "ui_genie";
+    public static final String GENIE_ON = "ui_genie_on";
+    /** The card a tap on the genie opens, and that card's last line (F22). */
+    public static final String GENIE_TIPS = "ui_genie_tips";
+    public static final String GENIE_OFF_IN_SETTINGS = "ui_genie_off_in_settings";
     public static final String TURNED_OFF = "ui_turned_off";
     public static final String CREDITS = "ui_credits";
     public static final String CREDITS_ABOUT = "ui_credits_about";

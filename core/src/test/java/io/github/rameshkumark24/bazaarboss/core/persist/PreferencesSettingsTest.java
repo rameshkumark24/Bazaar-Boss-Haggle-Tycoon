@@ -25,6 +25,7 @@ class PreferencesSettingsTest {
         assertFalse(settings.voiceChosen());
         assertTrue(settings.soundOn());
         assertTrue(settings.vibrationOn());
+        assertTrue(settings.genieOn(), "a new player meets Deepu (F22)");
         assertNull(settings.textSize(), "it follows Android's font size");
     }
 
@@ -46,11 +47,23 @@ class PreferencesSettingsTest {
         assertFalse(reload().vibrationOn(), "one change leaves the rest");
     }
 
-    /** TRD §4.6's five names and no others: Android backs this file up (PRD's data table lists what's in it). */
+    /** F22: the genie stays off once it's turned off, and an older build's settings, which have no word on it, turn it on. */
     @Test
-    void theFileHoldsTheFiveValues_andNothingElse() {
+    void theGeniesSwitch_isKept_andIsOnWhereNothingSaysOtherwise() {
+        save(Settings.FRESH.withGenie(false).withVoice(Voice.HINGLISH));
+        assertFalse(reload().genieOn());
+        assertTrue(reload().vibrationOn(), "and nothing else is");
+        file.remove("genieOn");
+        file.flush();
+        assertTrue(reload().genieOn());
+    }
+
+    /** TRD §4.6's six names and no others: Android backs this file up (PRD's data table lists what's in it). */
+    @Test
+    void theFileHoldsTheSixValues_andNothingElse() {
         save(Settings.FRESH.withVoice(Voice.TANGLISH).withTextSize(TextSize.XL));
-        assertEquals(new HashSet<>(Arrays.asList("voice", "voiceChosen", "soundOn", "vibrationOn", "textSize")),
+        assertEquals(new HashSet<>(Arrays.asList("voice", "voiceChosen", "soundOn", "vibrationOn", "genieOn",
+                "textSize")),
                 file.get().keySet());
         assertEquals("tanglish", file.getString("voice"));
         assertEquals("xl", file.getString("textSize"));

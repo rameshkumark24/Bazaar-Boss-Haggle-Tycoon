@@ -1,9 +1,13 @@
 package io.github.rameshkumark24.bazaarboss.core.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Beat;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -20,7 +24,8 @@ public final class Scenery {
 
     /**
      * The awning: stripes of scene-awning and scene-paper, each ending in a scallop. The stripes share the
-     * width evenly, each at least 16 dp, so the scallops never squeeze.
+     * width evenly, each at least 16 dp, so the scallops never squeeze. As its screen opens a breeze runs once along
+     * them, and dies away (F23; Phase 30e).
      */
     public static final class Awning extends Widget {
 
@@ -29,11 +34,41 @@ public final class Scenery {
         /** The stripes above the scallops. */
         static final float BAND = Space.S24;
 
+        /** How far behind the one before it a scallop moves, as a share of a wave. */
+        private static final float NEXT = 0.09f;
+        /** The breeze picks up over this long, so it starts from rest. */
+        private static final float PICKS_UP = 0.15f;
+
         private final Styles styles;
+        private final Beat breeze = new Beat();
 
         public Awning(Styles styles) {
             this.styles = styles;
             setTouchable(Touchable.disabled);
+        }
+
+        @Override
+        protected void setStage(Stage stage) {
+            if (stage != null && getStage() == null && styles.motion.moves()) {
+                breeze.start(Motion.BREEZE_FOR);
+            }
+            super.setStage(stage);
+        }
+
+        @Override
+        public void act(float delta) {
+            super.act(delta);
+            breeze.pass(delta);
+        }
+
+        /** How far the breeze lifts this scallop now, dp: up, or a little down. */
+        private float lifted(int stripe) {
+            if (!breeze.running()) {
+                return 0;
+            }
+            float strength = Math.min(1, breeze.seconds() / PICKS_UP) * (1 - breeze.share());
+            return Motion.BREEZE * strength
+                    * MathUtils.sin(MathUtils.PI2 * (breeze.seconds() / Motion.BREEZE_WAVE - stripe * NEXT));
         }
 
         @Override
@@ -53,7 +88,7 @@ public final class Scenery {
                 // The scallop first: the stripe then covers its rounded top, whose soft edge left a hairline across
                 // the stripe when it came last (Phase 21, seen on the deal card).
                 styles.drawables.rounded(Radius.R8, red ? Palette.SCENE_AWNING : Palette.SCENE_PAPER).draw(batch, x,
-                        getY(), width, STRIPE);
+                        getY() + lifted(i), width, STRIPE);
                 styles.drawables.solid(red ? Palette.SCENE_AWNING : Palette.SCENE_PAPER).draw(batch, x, bandY, width,
                         BAND);
             }

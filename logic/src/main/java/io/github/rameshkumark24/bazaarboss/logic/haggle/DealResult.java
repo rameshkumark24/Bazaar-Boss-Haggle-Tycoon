@@ -11,6 +11,9 @@ import io.github.rameshkumark24.bazaarboss.logic.kernel.Money;
  */
 public final class DealResult {
 
+    /** The most marigolds a deal can earn (PRD F23). */
+    public static final int MOST_MARIGOLDS = Marigolds.MOST;
+
     private final String itemDefId;
     private final String itemLineId;
     private final String artKit;
@@ -142,6 +145,11 @@ public final class DealResult {
      */
     public long marketGain() {
         return bought ? Money.subtract(marketPrice, price) : Money.subtract(price, marketPrice);
+    }
+
+    /** How well it was bargained, in marigolds, 0 to {@link Marigolds#MOST} (PRD F23; Phase 30e). */
+    public int marigolds() {
+        return Marigolds.of(bought, price, marketPrice, verdictPrice, costBasis);
     }
 
     /** What of the price went back to Periyappa, ₹ (DR3): the card says so, since the cash rose by less. Or 0. */

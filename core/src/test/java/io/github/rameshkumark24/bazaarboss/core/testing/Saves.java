@@ -5,6 +5,7 @@ import io.github.rameshkumark24.bazaarboss.logic.game.AuctionCommands;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveSink;
+import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * The save a real game leaves at each place it can be killed (APP-FLOW §1.3; Phase 23): each is its last commit's
@@ -22,8 +24,8 @@ public final class Saves {
 
     /** Every first-time hint, as a save lists the ones dismissed. */
     public static final List<String> HINTS = Collections.unmodifiableList(Arrays.asList(LineId.HINT_AUCTION,
-            LineId.HINT_BUYING, LineId.HINT_GOAL, LineId.HINT_INSPECT, LineId.HINT_NO_DEAL, LineId.HINT_PATIENCE,
-            LineId.HINT_SELLING, LineId.HINT_STALL));
+            LineId.HINT_BUYING, LineId.HINT_DAY_DONE, LineId.HINT_GOAL, LineId.HINT_INSPECT, LineId.HINT_LAST_PRICE,
+            LineId.HINT_NO_DEAL, LineId.HINT_OFFER, LineId.HINT_PATIENCE, LineId.HINT_SELLING, LineId.HINT_STALL));
 
     private byte[] last;
     private final SaveSink sink = (seq, document) -> last = document;
@@ -228,9 +230,29 @@ public final class Saves {
                 return stallWithoutADeal();
             case LineId.HINT_AUCTION:
                 return secondMorning();
+            case LineId.HINT_OFFER:
+                return firstHaggle();
+            case LineId.HINT_LAST_PRICE:
+                return firstOfferMade();
+            case LineId.HINT_DAY_DONE:
+                return evening();
             default:
                 return haggle();
         }
+    }
+
+    /** The first haggle, an offer made and nothing agreed (F22). */
+    public static byte[] firstOfferMade() {
+        return from(game -> game.haggle().quick(game.turn(), game.haggle().current().haggle().quick().get(0)));
+    }
+
+    /** The stall once the kanakku is done with, "Start Day 2" on its panel. */
+    public static byte[] evening() {
+        return from(game -> {
+            toTheStall(game);
+            game.stall().closeForTheDay(game.turn());
+            game.day().close(game.turn());
+        });
     }
 
     /** Two sellers walked away from, and nothing bought: the stall opens with its own hint (EF-1). */
@@ -243,18 +265,46 @@ public final class Saves {
         });
     }
 
+    /** A first customer who calls the player back if they walk away now (DR14). */
+    public static byte[] callsBack() {
+        for (long seed = 1; seed <= 200; seed++) {
+            Saves saves = new Saves();
+            Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, saves.sink, seed, 1);
+            byte[] before = saves.last;
+            game.haggle().walkAway(game.turn());
+            HaggleView view = game.haggle().current().haggle();
+            if (view != null && view.calledBack()) {
+                return before;
+            }
+        }
+        throw new AssertionError("no customer called back in 200 games");
+    }
+
     /** A buyer haggling: the player sells. */
     private static byte[] buyerHaggling() {
+        return buyerHaggling(stall -> true);
+    }
+
+    private static byte[] buyerHaggling(Predicate<StallStep> when) {
         Saves saves = new Saves();
         Game game = Game.newGame(Content.pack(), Clocks.SLICE_DAY, saves.sink, 42L, 1);
         for (int step = 0; step < 400; step++) {
             HaggleView view = game.haggling() ? game.haggle().current().haggle() : null;
-            if (view != null && !view.buying()) {
+            if (view != null && !view.buying() && when.test(game.stall().current())) {
                 return saves.last;
             }
             onward(game);
         }
         throw new AssertionError("nobody came to buy");
+    }
+
+    /**
+     * A buyer haggling, and everything in the godown cost next to nothing: any sale is a profit.
+     *
+     * @param last whether they're the day's last customer
+     */
+    public static byte[] sellingWhatCostNothing(boolean last) {
+        return edited(buyerHaggling(stall -> stall.waiting().isEmpty() == last), "\"paid\":\\d+", "\"paid\":1");
     }
 
     /** One step of a plain game: every price it can pay or take is taken, and the next customer or day comes. */
@@ -277,11 +327,11 @@ public final class Saves {
         }
     }
 
-    /** The save with one thing in its JSON changed. */
+    /** The save with one thing in its JSON changed, everywhere it stands. */
     private static byte[] edited(byte[] save, String regex, String with) {
         String document = new String(save, StandardCharsets.UTF_8);
         String json = document.substring(document.indexOf('\n') + 1);
-        String changed = json.replaceFirst(regex, with);
+        String changed = json.replaceAll(regex, with);
         if (changed.equals(json)) {
             throw new AssertionError("nothing in the save matches " + regex);
         }

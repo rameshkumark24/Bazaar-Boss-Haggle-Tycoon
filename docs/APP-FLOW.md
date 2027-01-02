@@ -170,7 +170,8 @@ The rule: **back never does anything irreversible, and never quits by accident.*
 | — | Low cash | none | Modal: on the stall, by itself once each time the player goes broke; and **"Periyappa can help" on the stall while broke**. Its loan row opens the loan's terms, whose back returns here; its scrap row, the godown (*Phase 20*) | L: no · E: a way out that can't be taken rests and says why · Er: the stall's save banner · O: n/a | — | 10 |
 | — | Pause | none | Modal: back in the haggle or auction | — | — | 12 |
 | — | Leave the game? / Leave the auction? | none | Modal: back | — | — | 12 |
-| — | Hints | none | Inline, one at a time, the first time each thing appears, until "Got it": the haggle's (*Phase 12a*); the stall's, the first morning's auction and Inspect's (*Phase 22*) | — | — | 12 |
+| — | Hints | none | Inline, one at a time, the first time each thing appears, until "Got it": the haggle's (*Phase 12a*); the stall's, the first morning's auction and Inspect's (*Phase 22*); making an offer, "Last price?" and the day done (*Phase 30d*). **Deepu says them** (PRD F22); with him off they're plain notes | — | — | 12 |
+| — | Deepu's tips | none | Modal: a tap on Deepu, in a haggle or at the stall (*Phase 30d*). What he says now, the hints for where the player is, and where to turn him off. Close, or back | L: no · E: never empty · Er, O: n/a. At an auction he takes no tap: the clock is running | — | 30d |
 | — | Share my stats preview | none | Modal: Settings, two taps from the stall's gear (*Phase 21*) | E: zeros; the first seller is already haggling on a new install, so Haggles and Days played read 1 · Er: "Couldn't share" (modal), whose Close goes to Settings | — | 12 |
 | — | Report a problem / Report this line | none | Modal: Settings, or the "Couldn't read your save or its backups" card; hold a line for half a second, on any screen or card. A live auction pauses first, and Close brings back whatever card was up (*Phase 25*) | Er: the address always shows beside the message, and with no email app a card says so (F19 AC5). The message stays open after Send report. The crash-note option appears only when a note exists | — | 15 |
 | — | Start over (2 confirmations) | none | Modal: Settings | L: "Deleting…" on the button, while a save under way finishes · Er: "Couldn't delete everything", over the game as it was (*Phase 25*) | — | 15 |
@@ -238,7 +239,7 @@ The old flow took **5**:
 | Back pressed in the first haggle | Pause (Resume · Settings). There's no stall to drop into yet | Designed |
 | Android's "Viewing full screen" notice covering step 2 | **Removed** — the status bar now stays visible (TRD TD-25) | Fixed 2026-11-24 |
 | They think it's a real-money game | First hint: "All ₹ here is game money." | **Applied** (F1) |
-| They expect a tutorial and find none | One-line hints only (F1, by design). The patient first seller makes the first haggle safe to fumble | Designed |
+| They expect a tutorial and find none | Deepu, the genie, says each hint where it's needed (F22, *Phase 30d*); still one line at a time, never a tour to sit through. The patient first seller makes the first haggle safe to fumble | Designed |
 | Text too small to read | The default text size is medium. Settings → Text size, but they don't know that yet | Watch at G1 |
 
 ### 2.2 Journey 2 — one market day
