@@ -3838,7 +3838,7 @@ PROGRESS:
 
 ## Phase 30b — A first offer that isn't a loss; then the next release
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: A first-time player can see whether an offer makes a profit, and the offer the game suggests never loses against what the item is worth, buying or selling (*added by the final check, 2027-01-02: K54*).
 
@@ -3846,6 +3846,7 @@ BUILD:
 - **The PRD first, with the owner's yes** (F2, and DESIGN's haggle screen): while you sell, the haggle shows what you paid for the item, beside its market price. Only the player sees it: no customer ever learns it (F3).
 - **The slider's first price when selling** is the higher of two: 25% above the customer's price, as now, and the item's market price. It stays inside the slider's range. With one patience left it still starts at the customer's own price, as now.
 - **The slider's first price when buying** is the lower of two: 25% below the seller's price, as now, and the market price. The same exception holds for one patience.
+- **Deepu on the shared deal card** (*asked for by the owner, 2027-01-02*): he cheers in its corner, unless he's off in Settings (F12, F22 AC6).
 - **The owner's own list,** from playing 0.1.1 as a first-time player. Each request joins this contract, with the owner's yes, before it's built.
 - **Release 0.1.2 (versionCode 4),** in place of 0.1.1 as the file to upload: LLD §8's steps and `docs/store/release-checklist.md`.
 - **The privacy policy's next version,** because it names each setting and Phase 30d added one: whether the genie shows. Written from PRD §8.5, and published with the owner's yes before that release (CR15).
@@ -3872,6 +3873,26 @@ DEPENDS ON: Phase 30a's Parts A and B (done). Not its Play Console steps, which 
 PLAN MODE: No: it's small, but the PRD changes first.
 
 PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30b-first-offer`, cut from Phase 30d's `71bac38`. The owner's yes to K54's change to F2 the same day: "go with phase 30b, add Deepu to the deal card".
+- **Built:**
+  - **The first suggestion** (`haggle.FirstOffer`): the better for the player of the ±25% chip and the market price, inside what they may offer; with one patience left, next to the customer's price
+  - **What you paid** (`haggle.Goods`, `HaggleView.paid()`): "You paid ₹525" under the market price while selling, and nowhere while buying
+  - **Deepu** cheers on the shared card, and warns before a lowball on something a collector loves: "They love this. Too low hurts our name." (one new line, in three voices)
+- **Measured before building** (about 53,000 first offers by careful simulated players): the old suggestion lost against the market in 79% of buys from a smooth talker and in 90% of sales to a shrewd trader; the new one never does. Every deal still closes. Started at the market, a sale to the shrewd trader ends at 0.70–0.84 of the market price instead of 0.66–0.73, and a buy from the smooth talker at 1.23–1.58 of it instead of 2.06–2.19. What it costs: the shrewd trader takes it as an insult in 57% of sales, so the haggle starts a mood lower.
+- **One exception more than the contract's** (*for the owner's yes*): for what a collector loves, mostly brass, they open so high that the market price itself is a lowball that costs 3 points of reputation (DR22). There the game suggests the lowest price that doesn't, about 10% above market. It's under 1% of haggles. **Recommended instead:** a rule that an offer at the market price or better is never a lowball. That changes DR22, so it waits for the owner.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,299 tests, 0 failed, 0 skipped (`logic` 602, `core` 416, `tools` 265, `sim` 16); content 887 lines, 0 errors, 0 warnings; `git diff --stat sim/reports` is empty, and both golden replays are unchanged |
+| 2. Never a loss, over whole games | **PASS, but for the exception above** | `F2Ac14FirstOfferTest`: 16 games of 40 days, every item, customer and regular |
+| 3. Buying and selling, at M and at XL on 316 dp | **PASS** | `p30b-buy-con`, `p30b-sell-collector`, `p30b-sell-tough`, `p30b-sell-rushed`, `p30b-xl-sell`, `p30b-xl-buy`; at XL on 316 dp the item's row takes one swipe (`…-scrolled`), as before. The shared card: `p30b-card` |
+| 4. The owner can say whether it's a good price | **OPEN** | The owner's words |
+| 5. Release 0.1.2 | **OPEN** | Waits for the owner's yes: a tag is a new release, and the privacy policy's next version goes out with it |
+
+- **DESIGN §10's 16 answers** for the haggle and the card: yes to all. 7: the new line is Roboto. 12: at XL nothing is cut or covered.
+- **Tested on the Android 16 emulator only.**
 
 ---
 
@@ -4408,7 +4429,7 @@ PROGRESS:
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
   - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
-  - **Phase 30b,** NOT STARTED: a first offer that isn't a loss (K54), the owner's improvements, and release 0.1.2. It's next, and needs the owner's yes, because the PRD changes.
+  - **Phase 30b,** IN PROGRESS: a first offer that isn't a loss (K54), what you paid while you sell, and Deepu on the shared card are built, with the owner's yes. Left: the owner's words, and release 0.1.2.
   - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.
   - **Phase 30a,** IN PROGRESS: only the owner's Play Console steps are left (`docs/store/release-checklist.md`, Part 2), with 30b's build.
   - **Phase 2,** IN PROGRESS: only the closed testers' Android versions and Google accounts are left.
@@ -4419,7 +4440,7 @@ PROGRESS:
 
 - **Could someone who has never seen this build, run, test and change it from README.md and docs/ alone? YES, on Windows.** The README was followed word for word in a clean copy. On macOS and Linux it's not verified.
 - **Ready for the quality check? NO.** What stands in the way, in order:
-  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet. *Since Phase 30d the genie warns about such a price, but the game still suggests it.*
+  1. Phase 30b: the offer the game suggests can be a loss, and a new player can't tell (K54), and the owner's own improvements aren't known yet. *Since Phase 30d the genie warns about such a price, and since Phase 30b the game no longer suggests it. Release 0.1.2 is left.*
   2. Phase 30c: the unused methods and `gradlew`.
   3. Then this check runs again, this time with the owner's phone connected.
 
@@ -4786,7 +4807,7 @@ Bugs we choose to live with, and security findings left unfixed, go here, so not
 | K51 | An edited save with a correct checksum can crash the game (SECURITY S-4) | Low | The security audit (2027-01-01) | Only the player, or someone holding their unlocked phone, can place one, and a good backup opens after at most three failed launches. Accepted by the owner (2027-01-01) | A save that the game itself wrote does this |
 | K52 | On older Androids, an app allowed to draw over others can hide the game while taps reach it (SECURITY S-5) | Low | The security audit (2027-01-01), on Android 7.0; Android 16 drops those taps | Refusing such taps would break the game for players who use a screen dimmer, and there's nothing of value to tap. Accepted by the owner (2027-01-01) | Purchases: a tap could then cost money |
 | K53 | Libraries used only to build the game have published vulnerabilities, 12 of the 143 looked up, and Gradle doesn't check downloads against pinned checksums (SECURITY S-6) | Low | The security audit (2027-01-01) | None ships in the app. Accepted by the owner (2027-01-01) | The next update of the Android build tools |
-| K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: Phase 30b fixes it before the upload, with the owner's yes | Phase 30b |
+| K54 | The offer the slider starts on can be a loss, and while you sell nothing in the haggle shows what you paid. Selling, over 5,166 simulated sales, it was below what the player paid in 45%, and below the market price in 34%. Buying, over 10,632, it was above the market price in 20%, and in 27% of a new game's first buys. A new player who just taps Offer can lose money, though the hints say to buy below the market price and sell above it | Medium | The final check (2027-01-02), playing the release build as a first-time player; then measured | We don't: fixed in Phase 30b, with the owner's yes. One exception stays, for what a collector loves (its PROGRESS) | Resolved (Phase 30b) |
 | K55 | With the largest text on a small phone, Deepu has little room. At XL on a screen 360 dp wide or less, he shows in a haggle with no words, so his warning about a losing price is only his worried look until he's tapped; at L on a short screen about a third of his lines are left out, and beside a price of four digits the warning too; and at XL on 316 dp the stall doesn't show him at all | Low | Phase 30d's screens at XL (2027-01-02), and `GenieCornerFitsTest` | It needs large text and a small screen together. The market price is still on the screen in words, and the hints all show | If a tester with such a phone loses money without knowing why; Phase 30b may fix the cause (K54) |
 
 ---

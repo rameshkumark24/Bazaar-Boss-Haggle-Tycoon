@@ -57,6 +57,28 @@ class GenieWordsTest {
         assertTrue(opened > 10, "buyers with patience to spare: " + opened);
     }
 
+    /** DR22: a low offer on what a collector loves costs reputation, so it says so first; where the slider starts is fine. */
+    @Test
+    void aLowballOnWhatACollectorLoves_isWarnedOfBeforeItsOffered() {
+        int warned = 0;
+        for (long seed = 1; seed <= 120 && warned < 5; seed++) {
+            RecordingSink saved = new RecordingSink();
+            Game game = Play.atTheStall(seed, saved);
+            for (int customer = 0; customer < 4 && !game.stall().current().waiting().isEmpty(); customer++) {
+                game.stall().serve(game.turn(), game.stall().current().waiting().get(0).visitId());
+                HaggleView view = game.haggle().current().haggle();
+                if (view.buying() && view.offerAvailable() && view.lowball(view.offerMin()) && !view.knownFake()) {
+                    warned++;
+                    says(GenieMoment.LOWBALL, GenieWords.haggle(view, view.offerMin()));
+                    assertFalse(GenieMoment.LOWBALL.say(0).lineId()
+                            .equals(GenieWords.haggle(view, view.startingOffer()).lineId()), "seed " + seed);
+                }
+                Play.leaveToTheStall(game);
+            }
+        }
+        assertEquals(5, warned, "collectors selling something they love");
+    }
+
     /** DR7, F4: a fake the player hasn't found out is never mentioned, in any haggle of a hundred. */
     @Test
     void aFakeNobodyHasFound_isNeverSpokenOf() {

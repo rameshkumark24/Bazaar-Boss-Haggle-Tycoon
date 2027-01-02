@@ -24,6 +24,7 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * One player, playing whole market days through the game's own commands (F11 AC4; Phase 20): the morning's auction, the
@@ -131,6 +132,8 @@ final class SimulatedPlayer {
     private int dryDays;
     private int dealsToday;
     private long bidLimit = -1;
+    /** Hears each screen of a haggle as the player comes to it: for a check over whole games. */
+    private Consumer<HaggleView> sees = view -> { };
 
     private SimulatedPlayer(ContentPack pack, Haggler haggler, Purse purse, long seed) {
         this.pack = pack;
@@ -144,6 +147,14 @@ final class SimulatedPlayer {
         return play(pack, haggler, purse, seed, days, false);
     }
 
+    /** The same game, with each screen of each haggle heard as the player comes to it. */
+    static Ledger play(ContentPack pack, Haggler haggler, Purse purse, long seed, int days,
+            Consumer<HaggleView> sees) {
+        SimulatedPlayer player = new SimulatedPlayer(pack, haggler, purse, seed);
+        player.sees = sees;
+        return play(player, days, false);
+    }
+
     /** The same game, stopped once the stall is a shop: all that its pace needs (F7 AC5). */
     static Ledger playToTheShop(ContentPack pack, Haggler haggler, Purse purse, long seed, int days) {
         return play(pack, haggler, purse, seed, days, true);
@@ -151,13 +162,16 @@ final class SimulatedPlayer {
 
     private static Ledger play(ContentPack pack, Haggler haggler, Purse purse, long seed, int days,
             boolean stopAtTheShop) {
-        SimulatedPlayer player = new SimulatedPlayer(pack, haggler, purse, seed);
+        return play(new SimulatedPlayer(pack, haggler, purse, seed), days, stopAtTheShop);
+    }
+
+    private static Ledger play(SimulatedPlayer player, int days, boolean stopAtTheShop) {
         long steps = 0;
         while (player.ledger.days < days && player.ledger.deadEnds == 0
                 && !(stopAtTheShop && player.ledger.shopDay > 0)) {
             player.step();
             if (++steps > (long) days * MAX_STEPS_A_DAY) {
-                throw new IllegalStateException(haggler.id() + ", " + purse.id() + ", seed " + seed + ": day "
+                throw new IllegalStateException(player.haggler.id() + ", " + player.purse.id() + ": day "
                         + player.ledger.days + " never ends");
             }
         }
@@ -192,6 +206,7 @@ final class SimulatedPlayer {
             return;
         }
         ledger.playMs += PlayTime.MOVE_MS;
+        sees.accept(step.haggle());
         Habit.Move move = Habits.nextIn(game, haggler.against(step.haggle()));
         if (!purse.wastes() && step.haggle().buying() && (tooDear(step.haggle(), move) || overstocked)) {
             ok(game.haggle().walkAway(game.turn()));

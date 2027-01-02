@@ -21,7 +21,6 @@ import java.util.function.Consumer;
 public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
 
     /** The bigger quick offer's size, in percent: where the slider starts before your first price. */
-    private static final int BIGGER_QUICK = 25;
 
     /** The haggle or result showing; null at the stall, between customers. */
     private HaggleStep shown;
@@ -311,37 +310,8 @@ public final class HaggleFlow extends ScreenFlow<HaggleDisplay> {
         toStall.accept(stall);
     }
 
-    /**
-     * Where the slider starts: at your last price, since it only moves toward the deal; before your first, at
-     * the bigger quick offer, −25% buying and +25% selling, held inside what you may offer: short of cash,
-     * that's all you can pay, never ₹1. A customer with patience for one offer (the rushed buyer) starts it at
-     * the stop nearest their price, one bazaar step from it, so Offer straight away never loses them; going
-     * further is the player's risk (DESIGN §2.7, 3; Phase 12a). The view's range is on the bazaar grid, and so
-     * is every chip, so the start is too (K8).
-     */
-    static long startingOffer(HaggleStep step) {
-        HaggleView view = step.haggle();
-        if (view == null || !view.offerAvailable()) {
-            return 0;
-        }
-        long last = 0;
-        for (HaggleView.Line line : view.offers()) {
-            if (line.byPlayer()) {
-                last = line.price();
-            }
-        }
-        if (last > 0) {
-            return last;
-        }
-        if (view.patience() <= 1) {
-            return view.buying() ? view.offerMax() : view.offerMin();
-        }
-        int bigger = view.buying() ? -BIGGER_QUICK : BIGGER_QUICK;
-        for (HaggleView.Quick chip : view.quick()) {
-            if (chip.percent() == bigger) {
-                return Math.max(view.offerMin(), Math.min(view.offerMax(), chip.price()));
-            }
-        }
-        return view.offerMin();
+    /** Where the slider starts (PRD F2): logic's choice for this haggle ({@link HaggleView#startingOffer}), or 0. */
+    private static long startingOffer(HaggleStep step) {
+        return step.haggle() == null ? 0 : step.haggle().startingOffer();
     }
 }

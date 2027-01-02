@@ -8,6 +8,7 @@ import io.github.rameshkumark24.bazaarboss.logic.day.DayState;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealRecord;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Direction;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Goods;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.Haggle;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleRules;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
@@ -80,8 +81,7 @@ final class Steps {
         ItemDef item = itemOf(visit);
         InspectView inspect = inspectOf(visit, item);
         HaggleView view = HaggleView.of(visit, open, Regulars.meeting(state, pack, visit),
-                pack.personality(type.personalityId()), item, inspect,
-                VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning()),
+                pack.personality(type.personalityId()), goodsOf(visit, item, inspect, type.loves(item.categoryId())),
                 pack.steps(), cash, pack.tuning().godownFull(state.godown().items().size()));
         return HaggleStep.ofHaggle(new HaggleStep.Shared(now, cash, goal, haggleHint(view, open)), view);
     }
@@ -190,6 +190,14 @@ final class Steps {
     ItemDef itemOf(Visit visit) {
         Long wanted = visit.wantsItemId();
         return pack.item(wanted == null ? visit.itemDefId() : state.godown().item(wanted).itemDefId());
+    }
+
+    /** What's haggled over, as the player knows it: what it cost them too, once it's theirs to sell (Phase 30b). */
+    private Goods goodsOf(Visit visit, ItemDef item, InspectView inspect, boolean loved) {
+        long worth = VisitFactory.knownWorth(item, inspect.condition(), inspect.knownFake(), pack.tuning());
+        Long wanted = visit.wantsItemId();
+        return wanted == null ? Goods.brought(item, inspect, worth, loved)
+                : Goods.owned(item, inspect, worth, state.godown().item(wanted).paid(), loved);
     }
 
     /** What Inspect shows of a visit's item, mid-haggle: each look costs a point of patience (Q4). */

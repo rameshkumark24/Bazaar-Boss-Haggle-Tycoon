@@ -38,6 +38,8 @@ public final class GenieArt {
     public static final int WISPS = 8;
     /** The brass lamp it lives in, for the first screen. */
     public static final String LAMP = "genie:lamp";
+    /** Cheering, smoke and body in one drawing, for the picture a deal is shared as (F12; Phase 30b). */
+    public static final String SHARED = "genie:shared";
 
     private static final String PREFIX = "genie:";
     private static final String WISP = "genie:wisp";
@@ -67,6 +69,9 @@ public final class GenieArt {
             smoke(canvas, Integer.parseInt(kit.substring(WISP.length())) / (float) WISPS);
         } else if (LAMP.equals(kit)) {
             lamp(canvas);
+        } else if (SHARED.equals(kit)) {
+            smoke(canvas, 0);
+            body(canvas, Pose.CHEER);
         } else {
             body(canvas, pose(kit));
         }

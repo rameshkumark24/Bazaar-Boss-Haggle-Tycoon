@@ -10,6 +10,7 @@ public enum GenieMoment {
     NO_ROOM(GenieSays.Mood.WORRY, "genie_no_room"),
     FAKE_BUYING(GenieSays.Mood.WOW, "genie_fake_buying"),
     FAKE_SELLING(GenieSays.Mood.WORRY, "genie_fake_selling"),
+    LOWBALL(GenieSays.Mood.WORRY, "genie_lowball"),
     OVER_MARKET(GenieSays.Mood.WORRY, "genie_over_market"),
     UNDER_MARKET(GenieSays.Mood.WORRY, "genie_under_market"),
     CALLED_BACK(GenieSays.Mood.WOW, "genie_called_back"),

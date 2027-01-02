@@ -162,13 +162,16 @@ Each feature lists four things:
 - One negotiation with one customer over one item, in both directions: customers who buy from you, and walk-in sellers who sell to you.
 - The quick buttons make an offer in **one tap** [A], always in the player's favour: when buying, −10% and −25% below the seller's price; when selling, +10% and +25% above the customer's. No offer can be worse for the player than the other side's current price; that's what Accept is for. The slider sets any other price, followed by Offer. "Last price?" asks for a firm price. Or the player walks away.
 - **Your offers only move toward the deal.** When buying, an offer below your own last one isn't allowed, so the slider starts at your last offer, and a quick button that would go below it is greyed out (decided by the owner 2026-12-01, Phase 6). When selling, the mirror: your price only comes down, so the slider starts at your last price, and a quick button that would ask more is greyed out (decided 2026-12-02). *Why:* without it, after two rounds "−10%" offered less than you already had, and annoyed the seller: a one-tap trap.
+- **The offer the game suggests is never a loss against the market** (*Phase 30b; the owner's yes, 2027-01-02; BUILD-PLAN K54*). Before your first offer the slider starts, when buying, at the lower of two prices: 25% under the seller's, and the market price. When selling, at the higher of two: 25% over the customer's, and the market price. Two exceptions:
+  - with patience for one offer left, it starts next to the customer's own price, so Offer straight away never loses them (*Phase 12a*)
+  - it never suggests a lowball that costs reputation: for an item a collector loves, it starts at the lowest price that doesn't (DR22; *for the owner's review*)
 - The customer:
   - hides a walk-away price
   - shows their mood as a face plus a word
   - loses patience each round
 - Every round says what changed and why.
 - After a deal, a verdict line gives the exact price they'd have gone to.
-- **What it's worth** (*Phase 12a, after G1*): the haggle shows the item's condition, in words, and its **market price**, what it's worth in that condition. Buying below the market price, or selling above it, is a profit. Until Inspect arrives (F4, Phase 15), the condition shows without one. *Why:* at G1 (2026-12-14), five players found the haggle random, too easy and unclear on first play (§12.3); the same brass lamp was worth ₹490 one time and ₹700 the next, and nothing on screen said so.
+- **What it's worth** (*Phase 12a, after G1*): the haggle shows the item's condition, in words, and its **market price**, what it's worth in that condition. Buying below the market price, or selling above it, is a profit. **While you sell, it also shows what you paid** ("You paid ₹420", ₹0 for a gift; *Phase 30b*): only you see it, and no customer ever learns it (F3, §7.8). Until Inspect arrives (F4, Phase 15), the condition shows without one. *Why:* at G1 (2026-12-14), five players found the haggle random, too easy and unclear on first play (§12.3); the same brass lamp was worth ₹490 one time and ₹700 the next, and nothing on screen said so.
 - **Who's here, and who's next** (*Phase 12a*): each customer arrives with a line saying who they are and which way the deal goes ("Shrewd trader, selling to you"; "Antique collector, buying from you"), and each result says who comes next ("Next: Busy shopper, buying"). The item's name stands on its own line, above its condition and market price (DESIGN §7). *Why:* G1's players didn't know who was buying and who was selling; the next customer is drawn as the haggle ends, so the result can name them.
 - **First-time hints** (F1, *Phase 12a*): a few one-line hints on the first customers, each shown until it's dismissed and never again. The first ends "All ₹ here is game money." During a haggle a hint has its own "Got it"; on a deal result it's a line on the card, and Continue dismisses it with the card, so the card keeps one action (*Phase 12a, item 4*).
 - **Bohni:** the stall's first sale of the day is its bohni, and it comes a little cheaper, "for luck". Until that sale happens, a buyer arrives asking a little off for luck: their walk-away price is that much lower, fixed when they arrive (DR6). After the first sale, no more that day. A few lines say so (Q8, decided 2026-12-01; whose sale it is, decided by the owner 2026-12-06). How much cheaper is a tuning number [A].
@@ -177,7 +180,7 @@ Each feature lists four things:
 1. Given a haggle, when I make an offer, then the customer counters, accepts or walks away, and one line explains their mood ("Annoyed. You barely moved.").
 2. Given any round, then I see:
    - the face, the mood word and patience
-   - the item, its condition and its market price (*Phase 12a*), and the price on the table
+   - the item, its condition and its market price (*Phase 12a*), what I paid when I'm selling it (*Phase 30b*), and the price on the table
    - the offers so far, each with its reason. When the screen can't hold them all (XL text on a small phone, or a long haggle), the last two rounds show and the rest are one tap away, under "Earlier offers" (EDGE-CASES DV-2; *Phase 11*)
 
    I never see the walk-away price, and mood is never shown by colour alone.
@@ -197,6 +200,7 @@ Each feature lists four things:
 11. Given a customer arrives, then one line says who they are and what they want (*Phase 12a*).
 12. Given I play carelessly — tiny moves, or insults — then customers can walk away: only taking their own price is sure to close a deal (DR11a; *Phase 12a*).
 13. Given my first customers, then each first-time hint shows once, until I dismiss it, and never again (F1; *Phase 12a*).
+14. Given I haven't made an offer yet, then the price the slider starts at doesn't lose against the market price, buying or selling, but for the two exceptions above (*Phase 30b*).
 
 **When it fails:** if a call comes in, or Android kills the game mid-haggle, reopening shows the same customer, item, offers, mood and patience. A deal is never lost and never applied twice.
 
@@ -473,6 +477,7 @@ Selling a fake you didn't know was fake (Q5) costs a third of a knowing sale's d
   - the coin icon
   - the game's name
   - "Game money. No real money."
+  - Deepu, cheering, unless he's turned off in Settings (F22; *Phase 30b, asked for by the owner*)
 - Android's share sheet sends it wherever the player chooses.
 - **Only a sale at a profit has Share** (*Phase 21*): a purchase has no "sold" price yet, and a loss isn't a win.
 - **This is the first feature to cut if v1 runs late.**
@@ -718,11 +723,12 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 - **Deepu is the genie of an old brass lamp,** drawn and animated in code. The player is his boss.
 - **He teaches the first time.** He says hello on the voice picker, then speaks each hint (F1, F2) where it's needed: how to offer, patience, "Last price?" (only while it can still be tapped), Inspect, the goal, the stall, the auction, and what to do once the day is done.
 - **He reacts to the play as it happens,** in one short line with a pose to match:
-  - **the haggle** — where to start; a good price on the table; an offer that hurt; patience running out; a last price; a fake the player has found. **While the slider is on a price that loses against the market, he says so** before the player taps Offer
+  - **the haggle** — where to start; a good price on the table; an offer that hurt; patience running out; a last price; a fake the player has found. **While the slider is on a price that loses against the market, he says so** before the player taps Offer. He says too when a low offer on something a collector loves would cost reputation (DR22; *Phase 30b*)
   - **the result** — a deal at their limit, a good buy, a good sale, a loss, a deal that was no better than the market, a customer who left
   - **the auction** — who leads, and when the next bid is more than the player has
   - **the stall** — what there is to do now
   - **the day's accounts, and the tier-up**
+  - **the shared deal card** (F12), where he cheers without a word (*Phase 30b*)
 - **A tap on him opens "Deepu's tips":** the hints for where the player is, to read again at any time. At an auction he takes no tap, because the clock is running.
 - **Settings → Deepu the genie** turns him off. The hints still show, as plain notes.
 
@@ -1651,3 +1657,4 @@ How each part is measured:
 | 2027-01-01 | The closed test's release, 0.1.0 (versionCode 2), is built and tagged `v0.1.0-2` (Phase 30a). **CR15:** the privacy policy's version 2 is live, effective that day; version 1 keeps its address. **The save format is frozen at 1:** from this tag, every change to a save needs a migration |
 | 2027-01-02 | The final check (BUILD-PLAN, FINAL CHECK). No rule changes. §8.5 says the live privacy policy is version 2. New: Q21, whether the public repository should have a licence. **Waiting for the owner's yes:** F2, to show what you paid while you sell, and never to suggest an offer that loses against the market price, buying or selling (K54, Phase 30b) |
 | 2027-01-02 | **F22, Deepu the genie,** asked for by the owner that day and built in Phase 30d: a guide who speaks the hints and reacts to the play. **F1:** he's the guide, and there are three new hints; it still isn't a tutorial to sit through. **F16:** a switch for him. **§8.5:** the settings row gains that switch; it stays on the phone. The privacy policy names the settings one by one, so its next version names this one too, before or with the release that has him (CR15). No rule, no price and no saved game field changes. **Still waiting for the owner's yes:** K54's change to F2 |
+| 2027-01-02 | **F2, with the owner's yes:** the price the game suggests first is never a loss against the market (AC14), and a sale shows what you paid (AC2). K54, Phase 30b. **For the owner's review:** one exception, found by measuring it: for an item a collector loves, the market price can be a lowball that costs reputation (DR22), so there the game suggests the lowest price that doesn't. Under 1% of haggles. **F12, F22:** Deepu cheers on the shared deal card, unless he's off. No customer's price, limit or patience changes, and no saved field |

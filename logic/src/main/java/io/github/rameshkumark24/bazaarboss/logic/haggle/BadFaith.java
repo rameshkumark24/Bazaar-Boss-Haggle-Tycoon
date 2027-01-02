@@ -1,6 +1,8 @@
 package io.github.rameshkumark24.bazaarboss.logic.haggle;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
+import io.github.rameshkumark24.bazaarboss.logic.content.PersonalityDef;
+import io.github.rameshkumark24.bazaarboss.logic.kernel.BazaarSteps;
 
 /**
  * Says when bad faith happened (DR22; LLD §2.4): the amounts are tuning, in content. The haggle's own history
@@ -25,6 +27,25 @@ public final class BadFaith {
             }
         }
         return false;
+    }
+
+    /**
+     * The least an offer can be without being that lowball, ₹: for the price the game suggests, and its warning before a
+     * lower one is offered (PRD F2, F22; Phase 30b). 0 when no offer here can cost reputation: the player is selling, or
+     * this customer doesn't love the item. The price on the table itself when every offer would.
+     */
+    static long fairFrom(Visit visit, Haggle haggle, PersonalityDef def, boolean loved, BazaarSteps steps) {
+        if (!loved || visit.direction() != Direction.SELLS) {
+            return 0;
+        }
+        Personality personality = Personalities.of(def);
+        long fair = haggle.tablePrice();
+        for (long lower = steps.previous(fair); lower >= 1 && !personality.judge(new Round(Side.BUYING,
+                haggle.tablePrice(), lower, haggle.lastPlayerOffer(), haggle.round(), true)).badFaith;
+                lower = steps.previous(lower)) {
+            fair = lower;
+        }
+        return fair;
     }
 
     /**

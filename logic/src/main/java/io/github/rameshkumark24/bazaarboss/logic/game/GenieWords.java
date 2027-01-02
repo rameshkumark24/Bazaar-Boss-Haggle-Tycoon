@@ -47,6 +47,9 @@ public final class GenieWords {
             return buying ? GenieMoment.FAKE_BUYING : GenieMoment.FAKE_SELLING;
         }
         long market = view.marketPrice();
+        if (chosen > 0 && view.offerAvailable() && view.lowball(chosen)) {
+            return GenieMoment.LOWBALL;
+        }
         if (chosen > 0 && view.offerAvailable() && (buying ? chosen > market : chosen < market)) {
             return buying ? GenieMoment.OVER_MARKET : GenieMoment.UNDER_MARKET;
         }

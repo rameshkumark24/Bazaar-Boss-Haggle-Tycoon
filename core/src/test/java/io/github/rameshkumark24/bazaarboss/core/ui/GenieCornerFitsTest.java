@@ -59,7 +59,7 @@ class GenieCornerFitsTest {
     @Test
     void theWarningAboutALosingPrice_fitsAtLToo() {
         List<String> left = leftOut(TextSize.L, true, CHEAP);
-        left.removeIf(line -> !line.contains("_market"));
+        left.removeIf(line -> !line.contains("_market") && !line.contains("_lowball"));
         assertEquals(Collections.<String>emptyList(), left);
     }
 

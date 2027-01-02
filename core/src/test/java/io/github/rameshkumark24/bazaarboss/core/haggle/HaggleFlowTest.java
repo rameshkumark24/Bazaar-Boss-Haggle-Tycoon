@@ -211,32 +211,23 @@ class HaggleFlowTest {
         assertNotNull(display.rendered.deal());
     }
 
+    /** F2 AC14: the lower of −25% and the market price first (the bazaar's nearest price under it). */
     @Test
-    void theSliderStartsAtMinusTwentyFiveThenAtYourLastOffer() {
-        long minus25 = 0;
-        for (HaggleView.Quick chip : display.rendered.haggle().quick()) {
-            if (chip.percent() == -25) {
-                minus25 = chip.price();
-            }
-        }
-        assertEquals(minus25, display.chosen);
-        flow.choose(minus25);
+    void theSliderStartsAtAPriceThatIsntALossThenAtYourLastOffer() {
+        HaggleView view = display.rendered.haggle();
+        long first = display.chosen;
+        assertEquals(Math.min(chipPrice(view, -25), Content.pack().steps().floor(view.marketPrice())), first);
         flow.offer("offer");
         saves.committed(lastCommit());
-        assertEquals(minus25, display.chosen, "offers only rise, so the slider starts at your last one");
+        assertEquals(first, display.chosen, "offers only rise, so the slider starts at your last one");
     }
 
     @Test
     void shortOfCashTheSliderStartsAtAllYouCanPayNeverAtOneRupee() {
         for (int deal = 0; deal < 10; deal++) {
             HaggleView view = display.rendered.haggle();
-            long minus25 = 0;
-            for (HaggleView.Quick chip : view.quick()) {
-                if (chip.percent() == -25) {
-                    minus25 = chip.price();
-                }
-            }
-            if (minus25 > view.offerMax()) {
+            long wanted = Math.min(chipPrice(view, -25), Content.pack().steps().floor(view.marketPrice()));
+            if (wanted > view.offerMax()) {
                 assertEquals(view.offerMax(), display.chosen);
                 return;
             }
@@ -255,15 +246,16 @@ class HaggleFlowTest {
     }
 
     /**
-     * Selling, the mirror (PRD F2; DESIGN §2.7, 3): +25% first, then your last price, since it only comes down.
+     * Selling, the mirror (PRD F2; DESIGN §2.7, 3): first the higher of +25% and the market price, then your last
+     * price, since it only comes down.
      * A buyer with patience for one offer starts elsewhere (the next test).
      */
     @Test
-    void sellingTheSliderStartsAtPlusTwentyFiveThenAtYourLastPrice() {
+    void sellingTheSliderStartsAtMarketOrPlusTwentyFiveThenAtYourLastPrice() {
         until(view -> !view.buying() && view.patience() > 1, "a buyer with patience for more than one offer");
         HaggleView view = display.rendered.haggle();
-        long plus25 = chipPrice(view, 25);
-        assertEquals(Math.max(view.offerMin(), Math.min(view.offerMax(), plus25)), display.chosen);
+        long best = Math.max(chipPrice(view, 25), Content.pack().steps().ceil(view.marketPrice()));
+        assertEquals(Math.max(view.offerMin(), Math.min(view.offerMax(), best)), display.chosen);
         long asked = display.chosen;
         flow.offer("offer");
         saves.committed(lastCommit());

@@ -44,6 +44,9 @@ final class HaggleMiddle extends Table {
     private final DfLabel item;
     /** Under the item's name: its condition and market price (F2; Phase 12a), or a found-out fake's scrap value. */
     private final DfLabel worth;
+    /** Under that, while the player sells: "You paid ₹420", which only they see (PRD F2; Phase 30b). */
+    private final DfLabel paid;
+    private final Cell<DfLabel> paidRow;
     private final GoodsRow goods;
     /** Opens Inspect, which is free: only its "Look closer" costs patience (Q4; Phase 15). */
     private final GameButton inspect;
@@ -88,8 +91,10 @@ final class HaggleMiddle extends Table {
         inspect.onTap(() -> flow.openInspect(inspect));
         Table named = new Table();
         named.add(item).growX().left().row();
-        named.add(worth).growX().left().padTop(Space.S4);
-        goods = new GoodsRow(picture, named, tag, inspect, item, worth);
+        named.add(worth).growX().left().padTop(Space.S4).row();
+        paid = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT);
+        paidRow = named.add(paid).left();
+        goods = new GoodsRow(picture, named, tag, inspect, item, worth, paid);
         history = new OfferHistory(styles, flow);
 
         top().left();
@@ -247,6 +252,13 @@ final class HaggleMiddle extends Table {
         } else {
             worth.setText(worthLine(haggle.condition(), haggle.marketPrice()));
             worth.setTextColor(Palette.TEXT_MUTED);
+        }
+        if (haggle.buying()) {
+            paid.setText("");
+            paidRow.clearActor();
+        } else {
+            paid.setText(Strings.price(UiLine.PAID_FOR_IT, haggle.paid()));
+            paidRow.setActor(paid);
         }
         goods.showPrice(priceCaption(haggle), haggle.priceOnTable());
         history.show(haggle);
