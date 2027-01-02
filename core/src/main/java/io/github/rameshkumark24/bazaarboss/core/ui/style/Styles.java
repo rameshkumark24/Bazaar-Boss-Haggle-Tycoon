@@ -20,6 +20,8 @@ public final class Styles implements Disposable {
     public final TextSize textSize;
     /** What moves, and how long a fade takes: Android's "Remove animations" decides (DV-8). */
     public final Motion motion;
+    /** What the player has been shown already, so an effect says "this is new" once (F23; Phase 30e). */
+    public final Seen seen = new Seen();
     public final Drawables drawables;
     /** The customer's faces, drawn off the frame when they arrive (TRD §4.10). */
     public final FaceTextures faces;

@@ -41,6 +41,21 @@ public final class UiLine {
     public static final String QUICK = "ui_quick";
     public static final String CASH = "ui_cash";
     public static final String DEAL_DONE = "ui_deal_done";
+    /** What a deal's marigolds mean, three to none (F23 AC2; Phase 30e). */
+    public static final String MARIGOLDS_3 = "ui_marigolds_3";
+    public static final String MARIGOLDS_2 = "ui_marigolds_2";
+    public static final String MARIGOLDS_1 = "ui_marigolds_1";
+    public static final String MARIGOLDS_1_UNDER = "ui_marigolds_1_under";
+    public static final String MARIGOLDS_0_BOUGHT = "ui_marigolds_0_bought";
+    public static final String MARIGOLDS_0_SOLD = "ui_marigolds_0_sold";
+    /** Under the offer slider: an offer at what the item cost, and a found-out fake's against its scrap value (F23 AC1). */
+    public static final String NO_PROFIT_NO_LOSS = "ui_no_profit_no_loss";
+    public static final String OFFER_BELOW_SCRAP = "ui_offer_below_scrap";
+    public static final String OFFER_ABOVE_SCRAP = "ui_offer_above_scrap";
+    public static final String OFFER_AT_SCRAP = "ui_offer_at_scrap";
+    /** What lifts off a price tag as its price moves the player's way. */
+    public static final String PRICE_DOWN = "ui_price_down";
+    public static final String PRICE_UP = "ui_price_up";
     public static final String YOU_PAID = "ui_you_paid";
     public static final String YOU_SOLD = "ui_you_sold";
     /** "+{price} profit": the word always comes with the colour (DESIGN §2.3). */
@@ -128,6 +143,8 @@ public final class UiLine {
     public static final String DAY_PROFIT = "ui_day_profit";
     public static final String DAY_LOSS = "ui_day_loss";
     public static final String TODAYS_DEALS = "ui_todays_deals";
+    /** The day's marigolds, of three a deal (F23 AC8; Phase 30e). */
+    public static final String MARIGOLDS_TODAY = "ui_marigolds_today";
     public static final String FOUND_OUT = "ui_found_out";
     public static final String BEST_EVER = "ui_best_ever";
     public static final String BEST_EVER_TODAY = "ui_best_ever_today";

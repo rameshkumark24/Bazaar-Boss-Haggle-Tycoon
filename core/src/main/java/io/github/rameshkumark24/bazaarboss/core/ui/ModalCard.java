@@ -34,6 +34,8 @@ public final class ModalCard extends Panel {
     /** Whether something in the body, a list, scrolls by itself: then the rest of it stays in view, whole. */
     private boolean listScrolls;
     private Runnable onBack;
+    /** How many petals fall behind it as it comes. */
+    private int petals;
 
     public ModalCard(Styles styles, CharSequence title) {
         super(styles, false);
@@ -90,6 +92,19 @@ public final class ModalCard extends Panel {
     public ModalCard action(GameButton button) {
         actions.button(button);
         return this;
+    }
+
+    /** This many marigold petals fall behind it as it comes: what it says was earned (F23 AC3; Phase 30e). */
+    public ModalCard petals(int count) {
+        petals = count;
+        return this;
+    }
+
+    /** Those petals, which fall once: none when it comes back from behind another card. */
+    int takePetals() {
+        int due = petals;
+        petals = 0;
+        return due;
     }
 
     /** What back does while this card is up: its safe choice (APP-FLOW §1.7). */

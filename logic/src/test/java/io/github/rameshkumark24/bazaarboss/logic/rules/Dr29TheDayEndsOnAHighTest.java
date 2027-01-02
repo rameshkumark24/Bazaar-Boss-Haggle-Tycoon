@@ -82,6 +82,26 @@ class Dr29TheDayEndsOnAHighTest {
         assertFalse(view(Arrays.asList(today), sold(2, 100, 2_000)).bestEverIsToday());
     }
 
+    /** F23 AC8: the day's marigolds, of three for each deal; and what it put in the goal's bar, which no loss takes out. */
+    @Test
+    void aDaysDeals_addUpTheirMarigolds_andWhatTheyPutInTheGoal() {
+        KanakkuView day = view(Arrays.asList(bought(1, 400), sold(2, 500, 900), sold(3, 900, 650)), null);
+        int each = 0;
+        for (KanakkuView.Deal deal : day.deals()) {
+            assertTrue(deal.marigolds() >= 0 && deal.marigolds() <= 3);
+            each += deal.marigolds();
+        }
+        assertEquals(each, day.marigolds());
+        assertEquals(6, day.marigolds(), "two at their limit, and one sold at a loss under the market");
+        assertEquals(9, day.marigoldsMost());
+        assertEquals(400, day.towardGoal(), "the one profit, whatever was lost");
+
+        KanakkuView quiet = view(Collections.<DealRecord>emptyList(), null);
+        assertEquals(0, quiet.marigolds());
+        assertEquals(0, quiet.marigoldsMost());
+        assertEquals(0, quiet.towardGoal());
+    }
+
     private static KanakkuView view(List<DealRecord> deals, DealRecord bestEver) {
         return KanakkuView.of(new Kanakku(deals, 0, true), bestEver, "teaser_wants_brass", Packs.slice());
     }

@@ -16,6 +16,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.GenieCorner;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.ListRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Arriving;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Beat;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -24,6 +27,7 @@ import io.github.rameshkumark24.bazaarboss.logic.day.SpecialView;
 import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.StallStep;
 import io.github.rameshkumark24.bazaarboss.logic.player.GoalView;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -99,6 +103,9 @@ final class StallMiddle extends Table {
     /** The empty state's row, under the counter: empty, and no height, while there's something to display. */
     private final Cell<Actor> nothingRow;
     private final Table waiting = new Table();
+    /** The customers who have just come, one after another, and since when (F23; Phase 30e). */
+    private final List<Long> coming = new ArrayList<>();
+    private final Beat arriving = new Beat();
     /**
      * Today's special right under the counter while it can be claimed; one that can't comes after the customers, and
      * so does any on Day 1, whose hint says to tap a customer (Phase 22).
@@ -283,8 +290,31 @@ final class StallMiddle extends Table {
         }
     }
 
+    @Override
+    public void act(float delta) {
+        super.act(delta);
+        arriving.pass(delta);
+    }
+
+    /** Who of these came since the stall was last seen: each arrives a little after the one before. */
+    private void notice(List<StallStep.Waiting> line) {
+        if (!arriving.running()) {
+            coming.clear();
+        }
+        int before = coming.size();
+        for (StallStep.Waiting customer : line) {
+            if (styles.seen.firstCall(customer.visitId()) && styles.motion.moves()) {
+                coming.add(customer.visitId());
+            }
+        }
+        if (coming.size() > before) {
+            arriving.start(Arriving.length(coming.size(), Motion.CALLERS_APART));
+        }
+    }
+
     private void showWaiting(List<StallStep.Waiting> line) {
         waiting.clearChildren();
+        notice(line);
         if (line.isEmpty()) {
             return;
         }
@@ -295,8 +325,9 @@ final class StallMiddle extends Table {
             // The item's drawing leads the row (DESIGN §2.7, 11); none when what they wanted has gone (HE-7).
             ItemPicture picture = customer.artKit() == null ? null
                     : new ItemPicture(styles, platform, ItemPicture.ROW).show(customer.artKit());
-            waiting.add(new ListRow(styles, picture, whoLine(customer), caption, () -> taps.waiting(visit))).growX()
-                    .row();
+            ListRow row = new ListRow(styles, picture, whoLine(customer), caption, () -> taps.waiting(visit));
+            int place = coming.indexOf(visit);
+            waiting.add(place < 0 ? row : new Arriving(row, arriving, place * Motion.CALLERS_APART)).growX().row();
         }
     }
 

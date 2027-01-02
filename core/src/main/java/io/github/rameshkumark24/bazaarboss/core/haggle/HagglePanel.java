@@ -96,7 +96,7 @@ final class HagglePanel {
         }
         // Once used, it rests for the rest of this haggle (F2 AC6; DESIGN §2.7, 2).
         chips.addActor(lastPrice);
-        slider.setRange(OfferRange.of(haggle.offerMin(), haggle.offerMax(), steps), chosenOffer);
+        slider.setRange(OfferRange.of(haggle.offerMin(), haggle.offerMax(), steps), chosenOffer, new Turn(haggle));
         if (slider.isEnabled() && slider.value() != chosenOffer) {
             flow.choose(slider.value());
         }
@@ -151,6 +151,38 @@ final class HagglePanel {
     /** The slider's track, in stage coordinates: the area kept from the back gesture (IN-4). */
     Rectangle trackArea(Rectangle out) {
         return slider.trackArea(out);
+    }
+
+    /** How each price on the slider turns out, in words as short as the slider (F23 AC1; Phase 30e). */
+    static final class Turn implements OfferSlider.Deal {
+
+        private final HaggleView haggle;
+
+        Turn(HaggleView haggle) {
+            this.haggle = haggle;
+        }
+
+        @Override
+        public long evenPrice() {
+            return haggle.evenPrice();
+        }
+
+        @Override
+        public long gain(long offer) {
+            return haggle.gain(offer);
+        }
+
+        @Override
+        public String words(long gain) {
+            if (!haggle.buying()) {
+                return gain == 0 ? Strings.text(UiLine.NO_PROFIT_NO_LOSS) : Cards.profitLine(gain);
+            }
+            if (!haggle.knownFake()) {
+                return Cards.marketLine(true, gain);
+            }
+            return gain == 0 ? Strings.text(UiLine.OFFER_AT_SCRAP)
+                    : Strings.price(gain > 0 ? UiLine.OFFER_BELOW_SCRAP : UiLine.OFFER_ABOVE_SCRAP, Math.abs(gain));
+        }
     }
 
     private void showOfferLabel() {

@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.haggle;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
@@ -9,6 +10,10 @@ import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.GenieRow;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.ModalCard;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.CountUp;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.MarigoldRow;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -34,8 +39,8 @@ final class Cards {
     }
 
     /**
-     * The deal (F2 AC5): what the customer says as it closes (F3); what it cost, or what it sold for with its
-     * profit or loss, and what of it paid back
+     * The deal (F2 AC5): how well it was bargained, in marigolds (F23; Phase 30e); what the customer says as it closes
+     * (F3); what it cost, or what it sold for with its profit or loss, and what of it paid back
      * Periyappa's loan (DR3; Phase 20); the price against the market price (Phase 12a); any reputation change, with its
      * reason (F8 AC1); the verdict, the price they'd have gone to (DR7); who comes next (F2 AC13); and last, any
      * first-time hint, which Continue dismisses (F1). A sale at a profit can be shared (F12), beside Continue, which
@@ -45,13 +50,14 @@ final class Cards {
      */
     static ModalCard deal(Styles styles, HaggleStep step, Runnable onContinue, Runnable onShare) {
         DealResult deal = step.deal();
-        ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE));
+        ModalCard card = new ModalCard(styles, Strings.text(UiLine.DEAL_DONE)).petals(petals(deal))
+                .content(new MarigoldRow(styles, deal.marigolds(), DealResult.MOST_MARIGOLDS,
+                        Strings.text(marigoldsId(deal))));
         farewell(card, deal.farewellLineId());
         card.line(Strings.fill(Strings.price(deal.bought() ? UiLine.YOU_PAID : UiLine.YOU_SOLD, deal.price()),
                 "item", Strings.text(deal.itemLineId())), Type.BODY, Palette.TEXT);
         if (!deal.bought()) {
-            long profit = deal.profit();
-            card.line(profitLine(profit), Type.BODY, profit < 0 ? Palette.LOSS : Palette.PROFIT);
+            amount(styles, card, deal.profit(), Cards::profitLine);
         }
         if (deal.loanRepaid() > 0) {
             card.line(loanLine(deal.loanRepaid(), deal.loanLeft()), Type.BODY, Palette.TEXT);
@@ -61,8 +67,11 @@ final class Cards {
             }
         }
         long gain = deal.marketGain();
-        card.line(marketLine(deal.bought(), gain, deal.knownFake()), Type.BODY, gain > 0 ? Palette.PROFIT
-                : gain < 0 ? Palette.LOSS : Palette.TEXT);
+        if (deal.bought()) {
+            amount(styles, card, gain, now -> marketLine(true, now, deal.knownFake()));
+        } else {
+            card.line(marketLine(false, gain, deal.knownFake()), Type.BODY, colour(gain));
+        }
         reputation(card, deal.reputationDelta(), deal.reputationReasonId());
         card.voiced(deal.verdictLineId(), Strings.price(deal.verdictLineId(), deal.verdictPrice()), Palette.TEXT_MUTED)
                 .line(Strings.text(UiLine.GAME_MONEY), Type.CAPTION, Palette.TEXT_MUTED);
@@ -75,6 +84,40 @@ final class Cards {
             card.action(share);
         }
         return finish(styles, card, UiLine.CONTINUE, onContinue);
+    }
+
+    /** What the deal made, in the amounts' own type: a gain counts up once, and a loss is simply said (F23; Phase 30e). */
+    private static void amount(Styles styles, ModalCard card, long made, CountUp.Words words) {
+        CountUp amount = new CountUp(styles, Type.TAG, colour(made), Align.left).wrapped();
+        // From ₹1, not from nothing: at ₹0 the words would say "At the market price".
+        amount.count(made > 0 ? 1 : made, made, words, Motion.FLOWER_FIRST);
+        card.content(amount);
+    }
+
+    private static Color colour(long made) {
+        return made > 0 ? Palette.PROFIT : made < 0 ? Palette.LOSS : Palette.TEXT;
+    }
+
+    /** What the deal's marigolds mean (F23 AC2): the words say why, where a number alone would only judge. */
+    static String marigoldsId(DealResult deal) {
+        switch (deal.marigolds()) {
+            case 3:
+                return UiLine.MARIGOLDS_3;
+            case 2:
+                return UiLine.MARIGOLDS_2;
+            case 1:
+                return deal.marketGain() < 0 ? UiLine.MARIGOLDS_1_UNDER : UiLine.MARIGOLDS_1;
+            default:
+                return deal.bought() ? UiLine.MARIGOLDS_0_BOUGHT
+                        : deal.profit() == 0 ? UiLine.NO_PROFIT_NO_LOSS : UiLine.MARIGOLDS_0_SOLD;
+        }
+    }
+
+    /** How many petals fall for it (F23 AC3): none unless it was bargained well and lost no money. */
+    static int petals(DealResult deal) {
+        boolean lost = deal.marketGain() < 0 || !deal.bought() && deal.profit() < 0;
+        return lost || deal.marigolds() < 2 ? 0 : deal.marigolds() == DealResult.MOST_MARIGOLDS ? Petals.MANY
+                : Petals.SOME;
     }
 
     /**

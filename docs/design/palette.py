@@ -93,6 +93,14 @@ ROLES = {
     # The genie (Phase 30d): lamp smoke, a green teal, so nothing like the well-known blue one (CR4)
     "genie":                 (0.82, 0.110, 178),
     "genie-shade":           (0.68, 0.105, 186),
+    # The marigolds a deal earns and their petals (Phase 30e; DESIGN §2.7, components 16 and 17): a drawing's colours,
+    # redder than the accent, so the one marigold-coloured button still stands alone
+    "marigold":              (0.74, 0.180, 58),
+    "marigold-deep":         (0.63, 0.190, 42),
+    "marigold-light":        (0.86, 0.150, 88),
+    # The offer slider's track (Phase 30e; component 3): profit and loss turned down, under the bar that says how much
+    "profit-track":          (0.40, 0.060, 150),
+    "loss-track":            (0.40, 0.080, 28),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -117,6 +125,9 @@ PAIRS += [("scene-steel", "scene-dark", 3.0), ("scene-brass", "scene-dark", 3.0)
 # The genie floats with no disc, on the page, the panel, a card or a banner; its features are ink (Phase 30d)
 PAIRS += [(part, on, 3.0) for part in ["genie", "genie-shade"] for on in ["surface", "surface-raised", "surface-tonal"]]
 PAIRS += [("scene-ink", "genie", 4.5)]
+# The marigolds are drawn on a card, the kanakku's page and a tonal banner; the slider's bar on its own track (Phase 30e)
+PAIRS += [(part, on, 3.0) for part in ["marigold", "marigold-deep", "marigold-light"] for on in ["surface", "surface-raised"]]
+PAIRS += [("profit", "profit-track", 3.0), ("loss", "loss-track", 3.0)]
 
 fitted = {}
 for role, (L, C, h) in ROLES.items():

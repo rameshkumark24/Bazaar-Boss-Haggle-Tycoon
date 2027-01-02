@@ -52,6 +52,7 @@ final class AuctionMiddle extends Table {
     private final DfLabel lotLine;
     private final Table lotItems = new Table();
     private final PriceTag priceTag;
+    private long priceShown;
     private final DfLabel leaderLine;
     private final DfLabel saidLine;
     private final DfLabel clockLabel;
@@ -163,7 +164,13 @@ final class AuctionMiddle extends Table {
         showLot(view);
         priceTag.setVisible(true);
         bar.setVisible(true);
-        priceTag.setAmount(view.price());
+        // A bid moves the price, and the tag swings: who bid, and how much, is what the player watches for (Phase 30e).
+        if (!view.peeking() && priceShown > 0 && view.price() > priceShown) {
+            priceTag.moveTo(view.price(), null);
+        } else {
+            priceTag.setAmount(view.price());
+        }
+        priceShown = view.price();
         leaderLine.setText(leaderLine(view));
         AuctionView.Said said = view.said();
         saidLine.voiced(said == null ? null : said.lineId()).setText(said == null ? "" : saidLine(said));

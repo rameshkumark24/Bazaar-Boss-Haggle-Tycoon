@@ -3,6 +3,7 @@ package io.github.rameshkumark24.bazaarboss.sim;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.logic.content.ContentPack;
+import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentFormatException;
 import io.github.rameshkumark24.bazaarboss.logic.persist.ContentPackReader;
@@ -38,8 +39,10 @@ class F2Ac14FirstOfferTest {
         assertTrue(loved * 50 < starts, "a collector's loved item is rare: " + loved + " of " + starts);
     }
 
-    private void check(HaggleView view) {
-        if (!view.offerAvailable() || view.offers().stream().anyMatch(HaggleView.Line::byPlayer)) {
+    private void check(HaggleStep step) {
+        HaggleView view = step.haggle();
+        if (view == null || !view.offerAvailable()
+                || view.offers().stream().anyMatch(HaggleView.Line::byPlayer)) {
             return;
         }
         starts++;

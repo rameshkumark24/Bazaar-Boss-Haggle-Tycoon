@@ -4,13 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.rameshkumark24.bazaarboss.core.testing.Bargains;
 import io.github.rameshkumark24.bazaarboss.core.testing.Clocks;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
+import io.github.rameshkumark24.bazaarboss.core.ui.fx.Petals;
 import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.Game;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.NextCustomerView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +67,37 @@ class CardsTest {
         assertEquals("₹200 above its scrap value: it’s a fake", Cards.marketLine(false, 200, true));
         assertEquals("At its scrap value: it’s a fake", Cards.marketLine(false, 0, true));
         assertEquals("₹140 below market", Cards.marketLine(true, 140, false));
+    }
+
+    /** F23 AC2: what a deal's marigolds mean is in words, and none of them says more than the deal did. */
+    @Test
+    void aDealsMarigolds_sayWhatTheyMean() {
+        assertEquals("A brilliant bargain", marigolds(3, Bargains.bought(400, 400)));
+        assertEquals("A strong bargain", marigolds(2, Bargains.bought(480, 400)));
+        assertEquals("A fair deal", marigolds(1, Bargains.bought(600, 400)), "the market price");
+        assertEquals("Over the market price", marigolds(0, Bargains.bought(610, 400)));
+        assertEquals("A brilliant bargain", marigolds(3, Bargains.sold(800, 800, 300)));
+        assertEquals("A strong bargain", marigolds(2, Bargains.sold(720, 800, 300)));
+        assertEquals("A profit, under the market price", marigolds(1, Bargains.sold(590, 800, 300)));
+        assertEquals("Sold at a loss", marigolds(0, Bargains.sold(590, 800, 595)));
+        assertEquals("No profit, no loss", marigolds(0, Bargains.sold(590, 800, 590)));
+    }
+
+    private static String marigolds(int how, DealResult deal) {
+        assertEquals(how, deal.marigolds());
+        return Strings.text(Cards.marigoldsId(deal));
+    }
+
+    /** F23 AC3: petals fall for two or three marigolds, more for three, and never for a deal that lost anything. */
+    @Test
+    void petalsFallForABargain_andNeverForALoss() {
+        assertEquals(Petals.MANY, Cards.petals(Bargains.bought(400, 400)));
+        assertEquals(Petals.SOME, Cards.petals(Bargains.bought(480, 400)));
+        assertEquals(0, Cards.petals(Bargains.bought(600, 400)));
+        assertEquals(0, Cards.petals(Bargains.bought(620, 620)), "their limit, and still dearer than it's worth");
+        assertEquals(Petals.MANY, Cards.petals(Bargains.sold(800, 800, 300)));
+        assertEquals(0, Cards.petals(Bargains.sold(590, 590, 300)), "a profit, for less than it's worth");
+        assertEquals(0, Cards.petals(Bargains.sold(800, 800, 900)), "the best they'd pay, and still a loss");
     }
 
     /** F11 AC2: a sale says what of it went to the loan, and what's left; paid back, Periyappa says so (Phase 27). */

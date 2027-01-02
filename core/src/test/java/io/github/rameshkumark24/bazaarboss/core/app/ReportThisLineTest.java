@@ -73,14 +73,18 @@ class ReportThisLineTest {
         assertEquals(result, app.cardWords());
     }
 
-    /** The customer's last words lead the card, in quotes, and can be reported as any line they say (F3; Phase 26). */
+    /**
+     * The customer's last words lead the card, in quotes, and can be reported as any line they say (F3; Phase 26). A
+     * deal's marigolds come before them: they're its headline (F23; Phase 30e).
+     */
     @Test
     void theirLastWords_leadTheResult_andCanBeReported() {
         for (byte[] save : new byte[][] {Saves.dealResult(), Saves.lesson()}) {
             on(save);
             String words = line("farewell_").getValue();
             assertTrue(words.startsWith("“") && words.endsWith("”"), words);
-            assertEquals(words, app.cardWords().get(1), "first under the title: " + app.cardWords());
+            int place = app.flows().haggle.shown().deal() != null ? 2 : 1;
+            assertEquals(words, app.cardWords().get(place), "first of what's said: " + app.cardWords());
             assertTrue(app.longPress(words));
             app.says(UiLine.REPORT_LINE);
             app.back();

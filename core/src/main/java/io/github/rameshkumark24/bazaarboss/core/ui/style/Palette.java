@@ -43,6 +43,11 @@ public final class Palette {
     public static final Color SCENE_GREEN = rgb(0x5dad70); // scene-green
     public static final Color GENIE = rgb(0x6adcc4); // genie
     public static final Color GENIE_SHADE = rgb(0x35ada2); // genie-shade
+    public static final Color MARIGOLD = rgb(0xfb8900); // marigold
+    public static final Color MARIGOLD_DEEP = rgb(0xe25500); // marigold-deep
+    public static final Color MARIGOLD_LIGHT = rgb(0xfaca4b); // marigold-light
+    public static final Color PROFIT_TRACK = rgb(0x2f5136); // profit-track
+    public static final Color LOSS_TRACK = rgb(0x6c352f); // loss-track
     public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {

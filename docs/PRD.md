@@ -753,6 +753,43 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 
 *He isn't one of the hired assistants that may come after G3 (§5): he does no work in the shop.*
 
+### F23 · Game feel: every choice gets an answer
+*Asked for by the owner on 2027-01-02, after playing with Deepu: "make sure sfx, vfx, and animations make the game; more attractive and engaging; game should make psychologically to attractive to play … i felt fontography need more attraction; and color grading … take one by one and build it". Built in four phases: 30e the effects, 30f the sounds, 30g the lettering, 30h the colour.*
+
+**What it's for:** the pull of this game is getting better at reading people. So everything here shows the player, at once and truthfully, what their own choice did. Nothing here makes luck look exciting.
+
+**Does:**
+- **The slider shows the deal before it's made.** Its track is green where an offer gains and red where it loses. The line under the price says how much, as the player drags: "₹430 below market" when buying, "+₹125 profit" when selling.
+- **The customer answers.** The price tag swings when their price moves, and the change floats off it. Their face pops when the mood lifts and shakes when it drops. A lost round of patience is seen to go.
+- **Marigolds: 0 to 3 on every deal,** for how well it was bargained. What there was to win is the gap between the market price and the price they'd have gone to. Three is nine tenths of it or more, or within 3% of their own limit. Two is at least half. One is less than that, or a sale at a profit for less than the item is worth. None is a deal that gave something away: bought over the market price, or sold under it at no profit. It's the bargaining that's rated, so an item the player once overpaid for can still be sold for three. Words always say what the number means. They're worked out from the deal's own result, so the save holds nothing new.
+- **Petals fall** behind the card for a deal with two or three marigolds that lost no money, and for the tier-up.
+- **Money moves where you can see it:** the cash counts to its new amount, and the goal's bar fills with what the day brought.
+- **The day's accounts** arrive line by line, and say how many marigolds the day earned out of how many it could.
+- **The sounds** (30f) answer the same moments, each with its own, and the better the bargain the brighter the sound.
+- **The lettering** (30g) is a painted signboard's: prices, amounts and titles in the display face.
+- **The colour** (30h) follows the day, from morning gold to lamps at dusk.
+
+**Acceptance**
+1. Given the player drags the slider, then the words and the track's colour say whether that price gains or loses, and the colour changes exactly at the market price when buying, and at what they paid when selling.
+2. Given a deal, then its result shows 0 to 3 marigolds by the rule above, with words that say what they mean.
+3. Given a deal with two or three marigolds that lost no money, then petals fall for at most 3 seconds, behind the card. After a loss, a walk-away, a bid or a won lot, none ever do.
+4. Given any effect is running, then every button works from its first frame, and nothing waits for it or is covered by it.
+5. Given nothing has changed for 3 seconds, then nothing moves and no frame is drawn, except the auction's clock (DV-5).
+6. Given Android's "Remove animations" is on, then nothing moves, grows, falls or counts: the words, the marigolds and the final numbers are there at once (DV-8).
+7. Given the cash changes, then it counts to the new amount in at most 0.6 seconds.
+8. Given a market day's end, then the accounts say how many marigolds its deals earned, out of three for each.
+9. Given the sound is off, then every moment is still told by words and pictures; no sound carries anything on its own.
+
+**When it fails:** an effect that can't be drawn is left out. The words, which are always there, say the same thing.
+
+**Does not:**
+- reward opening the game: no streak, no daily gift, no "come back" message, no guilt for staying away
+- hurry anyone: no countdown but the auction's own, and nothing that blinks or pulses at rest
+- celebrate a bid, a won lot or what a lot holds, or make a rare item glow as it comes out: what's in a bag is luck, and luck isn't dressed up (CR2)
+- show a near miss, a shower of coins, or any sound or picture from a casino (CR2)
+- cheer a deal that lost money
+- change a price, a rule or a customer
+
 ---
 
 ## 5. Not in v1
@@ -1658,3 +1695,4 @@ How each part is measured:
 | 2027-01-02 | The final check (BUILD-PLAN, FINAL CHECK). No rule changes. §8.5 says the live privacy policy is version 2. New: Q21, whether the public repository should have a licence. **Waiting for the owner's yes:** F2, to show what you paid while you sell, and never to suggest an offer that loses against the market price, buying or selling (K54, Phase 30b) |
 | 2027-01-02 | **F22, Deepu the genie,** asked for by the owner that day and built in Phase 30d: a guide who speaks the hints and reacts to the play. **F1:** he's the guide, and there are three new hints; it still isn't a tutorial to sit through. **F16:** a switch for him. **§8.5:** the settings row gains that switch; it stays on the phone. The privacy policy names the settings one by one, so its next version names this one too, before or with the release that has him (CR15). No rule, no price and no saved game field changes. **Still waiting for the owner's yes:** K54's change to F2 |
 | 2027-01-02 | **F2, with the owner's yes:** the price the game suggests first is never a loss against the market (AC14), and a sale shows what you paid (AC2). K54, Phase 30b. **For the owner's review:** one exception, found by measuring it: for an item a collector loves, the market price can be a lowball that costs reputation (DR22), so there the game suggests the lowest price that doesn't. Under 1% of haggles. **F12, F22:** Deepu cheers on the shared deal card, unless he's off. No customer's price, limit or patience changes, and no saved field |
+| 2027-01-02 | **Phase 30e begun** (*the owner's words:* "make sure sfx, vfx, and animations make the game; more attractive and engaging"): **F23 added, game feel.** Every choice gets an answer the player can see at once: the slider shows gain and loss as it moves, every deal is rated in marigolds by how much of what there was to win the player won, petals fall for a good bargain, and money counts. It celebrates skill only: never a bid, a lot's contents, a loss or opening the game |

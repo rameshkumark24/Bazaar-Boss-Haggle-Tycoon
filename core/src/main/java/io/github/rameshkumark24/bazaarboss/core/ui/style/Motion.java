@@ -3,9 +3,9 @@ package io.github.rameshkumark24.bazaarboss.core.ui.style;
 import com.badlogic.gdx.math.Interpolation;
 
 /**
- * DESIGN §4's motion, in seconds. Many-times-a-day changes are instant or under 150 ms; cards and banners take
+ * DESIGN §4's motion, in seconds. Many-times-a-day changes are there at once or within 150 ms; cards and banners take
  * 200–300 ms, in with ease-out and out faster with ease-in-out, from 0.95 scale and transparent. Only position,
- * scale and opacity ever animate, and nothing blocks the next tap.
+ * scale, rotation and opacity ever animate, nothing blocks the next tap, and everything is still within 3 s.
  *
  * <p>One of these, in the {@link Styles}, says what's left of it with Android's "Remove animations" on (DV-8): every
  * fade in 100 ms, and nothing moves or grows. It asks each time, so the setting counts from the next motion on.
@@ -61,6 +61,42 @@ public final class Motion {
     public static final float GENIE_BOB_EVERY = 1.2f;
     public static final float GENIE_BOB = 3;
     public static final float GENIE_SWAY_STEP = 0.1f;
+
+    /** Game feel (PRD F23; DESIGN §4; Phase 30e). An amount counts to its new value in this time, once. */
+    public static final float COUNT = 0.6f;
+    /** A goal's fill slides to its new length in this. */
+    public static final float BAR = 0.6f;
+    /** A price tag whose price moved swings this many degrees each way, a swing in this time, dying away over this. */
+    public static final float SWING = 7;
+    public static final float SWING_EVERY = 0.45f;
+    public static final float SWING_FOR = 0.9f;
+    /** The change lifts off the tag this many dp in this time. */
+    public static final float LIFT = 10;
+    public static final float LIFT_FOR = 1.1f;
+    /** A face swells by this share as the mood lifts; as it drops, it shakes this many degrees each way. */
+    public static final float FACE_SWELL = 0.1f;
+    public static final float FACE_SWELL_FOR = 0.3f;
+    public static final float FACE_SHAKE = 4;
+    public static final float FACE_SHAKE_FOR = 0.45f;
+    /** A mark of patience just lost swells and fades in this. */
+    public static final float MARK_GOES = 0.35f;
+    /** What a character says next fades in. */
+    public static final float SPEECH_IN = 0.15f;
+    /** The marigolds open this long after their card comes, then one after another, each in this time. */
+    public static final float FLOWER_FIRST = 0.2f;
+    public static final float FLOWER_EVERY = 0.18f;
+    public static final float FLOWER_OPENS = 0.35f;
+    /** Every petal has fallen by then. */
+    public static final float PETALS = 2.8f;
+    /** One of several things arriving rises this many dp into its place in this time; the next comes this much later. */
+    public static final float ARRIVE = 0.22f;
+    public static final float ARRIVE_RISE = 12;
+    public static final float PARTS_APART = 0.06f;
+    public static final float CALLERS_APART = 0.07f;
+    /** The awning's breeze as the stall opens: this many dp, a wave in this time, gone after this. */
+    public static final float BREEZE = 3;
+    public static final float BREEZE_WAVE = 0.6f;
+    public static final float BREEZE_FOR = 1.2f;
 
     public static final Interpolation IN = Interpolation.pow2Out;
     public static final Interpolation OUT = Interpolation.smooth;

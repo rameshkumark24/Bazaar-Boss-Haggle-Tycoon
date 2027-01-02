@@ -49,6 +49,12 @@ public final class OfferRange {
         return high == low ? 0 : (clamp(value) - low) / (float) (high - low);
     }
 
+    /** Where any price lies along the track, on a stop or between two, 0–1: past an end, that end. */
+    public float along(long price) {
+        requireStops();
+        return high == low ? 0 : Math.max(0, Math.min(1, (price - low) / (float) (high - low)));
+    }
+
     /** The nearest stop to any price. */
     public long clamp(long value) {
         requireStops();

@@ -56,6 +56,8 @@ final class HaggleMiddle extends Table {
     private final Table about = new Table();
     private boolean tight;
     private boolean speechFirst;
+    /** What it showed last. */
+    private HaggleView before;
     /**
      * A lasting error banner ("Couldn't save…"), then a first-time hint, at the top so they scroll with the rest:
      * at XL text on a 316 dp phone either is taller than the room above the panel, which covered them when they
@@ -220,7 +222,14 @@ final class HaggleMiddle extends Table {
     }
 
     void show(HaggleView haggle) {
-        face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
+        // The same customer, who has just answered: what moved shows that it did (F23; Phase 30e).
+        boolean answered = before != null && before.lookSeed() == haggle.lookSeed()
+                && haggle.offers().size() > before.offers().size();
+        if (answered) {
+            face.showAnswer(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
+        } else {
+            face.show(haggle.lookSeed(), haggle.customerIsWoman(), haggle.moodWordId());
+        }
         who.setText(whoLine(haggle.buying(), haggle.customerLineId()));
         String moodId = haggle.aboutCustomer(haggle.moodWordId());
         mood.voiced(moodId).setText(Strings.text(moodId));
@@ -260,8 +269,20 @@ final class HaggleMiddle extends Table {
             paid.setText(Strings.price(UiLine.PAID_FOR_IT, haggle.paid()));
             paidRow.setActor(paid);
         }
-        goods.showPrice(priceCaption(haggle), haggle.priceOnTable());
+        if (answered && before.priceOnTable() != haggle.priceOnTable()) {
+            goods.movePrice(priceCaption(haggle), haggle.priceOnTable(), changeLine(before, haggle));
+        } else {
+            goods.showPrice(priceCaption(haggle), haggle.priceOnTable());
+        }
         history.show(haggle);
+        before = haggle;
+    }
+
+    /** "₹35 down" as a seller's price falls, "₹35 up" as a buyer's rises; null when it didn't move the player's way. */
+    static String changeLine(HaggleView before, HaggleView now) {
+        long better = now.buying() ? before.priceOnTable() - now.priceOnTable()
+                : now.priceOnTable() - before.priceOnTable();
+        return better <= 0 ? null : Strings.price(now.buying() ? UiLine.PRICE_DOWN : UiLine.PRICE_UP, better);
     }
 
     /** What the customer says with this price: a regular's first line names the item of the last deal (F3 AC2). */

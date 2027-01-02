@@ -6,6 +6,7 @@ import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.day.KanakkuView;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.DealResult;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
+import io.github.rameshkumark24.bazaarboss.logic.haggle.Marigolds;
 import io.github.rameshkumark24.bazaarboss.logic.haggle.WalkedAway;
 import io.github.rameshkumark24.bazaarboss.logic.kernel.Rejected;
 import io.github.rameshkumark24.bazaarboss.logic.records.Hints;
@@ -22,8 +23,6 @@ import java.util.List;
  */
 public final class GenieWords {
 
-    /** Within this share of the price they'd have gone to, a deal was at their limit: 3%. */
-    private static final int AT_THE_LIMIT_PERCENT = 3;
 
     private GenieWords() {
     }
@@ -99,8 +98,7 @@ public final class GenieWords {
         if (deal.bought() && deal.marketGain() < 0) {
             return GenieMoment.BOUGHT_DEAR;
         }
-        long off = Math.abs(deal.price() - deal.verdictPrice());
-        if (off * 100 <= deal.verdictPrice() * AT_THE_LIMIT_PERCENT) {
+        if (Marigolds.atTheLimit(deal.price(), deal.verdictPrice())) {
             return GenieMoment.AT_THEIR_LIMIT;
         }
         if (deal.bought()) {

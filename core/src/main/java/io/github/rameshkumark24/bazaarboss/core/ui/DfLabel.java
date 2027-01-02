@@ -106,6 +106,11 @@ public final class DfLabel extends Widget {
         this.color.set(color);
     }
 
+    /** The colour its words are in: for tests. */
+    public Color textColor() {
+        return color;
+    }
+
     /** Wraps the text to the label's width, aligned as given (scene2d's {@link Align}). */
     public void setWrap(boolean wrap, int align) {
         this.wrap = wrap;

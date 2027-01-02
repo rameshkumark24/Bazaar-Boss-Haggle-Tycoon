@@ -293,6 +293,19 @@ public final class HaggleView {
     }
 
     /**
+     * The price that neither gains nor loses, ₹ (PRD F23; Phase 30e): buying, what the item is worth; selling, what
+     * the player paid for it. Buying below it, or selling above it, is a gain.
+     */
+    public long evenPrice() {
+        return buying() ? marketPrice : paid;
+    }
+
+    /** What this price would gain the player, ₹, below 0 when it loses: how the offer slider says it (F23). */
+    public long gain(long offer) {
+        return buying() ? Money.subtract(evenPrice(), offer) : Money.subtract(offer, evenPrice());
+    }
+
+    /**
      * Whether the player has found the item a fake (PRD F4): the haggle marks it "Fake", and its market price is
      * its scrap value. Never true before a found clue gives it away.
      */

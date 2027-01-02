@@ -46,6 +46,17 @@ public final class GoodsRow extends Table {
         tag.setAmount(amount);
     }
 
+    /**
+     * The same price tag, whose price just moved: it swings (F23; Phase 30e).
+     *
+     * @param change what moved, in the player's favour, or null. It lifts off the tag only where the tag is beside the
+     *     name, with the gap between two groups over it
+     */
+    public void movePrice(CharSequence caption, long amount, CharSequence change) {
+        tag.setCaption(caption);
+        tag.moveTo(amount, beside ? change : null);
+    }
+
     /** On a short screen: a smaller drawing, and Inspect at the end of the tag's row when the tag moves under (K14). */
     public void setTight(boolean tight) {
         if (tight != this.tight) {

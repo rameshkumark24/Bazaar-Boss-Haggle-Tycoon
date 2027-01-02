@@ -11,6 +11,9 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 - **Deepu, a genie from an old brass lamp.** He shows a new player what to do, one line at a time, and reacts as you haggle, bid and trade. He warns you before you offer a price that loses against the market. Tap him to read his tips again, or turn him off in Settings.
 - **You can see what you paid while you sell,** under the market price.
 - Deepu cheers on the deal card you share.
+- **The offer slider shows gain and loss as it moves:** green and red, with the amount in words, before you offer.
+- **Every deal earns up to three marigolds** for how well you bargained, and the day's accounts add them up. Petals fall for a good bargain, never for luck or a loss.
+- **The bazaar answers you.** The price tag swings when the price moves and shows by how much; the customer's face jumps or shakes; the cash, a deal's profit and the goal bar count up. Android's "Remove animations" turns all the movement off.
 - Three new first-time tips: making an offer, "Last price?", and what to do when the day is done.
 - A README, this changelog, and a list of the optional environment variables.
 - Three groups of tests: every rupee is accounted for over whole games, a game closed after any tap comes back exactly as it was, and the app's code can't send anything over the internet.

@@ -132,8 +132,8 @@ final class SimulatedPlayer {
     private int dryDays;
     private int dealsToday;
     private long bidLimit = -1;
-    /** Hears each screen of a haggle as the player comes to it: for a check over whole games. */
-    private Consumer<HaggleView> sees = view -> { };
+    /** Hears each screen of a haggle, and its result, as the player comes to it: for a check over whole games. */
+    private Consumer<HaggleStep> sees = step -> { };
 
     private SimulatedPlayer(ContentPack pack, Haggler haggler, Purse purse, long seed) {
         this.pack = pack;
@@ -149,7 +149,7 @@ final class SimulatedPlayer {
 
     /** The same game, with each screen of each haggle heard as the player comes to it. */
     static Ledger play(ContentPack pack, Haggler haggler, Purse purse, long seed, int days,
-            Consumer<HaggleView> sees) {
+            Consumer<HaggleStep> sees) {
         SimulatedPlayer player = new SimulatedPlayer(pack, haggler, purse, seed);
         player.sees = sees;
         return play(player, days, false);
@@ -194,6 +194,7 @@ final class SimulatedPlayer {
 
     private void haggle() {
         HaggleStep step = game.haggle().current();
+        sees.accept(step);
         if (step.haggle() == null) {
             ledger.haggles++;
             ledger.playMs += PlayTime.RESULT_MS;
@@ -206,7 +207,6 @@ final class SimulatedPlayer {
             return;
         }
         ledger.playMs += PlayTime.MOVE_MS;
-        sees.accept(step.haggle());
         Habit.Move move = Habits.nextIn(game, haggler.against(step.haggle()));
         if (!purse.wastes() && step.haggle().buying() && (tooDear(step.haggle(), move) || overstocked)) {
             ok(game.haggle().walkAway(game.turn()));

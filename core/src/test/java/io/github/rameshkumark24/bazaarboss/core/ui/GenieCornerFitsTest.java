@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
+import io.github.rameshkumark24.bazaarboss.core.testing.PlainDeal;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
@@ -84,7 +85,7 @@ class GenieCornerFitsTest {
     private static boolean fits(Styles styles, GenieSays says, boolean tight, long price) {
         GenieCorner corner = new GenieCorner(styles, null);
         OfferSlider slider = new OfferSlider(styles, corner);
-        slider.setRange(OfferRange.of(price / 2, 2 * price, BazaarSteps.of(0, 10)), price);
+        slider.setRange(OfferRange.of(price / 2, 2 * price, BazaarSteps.of(0, 10)), price, new PlainDeal(true, price));
         slider.setTight(tight);
         slider.setSpokenBeside(true);
         corner.show(says);
