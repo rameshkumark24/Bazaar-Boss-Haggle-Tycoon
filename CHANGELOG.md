@@ -22,6 +22,7 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 ### Changed
 
 - **The first offer the game suggests is no longer a loss.** It starts at the market price or better, buying and selling.
+- **Hand-painted lettering.** Prices, amounts and titles look painted on a shop's board, each letter with its own shade, and the figures no longer shift as a price slides or your cash counts. "Bazaar Boss" hangs as a painted sign on the first screen and on the deal card you share.
 
 ## 0.1.1 (3) — 2027-01-01
 

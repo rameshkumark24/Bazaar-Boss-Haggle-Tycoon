@@ -134,7 +134,7 @@ final class KanakkuMiddle extends Table {
         Table row = new Table();
         row.add(text(Strings.text(profit < 0 ? UiLine.DAY_LOSS : UiLine.DAY_PROFIT), Type.LABEL, Palette.TEXT))
                 .growX().left();
-        row.add(new DfLabel(styles, IndianNumberFormat.rupees(Math.abs(profit)), Type.LABEL, color)).right();
+        row.add(new DfLabel(styles, IndianNumberFormat.rupees(Math.abs(profit)), Type.AMOUNT, color)).right();
         part(row, Space.S16);
         GoalBar goal = new GoalBar(styles);
         goal.showDay(step.goal(), step.kanakku().towardGoal(), arrives);

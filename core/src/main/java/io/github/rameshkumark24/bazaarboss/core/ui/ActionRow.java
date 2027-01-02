@@ -7,9 +7,10 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 
 /**
  * Buttons side by side at the end of a row, the primary last (DESIGN §2.7); the panel's first one, Walk away,
- * may sit apart at the start. When they don't fit, as with XL text on a 320 dp phone, the primary takes a full
- * line of its own below the others; if even those don't fit, all stack full width, the primary at the bottom.
- * Layouts reflow and never clip (DESIGN §6). It asks only for its narrowest width, so it never widens a panel.
+ * may sit apart at the start. A row a little too wide keeps its line, each button with less room beside its words
+ * (Phase 30g). When they don't fit, as with XL text on a 320 dp phone, the primary takes a full line of its own below
+ * the others; if even those don't fit, all stack full width, the primary at the bottom. Layouts reflow and never clip
+ * (DESIGN §6). It asks only for its narrowest width, so it never widens a panel.
  */
 public final class ActionRow extends WidgetGroup {
 
@@ -18,6 +19,9 @@ public final class ActionRow extends WidgetGroup {
         PRIMARY_BELOW,
         STACKED
     }
+
+    /** The least room at each side of a button's words: what it has over this, it gives up to keep a line whole. */
+    static final float BESIDE_WORDS = Space.S12;
 
     private final boolean firstApart;
     private Shape shape = Shape.ONE_LINE;
@@ -96,10 +100,12 @@ public final class ActionRow extends WidgetGroup {
 
     /** Children {@code from} to before {@code to} on one line: the first apart if asked, the rest at the end. */
     private void layLine(int from, int to, float width, float bottom, float height) {
+        float wanted = wanted(from, to);
+        float part = wanted > width ? (wanted - width) / (wanted - least(from, to)) : 0;
         float x = width;
         for (int i = to - 1; i >= from; i--) {
             Actor child = getChildren().get(i);
-            float childWidth = prefWidth(child);
+            float childWidth = prefWidth(child) - part * gives(child);
             float childHeight = prefHeight(child);
             float left = firstApart && i == from ? 0 : x - childWidth;
             child.setBounds(left, bottom + (height - childHeight) / 2, childWidth, childHeight);
@@ -116,11 +122,34 @@ public final class ActionRow extends WidgetGroup {
     }
 
     private boolean fits(int from, int to, float width) {
-        float total = 0;
+        return least(from, to) <= width;
+    }
+
+    /** What these take side by side, each as wide as it would like. */
+    private float wanted(int from, int to) {
+        float total = Space.GAP * Math.max(0, to - from - 1);
         for (int i = from; i < to; i++) {
             total += prefWidth(getChildren().get(i));
         }
-        return total + Space.GAP * Math.max(0, to - from - 1) <= width;
+        return total;
+    }
+
+    /** The same with each giving all it can. */
+    private float least(int from, int to) {
+        float total = wanted(from, to);
+        for (int i = from; i < to; i++) {
+            total -= gives(getChildren().get(i));
+        }
+        return total;
+    }
+
+    /** What it can give up: never its words' room, nor any of a tap target's 48 dp. A heading or a tag gives nothing. */
+    private static float gives(Actor child) {
+        if (!(child instanceof GameButton)) {
+            return 0;
+        }
+        float spare = ((GameButton) child).getPadX() - 2 * BESIDE_WORDS;
+        return Math.max(0, Math.min(spare, prefWidth(child) - Space.S48));
     }
 
     private float lineHeight(int from, int to) {

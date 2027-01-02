@@ -95,11 +95,12 @@ public final class OfferSlider extends Table {
 
     /**
      * On a short screen "Your offer" sits beside its price, not over it, and what the offer makes stands inside the
-     * track's target: two lines less (BUILD-PLAN K14, K35).
+     * track's target: two lines less (BUILD-PLAN K14, K35). The price is a step smaller, for the genie's words.
      */
     public void setTight(boolean tight) {
         if (tight != this.tight) {
             this.tight = tight;
+            valueLabel.setType(tight ? Type.PRICE_SHORT : Type.PRICE);
             build();
             invalidateHierarchy();
         }

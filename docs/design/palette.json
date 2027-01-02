@@ -38,5 +38,7 @@
   "marigold-light": "#faca4b",
   "profit-track": "#2f5136",
   "loss-track": "#6c352f",
+  "sign-shade": "#833a1a",
+  "sign-board": "#1d395b",
   "shadow": "#000000"
 }

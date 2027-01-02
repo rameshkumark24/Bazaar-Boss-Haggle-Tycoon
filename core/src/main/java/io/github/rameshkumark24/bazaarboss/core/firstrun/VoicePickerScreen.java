@@ -12,6 +12,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
+import io.github.rameshkumark24.bazaarboss.core.ui.Signboard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
@@ -22,10 +23,10 @@ import java.util.function.Function;
 
 /**
  * The voice picker, the first launch's one screen (APP-FLOW row 1; PRD F1 AC1; DESIGN §2.7, "The voice picker"; Phase
- * 22): the awning and the counter the whole game has, with the three voices on it, each saying its own sample, and one
- * tap on any starts the first haggle. Over them Deepu, the genie, says who it is (F22; Phase 30d). Three equal choices,
- * so nothing is marigold. The panel says the choice can be changed, and has the mute control. There's no game yet, so
- * back leaves the app (APP-FLOW §1.7).
+ * 22): the shop's sign (Phase 30g), the awning and the counter the whole game has, with the three voices on it, each
+ * saying its own sample, and one tap on any starts the first haggle. Over them Deepu, the genie, says who it is (F22;
+ * Phase 30d). Three equal choices, so nothing is marigold. The panel says the choice can be changed, and has the mute
+ * control. There's no game yet, so back leaves the app (APP-FLOW §1.7).
  */
 public final class VoicePickerScreen extends ScreenFrame implements ScreenRouter.Screen {
 
@@ -69,6 +70,9 @@ public final class VoicePickerScreen extends ScreenFrame implements ScreenRouter
         tight = nowTight;
         middle.clearChildren();
         middle.top().left();
+        if (!nowTight) {
+            middle.add(new Signboard(styles)).growX().row();
+        }
         middle.add(new Scenery.Awning(styles)).growX().row();
         boolean genie = styles.genie != null;
         if (genie) {

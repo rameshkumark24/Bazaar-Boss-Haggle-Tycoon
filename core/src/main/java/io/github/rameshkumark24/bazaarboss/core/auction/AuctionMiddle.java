@@ -84,7 +84,7 @@ final class AuctionMiddle extends Table {
         // text on a small phone the clock is in view with the price, not below the fold (§10, 12; Phase 17's proof).
         priceTag = new PriceTag(styles);
         priceTag.setCaption(Strings.text(UiLine.PRICE_NOW));
-        clockLabel = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
+        clockLabel = new DfLabel(styles, "", Type.AMOUNT, Palette.TEXT);
         priceRow.add(priceTag).left().bottom();
         priceRow.add().expandX();
         priceRow.add(clockLabel).right().bottom().padLeft(Space.S16);

@@ -48,6 +48,8 @@ public final class Palette {
     public static final Color MARIGOLD_LIGHT = rgb(0xfaca4b); // marigold-light
     public static final Color PROFIT_TRACK = rgb(0x2f5136); // profit-track
     public static final Color LOSS_TRACK = rgb(0x6c352f); // loss-track
+    public static final Color SIGN_SHADE = rgb(0x833a1a); // sign-shade
+    public static final Color SIGN_BOARD = rgb(0x1d395b); // sign-board
     public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {

@@ -101,6 +101,10 @@ ROLES = {
     # The offer slider's track (Phase 30e; component 3): profit and loss turned down, under the bar that says how much
     "profit-track":          (0.40, 0.060, 150),
     "loss-track":            (0.40, 0.080, 28),
+    # Painted lettering (Phase 30g; DESIGN §2.2): the shade under a title or an amount in `text`, and the shop sign's board.
+    # An amount in profit or loss stands on its own track's colour, ink on paper on the awning's, the sign's on marigold-deep
+    "sign-shade":            (0.44, 0.110, 42),
+    "sign-board":            (0.34, 0.070, 255),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -128,6 +132,9 @@ PAIRS += [("scene-ink", "genie", 4.5)]
 # The marigolds are drawn on a card, the kanakku's page and a tonal banner; the slider's bar on its own track (Phase 30e)
 PAIRS += [(part, on, 3.0) for part in ["marigold", "marigold-deep", "marigold-light"] for on in ["surface", "surface-raised"]]
 PAIRS += [("profit", "profit-track", 3.0), ("loss", "loss-track", 3.0)]
+
+# A painted letter reads apart from its own shade, and the sign's name from its board (Phase 30g)
+PAIRS += [("text", "sign-shade", 4.5), ("scene-ink", "scene-awning", 3.0), ("marigold-light", "sign-board", 4.5)]
 
 fitted = {}
 for role, (L, C, h) in ROLES.items():

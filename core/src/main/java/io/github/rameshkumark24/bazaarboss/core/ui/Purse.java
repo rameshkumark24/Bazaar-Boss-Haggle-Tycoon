@@ -24,7 +24,7 @@ public final class Purse extends Table {
 
     public Purse(Styles styles) {
         this.styles = styles;
-        cash = new CountUp(styles, Type.LABEL, Palette.TEXT, Align.right);
+        cash = new CountUp(styles, Type.AMOUNT, Palette.TEXT, Align.right);
         add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.S8);
         add(cash);
     }

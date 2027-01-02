@@ -1,7 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.share;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -21,6 +20,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.Icons;
 import io.github.rameshkumark24.bazaarboss.core.ui.PriceTag;
 import io.github.rameshkumark24.bazaarboss.core.ui.Scenery;
+import io.github.rameshkumark24.bazaarboss.core.ui.Signboard;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
@@ -46,6 +46,8 @@ final class DealCardPicture implements Sharing.Painter {
     private static final float ITEM = 96;
     /** Deepu's, in the corner the words at the foot leave free, and how far he is from its edges, dp. */
     private static final float GENIE = 104;
+    /** The shop's sign at the foot, beside Deepu, dp. */
+    private static final float SIGN = 208;
     private static final float ARROW = Type.ICON.sizeDp;
 
     private final Fonts fonts;
@@ -128,8 +130,7 @@ final class DealCardPicture implements Sharing.Painter {
         money.add(new DfLabel(styles, String.valueOf(Icons.COIN), Type.ICON, Palette.TEXT_MUTED)).padRight(Space.GAP);
         money.add(new DfLabel(styles, Strings.text(UiLine.GAME_MONEY), Type.LABEL, Palette.TEXT));
         card.add(money).left().expandY().bottom().padLeft(Space.S24).row();
-        card.add(new DfLabel(styles, Strings.text(UiLine.GAME_NAME), Type.TITLE, Palette.TEXT)).left()
-                .pad(Space.INSIDE, Space.S24, Space.S24, Space.S24);
+        card.add(new Signboard(styles)).width(SIGN).left().pad(Space.INSIDE, Space.S24, Space.S24, Space.S24);
         card.setBounds(0, 0, SIDE, SIDE);
         // A wrapped name knows its height only once it has its width: the second time settles it.
         card.validate();

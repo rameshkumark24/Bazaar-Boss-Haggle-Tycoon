@@ -27,7 +27,7 @@
 | Adjective | Defended by | Density | Colour | Type | Motion |
 |---|---|---|---|---|---|
 | **Talkative** | The bazaar talks in Tanglish and Hinglish (PRD §1); every round explains itself (DR10) | The face and its line get the top half of the haggle screen | Warm scene colours around a cool night | What a character says is set in the display face | The face changes expression with each reply |
-| **Fair** | "Fair, readable and never a gamble" (PRD §1); the verdict (DR7); mood never by colour alone | Every number is labelled; nothing unlabelled is on screen | One accent, on the primary action only. Profit and loss always come with a word | Prices are the biggest numbers on screen, in tabular figures | The price the player is choosing changes instantly. A number that shows what a choice did (the cash, a deal's profit) counts to its new amount once, in at most 0.6 s (*Phase 30e*) |
+| **Fair** | "Fair, readable and never a gamble" (PRD §1); the verdict (DR7); mood never by colour alone | Every number is labelled; nothing unlabelled is on screen | One accent, on the primary action only. Profit and loss always come with a word | Prices are the biggest things on screen, painted (§2.2, *Phase 30g*), and no figure moves as they change | The price the player is choosing changes instantly. A number that shows what a choice did (the cash, a deal's profit) counts to its new amount once, in at most 0.6 s (*Phase 30e*) |
 | **Unhurried** | No forced ads (USP); no clock in a haggle (DR12); no fake urgency (CR5) | Generous spacing, and one decision per area | A calm dark night, with no flashing reds | Sentence case; nothing shouts | **Every motion answers something the player did, then stops** (*Phase 30e, the owner, 2027-01-02: "make sure sfx, vfx, and animations make the game; more attractive and engaging"*; it was "almost none"). Nothing moves at rest: nothing pulses, blinks or counts down, except the auction's own countdown |
 
 **The visual idea, in one sentence:** *your stall after sunset — the customer's face across a teak counter, under a striped awning, with the price hand-lettered on a paper tag tied to the item.*
@@ -56,7 +56,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | **Cards with a coloured stripe down one side** | Hierarchy comes from type and spacing. Lists use 1 dp dividers *(the waitlist page had these; replaced 2026-11-24)* |
 | Everything centred in one column | **Text is left-aligned.** Only labels inside buttons are centred |
 | **Type and icons** | |
-| Inter, Geist or Space Grotesk, or the next default | **Roboto** (Android's own face) for the UI, and **Rozha One** for what characters say (§2.2) |
+| Inter, Geist or Space Grotesk, or the next default | **Roboto** (Android's own face) for what's read as a sentence or tapped, and **Rozha One** for what characters say, and since *Phase 30g* for titles and money, painted (§2.2) |
 | Lucide icons; sparkle icons for "AI"; emoji as icons or decoration | **Material Symbols** (Android's own). No emoji anywhere — the font has no emoji glyphs, and the validator blocks them |
 | Bold everywhere instead of hierarchy | **Two weights only** (400, 500). Hierarchy comes from size and colour *(the waitlist page used 700–800 everywhere; replaced)* |
 | **Motion** | |
@@ -71,7 +71,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | A drawn phone, fake terminal, stock mockup or generated video where the app should be | Before the build: an interactive sketch, **labelled as a sketch**, with no device bezel. After the build: screen recordings and screenshots of the **release build** with realistic data *(the waitlist page drew a phone bezel; replaced)* |
 | Invented people, logos, numbers or reviews | No testimonials and no download counts until they're real. Characters are game characters, plainly |
 | **Newer defaults** — what a model reaches for when told "don't look generic" | |
-| A cream or off-white background under a serif headline | A dark ink background. Rozha One is used only for character speech, never as a page headline *(the waitlist page was cream, `#fbf4e6`; replaced)* |
+| A cream or off-white background under a serif headline | A dark ink background. Rozha One is the bazaar's own signboard lettering, in the game: speech, titles, money and the shop's sign (§2.2, *Phase 30g*). It's never a headline on the website *(the waitlist page was cream, `#fbf4e6`; replaced)* |
 | One italic or highlighted accent word in a headline | Headlines are plain, one colour, no italics |
 | Numbered "01 / 02 / 03" section labels | Sections are named, never numbered, on anything a player sees |
 | Small monospace caps labels above every heading | **No caps labels, no letterspaced eyebrows.** A plain caption in sentence case, when one is needed at all *(the waitlist page had them; replaced)* |
@@ -101,28 +101,32 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 ### 2.2 Type
 
 **Faces:**
-- **Roboto**, weights 400 and 500 — Android's own face, for every piece of UI. Licence: SIL OFL 1.1 (Google Fonts).
-- **Rozha One** — the display face, used **only** for what a character says, and for screen titles. Licence: SIL OFL 1.1.
+- **Roboto**, weights 400 and 500 — Android's own face, for what's read as a sentence or tapped: body text, captions, list rows, buttons. Licence: SIL OFL 1.1 (Google Fonts).
+- **Rozha One** — the display face: what a character says, and *since Phase 30g* (the owner, 2027-01-02: "i felt fontography need more attraction") every title, every price and amount that stands by itself, the mood word and the shop's sign. Nothing else. Licence: SIL OFL 1.1.
   - It's a high-contrast poster face from Indian Type Foundry, with the hand-painted signboard and film-poster feel of a bazaar.
   - It also covers Devanagari, should Hindi script ever come (Q10).
   - *Considered:* **Yatra One** (the same foundry; brush-like). It loses because its brushy shapes blur at 26 dp, the size where Rozha stays crisp.
 - **Both are baked at build time into distance-field atlases**, one per face, so text stays sharp at every size, text-size step and screen density, with no font engine at runtime (TRD TD-36, from Phase 3's comparison; it was bitmaps per step, TD-26).
 
-**The scale** — five sizes, and nothing else:
+**The scale** — these sizes, and nothing else. *Phase 30g* moved titles and money to Rozha One, painted; its capitals and figures are shorter than Roboto's (0.56 and 0.59 of the size, against 0.71), so the same words are set a little larger and stand about as tall. Every line height is as it was, so no screen grew:
 
 | Token | Face | Size / line height | Tracking | Used for |
 |---|---|---|---|---|
 | `caption` | Roboto 400 | 13 / 20 | 0 | Secondary facts: "3 left", "Day 3", rival names |
 | `body` | Roboto 400 | 15 / 22 | 0 | Reasons, mood lines, list captions, dialog text |
-| `label` | Roboto 500 | 15 / 20 | 0 | Buttons, list titles, the mood word |
-| `title` | Roboto 500 | 20 / 26 | 0 | Screen titles that aren't speech; dialog titles |
-| `display` | **Rozha One** | 26 / 29 | −1% | **What a character says**, in curly quotes |
-| `tag` | Roboto 500, **tabular** | 26 / 30 | 0 | Prices on paper tags; amounts on the deal result |
-| `price` | Roboto 500, **tabular** | 36 / 40 | −1% | The price on the table; your offer |
+| `label` | Roboto 500 | 15 / 20 | 0 | Buttons, list titles and the prices in a list; on a short screen the mood word |
+| `amount` | **Rozha One**, painted, **figures in cells** | 22 / 26 | 0 | An amount or a time beside other things: the cash, the day's profit, the auction's clock |
+| `title` | **Rozha One**, painted | 24 / 26 | 0 | Screen and dialog titles; the mood word |
+| `display` | **Rozha One** | 26 / 29 | −1% | **What a character says**, in curly quotes. Never painted: it's the one thing here that's read as a sentence |
+| `tag` | **Rozha One**, painted, **figures in cells** | 30 / 30 | 0 | Prices on paper tags; amounts on the deal result |
+| `price` | **Rozha One**, painted, **figures in cells** | 42 / 40; on a short screen 36 / 40 | 0 | The price on the table; your offer. Short of height, Deepu's words stand beside it and need the width |
+| `sign` | **Rozha One**, painted | 46 / 46 | 0 | "Bazaar Boss" on the shop's sign (component 18), and nothing else. It doesn't follow the text size; it shrinks to fit its board |
+
+**Painted** (*Phase 30g*): each letter stands on a shade, down and to the right of it by 4.5% of its size, as a sign painter does it: the same letter in the darker partner of its colour, solid, with no blur and no outline. `text` stands on `sign-shade`, `profit` and `loss` on their tracks' colours, `scene-ink` on `scene-awning`, and the sign's `marigold-light` on `marigold-deep` (§2.3). It's `core.ui.style.Shade`. An amount that's disabled has none.
 
 **Rules:**
 - Body text sits near 1.5 line height; display near 1.1.
-- **Every price, count and timer uses tabular figures**, so digits don't jiggle as they change.
+- **Every price, count and timer keeps its figures in place** as it changes. Roboto's figures are all one width. Rozha One's aren't (a 1 is 0.38 of the size, a 0 is 0.57), so the baker puts its ten figures in the atlas a second time, each in the middle of a cell 0.54 of the size wide, and amounts use those (TRD TD-41).
 - Money is "₹" plus Indian grouping (₹1,25,000), from our own formatter — never the phone's locale (TRD §4.2).
 - Short forms (₹2.5L, ₹1.2Cr) only where space is short: the top bar, from 1 crore up.
 - **Sentence case everywhere.** No all-caps, and no letterspaced labels.
@@ -168,7 +172,9 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 
 **The marigolds** (*Phase 30e*, component 16; scene roles, illustration only): `marigold-deep` `#e25500`, `marigold` `#fb8900` and `marigold-light` `#faca4b`, a real marigold's rings from the outside in, and the petals' three colours; its leaves are `scene-green`. Each reaches 3:1 on `surface` and `surface-raised`. They're redder than `accent`, and only ever a drawing, so the one marigold-coloured button still stands alone.
 
-**The offer slider's track** (*Phase 30e*, component 3): `profit-track` `#2f5136` and `loss-track` `#6c352f`, `profit` and `loss` turned down. The bar over them reaches 3:1 on each. Only the slider uses them.
+**The offer slider's track** (*Phase 30e*, component 3): `profit-track` `#2f5136` and `loss-track` `#6c352f`, `profit` and `loss` turned down. The bar over them reaches 3:1 on each. Only the slider uses them, and a painted amount in `profit` or `loss` as its shade (§2.2).
+
+**The painted lettering** (*Phase 30g*, §2.2): `sign-shade` `#833a1a`, a deep terracotta, the shade under a title or an amount in `text`, which reads 7.3:1 on it; and `sign-board` `#1d395b`, the blue of the shop sign's board (component 18), where the name in `marigold-light` reads 7.7:1. A shade is never a letter's own colour, a fill or a border.
 
 **Ramps** (9 steps each, from the tool):
 - Neutral, hue 258: `#f5f9ff #d7e6fc #bdcce2 #97a6bb #738196 #515e72 #374355 #1e293a #0c1626`.
@@ -183,7 +189,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 ### 2.4 Surfaces
 
 - **Solid only.** No blur, no transparency except the modal scrim (`surface` at 60%), and no gradients.
-- **One shadow, `shadow-raised`:** 0 8 dp 24 dp, black at 35%. **Only the bottom panel, modal cards and the paper price tag cast it.** Nothing else has a shadow. *Its black is `palette.py`'s `shadow` role, which is never a fill, a border or text (Phase 6).*
+- **One shadow, `shadow-raised`:** 0 8 dp 24 dp, black at 35%. **Only the bottom panel, modal cards and the paper price tag cast it.** Nothing else has a shadow. *(What a painted letter stands on is a second letter, solid and in a colour of its own, not a shadow: §2.2.)* *Its black is `palette.py`'s `shadow` role, which is never a fill, a border or text (Phase 6).*
 - **Borders:** 1 dp, and only for dividers (`divider`), inputs, and the selected state (`text`, over a tonal fill). Buttons have no borders.
 - **Radius scale: `4 · 8 · 24`.**
   - **4:** tags, patience marks, meter ends.
@@ -214,7 +220,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 
 | # | Component | Spec | States |
 |---|---|---|---|
-| 1 | **Button** | **Primary:** `accent` fill, 52 dp high, radius 8, `label` in `on-accent` — at most one per screen. **Secondary:** `surface-tonal`, 48 dp. **Text:** no fill, `text-muted`, 48 dp. **Icon:** 48×48 dp, a 24 dp glyph | **Pressed:** on touch-down, within 100 ms — the pressed colour and a 0.97 scale. **Disabled:** primary and secondary buttons take a tonal fill; text and icon buttons keep no fill; all use `text-disabled`, ignore taps and stay 48 dp. *Decided 2026-12-05 by the owner, to match the build; it read as if every button took the fill (code review, finding 7)*. **Busy:** while a commit runs, taps are ignored; past 400 ms the label becomes "Saving…", and the button keeps its width. **A row that doesn't fit** (XL text on a 320 dp phone) stacks its buttons full width, the primary at the bottom (§6; Phase 6) |
+| 1 | **Button** | **Primary:** `accent` fill, 52 dp high, radius 8, `label` in `on-accent` — at most one per screen. **Secondary:** `surface-tonal`, 48 dp. **Text:** no fill, `text-muted`, 48 dp. **Icon:** 48×48 dp, a 24 dp glyph | **Pressed:** on touch-down, within 100 ms — the pressed colour and a 0.97 scale. **Disabled:** primary and secondary buttons take a tonal fill; text and icon buttons keep no fill; all use `text-disabled`, ignore taps and stay 48 dp. *Decided 2026-12-05 by the owner, to match the build; it read as if every button took the fill (code review, finding 7)*. **Busy:** while a commit runs, taps are ignored; past 400 ms the label becomes "Saving…", and the button keeps its width. **A row that doesn't fit** (XL text on a 320 dp phone) stacks its buttons full width, the primary at the bottom (§6; Phase 6). One that's only a few dp too wide keeps its line: each button then has 12 dp beside its words, not 16 (*Phase 30g*) |
 | 2 | **Quick-offer chip** | Secondary-button style, 48 dp high: "−10%" and "−25%" when buying (a true minus sign, U+2212), "+10%" and "+25%" when selling, and "Last price?". One tap makes the offer (F2 AC10); a chip that can't move the price by a bazaar step is disabled | As Button. After "Last price?" is used, it's disabled for that haggle |
 | 3 | **Offer slider** | *Since Phase 30e* an 8 dp track, radius 4, in two colours that meet at the price where the deal turns (the market price when buying, what you paid when selling): `profit-track` where an offer gains, `loss-track` where it loses. From there to the thumb runs a bar in `profit` or `loss`, so its length is how much. A 24 dp `text` thumb (28 dp while dragging) inside a 48 dp target. The value shows above it in `price`, and under that the same in words, in `label`: "₹140 below market", "+₹125 profit"; for a fake you've found out, against its scrap value: "₹20 above scrap". **On a short screen those words stand inside the track's own 48 dp target, over the track,** so they cost the screen no height; at XL there they're in `caption`. (*It was a 4 dp `divider` line, `text-muted` up to the thumb.*) It moves in bazaar steps (TRD §4.2). When buying, its lowest stop is your last offer, since offers only rise (PRD F2), and it starts there; before your first offer, it starts at a price that doesn't lose against the market, within what you can pay: the lower of the −25% chip's price and the market price, or the higher of +25% and the market price when selling (PRD F2; *Phase 30b*). *Phase 12a:* a customer with patience for one offer (the rushed buyer) starts it one bazaar step from their price, so Offer straight away never loses them; dragging further is the player's risk. When selling (Phase 9), the mirror: its highest stop is your last price, since your price only comes down. **Its whole 48 dp target stays at least 32 dp from both screen edges**, clear of the back gesture's 30 dp zone (EDGE-CASES IN-4). On Android 10+ its area is also excluded from the back gesture. *Decided 2026-11-25 from Phase 4's measurement; it was 24 dp* | Disabled when you can't afford any offer. Dragging |
 | 4 | **Price tag** | `scene-paper` with a notch and a hole, `scene-ink` text, a `caption` line over a `tag` amount, radius 4, rotated at most 4° at rest, with `shadow-raised`. The caption names whose price it is: "He asks" from a seller, "She offers" from a buyer (Phase 9) | At rest. **When its price moves** (*Phase 30e*) it swings on its string, up to 9° and dying away in 0.9 s, and in a haggle the change lifts off it in `profit`, in words: "₹35 down". Nothing there is ever under it but the gap above the row |
@@ -232,6 +238,8 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 | 16 | **Marigolds** (*Phase 30e*; PRD F23) | Three in a row under a deal's title, 32 dp each, 4 dp apart: the ones earned in `marigold-deep`, `marigold` and `marigold-light` with two leaves, the rest as a 1.5 dp `text-muted` outline. **Their words always sit beside them,** in `label`: "A brilliant bargain", "A strong bargain", "A fair deal", "A profit, under the market price", "Over the market price", "Sold at a loss", "No profit, no loss". On the kanakku they're a count in words, "Marigolds today: 7 of 12", with one 20 dp flower | The earned ones open one after another as the card comes, 0.18 s apart, each in 0.35 s, past its size by an eighth and back: the one thing in the game that overshoots. Six petals, 6 dp, fly from each, no further than 21 dp from its middle |
 | 17 | **Petals** (*Phase 30e*) | Marigold petals, 10 dp, in the three marigold colours, falling behind the card and over the scrim: 18 for a deal with two marigolds, 36 for three and for the tier-up | All gone within 2.8 s. Once for each card: coming back to it from Share deal brings none. Never over a card, a word or a button. With "Remove animations", none |
 
+| 18 | **The shop's sign** (*Phase 30g*) | "Bazaar Boss" in `sign`, `marigold-light` on `marigold-deep`, on a `sign-board` board (radius 4) in a 4 dp teak frame (`scene-counter-edge`, radius 8), with a 32 dp marigold at each end. 64 dp high and as wide as its place; narrower than its letters need, all of it is that much smaller. Two places: over the awning on the first screen, left out on a short one, where the voices need the room; and at the foot of the shared deal card, 208 dp wide, beside Deepu. Never on a game screen: the player's there already | Static. It takes no tap |
+
 **The haggle screen after G1** (*Phase 12a, 2026-12-14*; PRD F2). Built from the components above; nothing new:
 - **Who's here:** the `caption` over the mood names the customer and which way the deal goes: "Shrewd trader, selling to you"; "Antique collector, buying from you". The item's name is the item's own line.
 - **What it's worth:** under the item's name, a `caption` line in `text-muted`, with tabular figures: its condition and market price, "Good condition, market price ₹560" (a comma: the font has no middle dot, and §7 uses none). The five conditions, worst to best: "Poor condition", "Fair condition", "Good condition", "Very good condition", "Like new". *While you sell (Phase 30b),* a second `caption` line under it, in `text`, says "You paid ₹420"; while you buy there's no line and no gap.
@@ -244,7 +252,7 @@ These are the only building blocks. Each is one scene2d widget style, built in c
 - **Share deal** (*Phase 21*; PRD F12): on the result of a sale at a profit only, a secondary button before **Continue**, which stays the one marigold button. Both rest while the card is drawn, under half a second, and Android's share sheet opens over the result. If it can't: "Couldn’t share", "Nothing was sent. Your phone may be out of space or have no app to share with." and **Close**, which brings the result back.
 
 **The deal card, as it's sent** (*Phase 21, 2026-12-23*; PRD F12; EDGE-CASES AB-1): a picture 1080 pixels square, laid out as a 360 dp screen at three pixels a dp and always at M text, so it's the same from every phone.
-- **Top to bottom,** on `surface`, 24 dp in from the sides: the awning, edge to edge; the item's drawing at 96 dp with its name in `title`; "Bought" in `caption` over the price in `tag`, an arrow, and the price tag captioned "Sold"; then, at the foot, the coin with "Game money. No real money." in `label`, and "Bazaar Boss" in `title` (not Rozha One, which is for speech and screen titles: §10, 7). *Since Phase 30b* Deepu cheers in the bottom right corner at 104 dp, 12 dp from the edges, unless he's off in Settings.
+- **Top to bottom,** on `surface`, 24 dp in from the sides: the awning, edge to edge; the item's drawing at 96 dp with its name in `title`; "Bought" in `caption` over the price in `tag`, an arrow, and the price tag captioned "Sold"; then, at the foot, the coin with "Game money. No real money." in `label`, and the shop's sign (component 18, *Phase 30g*; it was the name in `title`). *Since Phase 30b* Deepu cheers in the bottom right corner at 104 dp, 12 dp from the edges, unless he's off in Settings.
 - **The arrow** is the `arrow_back` icon turned round: no font of ours has "→".
 - **Nothing else:** no date, no name, no link, no ID, no banknote, and nothing that looks like a receipt.
 
@@ -524,12 +532,12 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 2. Answer these yes/no questions. **Every answer must be yes.**
 
 1. Is every gap and padding one of 4, 8, 12, 16, 24, 32 or 48 dp?
-2. Is every text size one of 13, 15, 20, 26 or 36 (times the text-size step)?
+2. Is every text size one of §2.2's: 13 or 15 in Roboto, 22, 24, 26, 30, 36 or 42 in Rozha One (times the text-size step), or the shop's sign?
 3. Is there **at most one marigold-coloured control**, and is it the primary action? (*The flowers of component 16 are drawings, not controls: Phase 30e.*)
 4. Is all text left-aligned, except labels inside buttons?
 5. Is mood shown as a face **plus a word**, and does every profit or loss figure carry its word?
-6. Do prices use ₹, Indian grouping and tabular figures?
-7. Is Rozha One used **only** for what a character says, and for screen titles?
+6. Do prices use ₹, Indian grouping and figures that keep their place?
+7. Is Rozha One used **only** for what a character says, titles, amounts that stand by themselves, the mood word and the sign, and is everything in it but speech painted?
 8. Is nothing drawn under the status bar, a display cutout or the navigation bar?
 9. Is every tap target at least 48 dp, and 8 dp from the next?
 10. Are all corners 4, 8 or 24, with nested corners concentric?

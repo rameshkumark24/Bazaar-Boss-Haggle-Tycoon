@@ -4143,7 +4143,7 @@ PROGRESS:
 
 ## Phase 30g — Game feel, 3 of 4: the lettering
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS. Built and checked; the owner's words are left (DONE WHEN 4)
 
 GOAL: The words that matter most, prices, amounts and titles, look hand-painted for a bazaar, and stay as easy to read (F23; the owner's "i felt fontography need more attraction").
 
@@ -4174,6 +4174,26 @@ DEPENDS ON: Phase 30e.
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30f's commit `15be766`.
+- **Built:** everything in BUILD. New: `core.ui.Signboard` (DESIGN component 18), `core.ui.style.Shade`, the styles `amount` and `sign`, and a smaller `price` for short screens. Rozha One has a second set of figures, each in a cell of one width, baked with the rest (TRD TD-41). Two new colours, `sign-shade` and `sign-board`, both in `palette.py` with their pairs. No new typeface, saved field, permission, library or download.
+- **What's painted:** prices, amounts, titles, the mood word and the shop's sign. What a character says isn't: it's the one thing in that face that's read as a sentence.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check sim:run` | **PASS** | `BUILD SUCCESSFUL`: 1,380 tests, 0 failed, 0 skipped (`logic` 611, `core` 485, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` passes every pair |
+| 2. Figures keep their place | **PASS** | `DfLabelTest`: every figure is one width and stands where the last one did, from either end; `FontBakerTest`: each is centred in its cell |
+| 3. Before and after | **PASS** | `p30g-before-after-m`, `p30g-before-after-xl` (the largest text on a 316 dp screen), and 35 captures more, `p30g-*`: every changed screen at M and XL, a 360 dp phone and one at 280 dpi. 4× zooms in `p30g-zoom` |
+| 4. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 2, 6 and 7 are new wording for this phase. 9: at XL on 316 dp the deal card's two buttons are 8 dp apart and over 48 dp each (`ActionRowTest`). 12: seven-figure cash fits beside the stall's two buttons (`PurseTest`). 16: the smallest (13 dp at 280 dpi) and the largest (the sign) are crisp.
+- **Found on the way, and fixed here:**
+  - **On a short screen the wider price left Deepu's words no room** (`GenieCornerFitsTest`), so there it's 36 dp, not 42.
+  - **The sign was wider than a 360 dp phone's column.** It now shrinks to what it's given (`SignboardTest`).
+  - **At XL on 316 dp "Share deal" and "Continue" fell onto two lines.** They had fitted by under 1 dp, and a font baked at another size took it. A row a few dp too wide now keeps its line, each button with 12 dp beside its words, not 16 (DESIGN §2.7; `ActionRowTest`).
+- **The sign isn't on the first screen of a phone too short for it:** the three voices and Deepu's words come first there.
+- **Tested on the Android 16 emulator only.**
 
 ---
 

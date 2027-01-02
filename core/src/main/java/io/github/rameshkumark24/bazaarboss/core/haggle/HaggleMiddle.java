@@ -73,7 +73,7 @@ final class HaggleMiddle extends Table {
         who = new DfLabel(styles, "", Type.CAPTION, Palette.TEXT_MUTED);
         // "Antique collector, selling to you" is wider than the column beside the face, even at M text: it wraps.
         who.setWrap(true, Align.left);
-        mood = new DfLabel(styles, "", Type.LABEL, Palette.TEXT);
+        mood = new DfLabel(styles, "", Type.TITLE, Palette.TEXT);
         reason = new DfLabel(styles, "", Type.BODY, Palette.TEXT_MUTED);
         reason.setWrap(true, Align.left);
         patience = new PatienceMeter(styles);
@@ -115,6 +115,7 @@ final class HaggleMiddle extends Table {
         this.tight = tight;
         this.speechFirst = speechFirst;
         face.setFaceSize(tight ? MoodFace.SMALL : MoodFace.SIZE);
+        mood.setType(tight ? Type.LABEL : Type.TITLE);
         goods.setTight(tight);
         inspect.tight(tight);
         build();

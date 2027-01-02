@@ -6,9 +6,11 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.BitmapFontCache;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
 import com.badlogic.gdx.utils.Align;
 import io.github.rameshkumark24.bazaarboss.core.text.Fonts;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Shade;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
@@ -18,9 +20,16 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
  * field's edge smoothing from its own size on screen: the spread × screen pixels per atlas pixel, which is the
  * font scale × screen pixels per dp. A stock Label resets the font's scale before drawing, so libGDX's own
  * smoothing never sees the stage's units. Glyphs keep their fractional positions: rounding them to whole dp
- * spaces tabular digits unevenly. Display and price get DESIGN's −1% tracking after layout.
+ * spaces tabular digits unevenly. Display gets DESIGN's −1% tracking after layout.
+ *
+ * <p>Titles and amounts are painted (Phase 30g): the same glyphs first in their shade, stepped down and to the right of
+ * where they stand ({@link Shade}), then in their colour. An amount's figures come from the face's second set, each in a
+ * cell of one width, so none moves as it counts.
  */
 public final class DfLabel extends Widget {
+
+    /** The face's figures in cells, from this one on for a 0: the baker puts them there ({@code FontBaker.FIGURES}). */
+    private static final char FIGURES = '\uF130';
 
     private final Fonts fonts;
     private final float density;
@@ -32,6 +41,10 @@ public final class DfLabel extends Widget {
     private BitmapFontCache cache;
     private Type type;
     private CharSequence text;
+    /** The text as it's laid out: an amount's figures are the ones in cells. */
+    private CharSequence laid;
+    /** What its letters stand on, or null. */
+    private Color shade;
     private int align = Align.left;
     private boolean wrap;
     private float fontScale;
@@ -40,6 +53,8 @@ public final class DfLabel extends Widget {
     private float tracking;
     private float laidOutWidth = -1;
     private TextSize textSize;
+    /** What of its style's size it's drawn at: 1 but on a sign narrower than its letters need. */
+    private float share = 1;
     /** The line it shows, when it's one the voices say: a long press reports it (F19 AC4). */
     private String lineId;
 
@@ -81,18 +96,41 @@ public final class DfLabel extends Widget {
 
     public void setText(CharSequence text) {
         this.text = text;
+        this.laid = inCells(text, type);
         relayout();
+    }
+
+    private static CharSequence inCells(CharSequence text, Type type) {
+        if (!type.figuresInCells) {
+            return text;
+        }
+        StringBuilder cells = new StringBuilder(text);
+        for (int i = 0; i < cells.length(); i++) {
+            char c = cells.charAt(i);
+            if (c >= '0' && c <= '9') {
+                cells.setCharAt(i, (char) (FIGURES + c - '0'));
+            }
+        }
+        return cells;
     }
 
     public void setStyle(Type type, TextSize textSize) {
         this.type = type;
         this.textSize = textSize;
         this.cache = new BitmapFontCache(fonts.font(type.face), false);
-        float step = type.scalesWithTextSize() ? textSize.multiplier : 1f;
+        float step = (type.scalesWithTextSize() ? textSize.multiplier : 1f) * share;
         this.fontScale = type.sizeDp * step / fonts.base(type.face);
         this.lineHeight = type.lineHeightDp * step;
         this.tracking = type.tracking * type.sizeDp * step;
+        this.shade = type.painted ? Shade.under(color) : null;
+        this.laid = inCells(text, type);
         relayout();
+    }
+
+    /** The same style smaller, by this share of its size. Its edges stay sharp, as a scaled group's wouldn't (TD-37). */
+    public void setShare(float share) {
+        this.share = share;
+        setStyle(type, textSize);
     }
 
     /** Another type at the same text size. */
@@ -104,6 +142,7 @@ public final class DfLabel extends Widget {
 
     public void setTextColor(Color color) {
         this.color.set(color);
+        this.shade = type.painted ? Shade.under(color) : null;
     }
 
     /** The colour its words are in: for tests. */
@@ -136,11 +175,11 @@ public final class DfLabel extends Widget {
         BitmapFont font = useOwnScale();
         float widest = 0;
         int start = 0;
-        int length = text.length();
+        int length = laid.length();
         for (int i = 0; i <= length; i++) {
-            if (i == length || Character.isWhitespace(text.charAt(i))) {
+            if (i == length || Character.isWhitespace(laid.charAt(i))) {
                 if (i > start) {
-                    word.setText(font, text, start, i, Color.WHITE, 0, Align.left, false, null);
+                    word.setText(font, laid, start, i, Color.WHITE, 0, Align.left, false, null);
                     widest = Math.max(widest, word.width);
                 }
                 start = i + 1;
@@ -154,7 +193,7 @@ public final class DfLabel extends Widget {
      * item's name beside its price tag, Phase 15). Tracking is left out, as in {@link #widestWord()}.
      */
     public float oneLineWidth() {
-        word.setText(useOwnScale(), text, 0, text.length(), Color.WHITE, 0, Align.left, false, null);
+        word.setText(useOwnScale(), laid, 0, laid.length(), Color.WHITE, 0, Align.left, false, null);
         return word.width;
     }
 
@@ -190,13 +229,25 @@ public final class DfLabel extends Widget {
         ShaderProgram shader = fonts.shader();
         batch.setShader(shader);
         shader.setUniformf("u_smoothing", fonts.spread(type.face) * fontScale * density);
-        Color own = getColor();
-        tint.set(color).mul(own.r, own.g, own.b, own.a * parentAlpha);
-        cache.tint(tint);
         float top = getY() + getHeight() - (lineHeight - capHeight) / 2f;
-        cache.setPosition(getX(), top);
-        cache.draw(batch);
+        if (shade != null) {
+            float reach = Shade.REACH * fontScale * fonts.base(type.face);
+            int steps = Math.max(1, MathUtils.ceil(reach * density / Shade.STEP));
+            for (int i = steps; i > 0; i--) {
+                float away = reach * i / steps;
+                draw(batch, shade, getX() + away, top - away, parentAlpha);
+            }
+        }
+        draw(batch, color, getX(), top, parentAlpha);
         batch.setShader(previous);
+    }
+
+    private void draw(Batch batch, Color letters, float x, float top, float parentAlpha) {
+        Color own = getColor();
+        tint.set(letters).mul(own.r, own.g, own.b, own.a * parentAlpha);
+        cache.tint(tint);
+        cache.setPosition(x, top);
+        cache.draw(batch);
     }
 
     /** Lays the text out at this label's scale. */
@@ -209,7 +260,7 @@ public final class DfLabel extends Widget {
         // Laid out in white: the tint in draw() applies the colour once. A colour here was multiplied by the
         // tint again (text-muted came out near half its brightness), and stayed baked in after the colour
         // changed, as when a button laid out while disabled was enabled (found on the emulator, Phase 6).
-        layout.setText(font, text, Color.WHITE, width, align, wrap && width > 0);
+        layout.setText(font, laid, Color.WHITE, width, align, wrap && width > 0);
         track();
         laidOutWidth = width;
     }

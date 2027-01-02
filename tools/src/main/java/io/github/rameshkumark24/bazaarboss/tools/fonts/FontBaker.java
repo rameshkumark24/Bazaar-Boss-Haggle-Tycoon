@@ -42,10 +42,19 @@ public final class FontBaker {
     /** The icons drawn filled, for a state that's on (DESIGN §2.5): {@code volume_off}, while muted (2026-12-25). */
     static final String FILLED_ICONS = "\uE04F";
 
+    /**
+     * Rozha One's figures a second time, each in a cell of one width, so an amount keeps its figures in place as it
+     * counts (DESIGN §2.2; Phase 30g): its own run from 0.38 of an em for a 1 to 0.57 for a 0. They're at ten codepoints
+     * nobody writes, from this one on for a 0; {@code core.ui.DfLabel} asks for them.
+     */
+    static final char FIGURES = '\uF130';
+    /** A cell's width, in ems: a 0 is hardly wider, and a 1 doesn't stand alone in it. */
+    static final float CELL = 0.54f;
+
     /** TD-36's faces and bases. The spread is an eighth of the base. */
     static final List<Face> FACES = Collections.unmodifiableList(Arrays.asList(
-            new Face("Roboto-500.ttf", "roboto-500", "Roboto 500", 128, TEXT),
-            new Face("RozhaOne-Regular.ttf", "rozha-one", "Rozha One", 96, TEXT),
+            new Face("Roboto-500.ttf", "roboto-500", "Roboto 500", 64, TEXT),
+            new Face("RozhaOne-Regular.ttf", "rozha-one", "Rozha One", 144, TEXT).withFigures(),
             new Face("Roboto-400.ttf", "roboto-400", "Roboto 400", 64, TEXT),
             new Face("MaterialSymbolsOutlined-subset.ttf", "icons", "Material Symbols Outlined", 96, ICONS)
                     .and("MaterialSymbolsFilled-subset.ttf", FILLED_ICONS)));
@@ -59,6 +68,8 @@ public final class FontBaker {
         final int base;
         final int spread;
         String characters;
+        /** Whether its figures are there a second time, in cells. */
+        boolean figures;
 
         Face(String file, String name, String title, int base, String characters) {
             this.name = name;
@@ -67,6 +78,11 @@ public final class FontBaker {
             this.spread = base / 8;
             this.characters = "";
             and(file, characters);
+        }
+
+        private Face withFigures() {
+            figures = true;
+            return this;
         }
 
         private Face and(String file, String more) {
@@ -96,7 +112,8 @@ public final class FontBaker {
                 long start = System.nanoTime();
                 String size = bakeFace(library, fonts, face, out);
                 System.out.println("FontBaker: " + face.name + ", base " + face.base + " px, spread " + face.spread
-                        + ", " + face.characters.length() + " glyphs, a " + size + " px atlas, in "
+                        + ", " + (face.characters.length() + (face.figures ? 10 : 0)) + " glyphs, a " + size
+                        + " px atlas, in "
                         + (System.nanoTime() - start) / 1_000_000 + " ms");
             }
         } finally {
@@ -127,6 +144,9 @@ public final class FontBaker {
                 face.dispose();
             }
         }
+        if (spec.figures) {
+            addFigures(glyphs, Math.round(CELL * spec.base), spec.spread);
+        }
         Atlas atlas = Atlas.pack(glyphs);
         String png = spec.name + ".png";
         atlas.write(glyphs, out.resolve(png).toFile());
@@ -135,6 +155,15 @@ public final class FontBaker {
             FntWriter.write(writer, spec.title, spec.base, spec.spread, lineHeight, ascent, png, atlas, glyphs);
         }
         return atlas.width + " × " + atlas.height;
+    }
+
+    /** The ten figures again, each in the middle of its cell. */
+    private static void addFigures(List<BakedGlyph> glyphs, int cell, int spread) {
+        for (BakedGlyph glyph : new ArrayList<>(glyphs)) {
+            if (glyph.codepoint >= '0' && glyph.codepoint <= '9') {
+                glyphs.add(glyph.inCell(FIGURES + glyph.codepoint - '0', cell, spread));
+            }
+        }
     }
 
     private static FreeType.Face open(FreeType.Library library, Path file) throws IOException {
