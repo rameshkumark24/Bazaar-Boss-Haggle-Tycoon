@@ -1,6 +1,5 @@
 package io.github.rameshkumark24.bazaarboss.core.auction;
 
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -12,8 +11,8 @@ import io.github.rameshkumark24.bazaarboss.core.ui.DfLabel;
 import io.github.rameshkumark24.bazaarboss.core.ui.GameButton;
 import io.github.rameshkumark24.bazaarboss.core.ui.ItemPicture;
 import io.github.rameshkumark24.bazaarboss.core.ui.TapListener;
+import io.github.rameshkumark24.bazaarboss.core.ui.TapTile;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Palette;
-import io.github.rameshkumark24.bazaarboss.core.ui.style.Radius;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Space;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
@@ -22,10 +21,10 @@ import io.github.rameshkumark24.bazaarboss.logic.stock.OwnedItemView;
 /**
  * One of a won lot's items on the counter (DESIGN §2.7, "The Reveal and Sort"; Phase 18): its drawing, its name over
  * its condition, and, once the player has found it out, that it's a fake. The Reveal shows just that. On Sort it's
- * also a control: whether it's kept or goes for scrap, in words, with the selected item's border on one that goes; a
- * tap changes it, and Inspect is its own button. When Inspect would squeeze the words, it sits under them.
+ * also a control, on a lip: whether it's kept or goes for scrap, in words, with the selected item's border on one that
+ * goes; a tap changes it, and Inspect is its own button. When Inspect would squeeze the words, it sits under them.
  */
-final class LotTile extends Table {
+final class LotTile extends TapTile {
 
     private final Styles styles;
     private final ItemPicture picture;
@@ -39,12 +38,11 @@ final class LotTile extends Table {
     /** The wider of its two wordings on one line: so marking an item never changes a tile's height. */
     private float stateWidth;
     private GameButton inspect;
-    private TapListener click;
     private long scrapValue;
-    private boolean marked;
     private boolean beside = true;
 
     LotTile(Styles styles, PlatformServices platform, OwnedItemView item) {
+        super(styles, Palette.SURFACE_RAISED, Palette.SURFACE_TONAL);
         this.styles = styles;
         picture = new ItemPicture(styles, platform, ItemPicture.ROW).show(item.artKit());
         name = wrapped(Strings.text(item.itemLineId()), Type.LABEL);
@@ -56,7 +54,6 @@ final class LotTile extends Table {
             fake.setTextColor(Palette.TEXT);
         }
         pad(Space.S12);
-        setTouchable(Touchable.disabled);
         build();
     }
 
@@ -80,15 +77,13 @@ final class LotTile extends Table {
         stateWidth = Math.max(stateWidth, state.oneLineWidth());
         inspect = GameButton.labelled(styles, GameButton.Kind.SECONDARY, Strings.text(UiLine.INSPECT))
                 .onTap(onInspect);
-        click = new TapListener(onTap) {
+        taps(new TapListener(onTap) {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
                 // Inspect's own taps never change the mark.
                 return !event.getTarget().isDescendantOf(inspect) && super.touchDown(event, x, y, pointer, button);
             }
-        };
-        addListener(click);
-        setTouchable(Touchable.enabled);
+        });
         mark(false);
         build();
         return this;
@@ -96,7 +91,7 @@ final class LotTile extends Table {
 
     /** Kept, or going for scrap: in words, and with the border (DESIGN §2.3: never one alone). */
     void mark(boolean scrap) {
-        marked = scrap;
+        choose(scrap);
         state.setText(Strings.price(scrap ? UiLine.SCRAP_FOR : UiLine.KEEPING, scrapValue));
         state.setTextColor(scrap ? Palette.TEXT : Palette.TEXT_MUTED);
         invalidateHierarchy();
@@ -122,17 +117,6 @@ final class LotTile extends Table {
             }
         }
         super.layout();
-    }
-
-    @Override
-    protected void drawBackground(Batch batch, float parentAlpha, float x, float y) {
-        boolean pressed = click != null && click.isVisualPressed();
-        batch.setColor(getColor().r, getColor().g, getColor().b, getColor().a * parentAlpha);
-        styles.drawables.rounded(Radius.R8, pressed ? Palette.SURFACE_TONAL : Palette.SURFACE_RAISED)
-                .draw(batch, x, y, getWidth(), getHeight());
-        if (marked) {
-            styles.drawables.border(Palette.TEXT).draw(batch, x, y, getWidth(), getHeight());
-        }
     }
 
     private void build() {

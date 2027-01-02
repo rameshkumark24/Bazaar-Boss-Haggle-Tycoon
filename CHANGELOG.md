@@ -22,6 +22,8 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 ### Changed
 
 - **The first offer the game suggests is no longer a loss.** It starts at the market price or better, buying and selling.
+- **The bazaar has light in it.** The wall behind the stall goes from morning gold, through a clear noon and a red afternoon, to lamps at dusk, as the day's customers come and go.
+- **Customers' words stand on a paper bubble,** and buttons, the stall's slots and the lots stand up from the screen and go down under your finger.
 - **Hand-painted lettering.** Prices, amounts and titles look painted on a shop's board, each letter with its own shade, and the figures no longer shift as a price slides or your cash counts. "Bazaar Boss" hangs as a painted sign on the first screen and on the deal card you share.
 
 ## 0.1.1 (3) — 2027-01-01

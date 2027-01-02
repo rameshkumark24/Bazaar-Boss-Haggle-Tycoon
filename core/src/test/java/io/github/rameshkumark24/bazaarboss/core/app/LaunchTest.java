@@ -13,6 +13,7 @@ import io.github.rameshkumark24.bazaarboss.core.persist.SaveWriter;
 import io.github.rameshkumark24.bazaarboss.core.persist.SeenSaveMarker;
 import io.github.rameshkumark24.bazaarboss.core.persist.TestWriters;
 import io.github.rameshkumark24.bazaarboss.core.testing.RecordingPlatform;
+import io.github.rameshkumark24.bazaarboss.logic.game.TimeOfDay;
 import java.io.File;
 import java.lang.reflect.Proxy;
 import org.junit.jupiter.api.AfterEach;
@@ -79,6 +80,15 @@ class LaunchTest {
         Launch again = launch();
         assertEquals(LaunchRouter.First.VOICE_PICKER, again.first());
         assertNull(again.flows());
+    }
+
+    /** F23's light: morning on the voice picker and at the first customer. TimeOfDayTest follows it through the days. */
+    @Test
+    void theLight_isTheMorning_beforeTheGameAndAsItStarts() {
+        Launch launch = launch();
+        assertEquals(TimeOfDay.MORNING, launch.timeOfDay());
+        launch.startNewGame();
+        assertEquals(TimeOfDay.MORNING, launch.timeOfDay());
     }
 
     /** What a tap, the background or coming back asks of the launch: nothing, while there's no game. */

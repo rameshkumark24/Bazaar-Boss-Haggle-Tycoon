@@ -37,6 +37,10 @@ public final class Drawables implements Disposable {
     public static final float FLOWER = 32;
     static final float FLOWER_OUTLINE = 1.5f;
     public static final float PETAL = 10;
+    /** The tail of the paper a customer's words are on, and how far in from its left its tip is (component 6). */
+    public static final float TAIL_WIDTH = 16;
+    public static final float TAIL_HEIGHT = 8;
+    public static final float TAIL_TIP = 5;
     /** The shadows' texture density: blurred 12 dp, they hold no detail finer than two dp. */
     public static final float SHADOW_PIXELS_PER_DP = 0.5f;
 
@@ -61,6 +65,7 @@ public final class Drawables implements Disposable {
     private TextureRegion flower;
     private TextureRegion flowerOutline;
     private TextureRegion petal;
+    private TextureRegion tail;
 
     /** @param density screen pixels per dp */
     public Drawables(float density) {
@@ -152,6 +157,18 @@ public final class Drawables implements Disposable {
             petal = region(() -> MarigoldArt.petal(pixels));
         }
         return petal;
+    }
+
+    /** A speech paper's tail, its tip up (DESIGN §2.7, component 6; Phase 30h). */
+    public Drawable tail(Color color) {
+        if (tail == null) {
+            int width = Math.round(TAIL_WIDTH * density);
+            int height = Math.round(TAIL_HEIGHT * density);
+            float tip = TAIL_TIP * density;
+            tail = region(() -> new Canvas(width, height)
+                    .fillWhite(Shapes.polygon(0, height, tip, 0, width, height), 1));
+        }
+        return tint("tail", tail, color);
     }
 
     /** Screen pixels per dp, which every texture here was drawn for. */

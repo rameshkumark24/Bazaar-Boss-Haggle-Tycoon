@@ -40,5 +40,16 @@
   "loss-track": "#6c352f",
   "sign-shade": "#833a1a",
   "sign-board": "#1d395b",
+  "morning-light": "#502f00",
+  "morning-wall": "#35200c",
+  "day-light": "#0d3c43",
+  "day-wall": "#0c2b3a",
+  "afternoon-light": "#5e2303",
+  "afternoon-wall": "#3e1812",
+  "dusk-light": "#502c00",
+  "dusk-wall": "#131a39",
+  "scene-edge": "#060e1c",
+  "accent-lip": "#b26417",
+  "surface-lip": "#0b1421",
   "shadow": "#000000"
 }

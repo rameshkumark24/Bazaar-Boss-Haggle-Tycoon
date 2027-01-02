@@ -7,10 +7,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import io.github.rameshkumark24.bazaarboss.core.testing.Content;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
+import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveProblem;
 import java.io.File;
@@ -62,6 +69,7 @@ class ScreenFrameTest {
     /** One copy for every screen whose middle is a column (Phase 22a): the banner comes to its first row, and leaves. */
     @Test
     void aColumnsFirstRow_holdsTheSavesBanner_onlyWhileSavingFails() throws IOException {
+        Content.useVoice(Voice.ENGLISH);
         FakeGl gl = new FakeGl();
         try {
             Table middle = new Table();
@@ -99,6 +107,37 @@ class ScreenFrameTest {
                 assertEquals(widthAndSide[0], screen.panel.getWidth());
                 assertEquals(widthAndSide[1], screen.panel.getPadLeft());
             }
+        } finally {
+            gl.close();
+        }
+    }
+
+    /**
+     * What scrolls is cut off at the bars, and at the screen's own sides: the paper behind a line reaches into the
+     * margins (DESIGN §2.7, component 6; Phase 30h), and it was cut off with the words' own edge.
+     */
+    @Test
+    void whatScrolls_mayReachIntoTheSideMargins_butNotUnderTheBars() throws IOException {
+        FakeGl gl = new FakeGl();
+        try {
+            Rectangle[] seen = {null};
+            ScreenFrame screen = new ScreenFrame(FakeGl.styles(folder)) {
+            };
+            screen.middle(new Actor() {
+                @Override
+                public void draw(Batch batch, float parentAlpha) {
+                    seen[0] = new Rectangle(ScissorStack.peekScissors());
+                }
+            });
+            Stage stage = new Stage(new ScreenViewport(), FakeGl.batch(() -> { }));
+            stage.getViewport().update(411, 914, true);
+            stage.addActor(screen);
+            stage.draw();
+            // From the middle's own corner: this batch keeps no transform.
+            assertEquals(-screen.scroll.getX(), seen[0].x);
+            assertEquals(411, seen[0].width);
+            assertEquals(0, seen[0].y);
+            assertEquals(screen.scroll.getHeight(), seen[0].height);
         } finally {
             gl.close();
         }

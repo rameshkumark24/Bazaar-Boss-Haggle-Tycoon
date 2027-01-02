@@ -1,5 +1,6 @@
 package io.github.rameshkumark24.bazaarboss.core.haggle;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -23,9 +24,10 @@ import io.github.rameshkumark24.bazaarboss.logic.haggle.HaggleView;
 
 /**
  * The haggle's middle, which scrolls when it doesn't fit (PRD F2; DESIGN §2.7): the customer's face, who they
- * are and which way the deal goes, their mood word, the reason it moved and their patience; the item, its
- * condition and market price, and its price tag, so the anchor shows without scrolling (DESIGN, "the goods
- * first"); what they say; and the offers so far. It renders a {@link HaggleView} and decides nothing. Split
+ * are and which way the deal goes, their mood word, the reason it moved and their patience; what they say; the
+ * item, its condition and market price, and its price tag; and the offers so far. While a hint about the goods takes
+ * the room, they come before what the customer says, so the market price it speaks of shows without scrolling (DESIGN,
+ * "the words, then the goods"; Phase 30h). It renders a {@link HaggleView} and decides nothing. Split
  * from {@link HaggleScreen} in Phase 12a (BUILD-PLAN K17). Phase 15 leads the goods with the item's drawing,
  * puts Inspect under them, and marks a found-out fake ({@link GoodsRow}; DESIGN §2.7, "Items and Inspect").
  */
@@ -54,8 +56,10 @@ final class HaggleMiddle extends Table {
     private final Table customer = new Table();
     /** Beside the face, under who they are: the mood word, the reason it moved and their patience. */
     private final Table about = new Table();
+    /** What's in sight, and a little more: {@link #setCullingArea}. */
+    private final Rectangle near = new Rectangle();
     private boolean tight;
-    private boolean speechFirst;
+    private boolean stacked;
     /** What it showed last. */
     private HaggleView before;
     /**
@@ -67,6 +71,7 @@ final class HaggleMiddle extends Table {
     private Cell<Actor> hintRow;
     private Actor error;
     private Actor hint;
+    private boolean hintAboutTheGoods;
 
     HaggleMiddle(Styles styles, HaggleFlow flow, PlatformServices platform) {
         face = new MoodFace(styles, platform);
@@ -106,14 +111,16 @@ final class HaggleMiddle extends Table {
     /**
      * How the middle sits on this screen (K14, K35; Phase 23a): on a short one a smaller face and drawing and closer
      * groups, and at XL text on a narrow one, where the goods take three rows, what they say straight after the face
-     * it belongs to, and who they are on a line of its own over it: a regular's greeting takes four lines (K32).
+     * even with a hint up, and who they are on a line of its own over it: a regular's greeting takes four lines (K32).
+     *
+     * @param stacked the text is that large for the width
      */
-    void fit(boolean tight, boolean speechFirst) {
-        if (tight == this.tight && speechFirst == this.speechFirst) {
+    void fit(boolean tight, boolean stacked) {
+        if (tight == this.tight && stacked == this.stacked) {
             return;
         }
         this.tight = tight;
-        this.speechFirst = speechFirst;
+        this.stacked = stacked;
         face.setFaceSize(tight ? MoodFace.SMALL : MoodFace.SIZE);
         mood.setType(tight ? Type.LABEL : Type.TITLE);
         goods.setTight(tight);
@@ -133,15 +140,25 @@ final class HaggleMiddle extends Table {
         show(hintRow, hint);
         buildCustomer();
         add(customer).growX().row();
-        add(speechFirst ? speech : goods).growX().padTop(speechFirst ? Space.S8 : between).row();
-        add(speechFirst ? goods : speech).growX().padTop(between).row();
+        boolean wordsFirst = wordsFirst();
+        speech.onPaper(wordsFirst ? (tight ? MoodFace.SMALL : MoodFace.SIZE) / 2 : SpeechLine.NO_TAIL, tight);
+        add(wordsFirst ? speech : goods).growX().padTop(stacked ? Space.S8 : between).row();
+        add(wordsFirst ? goods : speech).growX().padTop(between).row();
         add(history).growX().padTop(between).padBottom(Space.S16).row();
+    }
+
+    /**
+     * Whether what they say comes right under their face, where its tail points at who says it. A hint takes the room
+     * of one of the two: one about the goods puts them first, so they're in sight as it's read.
+     */
+    private boolean wordsFirst() {
+        return stacked || !hintAboutTheGoods;
     }
 
     private void buildCustomer() {
         customer.clearChildren();
         Table beside = about;
-        if (speechFirst) {
+        if (stacked) {
             customer.add(who).colspan(2).growX().left().row();
         } else {
             beside = new Table();
@@ -158,10 +175,19 @@ final class HaggleMiddle extends Table {
         show(errorRow, banner);
     }
 
-    /** The hint at the top of the middle, under any error banner, or none. */
-    void showHint(Actor banner) {
+    /**
+     * The hint at the top of the middle, under any error banner, or none.
+     *
+     * @param aboutTheGoods it speaks of the item, its price or Inspect
+     */
+    void showHint(Actor banner, boolean aboutTheGoods) {
+        boolean wordsWereFirst = wordsFirst();
         hint = banner;
+        hintAboutTheGoods = aboutTheGoods;
         show(hintRow, banner);
+        if (wordsFirst() != wordsWereFirst) {
+            build();
+        }
     }
 
     private void show(Cell<Actor> row, Actor banner) {
@@ -181,8 +207,18 @@ final class HaggleMiddle extends Table {
      * 0 when it fits, and when a banner is above them: that's read first.
      */
     float startFor(float room) {
-        boolean fits = getHeight() - speech.getY() <= room;
-        return fits || !speechFirst || error != null || hint != null ? 0 : who.getHeight();
+        boolean fits = getHeight() - speech.getY() + speech.paperUnder() <= room;
+        return fits || !stacked || error != null || hint != null ? 0 : who.getHeight();
+    }
+
+    /**
+     * The scroll's own rule is to skip what's out of its sight, by its bounds. The paper behind what they say reaches
+     * past the line's, so it's drawn until all of it is gone (Phase 30h).
+     */
+    @Override
+    public void setCullingArea(Rectangle area) {
+        super.setCullingArea(area == null ? null : near.set(area.x, area.y - Space.S16, area.width,
+                area.height + 2 * Space.S16));
     }
 
     /** The offers so far: DV-2 folds the older rounds when the middle can't hold them. */

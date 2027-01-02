@@ -1,6 +1,7 @@
 package io.github.rameshkumark24.bazaarboss.core.app;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.rameshkumark24.bazaarboss.core.testing.Content;
@@ -8,6 +9,7 @@ import io.github.rameshkumark24.bazaarboss.core.testing.Saves;
 import io.github.rameshkumark24.bazaarboss.core.text.Strings;
 import io.github.rameshkumark24.bazaarboss.core.text.UiLine;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.TextSize;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.content.Voice;
 import java.io.File;
 import java.util.List;
@@ -44,6 +46,56 @@ class ShortScreenTest {
     @Test
     void theHaggle_saysAllOfIt_onAShortScreen() {
         saysTheSameOnAShortScreen(Saves.haggle());
+    }
+
+    /**
+     * Their words come right under their face, where the paper's tail points at who says them (Phase 30h). A hint takes
+     * the room of one of the two: while it's about the goods, the market price it speaks of is over the words.
+     */
+    @Test
+    void whatTheySay_isRightUnderTheirFace_butUnderTheGoodsWhileAHintIsAboutThem() {
+        app.holding(Saves.haggle()).launch();
+        assertTrue(app.words().contains(Strings.text(LineId.HINT_BUYING)), "about the market price");
+        wordsFirst(false);
+
+        app.tap(Strings.text(UiLine.GOT_IT));
+        assertTrue(app.words().contains(Strings.text(LineId.HINT_PATIENCE)), "about the customer");
+        wordsFirst(true);
+
+        app.tap(Strings.text(UiLine.GOT_IT));
+        assertTrue(app.words().contains(Strings.text(LineId.HINT_INSPECT)), "about the goods again");
+        wordsFirst(false);
+
+        app.tap(Strings.text(UiLine.GOT_IT));
+        assertFalse(app.words().contains(Strings.text(UiLine.GOT_IT)), "no hint is left");
+        wordsFirst(true);
+    }
+
+    private void wordsFirst(boolean first) {
+        for (int[] phone : new int[][] {{411, 914}, {360, 640}}) {
+            app.size(phone[0], phone[1]);
+            assertEquals(first, app.heightOf(quoted()) > app.heightOf(market()), "the words over the goods");
+            assertTrue(app.heightOf(who()) > app.heightOf(quoted()), "and under who says them");
+        }
+    }
+
+    /** What they say, in its quotes: the line itself, not the history's. */
+    private String quoted() {
+        return theOne("“");
+    }
+
+    /** "Good condition, market price ₹560". */
+    private String market() {
+        return theOne("condition, market price");
+    }
+
+    private String theOne(String part) {
+        for (String words : app.words()) {
+            if (words.contains(part)) {
+                return words;
+            }
+        }
+        throw new AssertionError("no " + part + " in " + app.words());
     }
 
     /**

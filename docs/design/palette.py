@@ -105,6 +105,21 @@ ROLES = {
     # An amount in profit or loss stands on its own track's colour, ink on paper on the awning's, the sign's on marigold-deep
     "sign-shade":            (0.44, 0.110, 42),
     "sign-board":            (0.34, 0.070, 255),
+    # The light behind the scene (Phase 30h; DESIGN §2.4): for each time of the market day, the wall where the light
+    # falls and the wall beside it. Every point of it is a mix of these, `surface` and `scene-edge`, so none is lighter
+    # than the time's own light, and a colour that reads there reads everywhere on it
+    "morning-light":         (0.338, 0.080, 69),
+    "morning-wall":          (0.265, 0.045, 62),
+    "day-light":             (0.330, 0.050, 208),
+    "day-wall":              (0.275, 0.045, 232),
+    "afternoon-light":       (0.338, 0.095, 44),
+    "afternoon-wall":        (0.265, 0.060, 32),
+    "dusk-light":            (0.332, 0.075, 64),
+    "dusk-wall":             (0.230, 0.060, 272),
+    "scene-edge":            (0.165, 0.032, 260),
+    # The lip a button or a tile stands on (Phase 30h; DESIGN §2.4): under the marigold face, and under a tonal one
+    "accent-lip":            (0.58, 0.130, 58),
+    "surface-lip":           (0.19, 0.030, 258),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -136,6 +151,13 @@ PAIRS += [("profit", "profit-track", 3.0), ("loss", "loss-track", 3.0)]
 # A painted letter reads apart from its own shade, and the sign's name from its board (Phase 30g)
 PAIRS += [("text", "sign-shade", 4.5), ("scene-ink", "scene-awning", 3.0), ("marigold-light", "sign-board", 4.5)]
 
+# Whatever a screen puts straight on the wall reads at the lightest point of the light, at every time of day (Phase 30h)
+TIMES = ["morning", "day", "afternoon", "dusk"]
+for time in TIMES:
+    PAIRS += [(words, f"{time}-light", 4.5) for words in ["text", "text-muted", "profit", "loss"]]
+    PAIRS += [(part, f"{time}-light", 3.0) for part in ["text-disabled", "marigold", "marigold-deep", "marigold-light",
+                                                         "genie", "genie-shade"]]
+
 fitted = {}
 for role, (L, C, h) in ROLES.items():
     c = fit(L, C, h)
@@ -148,6 +170,14 @@ for fg, bg, need in PAIRS:
     r = contrast(fitted[fg], fitted[bg])
     bad += r < need
     print(f"  {fg:15} on {bg:22} {r:5.2f}:1  need {need}  {'ok' if r >= need else 'LOW'}")
+print()
+print("the light behind the scene: each time's own light is the lightest colour mixed into it")
+for time in TIMES:
+    mixed = [f"{time}-light", f"{time}-wall", "surface", "scene-edge"]
+    lightest = max(mixed, key=lambda role: lum(*fitted[role]))
+    bad += lightest != mixed[0]
+    print(f"  {time:10} {' '.join(f'{role} {lum(*fitted[role]):.4f}' for role in mixed)}  "
+          f"{'ok' if lightest == mixed[0] else 'LOW: ' + lightest + ' is lighter'}")
 print()
 print("neutral ramp (hue 258):", " ".join(hexval(L, fit(L, 0.035, 258), 258) for L in [0.98, 0.92, 0.84, 0.72, 0.60, 0.48, 0.38, 0.28, 0.20]))
 print("accent ramp  (hue 72): ", " ".join(hexval(L, fit(L, 0.16, 72), 72) for L in [0.95, 0.88, 0.80, 0.70, 0.60, 0.50, 0.42, 0.34, 0.26]))

@@ -4199,7 +4199,7 @@ PROGRESS:
 
 ## Phase 30h — Game feel, 4 of 4: the colour
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS
 
 GOAL: The bazaar has light in it: the screens go from morning gold to lamps at dusk as the day goes on, and every word is as readable as before (F23; the owner's "color grading").
 
@@ -4231,6 +4231,34 @@ DEPENDS ON: Phase 30g.
 PLAN MODE: No.
 
 PROGRESS:
+
+- **Started 2027-01-02** on branch `phase-30e-game-feel`, after Phase 30g's commit `b28ae5b`. The docs first: DESIGN §0, §1, §2.3, §2.4, §2.7 and §4, PRD F23 (AC10), and the palette's eleven new roles with 40 new pairs.
+- **The plan:**
+  1. The time of day, from the day's customers (`logic.game.TimeOfDay`): no clock, and nothing saved.
+  2. The light: a small picture drawn off the frame (`core.art.LightArt`), put behind every screen by one actor (`core.ui.Backdrop`) with a grain so no step shows.
+  3. What stands on it: the customer's words on paper, and the lip under a button and a tile. No size changes.
+  4. The tests, then every screen at each time of day, before and after.
+- **Built:** everything in BUILD. New: `logic.game.TimeOfDay`, `core.art.LightArt`, `core.ui.Backdrop`, `core.ui.TapTile`, `core.ui.style.Lip`; eleven colours. No new saved field, permission, library, download or word.
+- **The hour comes from the customers:** the first quarter of the day's customers is morning, then day, afternoon and dusk; the auction is morning, and the day's accounts are dusk. It never goes back within a day (`TimeOfDayTest`: 96 whole days by every habit, tap by tap, each also closed and opened again).
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check`, `palette.py` | **PASS** | `BUILD SUCCESSFUL`: 1,405 tests, 0 failed, 0 skipped (`logic` 613, `core` 508, `tools` 267, `sim` 17); `sim/reports` and the golden replays unchanged; `palette.py` exits 0 |
+| 2. Every text pair at the light's lightest point | **PASS** | `palette.py`'s table, each text role on each hour's `-light`: `text` 10.7:1 or more, `text-muted` 6.4, `profit` 6.8, `loss` 4.51, all over 4.5. `LightArtTest`: no point of any hour's picture is lighter than its `-light` |
+| 3. Before and after, at each time of day | **PASS** | `p30h-before-after-m` and `p30h-before-after-xl` (the largest text on a 316 dp screen): the stall and the haggle as they were, then in the four lights. 38 files more, `p30h-*`: every other screen at M and XL, the owner's phone's size (393 dp), 360 dp at two heights, and a cheap phone's 280 dpi |
+| 4. As fast as Phase 30e on the owner's phone | **OPEN** | — |
+| 5. The owner's words | **OPEN** | — |
+
+- **DESIGN §10's 16 answers:** yes to all. 11 is this phase's own wording. 9: a button's lip is inside its 48 or 52 dp, so no target moved or shrank (`GameButtonTest`). 12: seen at XL on 316 dp at each hour. 16: the words on paper and on each light are crisp.
+- **Seen on the emulator as well:**
+  - **The day closing** (`p30h-day-closes`, a recording's frames): the red afternoon turns to lamplight while the accounts arrive.
+  - **A button held down** (`p30h-pressed`): its face goes down onto its lip; with "Remove animations" it stays up in the pressed colour.
+  - **A lost GL context** (LC-5, `p30h-lc5`) and **Android's font size changed mid-game:** the light is there again at once.
+  - **No bands:** between two rows of 4 pixels the wall changes by 0.15 of one step of 255 at the most.
+- **Changed on the way: the customer's words now come right under their face,** before the goods (DESIGN §2.7). The paper's tail points at who speaks, and the goods lay between, so at M it pointed at the Inspect button. The goods had come first because of the goal bar, which has been on the stall since Phase 14. They still do while a hint about them is up: the market price, selling, or Inspect (`ShortScreenTest`).
+- **Found on the way:** the paper was cut off at the words' own edge, because what scrolls was clipped there. It's now clipped at the screen's sides (`ScreenFrameTest`).
+- **Tested on the Android 16 emulator only,** until check 4.
 
 ---
 
@@ -4661,7 +4689,7 @@ PROGRESS:
 - **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
-  - **Phases 30e to 30h,** the owner's second improvement, "make sure sfx, vfx, and animations make the game; more attractive and engaging": the effects (30e), the sounds (30f), the lettering (30g) and the colour (30h), one at a time. Each says its own state.
+  - **Phases 30e to 30h,** IN PROGRESS, the owner's second improvement, "make sure sfx, vfx, and animations make the game; more attractive and engaging": the effects (30e), the sounds (30f), the lettering (30g) and the colour (30h) are all built, one at a time. Left: the speed on the owner's phone, and the owner's ears, eyes and words.
   - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
   - **Phase 30b,** IN PROGRESS: a first offer that isn't a loss (K54), what you paid while you sell, and Deepu on the shared card are built, with the owner's yes. Left: the owner's words, and release 0.1.2.
   - **Phase 30c,** NOT STARTED: 15 unused methods, and `gradlew` on macOS and Linux.

@@ -767,7 +767,7 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 - **The day's accounts** arrive line by line, and say how many marigolds the day earned out of how many it could.
 - **The sounds** (30f) answer the same moments, each with its own, and the better the bargain the more of the tune is heard. The slider ticks as it moves, higher the better the price. Each says what the words on screen say, and luck has none of its own.
 - **The lettering** (30g) is a painted signboard's: prices, amounts, titles and the mood's word in the display face, each letter on a shade of its own colour. No figure moves from its place as an amount changes. What's read as a sentence, and every button, stays in the plain face. The game's name hangs as the shop's sign on the first screen.
-- **The colour** (30h) follows the day, from morning gold to lamps at dusk.
+- **The colour** (30h) follows the day: the light on the stall's back wall goes from morning gold to cool noon, to terracotta, to a lamp at dusk. It moves on with the day's customers, never with a clock: it's **morning** until the stall is open and a quarter of them have gone, **day** until half have, **afternoon** until three quarters have, and **dusk** for the rest and for the accounts. Whoever is haggling counts once they've gone, so it never goes back. Every word reads as well on it as before (`palette.py`). What the customer says is on a paper bubble, and a button stands on a lip that it's pressed down onto.
 
 **Acceptance**
 1. Given the player drags the slider, then the words and the track's colour say whether that price gains or loses, and the colour changes exactly at the market price when buying, and at what they paid when selling.
@@ -779,6 +779,7 @@ The voice picker opens at once, with no restart, as on a first launch (*Phase 25
 7. Given the cash changes, then it counts to the new amount in at most 0.6 seconds.
 8. Given a market day's end, then the accounts say how many marigolds its deals earned, out of three for each.
 9. Given the sound is off, then every moment is still told by words and pictures; no sound carries anything on its own.
+10. Given a market day is played through, then the light goes from morning to day, afternoon and dusk, in that order and never back; and a game closed at any point opens in the same light. Nothing on screen needs the light to be understood.
 
 **When it fails:** an effect that can't be drawn is left out. The words, which are always there, say the same thing.
 
@@ -1698,3 +1699,4 @@ How each part is measured:
 | 2027-01-02 | **Phase 30e begun** (*the owner's words:* "make sure sfx, vfx, and animations make the game; more attractive and engaging"): **F23 added, game feel.** Every choice gets an answer the player can see at once: the slider shows gain and loss as it moves, every deal is rated in marigolds by how much of what there was to win the player won, petals fall for a good bargain, and money counts. It celebrates skill only: never a bid, a lot's contents, a loss or opening the game |
 | 2027-01-02 | **F14, F23, the sounds** (Phase 30f; the owner's "sfx"): 24 instead of nine, fifteen of them made for this game by a script in the repository, so F14's fourth criterion says that now and no longer names jsfxr. **F23:** the customer's face and sound follow how an offer landed, which the line on screen says, not the mood's word, which changes at few offers. A find in a bag and a won lot have no sound of their own: that's luck. No rule, price or saved field changes |
 | 2027-01-02 | **F23, F12, the lettering** (Phase 30g; the owner's "i felt fontography need more attraction"): titles, prices and amounts in Rozha One, painted, and the game's name as the shop's sign on the first screen and on the shared deal card. Nothing a screen says changes, and no rule, price or saved field |
+| 2027-01-02 | **F23, the colour** (Phase 30h; the owner's "color grading"): the light behind every screen follows the market day, in four hours that move with its customers, so there's no clock (DR12) and nothing to save (AC10). The customer's words stand on a paper bubble, and buttons on a lip. It says nothing a word doesn't, every text pair holds at its lightest point, and no rule, price or saved field changes |

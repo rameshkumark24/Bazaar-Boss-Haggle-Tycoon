@@ -93,6 +93,8 @@ public final class Motion {
     public static final float ARRIVE_RISE = 12;
     public static final float PARTS_APART = 0.06f;
     public static final float CALLERS_APART = 0.07f;
+    /** The light behind the screens fades to the next hour's (Phase 30h). */
+    public static final float LIGHT = 0.6f;
     /** The awning's breeze as the stall opens: this many dp, a wave in this time, gone after this. */
     public static final float BREEZE = 3;
     public static final float BREEZE_WAVE = 0.6f;

@@ -9,6 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import io.github.rameshkumark24.bazaarboss.core.testing.FakeGl;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Lip;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Motion;
+import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
 import java.io.File;
 import java.io.IOException;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +32,8 @@ class GameButtonTest {
     File folder;
 
     private FakeGl gl;
+    private Styles styles;
+    private float animatorScale = 1;
     private GameButton button;
     private int taps;
     private boolean slowDraw;
@@ -43,7 +48,8 @@ class GameButtonTest {
                 sleep(PAST_THE_LOOK_MS);
             }
         });
-        button = GameButton.labelled(FakeGl.styles(folder), GameButton.Kind.PRIMARY, "x").onTap(() -> taps++);
+        styles = FakeGl.styles(folder, new Motion(() -> animatorScale));
+        button = GameButton.labelled(styles, GameButton.Kind.PRIMARY, "x").onTap(() -> taps++);
         button.setSize(100, 52);
         new Stage(new ScreenViewport(), batch).addActor(button);
     }
@@ -95,6 +101,47 @@ class GameButtonTest {
         quickTap();
         assertFalse(button.isPressed());
         assertEquals(0, taps);
+    }
+
+    /** DESIGN §2.4, "The lip" (Phase 30h): its face and its label go down together, and the button keeps its size. */
+    @Test
+    void underTheFinger_itsLabelGoesDownWithItsFace() {
+        float standing = labelAt();
+        fire(InputEvent.Type.touchDown);
+        assertEquals(standing - Lip.HIGH, labelAt());
+        assertEquals(1, button.getScaleX(), "a face goes down; it doesn't shrink");
+        fire(InputEvent.Type.touchUp);
+        sleep(PAST_THE_LOOK_MS);
+        assertEquals(standing, labelAt(), "and up again, though libGDX counts a tapped button as checked");
+
+        animatorScale = 0;
+        fire(InputEvent.Type.touchDown);
+        assertEquals(standing, labelAt(), "with Remove animations it stays up, in its pressed colour");
+    }
+
+    /** It lies there without its lip, its label where it was. */
+    @Test
+    void disabled_itsLabelStaysWhereItWas() {
+        float standing = labelAt();
+        button.setDisabled(true);
+        assertEquals(standing, labelAt());
+    }
+
+    @Test
+    void theLipIsInsideTheButton_whichIsAsHighAsEver() throws IOException {
+        float[] heights = {52, 48, 48, 48};
+        for (GameButton.Kind kind : GameButton.Kind.values()) {
+            GameButton each = kind == GameButton.Kind.ICON ? GameButton.icon(styles, 'x', "x")
+                    : GameButton.labelled(styles, kind, "x");
+            assertEquals(heights[kind.ordinal()], each.getPrefHeight(), kind.name());
+        }
+    }
+
+    /** Where the label is as the button draws it. */
+    private float labelAt() {
+        float[] at = {0};
+        button.draw(FakeGl.batch(() -> at[0] = button.getChildren().first().getY()), 1);
+        return at[0];
     }
 
     private void quickTap() {

@@ -18,6 +18,7 @@ import io.github.rameshkumark24.bazaarboss.core.ui.Purse;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenFrame;
 import io.github.rameshkumark24.bazaarboss.core.ui.ScreenLayer;
 import io.github.rameshkumark24.bazaarboss.core.ui.style.Styles;
+import io.github.rameshkumark24.bazaarboss.logic.content.LineId;
 import io.github.rameshkumark24.bazaarboss.logic.game.GenieWords;
 import io.github.rameshkumark24.bazaarboss.logic.game.HaggleStep;
 import io.github.rameshkumark24.bazaarboss.logic.game.SaveHealth;
@@ -190,7 +191,8 @@ public final class HaggleScreen extends ScreenFrame implements HaggleDisplay, Sc
             Banner tapped = hint;
             hint.action(Strings.text(UiLine.GOT_IT), () -> flow.dismissHint(tapped));
         }
-        content.showHint(hint);
+        content.showHint(hint, LineId.HINT_BUYING.equals(hintId) || LineId.HINT_SELLING.equals(hintId)
+                || LineId.HINT_INSPECT.equals(hintId));
         // The hint kept the middle at its top: with it gone, what they said may be under the panel.
         justSaid |= hint == null;
         invalidate();
