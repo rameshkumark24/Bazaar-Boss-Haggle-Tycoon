@@ -38,15 +38,15 @@ class SpeechFitsTest {
     private static final int ORDINARY = 411;
     private static final int NARROW = 316;
     /** The faces are baked at this size, and each glyph's advance is rounded there (tools' FontBaker). */
-    private static final float BAKED = 96;
+    private static final float BAKED = 64;
 
-    private static Font rozha;
+    private static Font speech;
     private static final FontRenderContext EXACT = new FontRenderContext(null, true, true);
 
     @BeforeAll
     static void theSpeechFace() throws IOException, FontFormatException {
-        rozha = Font.createFont(Font.TRUETYPE_FONT,
-                new File(System.getProperty("repo.root"), "content/fonts/RozhaOne-Regular.ttf")).deriveFont(BAKED);
+        speech = Font.createFont(Font.TRUETYPE_FONT,
+                new File(System.getProperty("repo.root"), "content/fonts/Rubik-400.ttf")).deriveFont(BAKED);
     }
 
     @Test
@@ -112,13 +112,13 @@ class SpeechFitsTest {
         return lines;
     }
 
-    /** Without the display type's tracking: DfLabel wraps the line first, and draws the glyphs closer after. */
+    /** As DfLabel lays it out: every glyph's advance, without the face's kerning, which only brings them closer. */
     private static float width(String line, TextSize size) {
         float px = Type.DISPLAY.sizeDp * size.multiplier;
         float width = 0;
         for (char c : line.toCharArray()) {
-            assertTrue(rozha.canDisplay(c), "the face has no " + c);
-            width += Math.round(rozha.createGlyphVector(EXACT, new char[] {c}).getGlyphMetrics(0).getAdvanceX())
+            assertTrue(speech.canDisplay(c), "the face has no " + c);
+            width += Math.round(speech.createGlyphVector(EXACT, new char[] {c}).getGlyphMetrics(0).getAdvanceX())
                     / BAKED * px;
         }
         return width;

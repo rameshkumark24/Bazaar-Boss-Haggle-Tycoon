@@ -56,9 +56,9 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | **Cards with a coloured stripe down one side** | Hierarchy comes from type and spacing. Lists use 1 dp dividers *(the waitlist page had these; replaced 2026-11-24)* |
 | Everything centred in one column | **Text is left-aligned.** Only labels inside buttons are centred |
 | **Type and icons** | |
-| Inter, Geist or Space Grotesk, or the next default | **Roboto** (Android's own face) for what's read as a sentence or tapped, and **Rozha One** for what characters say, and since *Phase 30g* for titles and money, painted (§2.2) |
+| Inter, Geist or Space Grotesk, or the next default | **Rubik** with a ₹ drawn for it, for everything people say, pay, read and tap; **Rozha One**, painted, only for the game's name and the chapters' titles (§2.2, *Phase 30k*) |
 | Lucide icons; sparkle icons for "AI"; emoji as icons or decoration | **Material Symbols** (Android's own). No emoji anywhere — the font has no emoji glyphs, and the validator blocks them |
-| Bold everywhere instead of hierarchy | **Two weights only** (400, 500). Hierarchy comes from size and colour *(the waitlist page used 700–800 everywhere; replaced)* |
+| Bold everywhere instead of hierarchy | **Two weights only** (400, 700). Hierarchy comes from size and colour *(the waitlist page used 700–800 everywhere; replaced)* |
 | **Motion** | |
 | Hover effects that move, grow or glow; arrows that slide | Touch-down feedback only (§4): a button's face changes colour and goes down onto its lip |
 | Animation on every element, or motion with no reason | **Motion is an answer** (§4): it happens because the player did something, says what that did, and stops within 3 s. The reveal is still the one place that slows down on purpose |
@@ -71,7 +71,7 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 | A drawn phone, fake terminal, stock mockup or generated video where the app should be | Before the build: an interactive sketch, **labelled as a sketch**, with no device bezel. After the build: screen recordings and screenshots of the **release build** with realistic data *(the waitlist page drew a phone bezel; replaced)* |
 | Invented people, logos, numbers or reviews | No testimonials and no download counts until they're real. Characters are game characters, plainly |
 | **Newer defaults** — what a model reaches for when told "don't look generic" | |
-| A cream or off-white background under a serif headline | A dark ink background. Rozha One is the bazaar's own signboard lettering, in the game: speech, titles, money and the shop's sign (§2.2, *Phase 30g*). It's never a headline on the website *(the waitlist page was cream, `#fbf4e6`; replaced)* |
+| A cream or off-white background under a serif headline | A deep plum background. Rozha One is the bazaar's own signboard lettering, in the game: the shop's sign and the chapters' titles (§2.2). It's never a headline on the website *(the waitlist page was cream, `#fbf4e6`; replaced)* |
 | One italic or highlighted accent word in a headline | Headlines are plain, one colour, no italics |
 | Numbered "01 / 02 / 03" section labels | Sections are named, never numbered, on anything a player sees |
 | Small monospace caps labels above every heading | **No caps labels, no letterspaced eyebrows.** A plain caption in sentence case, when one is needed at all *(the waitlist page had them; replaced)* |
@@ -100,33 +100,31 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 
 ### 2.2 Type
 
-**Faces:**
-- **Roboto**, weights 400 and 500 — Android's own face, for what's read as a sentence or tapped: body text, captions, list rows, buttons. Licence: SIL OFL 1.1 (Google Fonts).
-- **Rozha One** — the display face: what a character says, and *since Phase 30g* (the owner, 2027-01-02: "i felt fontography need more attraction") every title, every price and amount that stands by itself, the mood word and the shop's sign. Nothing else. Licence: SIL OFL 1.1.
-  - It's a high-contrast poster face from Indian Type Foundry, with the hand-painted signboard and film-poster feel of a bazaar.
-  - It also covers Devanagari, should Hindi script ever come (Q10).
-  - *Considered:* **Yatra One** (the same foundry; brush-like). It loses because its brushy shapes blur at 26 dp, the size where Rozha stays crisp.
-- **Both are baked at build time into distance-field atlases**, one per face, so text stays sharp at every size, text-size step and screen density, with no font engine at runtime (TRD TD-36, from Phase 3's comparison; it was bitmaps per step, TD-26).
+**Faces** (*changed in Phase 30k*; the owner, 2027-01-02, of a customer's line in Rozha One: "same font in this was my grandmothers … that font style doesnt suits here"):
+- **Rubik**, weights 400 and 700, for everything people say, pay, read and tap. A rounded, open face that's warm without being a toy, and as easy to read in a bubble as on a button. Licence: SIL OFL 1.1, Hubert & Fischer, no reserved font name.
+  - **It has no ₹, so the game draws its own** (`docs/design/rupee.py`): one for each weight, as thick as that weight's strokes and as round at the corners. The script also cuts each file down to the characters the game uses (27 KB each).
+- **Rozha One** only for the game's own name on its shop sign, and the titles of the story's chapters (Phase 30o): painted letters, as on a signboard. Nothing else. Licence: SIL OFL 1.1.
+- **Both are baked at build time into distance-field atlases**, one per weight, so text stays sharp at every size, text-size step and screen density, with no font engine at runtime (TRD TD-36).
 
-**The scale** — these sizes, and nothing else. *Phase 30g* moved titles and money to Rozha One, painted; its capitals and figures are shorter than Roboto's (0.56 and 0.59 of the size, against 0.71), so the same words are set a little larger and stand about as tall. Every line height is as it was, so no screen grew:
+**The scale** — these sizes, and nothing else. Rubik is about 5% wider than Roboto was and its bold 13%, so the sizes were set from measured lines: every one in every voice still fits where it did.
 
-| Token | Face | Size / line height | Tracking | Used for |
-|---|---|---|---|---|
-| `caption` | Roboto 400 | 13 / 20 | 0 | Secondary facts: "3 left", "Day 3", rival names |
-| `body` | Roboto 400 | 15 / 22 | 0 | Reasons, mood lines, list captions, dialog text |
-| `label` | Roboto 500 | 15 / 20 | 0 | Buttons, list titles and the prices in a list; on a short screen the mood word |
-| `amount` | **Rozha One**, painted, **figures in cells** | 22 / 26 | 0 | An amount or a time beside other things: the cash, the day's profit, the auction's clock |
-| `title` | **Rozha One**, painted | 24 / 26 | 0 | Screen and dialog titles; the mood word |
-| `display` | **Rozha One** | 26 / 29 | −1% | **What a character says**, in curly quotes. Never painted: it's the one thing here that's read as a sentence |
-| `tag` | **Rozha One**, painted, **figures in cells** | 30 / 30 | 0 | Prices on paper tags; amounts on the deal result |
-| `price` | **Rozha One**, painted, **figures in cells** | 42 / 40; on a short screen 36 / 40 | 0 | The price on the table; your offer. Short of height, Deepu's words stand beside it and need the width |
-| `sign` | **Rozha One**, painted | 46 / 46 | 0 | "Bazaar Boss" on the shop's sign (component 18), and nothing else. It doesn't follow the text size; it shrinks to fit its board |
+| Token | Face | Size / line height | Used for |
+|---|---|---|---|
+| `caption` | Rubik 400 | 12.5 / 18 | Secondary facts: "3 left", "Day 3", rival names; Deepu's words in a haggle |
+| `body` | Rubik 400 | 14 / 20 | Reasons, mood lines, list captions, dialog text |
+| `label` | Rubik 700 | 14 / 20 | Buttons, list titles and the prices in a list; on a short screen the mood word |
+| `amount` | Rubik 700, **figures in cells** | 18 / 24 | An amount or a time beside other things: the cash, the day's profit, the auction's clock |
+| `title` | Rubik 700 | 22 / 28 | Screen and dialog titles; the mood word |
+| `display` | Rubik 400 | 22 / 28 | **What a character says**, in curly quotes, on the paper bubble |
+| `tag` | Rubik 700, **figures in cells** | 26 / 30 | Prices on paper tags; amounts on the deal result |
+| `price` | Rubik 700, **figures in cells** | 34 / 40; on a short screen 29 / 40 | The price on the table; your offer. Short of height, Deepu's words stand beside it and need the width |
+| `sign` | **Rozha One**, painted | 46 / 46 | "Bazaar Boss" on the shop's sign (component 18), and nothing else. It doesn't follow the text size; it shrinks to fit its board |
 
-**Painted** (*Phase 30g*): each letter stands on a shade, down and to the right of it by 4.5% of its size, as a sign painter does it: the same letter in the darker partner of its colour, solid, with no blur and no outline. `text` stands on `sign-shade`, `profit` and `loss` on their tracks' colours, `scene-ink` on `scene-awning`, and the sign's `marigold-light` on `marigold-deep` (§2.3). It's `core.ui.style.Shade`. An amount that's disabled has none.
+**Painted:** the sign's letters stand on a shade, down and to the right by 4.5% of their size, as a sign painter does it: the same letter in the darker partner of its colour, solid, with no blur and no outline. It's `core.ui.style.Shade`. *From Phase 30g to 30k prices and titles were painted too; in a face this clear they don't need it.*
 
 **Rules:**
-- Body text sits near 1.5 line height; display near 1.1.
-- **Every price, count and timer keeps its figures in place** as it changes. Roboto's figures are all one width. Rozha One's aren't (a 1 is 0.38 of the size, a 0 is 0.57), so the baker puts its ten figures in the atlas a second time, each in the middle of a cell 0.54 of the size wide, and amounts use those (TRD TD-41).
+- Body text sits near 1.45 line height; what a character says near 1.3.
+- **Every price, count and timer keeps its figures in place** as it changes. Rubik Bold's figures differ in width (a 1 is 0.50 of the size, a 4 is 0.70), so the baker puts its ten figures in the atlas a second time, each in the middle of a cell 0.67 of the size wide, and amounts use those (TRD TD-42).
 - Money is "₹" plus Indian grouping (₹1,25,000), from our own formatter — never the phone's locale (TRD §4.2).
 - Short forms (₹2.5L, ₹1.2Cr) only where space is short: the top bar, from 1 crore up.
 - **Sentence case everywhere.** No all-caps, and no letterspaced labels.
@@ -143,27 +141,29 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 
 | Role | OKLCH | Hex | Use | Contrast |
 |---|---|---|---|---|
-| `surface` | 0.22 0.035 258 | `#101b2b` | Screen background: the night | — |
-| `surface-raised` | 0.28 0.035 258 | `#1e293a` | Panels, modal cards | — |
-| `surface-tonal` | 0.36 0.035 258 | `#323e50` | Secondary buttons, quick-offer chips, selected fills | text 9.7:1 |
-| `surface-tonal-pressed` | 0.42 0.035 258 | `#414e60` | Pressed tonal controls | text 7.5:1 |
-| `divider` | 0.38 0.030 258 | `#394353` | Dividers, the slider track, input borders | text-muted 5.4:1 |
-| `text` | 0.96 0.010 85 | `#f5f1ea` | All primary text | 15.4:1 on surface |
-| `text-muted` | 0.80 0.020 258 | `#b6becb` | Secondary text, icons | 9.3:1 on surface |
-| `text-disabled` | 0.62 0.020 258 | `#7f8792` | Disabled labels | 4.0:1 on raised |
-| **`accent`** | 0.80 0.160 72 | **`#fcaa2b`** | **Marigold. The one filled primary button on a screen. Nothing else** | on-accent 9.0:1 |
-| `accent-pressed` | 0.72 0.150 68 | `#e1901f` | The pressed primary button | on-accent 6.8:1 |
-| `on-accent` | 0.22 0.035 258 | `#101b2b` | The label on the primary button | — |
-| `profit` | 0.80 0.140 150 | `#75d78d` | Profit amounts, **always with the word** "profit" | 8.2:1 on raised |
-| `loss` | 0.76 0.160 28 | `#ff8b7d` | Loss amounts, **always with the word** "loss". *Lightened in Phase 30i* (it was 0.72, `#f9786a`), so it reads on a tonal button too | 6.4:1 on raised · 4.8:1 on tonal |
+| `surface` | 0.205 0.055 312 | `#1f0e29` | Screen background: silk plum, at night | — |
+| `surface-raised` | 0.275 0.072 314 | `#341b40` | Panels, modal cards | — |
+| `surface-tonal` | 0.36 0.085 315 | `#4e2e5b` | Secondary buttons, quick-offer chips, selected fills | text 10.2:1 |
+| `surface-tonal-pressed` | 0.42 0.09 315 | `#5f3d6f` | Pressed tonal controls | text 8.0:1 |
+| `divider` | 0.40 0.06 315 | `#543e5e` | Dividers, the slider track, input borders | text-muted 5.4:1 |
+| `text` | 0.965 0.018 85 | `#f9f3e6` | All primary text: ivory | 16.4:1 on surface |
+| `text-muted` | 0.82 0.032 320 | `#cebed1` | Secondary text, icons | 10.3:1 on surface |
+| `text-disabled` | 0.64 0.032 318 | `#958699` | Disabled labels | 3.0:1 and more on raised |
+| `accent` | 0.83 0.155 82 | `#f9bc38` | **Lamp gold. The one filled primary button on a screen. Nothing else** | on-accent 9.5:1 and more |
+| `accent-pressed` | 0.75 0.145 76 | `#e29f2b` | The pressed primary button | on-accent 4.5:1 and more |
+| `on-accent` | 0.24 0.07 312 | `#2a1337` | The label on the primary button | — |
+| `profit` | 0.83 0.135 165 | `#63e3b1` | Profit amounts, **always with the word** "profit" | 9.5:1 on raised |
+| `loss` | 0.77 0.14 8 | `#ff8ca3` | Loss amounts, **always with the word** "loss" | 6.9:1 on raised · 5.1:1 on tonal |
+
+**"Festival evening"** (*Phase 30k*; the owner: "color family need an update along with font; to make game elegant and attractive"): silk plum for the night, lamp gold for the one thing to do, ivory for paper and words. Two colours keep the gold company, in drawings and on ribbons with a title, never on a button: **`rani`** `#da3577`, the pink of a festival saree, and **`peacock`** `#009298`, for water, glass and night. `text` reads on both at 3:1, so only in `title` or larger. *Before Phase 30k the game was dark blue and marigold ("Dusk stall").*
 
 **Scene roles — illustration only, never UI chrome:**
 
 | Role | Hex | Role | Hex |
 |---|---|---|---|
 | `scene-awning` | `#dd6d45` | `scene-brass` | `#cda448` |
-| `scene-paper` (awning stripes, tags) | `#f1e7d2` | `skin-1 … skin-5` (face kit) | `#e1bc9d` `#c99976` `#b77d56` `#996341` `#754932` |
-| `scene-ink` (text on tags; 13.0:1) | `#192230` | `hair` | `#291f18` |
+| `scene-paper` (awning stripes, tags) | `#f8eed7` | `skin-1 … skin-5` (face kit) | `#e1bc9d` `#c99976` `#b77d56` `#996341` `#754932` |
+| `scene-ink` (text on tags; 13.0:1) | `#2c1738` | `hair` | `#291f18` |
 | `scene-counter` · `scene-counter-edge` | `#70482b` · `#885e41` | | |
 
 **Item materials** (*Phase 15*, the item kit, component 14; scene roles, illustration only): `scene-copper` `#c67f4d` · `scene-steel` `#bcc6cd` (steel, tin and stone) · `scene-wood` `#a8855d` · `scene-dark` `#1b150f` · `scene-glass` `#acdcdb` · `scene-indigo` `#7284cc` (indigo and blue cloth) · `scene-green` `#5dad70`. Brass, paper and red cloth use `scene-brass`, `scene-paper` and `scene-awning`. An item stands on a `surface-tonal` disc, as a face does: every material but dark reaches 3:1 against it, and `scene-ink` details reach 3:1 against every material. A dark item is a near-black body (1.7:1, like the faces' hair) whose `scene-steel` and `scene-brass` parts carry its shape (7.8:1 and more). `palette.py` checks each pair.
@@ -172,30 +172,30 @@ These are the look of a generated app: anonymous, "nobody decided anything". **N
 
 **The marigolds** (*Phase 30e*, component 16; scene roles, illustration only): `marigold-deep` `#e25500`, `marigold` `#fb8900` and `marigold-light` `#faca4b`, a real marigold's rings from the outside in, and the petals' three colours; its leaves are `scene-green`. Each reaches 3:1 on `surface` and `surface-raised`. They're redder than `accent`, and only ever a drawing, so the one marigold-coloured button still stands alone.
 
-**The offer slider's track** (*Phase 30e*, component 3): `profit-track` `#2f5136` and `loss-track` `#6c352f`, `profit` and `loss` turned down. The bar over them reaches 3:1 on each. Only the slider uses them, and a painted amount in `profit` or `loss` as its shade (§2.2).
+**The offer slider's track** (*Phase 30e*, component 3): `profit-track` `#2f5136` and `loss-track` `#6c352f`, `profit` and `loss` turned down. The bar over them reaches 3:1 on each. Only the slider uses them.
 
-**The painted lettering** (*Phase 30g*, §2.2): `sign-shade` `#833a1a`, a deep terracotta, the shade under a title or an amount in `text`, which reads 7.3:1 on it; and `sign-board` `#1d395b`, the blue of the shop sign's board (component 18), where the name in `marigold-light` reads 7.7:1. A shade is never a letter's own colour, a fill or a border.
+**The painted sign** (*Phase 30g*, §2.2): `sign-board` `#003e54`, the peacock blue of the shop sign's board (component 18), where the name in `marigold-light` reads at 4.5:1 and more, on a shade of `marigold-deep`. `sign-shade` `#852d36` is the shade of a painted title in `text`. A shade is never a letter's own colour, a fill or a border.
 
-**The light behind the scene** (*Phase 30h*, §2.4; scene roles, illustration only). Each time of the market day has the wall where its light falls and the wall beside it; `surface` is the floor of all four, and `scene-edge` `#060e1c` the dark round them:
+**The light behind the scene** (*Phase 30h*, §2.4; scene roles, illustration only). Each time of the market day has the wall where its light falls and the wall beside it; `surface` is the floor of all four, and `scene-edge` `#100519` the dark round them:
 
 | Time | `-light` | `-wall` | `text` · `text-muted` · `profit` · `loss` at its lightest point |
 |---|---|---|---|
-| `morning` | `#502f00` | `#35200c` | 10.7 · 6.5 · 6.8 · 5.3 |
-| `day` | `#0d3c43` | `#0c2b3a` | 10.7 · 6.4 · 6.8 · 5.3 |
-| `afternoon` | `#5e2303` | `#3e1812` | 10.9 · 6.6 · 6.9 · 5.4 |
-| `dusk` | `#502c00` | `#131a39` | 11.0 · 6.6 · 7.0 · 5.4 |
+| `morning` | `#5c2900` | `#421529` | 10.7 · 6.7 · 7.4 · 5.4 |
+| `day` | `#003f4b` | `#26224a` | 10.3 · 6.5 · 7.1 · 5.2 |
+| `afternoon` | `#641f0b` | `#44112d` | 10.9 · 6.8 · 7.6 · 5.5 |
+| `dusk` | `#532c00` | `#221241` | 10.9 · 6.9 · 7.6 · 5.5 |
 
 Every point of the light is a mix of its time's four colours, and a mix is never lighter than the lightest of them, so what reads on the `-light` colour reads anywhere on it. `palette.py` checks the four text colours there at 4.5:1, and `text-disabled`, the marigolds and the genie at 3:1. Nothing else is ever in these colours.
 
-**The lips** (*Phase 30h*, §2.4): `accent-lip` `#b26417` under the marigold button, `surface-lip` `#0b1421` under a tonal one. No words stand on them.
+**The lips** (*Phase 30h*, §2.4): `accent-lip` `#ae6717` under the gold button, `surface-lip` `#180920` under a tonal one. No words stand on them.
 
 **Ramps** (9 steps each, from the tool):
-- Neutral, hue 258: `#f5f9ff #d7e6fc #bdcce2 #97a6bb #738196 #515e72 #374355 #1e293a #0c1626`.
-- Accent, hue 72: `#ffebd3 #ffce91 #fcaa2b #d78c00 #af7100 #885700 #6b4300 #4f3100 #341f00`.
+- Neutral, hue 314: `#fcf6ff #f2daff #d9c0e6 #b29abf #8d769a #6a5476 #4e3859 #331f3d #200c29`.
+- Accent, hue 82: `#ffeccb #ffd077 #efb229 #cb9400 #a57700 #805c00 #644700 #4a3400 #312100`.
 - New roles come from these ramps.
 
 **Rules:**
-1. **One accent, on the primary action only.** At most one filled marigold button per screen. Marigold never colours text, icons, borders or backgrounds.
+1. **One accent, on the primary action only.** At most one filled gold button per screen. Gold never colours text, icons, borders or backgrounds.
 2. **Status colour never stands alone.** "+₹80 profit", "−₹50 loss". Mood is a face plus a word (F2).
 3. **One fixed palette** (decided 2026-11-24). The game ignores Android's dark/light setting, and the status-bar icons are always light.
 
@@ -220,7 +220,7 @@ Every point of the light is a mix of its time's four colours, and a mix is never
 
 ### 2.5 Icons
 
-- **Material Symbols Outlined** (Apache-2.0): weight 400, optical size 24, grade 0 — matched to Roboto 400.
+- **Material Symbols Outlined** (Apache-2.0): weight 400, optical size 24, grade 0 — matched to the text's 400 weight.
 - **Filled** (FILL 1) only for an active or selected state, e.g. `volume_off` while muted.
 - **Size:** 24 dp, centred in a 48 dp target.
 - **Colour:** `text` or `text-muted`. Never accent.
@@ -517,8 +517,8 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 
 | Asset | Source | Licence | Credit |
 |---|---|---|---|
-| Roboto (UI face) | Google Fonts | SIL OFL 1.1 | The OFL text in Credits & licences |
-| Rozha One (display face) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
+| Rubik (the game's face, *Phase 30k*) | Google Fonts' Rubik 1.100 by Hubert & Fischer, 400 and 700, cut down to the game's characters, with a ₹ of our own drawn in (`docs/design/rupee.py`) | SIL OFL 1.1, no reserved font name | The OFL text in Credits & licences |
+| Rozha One (the painted sign) | Google Fonts (Indian Type Foundry) | SIL OFL 1.1 | The OFL text in Credits & licences |
 | Material Symbols (icons) | Google Fonts' own API, as a subset of only the glyphs the game uses, pinned in `content/fonts/` (Phase 6) | Apache-2.0 | The Apache notice in Credits & licences |
 | Faces, items, the stall scene, the app icon | **Made by the owner, as shapes in code** (IDEA D2). The face kit (Phase 11; the rivals' faces too, Phase 17) and the item kit (Phase 15: 14 silhouettes, `core.art.ItemKit`), and the gunny bag, full, half and empty (Phase 18: `core.art.SackArt`, in `scene-wood`, `scene-counter` and `scene-paper`) | Owner's own | — |
 | Deepu, the genie (*Phase 30d*) | Shapes in code: `core.art.GenieArt`, with the colours from `palette.json`. An original design. A genie of a lamp is an old folk tale's; no film's, game's or brand's genie was copied, and he wears no mark of a religion or community (CR4) | Owner's own | — |
@@ -553,12 +553,12 @@ Every screen designs all five states, and every phase screenshots them. Per-scre
 2. Answer these yes/no questions. **Every answer must be yes.**
 
 1. Is every gap and padding one of 4, 8, 12, 16, 24, 32 or 48 dp?
-2. Is every text size one of §2.2's: 13 or 15 in Roboto, 22, 24, 26, 30, 36 or 42 in Rozha One (times the text-size step), or the shop's sign?
-3. Is there **at most one marigold-coloured control**, and is it the primary action? (*The flowers of component 16 are drawings, not controls: Phase 30e.*)
+2. Is every text size one of §2.2's: 12.5, 14, 18, 22, 26, 29 or 34 in Rubik (times the text-size step), or the shop's sign?
+3. Is there **at most one gold control**, and is it the primary action? (*The flowers of component 16 are drawings, not controls: Phase 30e.*)
 4. Is all text left-aligned, except labels inside buttons?
 5. Is mood shown as a face **plus a word**, and does every profit or loss figure carry its word?
 6. Do prices use ₹, Indian grouping and figures that keep their place?
-7. Is Rozha One used **only** for what a character says, titles, amounts that stand by themselves, the mood word and the sign, and is everything in it but speech painted?
+7. Is Rozha One used **only** for the game's name and the chapters' titles?
 8. Is nothing drawn under the status bar, a display cutout or the navigation bar?
 9. Is every tap target at least 48 dp, and 8 dp from the next?
 10. Are all corners 4, 8 or 24, with nested corners concentric?

@@ -43,19 +43,19 @@ public final class FontBaker {
     static final String FILLED_ICONS = "\uE04F";
 
     /**
-     * Rozha One's figures a second time, each in a cell of one width, so an amount keeps its figures in place as it
-     * counts (DESIGN §2.2; Phase 30g): its own run from 0.38 of an em for a 1 to 0.57 for a 0. They're at ten codepoints
-     * nobody writes, from this one on for a 0; {@code core.ui.DfLabel} asks for them.
+     * Rubik Bold's figures a second time, each in a cell of one width, so an amount keeps its figures in place as it
+     * counts (DESIGN §2.2; Phases 30g and 30k): its own run from 0.50 of an em for a 1 to 0.69 for a 0. They're at ten
+     * codepoints nobody writes, from this one on for a 0; {@code core.ui.DfLabel} asks for them.
      */
     static final char FIGURES = '\uF130';
-    /** A cell's width, in ems: a 0 is hardly wider, and a 1 doesn't stand alone in it. */
-    static final float CELL = 0.54f;
+    /** A cell's width, in ems: a 4, the widest, has 0.64 of ink, and a 1 doesn't stand alone in it. */
+    static final float CELL = 0.67f;
 
     /** TD-36's faces and bases. The spread is an eighth of the base. */
     static final List<Face> FACES = Collections.unmodifiableList(Arrays.asList(
-            new Face("Roboto-500.ttf", "roboto-500", "Roboto 500", 64, TEXT),
-            new Face("RozhaOne-Regular.ttf", "rozha-one", "Rozha One", 144, TEXT).withFigures(),
-            new Face("Roboto-400.ttf", "roboto-400", "Roboto 400", 64, TEXT),
+            new Face("Rubik-400.ttf", "rubik-400", "Rubik 400", 64, TEXT),
+            new Face("Rubik-700.ttf", "rubik-700", "Rubik 700", 96, TEXT).withFigures(),
+            new Face("RozhaOne-Regular.ttf", "rozha-one", "Rozha One", 144, TEXT),
             new Face("MaterialSymbolsOutlined-subset.ttf", "icons", "Material Symbols Outlined", 96, ICONS)
                     .and("MaterialSymbolsFilled-subset.ttf", FILLED_ICONS)));
 

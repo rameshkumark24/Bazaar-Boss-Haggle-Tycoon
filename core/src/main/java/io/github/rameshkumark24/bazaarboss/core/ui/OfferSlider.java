@@ -69,6 +69,8 @@ public final class OfferSlider extends Table {
     private long value;
     private boolean enabled = true;
     private boolean tight;
+    /** What of its size the gain is written at: 1 but where the longest words are wider than a short screen's track. */
+    private float gainShare = 1;
     private boolean spoken;
     private boolean dragging;
     private Listener listener;
@@ -84,7 +86,7 @@ public final class OfferSlider extends Table {
         caption = new DfLabel(styles, Strings.text(UiLine.YOUR_OFFER), Type.CAPTION, Palette.TEXT_MUTED);
         valueLabel = new DfLabel(styles, "", Type.PRICE, Palette.TEXT);
         // At XL a label's words are wider than the track on a small phone.
-        gainLabel = new DfLabel(styles, "", styles.textSize == TextSize.XL ? Type.CAPTION : Type.LABEL, Palette.TEXT);
+        gainLabel = new DfLabel(styles, "", styles.textSize.multiplier > 1 ? Type.CAPTION : Type.LABEL, Palette.TEXT);
         gainLabel.setTouchable(Touchable.disabled);
         less = GameButton.icon(styles, Icons.REMOVE, Strings.text(UiLine.LOWER_OFFER)).onTap(() -> nudge(false));
         more = GameButton.icon(styles, Icons.ADD, Strings.text(UiLine.RAISE_OFFER)).onTap(() -> nudge(true));
@@ -153,6 +155,11 @@ public final class OfferSlider extends Table {
     public void layout() {
         super.layout();
         if (tight) {
+            float share = Math.min(1, track.getWidth() * gainShare / gainLabel.oneLineWidth());
+            if (share != gainShare && gainLabel.oneLineWidth() > 0) {
+                gainShare = share;
+                gainLabel.setShare(share);
+            }
             float width = gainLabel.getPrefWidth();
             gainLabel.setBounds(track.getX() + (track.getWidth() - width) / 2,
                     track.getY() + LOW + Drawables.THUMB / 2 + 1, width, gainLabel.getPrefHeight());

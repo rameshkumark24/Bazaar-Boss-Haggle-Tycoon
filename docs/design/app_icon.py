@@ -12,7 +12,7 @@ Writes, from one drawing:
 The files are committed, so a build needs no Python. Change the drawing here and run it again, never the files.
 
 The grid is Android's own for an adaptive icon: 108 x 108, of which a launcher shows the middle 72 in a shape of its
-choosing. Everything that matters stays in the middle circle of 66. The rupee sign is Roboto's (SIL OFL 1.1).
+choosing. Everything that matters stays in the middle circle of 66. The rupee sign is our own, in Rubik (SIL OFL 1.1).
 """
 import json
 import math
@@ -113,7 +113,7 @@ def hole():
 
 
 def rupee():
-    font = TTFont(os.path.join(REPO, 'content', 'fonts', 'Roboto-500.ttf'))
+    font = TTFont(os.path.join(REPO, 'content', 'fonts', 'Rubik-700.ttf'))
     glyphs = font.getGlyphSet()
     pen = DecomposingRecordingPen(glyphs)
     glyphs[font.getBestCmap()[0x20B9]].draw(pen)

@@ -26,11 +26,11 @@ class LicencesTest {
         JsonValue built = new JsonReader().parse(Licences.build(CONTENT, ContentValidator.bakedFont(), problems));
         assertEquals("", problems.toString());
         String entries = built.get("entries").toString();
-        for (String font : new String[] {"Roboto", "Rozha One", "Material Symbols", "libGDX"}) {
+        for (String font : new String[] {"Rubik", "Rozha One", "Material Symbols", "libGDX"}) {
             assertTrue(entries.contains(font), font);
         }
         assertEquals(3, built.get("texts").size);
-        String[] files = {"fonts/OFL-Roboto.txt", "fonts/LICENSE-MaterialSymbols.txt", "licences/libgdx-notices.txt"};
+        String[] files = {"fonts/OFL-Rubik.txt", "fonts/LICENSE-MaterialSymbols.txt", "licences/libgdx-notices.txt"};
         for (int i = 0; i < files.length; i++) {
             String source = new String(Files.readAllBytes(CONTENT.resolve(files[i])), StandardCharsets.UTF_8);
             assertEquals(words(source), words(String.join(" ", built.get("texts").get(i).get("paragraphs")
@@ -38,11 +38,11 @@ class LicencesTest {
         }
     }
 
-    /** The OFL travels with each font's own copyright line: Rozha One's is its entry, Roboto's opens the text. */
+    /** The OFL travels with each font's own copyright line: Rozha One's is its entry, Rubik's opens the text. */
     @Test
     void eachFontsCopyrightLine_isShown() throws IOException {
         String built = Licences.build(CONTENT, ContentValidator.bakedFont(), new Problems());
-        for (String font : new String[] {"Roboto", "RozhaOne"}) {
+        for (String font : new String[] {"Rubik", "RozhaOne"}) {
             String copyright = new String(Files.readAllBytes(CONTENT.resolve("fonts/OFL-" + font + ".txt")),
                     StandardCharsets.UTF_8).split("\r?\n")[0];
             assertTrue(built.contains(copyright), copyright);

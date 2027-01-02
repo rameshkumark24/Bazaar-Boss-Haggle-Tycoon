@@ -47,6 +47,7 @@ public final class FakeGl implements AutoCloseable {
 
     public FakeGl() {
         GdxNativesLoader.load();
+        Content.haveWords();
         Gdx.app = fake(Application.class, (method, args) -> {
             if (method.getName().equals("exit")) {
                 exits++;

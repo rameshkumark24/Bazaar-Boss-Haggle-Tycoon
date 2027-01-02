@@ -32,7 +32,7 @@ abstract class DevScreen extends WidgetGroup {
         this.game = game;
         this.styles = game.styles();
         setFillParent(true);
-        // A screen title that isn't speech: Roboto, not Rozha One (DESIGN §2.2).
+        // A screen title that isn't speech (DESIGN §2.2).
         top.add(new DfLabel(styles, title, Type.TITLE, Palette.TEXT)).left().expandX();
         top.add(GameButton.labelled(styles, GameButton.Kind.SECONDARY, "Close").onTap(game::close)).right();
         body.top().left();

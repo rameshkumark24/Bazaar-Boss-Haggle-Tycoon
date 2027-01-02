@@ -20,9 +20,9 @@ import io.github.rameshkumark24.bazaarboss.core.ui.style.Type;
  * field's edge smoothing from its own size on screen: the spread × screen pixels per atlas pixel, which is the
  * font scale × screen pixels per dp. A stock Label resets the font's scale before drawing, so libGDX's own
  * smoothing never sees the stage's units. Glyphs keep their fractional positions: rounding them to whole dp
- * spaces tabular digits unevenly. Display gets DESIGN's −1% tracking after layout.
+ * spaces the figures unevenly.
  *
- * <p>Titles and amounts are painted (Phase 30g): the same glyphs first in their shade, stepped down and to the right of
+ * <p>The game's name is painted (Phase 30g): the same glyphs first in their shade, stepped down and to the right of
  * where they stand ({@link Shade}), then in their colour. An amount's figures come from the face's second set, each in a
  * cell of one width, so none moves as it counts.
  */
@@ -50,7 +50,6 @@ public final class DfLabel extends Widget {
     private float fontScale;
     private float lineHeight;
     private float capHeight;
-    private float tracking;
     private float laidOutWidth = -1;
     private TextSize textSize;
     /** What of its style's size it's drawn at: 1 but on a sign narrower than its letters need. */
@@ -121,7 +120,6 @@ public final class DfLabel extends Widget {
         float step = (type.scalesWithTextSize() ? textSize.multiplier : 1f) * share;
         this.fontScale = type.sizeDp * step / fonts.base(type.face);
         this.lineHeight = type.lineHeightDp * step;
-        this.tracking = type.tracking * type.sizeDp * step;
         this.shade = type.painted ? Shade.under(color) : null;
         this.laid = inCells(text, type);
         relayout();
@@ -169,7 +167,7 @@ public final class DfLabel extends Widget {
     /**
      * The widest word's width on one line. Wrapped narrower than this, the label breaks that word in two, so a
      * row that can't give it this much reflows instead (DESIGN §6; the haggle's goods, Phase 15). A wrapped
-     * label's preferred width is 0, which can't tell. Tracking is left out: it only narrows a word.
+     * label's preferred width is 0, which can't tell.
      */
     public float widestWord() {
         BitmapFont font = useOwnScale();
@@ -190,7 +188,7 @@ public final class DfLabel extends Widget {
 
     /**
      * The whole text's width on one line, wrapped or not: what a row must give it so it doesn't wrap at all (the
-     * item's name beside its price tag, Phase 15). Tracking is left out, as in {@link #widestWord()}.
+     * item's name beside its price tag, Phase 15).
      */
     public float oneLineWidth() {
         word.setText(useOwnScale(), laid, 0, laid.length(), Color.WHITE, 0, Align.left, false, null);
@@ -261,36 +259,7 @@ public final class DfLabel extends Widget {
         // tint again (text-muted came out near half its brightness), and stayed baked in after the colour
         // changed, as when a button laid out while disabled was enabled (found on the emulator, Phase 6).
         layout.setText(font, laid, Color.WHITE, width, align, wrap && width > 0);
-        track();
         laidOutWidth = width;
-    }
-
-    /**
-     * Moves each glyph after the first in a run by the tracking (negative: closer). A run's advances after the
-     * first entry are the steps from one glyph to the next; the last entry is the last glyph's own width, which
-     * stays. Lines only get shorter, so wrapping still holds; centred and right-aligned runs shift to match.
-     */
-    private void track() {
-        if (tracking == 0) {
-            return;
-        }
-        float widest = 0;
-        for (GlyphLayout.GlyphRun run : layout.runs) {
-            int glyphs = run.glyphs.size;
-            for (int i = 1; i < glyphs; i++) {
-                run.xAdvances.items[i] += tracking;
-            }
-            float shrink = -tracking * Math.max(0, glyphs - 1);
-            run.width -= shrink;
-            if ((align & Align.center) != 0 && (align & (Align.left | Align.right)) == 0) {
-                run.x += shrink / 2;
-            } else if ((align & Align.right) != 0) {
-                run.x += shrink;
-            }
-            widest = Math.max(widest, run.width);
-        }
-        // GlyphLayout's width is its widest line, before any alignment offset; one run per line here.
-        layout.width = widest;
     }
 
     /**

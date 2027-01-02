@@ -58,24 +58,27 @@ def contrast(c1, c2):
 
 
 ROLES = {
-    # UI roles (Direction A "Dusk stall", one fixed palette)
-    "surface":               (0.22, 0.035, 258),
-    "surface-raised":        (0.28, 0.035, 258),
-    "surface-tonal":         (0.36, 0.035, 258),
-    "surface-tonal-pressed": (0.42, 0.035, 258),
-    "divider":               (0.38, 0.030, 258),
-    "text":                  (0.96, 0.010, 85),
-    "text-muted":            (0.80, 0.020, 258),
-    "text-disabled":         (0.62, 0.020, 258),
-    "accent":                (0.80, 0.160, 72),
-    "accent-pressed":        (0.72, 0.150, 68),
-    "on-accent":             (0.22, 0.035, 258),
-    "profit":                (0.80, 0.140, 150),
-    "loss":                  (0.76, 0.160, 28),
+    # UI roles: "Festival evening" (Phase 30k), one fixed palette: silk plum, temple gold and ivory
+    "surface":               (0.205, 0.055, 312),
+    "surface-raised":        (0.275, 0.072, 314),
+    "surface-tonal":         (0.360, 0.085, 315),
+    "surface-tonal-pressed": (0.420, 0.090, 315),
+    "divider":               (0.400, 0.060, 315),
+    "text":                  (0.965, 0.018, 85),
+    "text-muted":            (0.820, 0.032, 320),
+    "text-disabled":         (0.640, 0.032, 318),
+    "accent":                (0.830, 0.155, 82),
+    "accent-pressed":        (0.750, 0.145, 76),
+    "on-accent":             (0.240, 0.070, 312),
+    "profit":                (0.830, 0.135, 165),
+    "loss":                  (0.770, 0.140, 8),
+    # Two colours to keep the gold company: a card's ribbon and a chapter's (rani), water, glass and night (peacock)
+    "rani":                  (0.600, 0.205, 2),
+    "peacock":               (0.600, 0.105, 200),
     # Scene roles: illustration only, never UI chrome
     "scene-awning":          (0.66, 0.150, 40),
-    "scene-paper":           (0.93, 0.030, 85),
-    "scene-ink":             (0.25, 0.030, 258),
+    "scene-paper":           (0.950, 0.032, 86),
+    "scene-ink":             (0.250, 0.065, 312),
     "scene-counter":         (0.44, 0.070, 55),
     "scene-counter-edge":    (0.52, 0.070, 55),
     "scene-brass":           (0.74, 0.120, 85),
@@ -103,23 +106,23 @@ ROLES = {
     "loss-track":            (0.40, 0.080, 28),
     # Painted lettering (Phase 30g; DESIGN §2.2): the shade under a title or an amount in `text`, and the shop sign's board.
     # An amount in profit or loss stands on its own track's colour, ink on paper on the awning's, the sign's on marigold-deep
-    "sign-shade":            (0.44, 0.110, 42),
-    "sign-board":            (0.34, 0.070, 255),
+    "sign-shade":            (0.430, 0.120, 18),
+    "sign-board":            (0.340, 0.075, 230),
     # The light behind the scene (Phase 30h; DESIGN §2.4): for each time of the market day, the wall where the light
     # falls and the wall beside it. Every point of it is a mix of these, `surface` and `scene-edge`, so none is lighter
     # than the time's own light, and a colour that reads there reads everywhere on it
-    "morning-light":         (0.338, 0.080, 69),
-    "morning-wall":          (0.265, 0.045, 62),
-    "day-light":             (0.330, 0.050, 208),
-    "day-wall":              (0.275, 0.045, 232),
-    "afternoon-light":       (0.338, 0.095, 44),
-    "afternoon-wall":        (0.265, 0.060, 32),
-    "dusk-light":            (0.332, 0.075, 64),
-    "dusk-wall":             (0.230, 0.060, 272),
-    "scene-edge":            (0.165, 0.032, 260),
-    # The lip a button or a tile stands on (Phase 30h; DESIGN §2.4): under the marigold face, and under a tonal one
-    "accent-lip":            (0.58, 0.130, 58),
-    "surface-lip":           (0.19, 0.030, 258),
+    "morning-light":         (0.345, 0.095, 52),
+    "morning-wall":          (0.275, 0.075, 355),
+    "day-light":             (0.340, 0.062, 215),
+    "day-wall":              (0.280, 0.070, 285),
+    "afternoon-light":       (0.345, 0.105, 36),
+    "afternoon-wall":        (0.275, 0.085, 350),
+    "dusk-light":            (0.338, 0.090, 62),
+    "dusk-wall":             (0.235, 0.085, 295),
+    "scene-edge":            (0.150, 0.045, 308),
+    # The lip a button or a tile stands on (Phase 30h; DESIGN §2.4): under the gold face, and under a tonal one
+    "accent-lip":            (0.580, 0.125, 62),
+    "surface-lip":           (0.175, 0.050, 312),
     # Effect roles: never a fill, a border or text. shadow-raised is this at 35% (DESIGN §2.4)
     "shadow":                (0.00, 0.000, 0),
 }
@@ -134,6 +137,8 @@ PAIRS = [  # (foreground, background, minimum ratio)
     ("loss", "surface", 4.5),  # a found-out fake's line, on the haggle and Inspect (Phase 15)
     ("profit", "surface", 4.5),  # the day's profit and each deal's, on the kanakku (Phase 19)
     ("profit", "surface-tonal", 4.5), ("loss", "surface-tonal", 4.5),  # what Accept gains or loses (Phase 30i)
+    ("text", "rani", 3.0), ("text", "peacock", 3.0),  # a ribbon's title, in `title` or larger (Phase 30k)
+    ("rani", "surface", 3.0), ("peacock", "surface", 3.0),
 ]
 # An item stands on a surface-tonal disc, as a face does. Every material but dark reads against it at 3:1,
 # and its ink details against it. A dark item is a near-black body (1.7:1, like the faces' hair) whose
@@ -180,8 +185,8 @@ for time in TIMES:
     print(f"  {time:10} {' '.join(f'{role} {lum(*fitted[role]):.4f}' for role in mixed)}  "
           f"{'ok' if lightest == mixed[0] else 'LOW: ' + lightest + ' is lighter'}")
 print()
-print("neutral ramp (hue 258):", " ".join(hexval(L, fit(L, 0.035, 258), 258) for L in [0.98, 0.92, 0.84, 0.72, 0.60, 0.48, 0.38, 0.28, 0.20]))
-print("accent ramp  (hue 72): ", " ".join(hexval(L, fit(L, 0.16, 72), 72) for L in [0.95, 0.88, 0.80, 0.70, 0.60, 0.50, 0.42, 0.34, 0.26]))
+print("neutral ramp (hue 314):", " ".join(hexval(L, fit(L, 0.060, 314), 314) for L in [0.98, 0.92, 0.84, 0.72, 0.60, 0.48, 0.38, 0.28, 0.20]))
+print("accent ramp  (hue 82): ", " ".join(hexval(L, fit(L, 0.155, 82), 82) for L in [0.95, 0.88, 0.80, 0.70, 0.60, 0.50, 0.42, 0.34, 0.26]))
 if "--json" in sys.argv:
     import json, os
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "palette.json")

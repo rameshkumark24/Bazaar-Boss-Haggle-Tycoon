@@ -21,6 +21,7 @@ import java.util.Map;
 public final class Content {
 
     private static ContentPack pack;
+    private static boolean wordsLoaded;
 
     private Content() {
     }
@@ -50,6 +51,14 @@ public final class Content {
     /** Strings in this voice, from the built tables. */
     public static void useVoice(Voice voice) {
         Strings.use(voice, table(Voice.ENGLISH), table(voice));
+        wordsLoaded = true;
+    }
+
+    /** The English words, unless a test has loaded some already: none waits for another to do it, in any order. */
+    static synchronized void haveWords() {
+        if (!wordsLoaded) {
+            useVoice(Voice.ENGLISH);
+        }
     }
 
     /** A file of the repository, or one the build wrote to assets/, whole. */

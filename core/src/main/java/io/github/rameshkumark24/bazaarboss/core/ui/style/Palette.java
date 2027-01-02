@@ -9,22 +9,24 @@ import com.badlogic.gdx.graphics.Color;
  */
 public final class Palette {
 
-    public static final Color SURFACE = rgb(0x101b2b); // surface
-    public static final Color SURFACE_RAISED = rgb(0x1e293a); // surface-raised
-    public static final Color SURFACE_TONAL = rgb(0x323e50); // surface-tonal
-    public static final Color SURFACE_TONAL_PRESSED = rgb(0x414e60); // surface-tonal-pressed
-    public static final Color DIVIDER = rgb(0x394353); // divider
-    public static final Color TEXT = rgb(0xf5f1ea); // text
-    public static final Color TEXT_MUTED = rgb(0xb6becb); // text-muted
-    public static final Color TEXT_DISABLED = rgb(0x7f8792); // text-disabled
-    public static final Color ACCENT = rgb(0xfcaa2b); // accent
-    public static final Color ACCENT_PRESSED = rgb(0xe1901f); // accent-pressed
-    public static final Color ON_ACCENT = rgb(0x101b2b); // on-accent
-    public static final Color PROFIT = rgb(0x75d78d); // profit
-    public static final Color LOSS = rgb(0xff8b7d); // loss
+    public static final Color SURFACE = rgb(0x1f0e29); // surface
+    public static final Color SURFACE_RAISED = rgb(0x341b40); // surface-raised
+    public static final Color SURFACE_TONAL = rgb(0x4e2e5b); // surface-tonal
+    public static final Color SURFACE_TONAL_PRESSED = rgb(0x5f3d6f); // surface-tonal-pressed
+    public static final Color DIVIDER = rgb(0x543e5e); // divider
+    public static final Color TEXT = rgb(0xf9f3e6); // text
+    public static final Color TEXT_MUTED = rgb(0xcebed1); // text-muted
+    public static final Color TEXT_DISABLED = rgb(0x958699); // text-disabled
+    public static final Color ACCENT = rgb(0xf9bc38); // accent
+    public static final Color ACCENT_PRESSED = rgb(0xe29f2b); // accent-pressed
+    public static final Color ON_ACCENT = rgb(0x2a1337); // on-accent
+    public static final Color PROFIT = rgb(0x63e3b1); // profit
+    public static final Color LOSS = rgb(0xff8ca3); // loss
+    public static final Color RANI = rgb(0xda3577); // rani
+    public static final Color PEACOCK = rgb(0x009298); // peacock
     public static final Color SCENE_AWNING = rgb(0xdd6d45); // scene-awning
-    public static final Color SCENE_PAPER = rgb(0xf1e7d2); // scene-paper
-    public static final Color SCENE_INK = rgb(0x192230); // scene-ink
+    public static final Color SCENE_PAPER = rgb(0xf8eed7); // scene-paper
+    public static final Color SCENE_INK = rgb(0x2c1738); // scene-ink
     public static final Color SCENE_COUNTER = rgb(0x70482b); // scene-counter
     public static final Color SCENE_COUNTER_EDGE = rgb(0x885e41); // scene-counter-edge
     public static final Color SCENE_BRASS = rgb(0xcda448); // scene-brass
@@ -48,19 +50,19 @@ public final class Palette {
     public static final Color MARIGOLD_LIGHT = rgb(0xfaca4b); // marigold-light
     public static final Color PROFIT_TRACK = rgb(0x2f5136); // profit-track
     public static final Color LOSS_TRACK = rgb(0x6c352f); // loss-track
-    public static final Color SIGN_SHADE = rgb(0x833a1a); // sign-shade
-    public static final Color SIGN_BOARD = rgb(0x1d395b); // sign-board
-    public static final Color MORNING_LIGHT = rgb(0x502f00); // morning-light
-    public static final Color MORNING_WALL = rgb(0x35200c); // morning-wall
-    public static final Color DAY_LIGHT = rgb(0x0d3c43); // day-light
-    public static final Color DAY_WALL = rgb(0x0c2b3a); // day-wall
-    public static final Color AFTERNOON_LIGHT = rgb(0x5e2303); // afternoon-light
-    public static final Color AFTERNOON_WALL = rgb(0x3e1812); // afternoon-wall
-    public static final Color DUSK_LIGHT = rgb(0x502c00); // dusk-light
-    public static final Color DUSK_WALL = rgb(0x131a39); // dusk-wall
-    public static final Color SCENE_EDGE = rgb(0x060e1c); // scene-edge
-    public static final Color ACCENT_LIP = rgb(0xb26417); // accent-lip
-    public static final Color SURFACE_LIP = rgb(0x0b1421); // surface-lip
+    public static final Color SIGN_SHADE = rgb(0x852d36); // sign-shade
+    public static final Color SIGN_BOARD = rgb(0x003e54); // sign-board
+    public static final Color MORNING_LIGHT = rgb(0x5c2900); // morning-light
+    public static final Color MORNING_WALL = rgb(0x421529); // morning-wall
+    public static final Color DAY_LIGHT = rgb(0x003f4b); // day-light
+    public static final Color DAY_WALL = rgb(0x26224a); // day-wall
+    public static final Color AFTERNOON_LIGHT = rgb(0x641f0b); // afternoon-light
+    public static final Color AFTERNOON_WALL = rgb(0x44112d); // afternoon-wall
+    public static final Color DUSK_LIGHT = rgb(0x532c00); // dusk-light
+    public static final Color DUSK_WALL = rgb(0x221241); // dusk-wall
+    public static final Color SCENE_EDGE = rgb(0x100519); // scene-edge
+    public static final Color ACCENT_LIP = rgb(0xae6717); // accent-lip
+    public static final Color SURFACE_LIP = rgb(0x180920); // surface-lip
     public static final Color SHADOW = rgb(0x000000); // shadow
 
     private Palette() {

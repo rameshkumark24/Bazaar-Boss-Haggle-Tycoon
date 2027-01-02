@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The baked atlases as the game will read them (TD-36; LLD U20): every character present, the spread in the
- * padding, one-channel PNGs within 2,048 px, tabular digits, and the pins enforced. Read with libGDX's own
+ * padding, one-channel PNGs within 2,048 px, figures in cells, and the pins enforced. Read with libGDX's own
  * BitmapFont parser, so a format slip fails here, not on the phone.
  */
 class FontBakerTest {
@@ -60,30 +60,19 @@ class FontBakerTest {
         }
     }
 
+    /** Rubik's own figures run from a narrow 1 to a wide 0; an amount is set in the second ten (Phases 30g, 30k). */
     @Test
-    void robotosDigitsAreTabular() {
-        for (String name : new String[] {"roboto-500", "roboto-400"}) {
-            BitmapFont.BitmapFontData data = read(face(name));
-            int advance = data.getGlyph('0').xadvance;
-            for (char digit = '1'; digit <= '9'; digit++) {
-                assertEquals(advance, data.getGlyph(digit).xadvance, name + ": " + digit);
-            }
-        }
-    }
-
-    /** Rozha One's own figures run from a narrow 1 to a wide 0; an amount is set in the second ten (Phase 30g). */
-    @Test
-    void rozhasFiguresAreThereTwice_theSecondTimeInCellsOfOneWidth() {
-        FontBaker.Face rozha = face("rozha-one");
-        BitmapFont.BitmapFontData data = read(rozha);
+    void theBoldFacesFiguresAreThereTwice_theSecondTimeInCellsOfOneWidth() {
+        FontBaker.Face bold = face("rubik-700");
+        BitmapFont.BitmapFontData data = read(bold);
         assertTrue(data.getGlyph('1').xadvance < data.getGlyph('0').xadvance, "its own figures differ in width");
-        int cell = Math.round(FontBaker.CELL * rozha.base);
+        int cell = Math.round(FontBaker.CELL * bold.base);
         for (int digit = 0; digit <= 9; digit++) {
             BitmapFont.Glyph own = data.getGlyph((char) ('0' + digit));
             BitmapFont.Glyph figure = data.getGlyph((char) (FontBaker.FIGURES + digit));
             assertEquals(cell, figure.xadvance, "the room " + digit + " takes");
-            assertEquals(cell + 2 * rozha.spread, figure.width, "where a line ending in " + digit + " ends");
-            assertEquals(-rozha.spread, figure.xoffset, "where a line starting with " + digit + " starts");
+            assertEquals(cell + 2 * bold.spread, figure.width, "where a line ending in " + digit + " ends");
+            assertEquals(-bold.spread, figure.xoffset, "where a line starting with " + digit + " starts");
             assertEquals(own.height, figure.height, "the same drawing of " + digit);
             assertEquals(own.yoffset, figure.yoffset, "on the same line: " + digit);
         }
@@ -91,9 +80,9 @@ class FontBakerTest {
 
     @Test
     void aFiguresDrawingIsInTheMiddleOfItsCell() throws IOException {
-        FontBaker.Face rozha = face("rozha-one");
-        BitmapFont.BitmapFontData data = read(rozha);
-        BufferedImage atlas = ImageIO.read(baked.resolve("rozha-one.png").toFile());
+        FontBaker.Face bold = face("rubik-700");
+        BitmapFont.BitmapFontData data = read(bold);
+        BufferedImage atlas = ImageIO.read(baked.resolve("rubik-700.png").toFile());
         for (int digit = 0; digit <= 9; digit++) {
             BitmapFont.Glyph figure = data.getGlyph((char) (FontBaker.FIGURES + digit));
             int left = figure.width;
@@ -107,16 +96,16 @@ class FontBakerTest {
                 }
             }
             assertEquals(left, figure.width - 1 - right, 2, "the room left and right of " + digit);
-            assertTrue(left >= rozha.spread, digit + " stays inside its cell");
+            assertTrue(left >= bold.spread, digit + " stays inside its cell");
         }
     }
 
     @Test
     void aGlyphsCellIsItsInkPaddedByTheSpread() {
-        BitmapFont.BitmapFontData data = read(face("roboto-500"));
+        BitmapFont.BitmapFontData data = read(face("rubik-400"));
         BitmapFont.Glyph minus = data.getGlyph('−');
         assertTrue(minus.width > 2 * 8 && minus.height > 2 * 8, "the ink plus 8 px of field on each side");
-        assertTrue(data.capHeight > 40 && data.capHeight < 50, "Roboto's caps are about 0.71 em: " + data.capHeight);
+        assertTrue(data.capHeight > 40 && data.capHeight < 50, "Rubik's caps are 0.7 em: " + data.capHeight);
     }
 
     @Test
@@ -135,11 +124,11 @@ class FontBakerTest {
         for (File file : FONTS.toFile().listFiles()) {
             Files.copy(file.toPath(), tampered.resolve(file.getName()));
         }
-        byte[] font = Files.readAllBytes(tampered.resolve("Roboto-400.ttf"));
+        byte[] font = Files.readAllBytes(tampered.resolve("Rubik-400.ttf"));
         font[font.length - 1] ^= 1;
-        Files.write(tampered.resolve("Roboto-400.ttf"), font);
+        Files.write(tampered.resolve("Rubik-400.ttf"), font);
         IOException refused = assertThrows(IOException.class, () -> Pins.check(tampered, ".ttf"));
-        assertTrue(refused.getMessage().contains("Roboto-400.ttf doesn't match its pin"), refused.getMessage());
+        assertTrue(refused.getMessage().contains("Rubik-400.ttf doesn't match its pin"), refused.getMessage());
     }
 
     @Test
@@ -147,7 +136,7 @@ class FontBakerTest {
         for (File file : FONTS.toFile().listFiles()) {
             Files.copy(file.toPath(), unpinned.resolve(file.getName()));
         }
-        Files.copy(FONTS.resolve("Roboto-400.ttf"), unpinned.resolve("Stray.ttf"));
+        Files.copy(FONTS.resolve("Rubik-400.ttf"), unpinned.resolve("Stray.ttf"));
         IOException refused = assertThrows(IOException.class, () -> Pins.check(unpinned, ".ttf"));
         assertTrue(refused.getMessage().contains("Stray.ttf has no SHA-256 pin"), refused.getMessage());
     }

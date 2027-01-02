@@ -22,7 +22,7 @@ class CreditsTest {
             assertFalse(entry.licence.isEmpty(), entry.name);
             assertFalse(entry.by.isEmpty(), entry.name);
         }
-        assertTrue(names.contains("Roboto") && names.contains("Rozha One"), "the fonts: " + names);
+        assertTrue(names.contains("Rubik, with a rupee sign added") && names.contains("Rozha One"), "the fonts: " + names);
         assertTrue(names.contains("Material Symbols"), "the icons: " + names);
         assertTrue(names.contains("libGDX"), "the engine: " + names);
     }

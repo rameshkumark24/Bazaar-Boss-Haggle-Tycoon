@@ -27,7 +27,7 @@ A version is its name and, in brackets, the number Google Play counts by. Each r
 - **Customers' words stand on a paper bubble,** and buttons, the stall's slots and the lots stand up from the screen and go down under your finger.
 - **An auction for every purse.** When your cash is short, a small sack of everyday things comes instead of a lot you couldn't bid on. "Start bidding" ends the peek as soon as you've seen enough, and there are no greyed-out buttons: a line tells you why you can't bid, or that you're winning.
 - **An offer at the market price never costs reputation,** whatever a collector thinks of it.
-- **Hand-painted lettering.** Prices, amounts and titles look painted on a shop's board, each letter with its own shade, and the figures no longer shift as a price slides or your cash counts. "Bazaar Boss" hangs as a painted sign on the first screen and on the deal card you share.
+- **New lettering and colours.** Everything people say and every price is in one friendly, rounded face, on deep plum with gold, ivory and a little festival pink. Figures no longer shift as a price slides or your cash counts. "Bazaar Boss" hangs as a painted sign on the first screen and on the deal card you share.
 
 ## 0.1.1 (3) — 2027-01-01
 

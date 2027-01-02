@@ -1,9 +1,9 @@
 {
   "entries": [
     {
-      "name": "Roboto",
+      "name": "Rubik, with a rupee sign added",
       "licence": "SIL Open Font License 1.1",
-      "by": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)"
+      "by": "Copyright (c) 2015 by Hubert & Fischer. All rights reserved. Hebrew characters (c) 2016 by Meir Sadan."
     },
     {
       "name": "Rozha One",
@@ -51,7 +51,7 @@
     }
   ],
   "texts": [
-    { "title": "SIL Open Font License 1.1", "file": "../fonts/OFL-Roboto.txt" },
+    { "title": "SIL Open Font License 1.1", "file": "../fonts/OFL-Rubik.txt" },
     { "title": "Apache License 2.0", "file": "../fonts/LICENSE-MaterialSymbols.txt" },
     { "title": "Notices for parts of libGDX", "file": "libgdx-notices.txt" }
   ]

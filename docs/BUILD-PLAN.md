@@ -4402,7 +4402,7 @@ PROGRESS:
 
 ## Phase 30k — The owner's list, 2 of 9: lettering and colours
 
-STATUS: NOT STARTED
+STATUS: IN PROGRESS (built; check 3 is the owner's)
 
 GOAL: The game looks elegant and is easy to read: one friendly face for everything people say, pay and tap, and a colour family of its own (F24).
 
@@ -4423,6 +4423,22 @@ DONE WHEN (*proposed*):
 3. PRODUCT — the owner says the lettering and the colours suit the game.
 
 DEPENDS ON: Phase 30j. PLAN MODE: No.
+
+PROGRESS:
+
+- **Started and built 2027-01-02** on `phase-30j-living-bazaar`.
+- **Built:** everything in BUILD. `docs/design/rupee.py` cuts Rubik down and draws its ₹; the baker, `Face`, `Type` and `DfLabel` follow DESIGN §2.2's new scale; the palette is "Festival evening" (§2.3). The bubble, tags, buttons and cards take their colours from it by role, so no screen names one.
+- **Chosen by measuring:** Rubik is 5% wider than Roboto was and its bold 13%. At the old sizes, 7 tests of "every line fits" failed; at the new ones all pass, in every voice, at XL on 316 dp.
+- **A test fixed on the way:** `OfferSliderTest` passed only when another test had loaded the game's words first. Every fake screen loads them now, so any order works.
+- **The checks:**
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. `./gradlew check` and `palette.py` | **PASS** | `BUILD SUCCESSFUL`: 1,416 tests, 0 failed, 0 skipped (one that checked Roboto's figures is gone with Roboto). All of `palette.py`'s pairs reach their minimum |
+| 2. Ten screens, M and XL | **PASS** | `p30k-hello`, `-haggle`, `-haggle-dusk`, `-stall`, `-godown`, `-auction`, `-deal`, `-lesson`, `-kanakku`, `-tier` at M; `p30k-xl-haggle`, `-stall`, `-deal`, `-kanakku` at XL on 316 dp |
+| 3. The owner's word | open | |
+
+- **DESIGN §10's 16 answers:** yes to all. 2: the seven sizes of Rubik. 3: one gold button a screen. 7: Rozha One is only on the sign. 12: nothing is cut at XL. 16: looked at in a 2 to 4 times zoom, sharp.
 
 ---
 
@@ -5021,7 +5037,7 @@ PROGRESS:
 - **Built:** all of v1, F1 to F20, and it works on emulators with Android 7, 9 and 16. Purchases and ads aren't built: they wait for G3.
 - **The release:** 0.1.1 (versionCode 3) is built, tagged `v0.1.1-3` and waiting in `releases/0.1.1-3/`. **Nothing newer than the first internal test is on Google Play.** The owner wants to play it first, as a new player, and then ask for improvements.
 - **Open phases:**
-  - **Phases 30j to 30r,** the owner's list of 2027-01-02, after eight market days on their phone: nine phases, one at a time, on branch `phase-30j-living-bazaar`. The table at the top of Phase 30j says which of their words each phase answers. 30j is built.
+  - **Phases 30j to 30r,** the owner's list of 2027-01-02, after eight market days on their phone: nine phases, one at a time, on branch `phase-30j-living-bazaar`. The table at the top of Phase 30j says which of their words each phase answers. 30j and 30k are built.
   - **Phases 30e to 30i,** in `main` and on the owner's phone: the effects, the sounds, the lettering, the colour and what Accept does. Measured at about 60 frames a second there. The owner's verdict: still flat, no music, the wrong font for speech, and colours that need an update. Phases 30k to 30q answer it.
   - **Phase 30d,** IN PROGRESS: Deepu, the genie, the owner's first improvement, is built. Left: the owner plays a day with him, and the new Tanglish and Hinglish are read.
   - **Phase 30b,** IN PROGRESS: a first offer that isn't a loss (K54), what you paid while you sell, and Deepu on the shared card are built, with the owner's yes. Left: the owner's words, and release 0.1.2.

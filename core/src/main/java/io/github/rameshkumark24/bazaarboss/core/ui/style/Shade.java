@@ -4,8 +4,8 @@ import com.badlogic.gdx.graphics.Color;
 
 /**
  * The shade a painted letter stands on, as on a shop's hand-painted board (DESIGN §2.2; Phase 30g): down and to the
- * right of it, in the darker partner of its own colour. Every pair is in {@code docs/design/palette.py}, so a letter
- * always reads apart from its shade.
+ * right of it, in the darker partner of its own colour. Since Phase 30k only the game's name is painted. Every pair is in
+ * {@code docs/design/palette.py}, so a letter always reads apart from its shade.
  */
 public final class Shade {
 
@@ -17,19 +17,10 @@ public final class Shade {
     private Shade() {
     }
 
-    /** The shade of letters in this colour, or null: a disabled amount has none. */
+    /** The shade of letters in this colour, or null: any other colour has none. */
     public static Color under(Color letters) {
         if (letters.equals(Palette.TEXT)) {
             return Palette.SIGN_SHADE;
-        }
-        if (letters.equals(Palette.PROFIT)) {
-            return Palette.PROFIT_TRACK;
-        }
-        if (letters.equals(Palette.LOSS)) {
-            return Palette.LOSS_TRACK;
-        }
-        if (letters.equals(Palette.SCENE_INK)) {
-            return Palette.SCENE_AWNING;
         }
         return letters.equals(Palette.MARIGOLD_LIGHT) ? Palette.MARIGOLD_DEEP : null;
     }

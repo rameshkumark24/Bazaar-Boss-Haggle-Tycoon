@@ -64,7 +64,7 @@ def feature():
             draw.polygon(p, fill=PALETTE[icon.PAPER if gap else shape.role])
     draw.text((LEFT * k, 300 * k), 'Bazaar Boss', font=font('RozhaOne-Regular.ttf', 92 * k), fill=PALETTE['text'],
               anchor='ls')
-    draw.text((LEFT * k + 4 * k, 366 * k), 'Haggle Tycoon', font=font('Roboto-500.ttf', 46 * k),
+    draw.text((LEFT * k + 4 * k, 366 * k), 'Haggle Tycoon', font=font('Rubik-700.ttf', 46 * k),
               fill=PALETTE['text-muted'], anchor='ls')
     return image.resize((WIDE, HIGH), Image.LANCZOS)
 

@@ -63,34 +63,33 @@ class DfLabelTest {
         assertEquals("₹1,234", price.getText().toString());
         price.setType(Type.BODY);
         assertEquals("₹1,234", price.getText().toString());
-        assertEquals(width(Type.BODY, "₹1,234"), price.oneLineWidth(), 0.01f, "and in Roboto it's Roboto's own figures");
+        assertEquals(width(Type.BODY, "₹1,234"), price.oneLineWidth(), 0.01f, "and in small text they're the face's own");
     }
 
     @Test
     void paintedLettersAreDrawnOnTheirShade_andPlainOnesOnce() {
         assertEquals(1, timesDrawn(Type.BODY, Palette.TEXT));
         assertEquals(1, timesDrawn(Type.DISPLAY, Palette.TEXT), "what a character says is never painted");
-        assertTrue(timesDrawn(Type.PRICE, Palette.TEXT) > 1);
-        assertTrue(timesDrawn(Type.TITLE, Palette.TEXT) > 1);
-        assertEquals(1, timesDrawn(Type.PRICE, Palette.TEXT_DISABLED), "an offer nobody can make has no shade");
+        assertEquals(1, timesDrawn(Type.PRICE, Palette.TEXT), "nor is a price, since Phase 30k");
+        assertTrue(timesDrawn(Type.SIGN, Palette.TEXT) > 1, "the game's name is");
+        assertEquals(1, timesDrawn(Type.SIGN, Palette.TEXT_DISABLED), "a colour without a shade has none");
     }
 
     @Test
     void everyColourALetterIsPaintedIn_hasItsShade() {
-        for (Color letters : new Color[] {Palette.TEXT, Palette.PROFIT, Palette.LOSS, Palette.SCENE_INK,
-            Palette.MARIGOLD_LIGHT}) {
+        for (Color letters : new Color[] {Palette.TEXT, Palette.MARIGOLD_LIGHT}) {
             assertNotEquals(letters, Shade.under(letters));
             assertNotEquals(null, Shade.under(letters));
         }
         assertNull(Shade.under(Palette.TEXT_DISABLED));
     }
 
-    /** A profit that turns into a loss takes its shade with it. */
+    /** Letters that change colour take their shade with them. */
     @Test
     void itsShadeFollowsItsColour() {
-        DfLabel amount = new DfLabel(styles, "₹90", Type.TAG, Palette.TEXT_DISABLED);
+        DfLabel amount = new DfLabel(styles, "₹90", Type.SIGN, Palette.TEXT_DISABLED);
         assertEquals(1, timesDrawn(amount));
-        amount.setTextColor(Palette.PROFIT);
+        amount.setTextColor(Palette.MARIGOLD_LIGHT);
         assertTrue(timesDrawn(amount) > 1);
     }
 
